@@ -1,1 +1,23 @@
-{}
+{
+  "money": {
+    "addMoney": "Tambah wang",
+    "newBalance": "Baki selepas tambah nilai",
+    "fee": "Fi",
+    "continueCheckout": "Teruskan pembayaran",
+    "secureCheckout": "Pembayaran selamat dengan Airwallex",
+    "max": "Maksimum",
+    "review": "Semak pengeluaran",
+    "after": "Dari tarikh",
+    "before": "Hingga tarikh",
+    "copyFailed": "Tidak dapat menyalin. Pilih dan salin rujukan.",
+    "gross": "Jumlah dimohon",
+    "net": "Jumlah bersih",
+    "sliceErrorsBelow": "Penciptaan {count} bayaran balik gagal. Semak bukti di bawah.",
+    "refundCreationFailed": "Penciptaan gagal",
+    "required": "wajib",
+    "advancedFilters": "Lagi penapis",
+    "depositReturned": "Proses pembayaran selesai. Baki dikemas kini selepas pembayaran disahkan.",
+    "refreshBalance": "Muat semula baki",
+    "handPaidInstructions": "Gunakan hanya selepas pengguna menerima jumlah bersih PENUH secara manual, contohnya bayaran balik kad dan pindahan PayNow. Tiada wang dihantar di sini. Muat naik satu fail resit yang menggabungkan semua bukti pembayaran (imej atau PDF disyorkan). Pelayan menyemak format fail. Pecahan belum dihantar dibatalkan; penyelesaian ditolak jika ada pecahan masih aktif di Airwallex."
+  }
+}

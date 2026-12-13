@@ -1,0 +1,442 @@
+'use client';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { toast } from 'sonner';
+import { Copy } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { PageContainer, PageHeader } from '@/components/data/page-header';
+import { EmptyState } from '@/components/data/empty-state';
+import { StatusBadge } from '@/components/data/status-badge';
+import type { WithdrawalPrincipalRes, WithdrawalRes, WalletPrincipalRes } from '@/lib/api/core/data-contracts';
+import { CreateWithdrawal } from './create-withdrawal';
+import { WithdrawalActions } from './withdrawal-actions';
+import {
+  isCardRefund,
+  cardRefundTitleI18nKey,
+  refundProgress,
+  REFUND_TYPICAL_DAYS,
+  REFUND_SLOW_DAYS,
+  shortenId,
+  rmiActions,
+  sliceErrors,
+  sliceError,
+  withdrawalNet,
+} from './withdrawal';
+import {
+  withdrawalMatchesSearch,
+  paginateWithdrawals,
+  totalPages,
+  pageFromParam,
+  WITHDRAWAL_PAGE_SIZE,
+} from './withdrawal-list';
+import {
+  buildExportQuery,
+  withdrawalFiltersFromUrl,
+  exportErrorMessage,
+  filenameFromContentDisposition,
+  fallbackExportFilename,
+  triggerBlobDownload,
+} from './withdrawal-export';
+import { Filters, panel, WithdrawalStatus, useMoney } from './ui';
+
+const STATUSES = ['Pending', 'Processing', 'Completed', 'Cancel', 'Rejected', 'RequireManualIntervention'];
+function WithdrawalTitle({ w }: { w: WithdrawalPrincipalRes }) {
+  const { t, money } = useMoney();
+  return (
+    <>
+      {t(isCardRefund(w.record) ? cardRefundTitleI18nKey(w.status.status) : 'withdrawals.card.amountToPayNow', {
+        amount: money(
+          w.status.status === 'Completed' && w.payout ? withdrawalNet(w.record.amount, w.payout.fee)! : w.record.amount,
+        ),
+        payNowNumber: w.record.payNowNumber ?? '',
+      })}
+    </>
+  );
+}
+function Payout({ w }: { w: WithdrawalPrincipalRes }) {
+  const { t, money } = useMoney();
+  return w.payout ? (
+    <dl className="text-muted-foreground grid gap-1 text-xs">
+      <div className="flex justify-between gap-2">
+        <dt>{t('money.gross')}</dt>
+        <dd className="tabular">{money(w.record.amount)}</dd>
+      </div>
+      <div className="flex justify-between gap-2 font-medium">
+        <dt>{t('money.net')}</dt>
+        <dd className="tabular">{money(withdrawalNet(w.record.amount, w.payout.fee)!)}</dd>
+      </div>
+      {w.payout.confirmationNumber && (
+        <div className="flex flex-wrap gap-2">
+          <dt>{t('withdrawals.card.confirmationNo')}</dt>
+          <dd className="break-all">{w.payout.confirmationNumber ?? '—'}</dd>
+        </div>
+      )}
+      {w.payout.fee !== 0 && (
+        <div className="flex gap-2">
+          <dt>{t('withdrawals.card.fee')}</dt>
+          <dd className="tabular">{money(w.payout.fee)}</dd>
+        </div>
+      )}
+      {w.payout.reconcileAttempts > 0 && (
+        <div>{t('withdrawals.card.reconcileAttempts', { count: w.payout.reconcileAttempts })}</div>
+      )}
+    </dl>
+  ) : null;
+}
+
+function ExportWithdrawals({ scopeUserId }: { scopeUserId?: string }) {
+  const { t } = useMoney();
+  const sp = useSearchParams();
+  const [busy, setBusy] = useState(false);
+  return (
+    <div>
+      <Button
+        variant="outline"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            const filters = withdrawalFiltersFromUrl(new URL(`http://local/?${sp}`));
+            if (scopeUserId) filters.UserId = scopeUserId;
+            const res = await fetch(`/api/zinc/api/v1.0/Withdrawal/export?${buildExportQuery(filters)}`, {
+              headers: { Accept: 'text/csv, application/problem+json, application/json' },
+            });
+            if (res.status === 401) {
+              window.location.assign(
+                new URL(`/sign-in?${new URLSearchParams({ returnTo: `/withdrawals?${sp}` })}`, window.location.origin)
+                  .href,
+              );
+              return;
+            }
+            if (!res.ok) {
+              toast.error(
+                await exportErrorMessage(res, {
+                  forbidden: t('withdrawals.export.forbidden'),
+                  unavailable: t('withdrawals.export.unavailable'),
+                  failed: t('withdrawals.export.failed'),
+                }),
+              );
+              return;
+            }
+            triggerBlobDownload(
+              await res.blob(),
+              filenameFromContentDisposition(res.headers.get('content-disposition')) ??
+                fallbackExportFilename(filters.After, filters.Before),
+              {
+                createObjectURL: URL.createObjectURL,
+                revokeObjectURL: URL.revokeObjectURL,
+                createAnchor: () => document.createElement('a'),
+                append: a => document.body.append(a),
+                defer: setTimeout,
+              },
+            );
+          } catch {
+            toast.error(t('withdrawals.export.failed'));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {t(busy ? 'withdrawals.export.exporting' : 'withdrawals.export.trigger')}
+      </Button>
+      {sp.get('search')?.trim() && (
+        <p className="text-muted-foreground mt-2 max-w-xs text-xs">{t('withdrawals.export.searchHint')}</p>
+      )}
+    </div>
+  );
+}
+
+export function WithdrawalsView({
+  rows,
+  admin,
+  owner,
+  userId,
+  wallet,
+}: {
+  rows: WithdrawalPrincipalRes[];
+  admin: boolean;
+  owner: boolean;
+  userId: string;
+  wallet: WalletPrincipalRes;
+}) {
+  const { t, money, date } = useMoney();
+  const sp = useSearchParams();
+  const filtered = rows.filter(w => withdrawalMatchesSearch(w, sp.get('search') ?? ''));
+  const pages = totalPages(filtered, WITHDRAWAL_PAGE_SIZE);
+  const page = Math.min(pageFromParam(sp.get('page')), pages);
+  const visible = paginateWithdrawals(filtered, page, WITHDRAWAL_PAGE_SIZE);
+  function href(p: number) {
+    const q = new URLSearchParams(sp);
+    q.set('page', String(p));
+    return `/withdrawals?${q}`;
+  }
+  return (
+    <PageContainer className="pb-24 md:pb-10">
+      <PageHeader
+        title={t('withdrawals.list.title')}
+        description={t('withdrawals.create.balanceLabel', { amount: money(wallet.usable) })}
+        actions={
+          <>
+            <CreateWithdrawal userId={userId} wallet={wallet} />
+            {owner && <ExportWithdrawals scopeUserId={admin ? undefined : userId} />}
+          </>
+        }
+      />
+      <Filters
+        clientSearch
+        collapseAdvanced
+        fields={[
+          { name: 'search', label: t('withdrawals.list.searchPlaceholder') },
+          {
+            name: 'status',
+            label: t('fields.status'),
+            options: [
+              { value: '', label: t('withdrawals.list.statusNone') },
+              ...STATUSES.map(value => ({ value, label: t(`withdrawals.status.${value}`) })),
+            ],
+          },
+          ...(admin
+            ? [
+                { name: 'id', label: t('withdrawals.list.filterById') },
+                { name: 'userId', label: t('withdrawals.list.filterByUserId') },
+                { name: 'completerId', label: t('withdrawals.list.filterByCompleterId') },
+              ]
+            : []),
+          { name: 'after', label: t('money.after'), type: 'date' },
+          { name: 'before', label: t('money.before'), type: 'date' },
+        ]}
+      />
+      {!visible.length ? (
+        <EmptyState title={t('withdrawals.list.notFound')} />
+      ) : (
+        <ul className="grid gap-4 md:grid-cols-2">
+          {visible.map(w => (
+            <li key={w.id} className={`${panel} flex flex-col gap-4`}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <WithdrawalStatus status={w.status.status} />
+                <p className="text-muted-foreground text-xs">{date(w.createAt)}</p>
+              </div>
+              <h2 className="text-lg font-semibold tracking-tight">
+                <Link className="hover:underline" href={`/withdrawals/${w.id}`}>
+                  <WithdrawalTitle w={w} />
+                </Link>
+              </h2>
+              <Payout w={w} />
+              <div className="mt-auto grid gap-3 border-t pt-4">
+                <WithdrawalActions withdrawal={w} admin={admin} cancelUserId={userId} />
+                <Link
+                  className="text-primary inline-flex min-h-11 items-center text-sm font-medium underline"
+                  href={`/withdrawals/${w.id}`}
+                >
+                  {t('withdrawals.card.viewDetails')} →
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {filtered.length > WITHDRAWAL_PAGE_SIZE && (
+        <nav aria-label={t('withdrawals.list.title')} className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-muted-foreground text-sm">
+            {t('withdrawals.list.pageInfo', {
+              from: (page - 1) * WITHDRAWAL_PAGE_SIZE + 1,
+              to: Math.min(page * WITHDRAWAL_PAGE_SIZE, filtered.length),
+              total: filtered.length,
+            })}
+          </p>
+          <div className="flex gap-2">
+            {page > 1 && (
+              <Button variant="outline" onClick={() => window.history.pushState(null, '', href(page - 1))}>
+                {t('withdrawals.list.prevPage')}
+              </Button>
+            )}
+            {page < pages && (
+              <Button variant="outline" onClick={() => window.history.pushState(null, '', href(page + 1))}>
+                {t('withdrawals.list.nextPage')}
+              </Button>
+            )}
+          </div>
+        </nav>
+      )}
+    </PageContainer>
+  );
+}
+
+export function WithdrawalView({ withdrawal: w, admin }: { withdrawal: WithdrawalRes; admin: boolean }) {
+  const { t, money, date } = useMoney();
+  const p = w.principal;
+  const rmi = p.status.status === 'RequireManualIntervention';
+  const errors = sliceErrors(w);
+  async function copy(value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(t('withdrawals.refunds.copied'));
+    } catch {
+      toast.error(t('money.copyFailed'));
+    }
+  }
+  return (
+    <PageContainer className="max-w-4xl pb-24 md:pb-10">
+      <PageHeader title={t('withdrawals.detail.title')} description={p.id} />
+      <section className={`${panel} space-y-5`}>
+        <div className="flex flex-wrap justify-between gap-3">
+          <WithdrawalStatus status={p.status.status} />
+          <span className="text-muted-foreground text-sm">
+            {t(`withdrawals.method.${isCardRefund(p.record) ? 'CardRefund' : 'PayNow'}`)}
+          </span>
+        </div>
+        <h2 className="text-2xl font-semibold tracking-tight">
+          <WithdrawalTitle w={p} />
+        </h2>
+        <p className="text-muted-foreground text-sm">{date(p.createAt)}</p>
+        <Payout w={p} />
+        <div className="text-sm">
+          <span className="text-muted-foreground">{t('withdrawals.card.by')} </span>
+          {admin ? (
+            <Link className="break-all underline" href={`/users/${w.user.id}`}>
+              {w.user.username ?? w.user.id}
+            </Link>
+          ) : (
+            (w.user.username ?? w.user.id)
+          )}
+        </div>
+      </section>
+      {rmi && admin && (
+        <section className="bg-danger-soft text-danger-soft-foreground space-y-3 rounded-2xl border p-5" role="alert">
+          <h2 className="font-semibold">{t('withdrawals.rmi.title')}</h2>
+          <p className="text-sm">{t('withdrawals.rmi.description', { attempts: p.payout?.reconcileAttempts ?? 0 })}</p>
+          {rmiActions(p).confirmationLines && (
+            <p className="text-sm break-all">
+              {p.payout?.confirmationNumber
+                ? `${t('withdrawals.rmi.confirmationLine')} ${p.payout.confirmationNumber}`
+                : t('withdrawals.rmi.noConfirmation')}
+            </p>
+          )}
+          <p className="text-sm">{t(rmiActions(p).chooseActionKey)}</p>
+          {errors.length > 0 && (
+            <a href="#refund-evidence" className="inline-flex min-h-11 items-center text-sm underline">
+              {t('money.sliceErrorsBelow', { count: errors.length })}
+            </a>
+          )}
+        </section>
+      )}
+      <WithdrawalActions withdrawal={p} admin={admin} cancelUserId={w.user.id ?? ''} />
+      {w.refunds?.length > 0 && (
+        <section id="refund-evidence" className={`${panel} scroll-mt-24`}>
+          <h2 className="text-lg font-semibold">{t('withdrawals.refunds.title')}</h2>
+          <p className="text-muted-foreground mt-1 text-sm">{t('withdrawals.refunds.description')}</p>
+          <ul className="mt-5 grid gap-4">
+            {w.refunds.map((r, i) => {
+              const progress = refundProgress(r);
+              const failed = !!sliceError(r) || progress.stage === 'failed';
+              return (
+                <li key={`${r.paymentIntentId}-${i}`} className="space-y-3 rounded-xl border p-4">
+                  <div className="flex flex-wrap justify-between gap-3">
+                    <span className="tabular text-lg font-semibold">{money(r.amount)}</span>
+                    <StatusBadge tone={failed ? 'danger' : progress.stage === 'settled' ? 'success' : 'warning'}>
+                      {sliceError(r)
+                        ? t('money.refundCreationFailed')
+                        : t.has(`withdrawals.refunds.status.${r.status}`)
+                          ? t(`withdrawals.refunds.status.${r.status}`)
+                          : r.status}
+                    </StatusBadge>
+                  </div>
+                  {!failed && (
+                    <ol className="grid grid-cols-3 gap-2 text-xs">
+                      {['requested', 'accepted', 'settled'].map((step, index) => (
+                        <li
+                          key={step}
+                          className={`border-t-2 pt-2 ${progress.stage !== 'failed' && index <= ['requested', 'accepted', 'settled'].indexOf(progress.stage) ? 'border-primary text-primary' : 'border-muted text-muted-foreground'}`}
+                        >
+                          {t(`withdrawals.refunds.progress.${['stepRequested', 'stepAccepted', 'stepSettled'][index]}`)}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  {!failed && ['requested', 'accepted'].includes(progress.stage) && (
+                    <p className={`text-xs ${progress.slow ? 'text-danger-soft-foreground' : 'text-muted-foreground'}`}>
+                      {t(
+                        progress.slow
+                          ? r.acquirerReferenceNumber
+                            ? 'withdrawals.refunds.progress.waitingSlow'
+                            : 'withdrawals.refunds.progress.waitingSlowNoArn'
+                          : 'withdrawals.refunds.progress.waiting',
+                        { days: progress.daysWaiting, typical: REFUND_TYPICAL_DAYS, slow: REFUND_SLOW_DAYS },
+                      )}
+                    </p>
+                  )}
+                  {(
+                    [
+                      ['withdrawals.refunds.payment', r.paymentIntentId],
+                      ['withdrawals.refunds.refundId', r.airwallexRefundId],
+                      ['withdrawals.refunds.progress.arn', r.acquirerReferenceNumber],
+                    ] as const
+                  )
+                    .filter(([, value]) => value)
+                    .map(([key, value]) => (
+                      <div key={key} className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="text-muted-foreground">{t(key)}</span>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="min-h-11"
+                          title={value!}
+                          onClick={() => void copy(value!)}
+                        >
+                          {shortenId(value!)}
+                          <Copy className="size-3" aria-hidden="true" />
+                          <span className="sr-only">{t('actions.copy')}</span>
+                        </Button>
+                      </div>
+                    ))}
+                  {sliceError(r) && (
+                    <p role="alert" className="text-destructive text-xs">
+                      {t('withdrawals.refunds.lastError', { message: sliceError(r)! })}
+                    </p>
+                  )}
+                  <p className="text-muted-foreground text-xs">
+                    {r.gatewayCheckedAt
+                      ? t('withdrawals.refunds.progress.checkedAt', { at: date(r.gatewayCheckedAt) })
+                      : t('withdrawals.refunds.progress.notChecked')}
+                  </p>
+                  {r.settledAt && (
+                    <p className="text-muted-foreground text-xs">
+                      {t('withdrawals.refunds.settledAt', { at: date(r.settledAt) })}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      {['Completed', 'Cancel', 'Rejected'].includes(p.status.status ?? '') && p.complete && (
+        <section className={`${panel} space-y-3`}>
+          <h2 className="font-semibold">{t('withdrawals.card.completer')}</h2>
+          {p.complete.completedAt && <p className="text-muted-foreground text-sm">{date(p.complete.completedAt)}</p>}
+          {w.completer?.id &&
+            (admin ? (
+              <Link className="break-all underline" href={`/users/${w.completer.id}`}>
+                {w.completer.username ?? w.completer.id}
+              </Link>
+            ) : (
+              <p>{w.completer.username ?? w.completer.id}</p>
+            ))}
+          <p className="text-sm break-words whitespace-pre-wrap">{p.complete.note || t('withdrawals.card.noNote')}</p>
+          {p.complete.receipt && (
+            <Image
+              unoptimized
+              src={p.complete.receipt}
+              width={1000}
+              height={1000}
+              alt={t('withdrawals.card.receiptAlt')}
+              className="h-auto max-h-[600px] w-full rounded-xl object-contain"
+            />
+          )}
+        </section>
+      )}
+    </PageContainer>
+  );
+}

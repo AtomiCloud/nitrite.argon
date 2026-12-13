@@ -1,1 +1,23 @@
-{}
+{
+  "money": {
+    "addMoney": "Add money",
+    "newBalance": "Balance after top-up",
+    "fee": "Fee",
+    "continueCheckout": "Continue to checkout",
+    "secureCheckout": "Secure checkout with Airwallex",
+    "max": "Max",
+    "review": "Review withdrawal",
+    "after": "From date",
+    "before": "To date",
+    "copyFailed": "Could not copy. Select and copy the reference instead.",
+    "gross": "Requested amount",
+    "net": "Net amount",
+    "sliceErrorsBelow": "Refund creation failed for {count} slice(s). Review refund evidence below.",
+    "refundCreationFailed": "Creation failed",
+    "required": "required",
+    "advancedFilters": "More filters",
+    "depositReturned": "Checkout complete. Your balance updates after the payment is confirmed.",
+    "refreshBalance": "Refresh balance",
+    "handPaidInstructions": "Use this only after the FULL net amount has reached the user by hand, for example a card refund plus a PayNow transfer. No money is sent here. Upload one receipt file combining the evidence for every payment (an image or PDF is recommended). The server checks the file format. Unsent refund slices are cancelled; completion is refused if any slice is still live at Airwallex."
+  }
+}
