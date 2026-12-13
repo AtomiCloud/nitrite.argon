@@ -1,1 +1,12 @@
-{}
+{
+  "adminOps": {
+    "users": {
+      "subtitle": "Find an account, then manage its roles, wallet and personal data.",
+      "clearFilters": "Clear filters",
+      "resultCount": "{count, plural, =0 {No users} one {# user} other {# users}}",
+      "noUsersHint": "Nothing matches these filters. Try fewer or shorter terms.",
+      "wipedShort": "Wiped",
+      "manageWallet": "Open wallet"
+    }
+  }
+}

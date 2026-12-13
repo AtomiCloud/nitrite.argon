@@ -1,1 +1,12 @@
-{}
+{
+  "adminOps": {
+    "users": {
+      "subtitle": "Cari akaun, kemudian urus peranan, dompet dan data peribadinya.",
+      "clearFilters": "Kosongkan penapis",
+      "resultCount": "{count, plural, =0 {Tiada pengguna} other {# pengguna}}",
+      "noUsersHint": "Tiada padanan untuk penapis ini. Cuba kurangkan atau pendekkan kata carian.",
+      "wipedShort": "Dipadam",
+      "manageWallet": "Buka dompet"
+    }
+  }
+}
