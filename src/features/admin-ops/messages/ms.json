@@ -1,1 +1,16 @@
-{}
+{
+  "adminOps": {
+    "costs": {
+      "pageTitle": "Kos",
+      "pageDescription": "Harga asas, pelarasan harga automatik dan peraturan baris gilir keutamaan.",
+      "noBaseCost": "Kos asas belum ditetapkan",
+      "newCostLabel": "Kos asas baharu (S$)",
+      "baseCostTitle": "Kos asas",
+      "windowFrom": "Tetingkap SGT bermula",
+      "windowTo": "Tetingkap SGT berakhir",
+      "ruleN": "Peraturan {n} daripada {total}",
+      "feeValueLabel": "Jumlah yuran",
+      "loading": "Memuatkan kos"
+    }
+  }
+}

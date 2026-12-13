@@ -1,1 +1,16 @@
-{}
+{
+  "adminOps": {
+    "costs": {
+      "pageTitle": "Costs",
+      "pageDescription": "Base price, automatic price adjustments and the priority queue rules.",
+      "noBaseCost": "No base cost set",
+      "newCostLabel": "New base cost (S$)",
+      "baseCostTitle": "Base cost",
+      "windowFrom": "SGT window from",
+      "windowTo": "SGT window to",
+      "ruleN": "Rule {n} of {total}",
+      "feeValueLabel": "Fee amount",
+      "loading": "Loading costs"
+    }
+  }
+}

@@ -1,1 +1,16 @@
-{}
+{
+  "adminOps": {
+    "costs": {
+      "pageTitle": "费用",
+      "pageDescription": "基础价格、自动调价以及优先队列规则。",
+      "noBaseCost": "尚未设置基础费用",
+      "newCostLabel": "新的基础费用（S$）",
+      "baseCostTitle": "基础费用",
+      "windowFrom": "新加坡时间窗口开始",
+      "windowTo": "新加坡时间窗口结束",
+      "ruleN": "第 {n} 条，共 {total} 条",
+      "feeValueLabel": "费用金额",
+      "loading": "正在加载费用"
+    }
+  }
+}
