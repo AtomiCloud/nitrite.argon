@@ -9,7 +9,7 @@ import { statusTone } from './status';
  * Dialog footer that stays reachable on phones: dialogs scroll inside
  * `max-h-[90dvh]`, and the primary action must not scroll out of view.
  */
-export const STICKY_FOOTER = 'bg-background sticky bottom-0 -mx-6 -mb-6 border-t px-6 pt-4 pb-6';
+export const STICKY_FOOTER = 'bg-background sticky -bottom-6 -mx-6 -mb-6 rounded-b-lg border-t px-6 pt-4 pb-6';
 
 /** "Woodlands → JB Sentral" (or the reverse), the card title in argon. */
 export function RouteTitle({ direction, className }: { direction: string | null | undefined; className?: string }) {

@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,6 +21,7 @@ export function NameConfirm({
   hint: string;
   onEnter?: () => void;
 }) {
+  const tf = useTranslations('fields');
   const id = useId();
   const valid = value === name;
   // typing a correct prefix is progress, not an error; only flag text that cannot become the name
@@ -27,14 +29,14 @@ export function NameConfirm({
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id} className="sr-only">
-        {name}
+        {tf('name')}
       </Label>
       <Input
         id={id}
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}
-        placeholder={name}
+        placeholder={tf('name')}
         value={value}
         onChange={e => onChange(e.target.value)}
         onKeyDown={e => {

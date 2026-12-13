@@ -454,6 +454,7 @@ test.describe('screenshots', () => {
     await page.getByTestId('booking-card').first().waitFor();
     await snap(page, 'bookings-filtered', { full: true });
 
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/bookings?direction=WToJ&time=09:30:00');
     await openFilters(page, page.getByTestId('filter-time'));
     await page.getByTestId('filter-time').waitFor();
