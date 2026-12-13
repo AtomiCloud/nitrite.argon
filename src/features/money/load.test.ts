@@ -1,0 +1,65 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('server-only', () => ({}));
+vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
+const { list, detail } = vi.hoisted(() => ({ list: vi.fn(), detail: vi.fn() }));
+vi.mock('@/lib/api/server', () => ({ zincApi: () => ({ vWithdrawalDetail: list, vWithdrawalDetail2: detail }) }));
+import { loadWithdrawals, loadWithdrawal } from './load';
+const success = (data: unknown) => ({ ok: true, data });
+describe('withdrawals server loading', () => {
+  beforeEach(() => vi.resetAllMocks());
+  it('fetches 100-row chunks and stops at a short page, using all applied filters', async () => {
+    list
+      .mockResolvedValueOnce(success(Array.from({ length: 100 }, (_, id) => ({ id }))))
+      .mockResolvedValueOnce(success([{ id: 100 }]));
+    const r = await loadWithdrawals(
+      'sandbox',
+      'id=wd&userId=me&completerId=staff&min=1.5&max=20&status=Pending&after=01-12-2026&before=31-12-2026',
+    );
+    expect(r.ok && r.data.length).toBe(101);
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(list.mock.calls[0]).toEqual([
+      '1',
+      {
+        Id: 'wd',
+        UserId: 'me',
+        CompleterId: 'staff',
+        Min: 1.5,
+        Max: 20,
+        Status: 'Pending',
+        After: '01-12-2026',
+        Before: '31-12-2026',
+        Limit: 100,
+        Skip: 0,
+      },
+    ]);
+    expect(list.mock.calls[1][1].Skip).toBe(100);
+  });
+  it('bounds a full history to 5000 rows and 50 requests', async () => {
+    list.mockResolvedValue(success(Array.from({ length: 100 }, (_, id) => ({ id }))));
+    const r = await loadWithdrawals('sandbox', '');
+    expect(r.ok && r.data.length).toBe(5000);
+    expect(list).toHaveBeenCalledTimes(50);
+    expect(list.mock.calls.at(-1)?.[1].Skip).toBe(4900);
+  });
+  it('propagates an API problem from a later chunk instead of showing a partial ledger', async () => {
+    const error = { type: 'validation', title: 'Bad filter', status: 400, detail: 'Invalid amount' };
+    list.mockResolvedValueOnce(success(Array(100).fill({ id: 'x' }))).mockResolvedValueOnce({ ok: false, error });
+    expect(await loadWithdrawals('sandbox', 'min=abc')).toEqual({ ok: false, problem: error });
+    expect(list.mock.calls[0][1].Min).toBeNaN();
+  });
+  it('ignores client search/page and omits blank applied filters', async () => {
+    list.mockResolvedValue(success([]));
+    await loadWithdrawals('sandbox', 'search=unmatched&page=9&userId=%20');
+    expect(list.mock.calls[0][1]).toMatchObject({ UserId: undefined, Limit: 100, Skip: 0 });
+    expect(list.mock.calls[0][1]).not.toHaveProperty('Search');
+  });
+  it('passes an ownership scope to detail and leaves administrators unscoped', async () => {
+    detail.mockResolvedValue(success({ id: 'wd' }));
+    await loadWithdrawal('sandbox', 'wd', 'me');
+    await loadWithdrawal('sandbox', 'wd');
+    expect(detail.mock.calls).toEqual([
+      ['wd', '1', { userId: 'me' }],
+      ['wd', '1', { userId: undefined }],
+    ]);
+  });
+});

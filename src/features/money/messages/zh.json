@@ -1,1 +1,23 @@
-{}
+{
+  "money": {
+    "addMoney": "充值",
+    "newBalance": "充值后余额",
+    "fee": "手续费",
+    "continueCheckout": "继续付款",
+    "secureCheckout": "Airwallex 安全付款",
+    "max": "全部",
+    "review": "确认提款",
+    "after": "开始日期",
+    "before": "结束日期",
+    "copyFailed": "无法复制，请选择并复制参考编号。",
+    "gross": "申请金额",
+    "net": "实收金额",
+    "sliceErrorsBelow": "{count} 笔退款创建失败。请查看下方退款凭证。",
+    "refundCreationFailed": "创建失败",
+    "required": "必填",
+    "advancedFilters": "更多筛选",
+    "depositReturned": "付款流程已完成。付款确认后，余额将更新。",
+    "refreshBalance": "刷新余额",
+    "handPaidInstructions": "仅在用户已通过人工方式收到全部净额后使用，例如银行卡退款加 PayNow 转账。此处不会发送款项。请将所有付款凭证合并为一个文件上传（建议使用图片或 PDF）。服务器会检查文件格式。尚未发送的退款分笔将取消；若任何分笔在 Airwallex 仍有效，则无法完成。"
+  }
+}
