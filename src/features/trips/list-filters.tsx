@@ -1,0 +1,305 @@
+'use client';
+import { ArrowUpDown, CalendarDays, ChevronDown, Clock, FilterX, ListFilter, Search, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useFormat } from '@/hooks/use-format';
+import { fromZincDateString, toZincDateString } from '@/features/purchase/schema';
+import { cn } from '@/lib/utils';
+import { BOOKING_STATUSES } from './status';
+import { SORT_KEYS, isSortBy, type BookingFilters } from './list-query';
+
+const ANY = '__any__';
+const TEXT_DEBOUNCE_MS = 300;
+
+/** Free-text admin filter: local state while typing, pushed to the URL after a pause. */
+function DebouncedInput({
+  value,
+  onCommit,
+  placeholder,
+  label,
+  className,
+}: {
+  value: string;
+  onCommit: (v: string) => void;
+  placeholder: string;
+  label: string;
+  className?: string;
+}) {
+  const [text, setText] = useState(value);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latest = useRef(onCommit);
+  useEffect(() => {
+    latest.current = onCommit;
+  });
+  // follow the URL when it changes underneath us (back button, "clear filters")
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setText(value);
+  }, [value]);
+  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+
+  return (
+    <div className={cn('relative', className)}>
+      <Label className="sr-only">{label}</Label>
+      <Search
+        className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+        aria-hidden="true"
+      />
+      <Input
+        aria-label={label}
+        placeholder={placeholder}
+        value={text}
+        autoComplete="off"
+        spellCheck={false}
+        className="h-11 pl-9"
+        onChange={e => {
+          const v = e.target.value;
+          setText(v);
+          if (timer.current) clearTimeout(timer.current);
+          timer.current = setTimeout(() => latest.current(v), TEXT_DEBOUNCE_MS);
+        }}
+      />
+    </div>
+  );
+}
+
+/**
+ * Filters for the trips list (Mobbin refs: Meetup filter chips, Expensify /
+ * Stripe filter bars). Status is a chip row (one tap); date, direction,
+ * departure time and sort sit in a compact grid; admins also get the user /
+ * passenger / passport text filters. The URL is the source of truth: every
+ * change calls `onChange`, which resets to page 1.
+ */
+export function ListFilters({
+  filters,
+  isAdmin,
+  timings,
+  pending,
+  onChange,
+  onClear,
+}: {
+  filters: BookingFilters;
+  isAdmin: boolean;
+  timings: string[];
+  pending: boolean;
+  onChange: (patch: Partial<Omit<BookingFilters, 'page'>>) => void;
+  onClear: () => void;
+}) {
+  const t = useTranslations('bookings.list');
+  const tt = useTranslations('trips.filters');
+  const ts = useTranslations('status.booking');
+  const f = useFormat();
+  const [dateOpen, setDateOpen] = useState(false);
+  // phones: the secondary filters fold away so the trips stay above the fold
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const date = fromZincDateString(filters.date);
+
+  const active =
+    [
+      filters.status,
+      filters.date,
+      filters.direction,
+      filters.time,
+      filters.sortBy,
+      filters.passengerName,
+      filters.passportNumber,
+    ].filter(v => v !== '').length + (isAdmin && filters.userId ? 1 : 0);
+
+  return (
+    <div className="flex flex-col gap-4" aria-busy={pending}>
+      <div
+        role="group"
+        aria-label={tt('statusGroup')}
+        className="-mx-4 flex scrollbar-none gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] px-4 py-1 sm:mx-0 sm:flex-wrap sm:[mask-image:none] sm:px-0"
+      >
+        {['', ...BOOKING_STATUSES].map(s => {
+          const on = filters.status === s;
+          return (
+            <button
+              key={s || 'all'}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange({ status: s })}
+              data-testid={`status-chip-${s || 'all'}`}
+              className={cn(
+                'focus-visible:ring-ring inline-flex h-11 shrink-0 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                on ? 'bg-primary text-primary-foreground border-primary' : 'bg-card hover:bg-accent',
+              )}
+            >
+              {s === '' ? tt('statusAll') : ts(s)}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="bg-card flex flex-col gap-3 rounded-2xl border p-3 sm:p-4">
+        <Button
+          type="button"
+          variant="ghost"
+          className="h-11 w-full justify-between px-2 sm:hidden"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen(o => !o)}
+          data-testid="filters-toggle"
+        >
+          <span className="inline-flex items-center gap-2">
+            <ListFilter aria-hidden="true" />
+            {tt('toggle')}
+            {active > 0 ? (
+              <span className="bg-primary text-primary-foreground rounded-full px-2 text-xs">{active}</span>
+            ) : null}
+          </span>
+          <ChevronDown className={cn('transition-transform', open && 'rotate-180')} aria-hidden="true" />
+        </Button>
+        {isAdmin ? (
+          <div className={cn('gap-3 lg:grid-cols-3', open ? 'grid' : 'hidden sm:grid')}>
+            <DebouncedInput
+              value={filters.userId}
+              onCommit={v => onChange({ userId: v.trim() })}
+              placeholder={t('filterByUserId')}
+              label={t('filterByUserId')}
+            />
+            <DebouncedInput
+              value={filters.passengerName}
+              onCommit={v => onChange({ passengerName: v })}
+              placeholder={t('filterByPassengerName')}
+              label={t('filterByPassengerName')}
+            />
+            <DebouncedInput
+              value={filters.passportNumber}
+              onCommit={v => onChange({ passportNumber: v })}
+              placeholder={t('filterByPassportNumber')}
+              label={t('filterByPassportNumber')}
+            />
+          </div>
+        ) : null}
+
+        <div className={cn('gap-3 sm:grid-cols-2', open ? 'grid' : 'hidden sm:grid')} id={panelId}>
+          <div className="flex gap-1.5">
+            <Popover open={dateOpen} onOpenChange={setDateOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={cn(
+                    'bg-card h-11 min-w-0 flex-1 justify-start font-normal',
+                    !date && 'text-muted-foreground',
+                  )}
+                  data-testid="filter-date"
+                >
+                  <CalendarDays aria-hidden="true" />
+                  <span className="truncate">
+                    {date ? f.calendarDate(date, { dateStyle: 'long' }) : t('selectDate')}
+                  </span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={date ?? undefined}
+                  defaultMonth={date ?? undefined}
+                  onSelect={d => {
+                    onChange({ date: d ? toZincDateString(d) : '' });
+                    setDateOpen(false);
+                  }}
+                />
+              </PopoverContent>
+            </Popover>
+            {date ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-11"
+                aria-label={tt('clearDate')}
+                onClick={() => onChange({ date: '' })}
+              >
+                <X aria-hidden="true" />
+              </Button>
+            ) : null}
+          </div>
+
+          <Select
+            value={filters.sortBy === '' ? ANY : filters.sortBy}
+            onValueChange={v => onChange({ sortBy: v !== ANY && isSortBy(v) ? v : '' })}
+          >
+            <SelectTrigger className="h-11 w-full" aria-label={tt('sort')} data-testid="filter-sort">
+              <ArrowUpDown className="size-4" aria-hidden="true" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(SORT_KEYS).map(([val, key]) => (
+                <SelectItem key={val || ANY} value={val === '' ? ANY : val}>
+                  {t(key)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            value={filters.direction}
+            onValueChange={v => onChange({ direction: v === 'WToJ' || v === 'JToW' ? v : '' })}
+            aria-label={tt('direction')}
+            className={cn('h-11 w-full', !filters.direction && 'sm:col-span-2')}
+          >
+            <ToggleGroupItem value="WToJ" aria-label={t('woodlandsToJbSentral')} className="h-11 flex-1 px-2 text-sm">
+              {t('woodlandsToJb')}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="JToW" aria-label={t('jbSentralToWoodlands')} className="h-11 flex-1 px-2 text-sm">
+              {t('jbToWoodlands')}
+            </ToggleGroupItem>
+          </ToggleGroup>
+
+          {filters.direction ? (
+            <Select
+              value={filters.time === '' ? ANY : filters.time}
+              onValueChange={v => onChange({ time: v === ANY ? '' : v })}
+            >
+              <SelectTrigger className="h-11 w-full" aria-label={t('selectTime')} data-testid="filter-time">
+                <Clock className="size-4" aria-hidden="true" />
+                <SelectValue placeholder={t('selectTime')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ANY}>{t('anyTime')}</SelectItem>
+                {timings.map(time => (
+                  <SelectItem key={time} value={time}>
+                    {f.clock(time, { hourCycle: 'h12' })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : null}
+        </div>
+
+        {isAdmin ? <p className="text-muted-foreground hidden text-sm sm:block">{t('queueHint')}</p> : null}
+
+        {active > 0 ? (
+          <div className="flex items-center justify-between gap-3 border-t pt-3">
+            <span className="text-muted-foreground text-sm">{tt('active', { count: active })}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-9"
+              onClick={onClear}
+              data-testid="clear-filters"
+            >
+              <FilterX aria-hidden="true" />
+              {tt('clear')}
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}

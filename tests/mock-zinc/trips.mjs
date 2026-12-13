@@ -1,0 +1,381 @@
+/**
+ * Mock zinc routes for page group A (Trips): bookings list/count/detail,
+ * queue, cancel/terminate/prioritize/revert/complete, KTMB check, the
+ * termination fee, and stateful passengers CRUD. Auto-mounted BEFORE the base
+ * routes by tests/mock-zinc/server.mjs (see its plugin loader).
+ *
+ * Fixture bookings live in-memory with deterministic ids (b0000000-…-NN) so
+ * e2e tests can target them; bookings created through the purchase flow stay
+ * in the base mock and are not listed here.
+ */
+export function makeRoutes({ json, problem, body, USER_ID }) {
+  const OTHER_USER = 'mock-user-0002';
+  const sgtToday = () => {
+    const s = new Date(Date.now() + 8 * 3600_000);
+    return new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate()));
+  };
+  const day = offset => {
+    const d = new Date(sgtToday().getTime() + offset * 86_400_000);
+    return `${String(d.getUTCDate()).padStart(2, '0')}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${d.getUTCFullYear()}`;
+  };
+  const iso = (offsetDays, h = 9, m = 0) => {
+    const d = new Date(sgtToday().getTime() + offsetDays * 86_400_000 + (h - 8) * 3600_000 + m * 60_000);
+    return d.toISOString();
+  };
+  const sortKey = b => `${b.date.split('-').reverse().join('')}${b.time}`;
+  const id = n => `b0000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+  const TAN = { fullName: 'TAN AH KOW', gender: 'M', passportNumber: 'K1234567A', passportExpiry: '14-08-2031' };
+  const LIM = { fullName: 'LIM MEI LING', gender: 'F', passportNumber: 'E7654321B', passportExpiry: '02-01-2030' };
+  const WONG = { fullName: 'WONG KAI XIN', gender: 'M', passportNumber: 'G5550123C', passportExpiry: '30-11-2032' };
+
+  const mk = (n, over) => ({
+    id: id(n),
+    userId: USER_ID,
+    date: day(2),
+    time: '09:30:00',
+    direction: 'WToJ',
+    passenger: TAN,
+    createdAt: iso(-1, 21, 5),
+    completedAt: null,
+    ticketLink: null,
+    ticketNo: null,
+    bookingNo: null,
+    status: 'Pending',
+    priority: false,
+    recoveryRetries: null,
+    firstRecoveringAt: null,
+    ...over,
+  });
+
+  const bookings = [
+    mk(1, { date: day(2), time: '09:30:00', status: 'Pending' }),
+    mk(2, { date: day(45), time: '18:00:00', direction: 'JToW', passenger: LIM, status: 'Pending', priority: true }),
+    mk(3, { date: day(1), time: '07:30:00', direction: 'JToW', passenger: LIM, status: 'Buying' }),
+    mk(4, {
+      date: day(4),
+      time: '18:00:00',
+      direction: 'JToW',
+      status: 'Completed',
+      completedAt: iso(-1, 22, 40),
+      ticketLink: 'https://example.com/ticket/b4.pdf',
+      ticketNo: 'T-9081726',
+      bookingNo: 'BK-5503211',
+    }),
+    mk(5, {
+      date: day(-5),
+      time: '10:45:00',
+      status: 'Completed',
+      completedAt: iso(-8, 11, 0),
+      ticketLink: 'https://example.com/ticket/b5.pdf',
+      ticketNo: 'T-1122334',
+      bookingNo: 'BK-4410922',
+    }),
+    mk(6, { date: day(-2), time: '14:00:00', passenger: LIM, status: 'Cancelled', completedAt: iso(-3, 12, 0) }),
+    mk(7, {
+      date: day(1),
+      time: '19:15:00',
+      status: 'Recovering',
+      recoveryRetries: 3,
+      firstRecoveringAt: iso(-1, 8, 30),
+    }),
+    mk(8, { date: day(2), time: '16:15:00', direction: 'JToW', status: 'RequireManualIntervention' }),
+    mk(9, {
+      date: day(-9),
+      time: '05:30:00',
+      direction: 'JToW',
+      passenger: LIM,
+      status: 'Refunded',
+      completedAt: iso(-10, 9, 0),
+    }),
+    mk(10, { date: day(-12), time: '12:00:00', status: 'Terminated', completedAt: iso(-13, 9, 0) }),
+    mk(11, { date: day(-3), time: '20:30:00', status: 'Duplicate', completedAt: iso(-4, 9, 0) }),
+    // other users' bookings (admin view)
+    mk(12, { userId: OTHER_USER, date: day(3), time: '08:30:00', passenger: WONG, status: 'Pending' }),
+    mk(13, { userId: OTHER_USER, date: day(3), time: '08:30:00', passenger: WONG, status: 'Buying', priority: true }),
+  ];
+  // enough older trips to need a second page (20 per page)
+  for (let i = 0; i < 14; i++) {
+    bookings.push(
+      mk(20 + i, {
+        date: day(-15 - i),
+        time: i % 2 ? '08:45:00' : '10:00:00',
+        direction: i % 2 ? 'JToW' : 'WToJ',
+        passenger: i % 3 ? TAN : LIM,
+        status: 'Completed',
+        completedAt: iso(-16 - i, 10, 0),
+        ticketLink: 'https://example.com/ticket/old.pdf',
+        ticketNo: `T-77${i}`,
+        bookingNo: `BK-88${i}`,
+      }),
+    );
+  }
+
+  const users = {
+    [USER_ID]: { id: USER_ID, username: 'traveller', email: 'traveller@example.com' },
+    [OTHER_USER]: { id: OTHER_USER, username: 'wong-kx', email: 'wong@example.com' },
+  };
+
+  const passengers = [
+    { id: '6a1f0c1e-0000-4000-8000-000000000001', userId: USER_ID, ...TAN },
+    { id: '6a1f0c1e-0000-4000-8000-000000000002', userId: USER_ID, ...LIM },
+    { id: '6a1f0c1e-0000-4000-8000-000000000003', userId: OTHER_USER, ...WONG },
+  ];
+
+  const ktmbChecks = new Map();
+  const mine = /b0000000-0000-4000-8000-\d{12}/;
+  const find = idv => bookings.find(b => b.id === idv);
+  const notFound = res => problem(res, 404, 'Not Found', 'booking not found');
+  const guard = (res, b, q) => {
+    // non-admin calls carry their own userId; reject someone else's booking like zinc
+    const uid = q.get('userId');
+    if (uid && b.userId !== uid) {
+      problem(res, 403, 'Forbidden', 'not your booking');
+      return false;
+    }
+    return true;
+  };
+
+  const filtered = q => {
+    const eq = (k, f) => (q.get(k) ? b => f(b, q.get(k)) : () => true);
+    const checks = [
+      eq('UserId', (b, v) => b.userId === v),
+      eq('Date', (b, v) => b.date === v),
+      eq('Direction', (b, v) => b.direction === v),
+      eq('Status', (b, v) => b.status === v),
+      eq('Time', (b, v) => b.time === v),
+      eq('PassengerName', (b, v) => b.passenger.fullName.toLowerCase().includes(v.toLowerCase())),
+      eq('PassportNumber', (b, v) => b.passenger.passportNumber.toLowerCase().includes(v.toLowerCase())),
+    ];
+    return bookings.filter(b => checks.every(c => c(b)));
+  };
+
+  const sorters = {
+    '': (a, b) => sortKey(b).localeCompare(sortKey(a)),
+    Timing: (a, b) => a.time.localeCompare(b.time),
+    PassengerName: (a, b) => a.passenger.fullName.localeCompare(b.passenger.fullName),
+    PassportNumber: (a, b) => a.passenger.passportNumber.localeCompare(b.passenger.passportNumber),
+    BuyTime: (a, b) => b.createdAt.localeCompare(a.createdAt),
+    FulfilTime: (a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''),
+  };
+
+  const queueFor = b => {
+    if (!['Pending', 'Buying', 'Recovering'].includes(b.status))
+      return { status: b.status, position: null, total: null };
+    if (b.id === id(1)) return { status: b.status, position: 4, total: 9, priorityTotal: 2, normalTotal: 7 };
+    if (b.priority) return { status: b.status, position: 2, total: 9, priorityTotal: 2, normalTotal: 7 };
+    if (b.status === 'Buying') return { status: b.status, position: 1, total: 3, priorityTotal: 0, normalTotal: 3 };
+    return { status: b.status, position: 7, total: 9, priorityTotal: 2, normalTotal: 7 };
+  };
+
+  const U = '([^/]+)';
+  return [
+    ['GET', /^\/api\/v1(?:\.0)?\/__trips$/, res => json(res, 200, { ok: true, bookings: bookings.length })],
+
+    // ---- bookings: list / count / detail / queue
+    [
+      'GET',
+      /^\/api\/v1(?:\.0)?\/Booking\/search\/count$/,
+      (res, _m, q) => json(res, 200, { total: filtered(q).length }),
+    ],
+    [
+      'GET',
+      /^\/api\/v1(?:\.0)?\/Booking$/,
+      (res, _m, q) => {
+        const sort = sorters[q.get('SortBy') ?? ''] ?? sorters[''];
+        const limit = Number(q.get('Limit') ?? 20);
+        const skip = Number(q.get('Skip') ?? 0);
+        json(
+          res,
+          200,
+          filtered(q)
+            .sort(sort)
+            .slice(skip, skip + limit),
+        );
+      },
+    ],
+    [
+      'GET',
+      new RegExp(`^/api/v1(?:\\.0)?/Booking/(${mine.source})/queue$`),
+      (res, [bid], q) => {
+        const b = find(bid);
+        if (!b) return notFound(res);
+        if (!guard(res, b, q)) return;
+        json(res, 200, queueFor(b));
+      },
+    ],
+    [
+      'GET',
+      new RegExp(`^/api/v1(?:\\.0)?/Booking/(${mine.source})/priority/eligibility$`),
+      (res, [bid]) => {
+        if (!find(bid)) return notFound(res);
+        json(res, 200, { eligible: true, fee: 3, free: false, slotCap: 4, slotsLeft: 3 });
+      },
+    ],
+    [
+      'GET',
+      new RegExp(`^/api/v1(?:\\.0)?/Booking/(${mine.source})/ktmb-check$`),
+      (res, [bid]) => {
+        const c = ktmbChecks.get(bid);
+        return c ? json(res, 200, c) : problem(res, 404, 'Not Found', 'never checked');
+      },
+    ],
+    [
+      'POST',
+      new RegExp(`^/api/v1(?:\\.0)?/Booking/(${mine.source})/ktmb-check$`),
+      (res, [bid]) => {
+        const check = {
+          id: crypto.randomUUID(),
+          bookingId: bid,
+          status: 'Pending',
+          requestedAt: new Date().toISOString(),
+          requestedBy: 'admin@example.com',
+          checkedAt: null,
+          claimedBySelf: false,
+        };
+        ktmbChecks.set(bid, check);
+        // tin "answers" after ~3s: poll twice as Pending, then Found/unclaimed
+        setTimeout(() => {
+          ktmbChecks.set(bid, {
+            ...check,
+            status: 'Found',
+            checkedAt: new Date().toISOString(),
+            ktmbBookingNo: 'KB-20931',
+            ktmbTicketNo: 'KT-77120',
+            claimedByBookingId: null,
+          });
+        }, 3000);
+        json(res, 200, check);
+      },
+    ],
+    [
+      'GET',
+      new RegExp(`^/api/v1(?:\\.0)?/Booking/(${mine.source})$`),
+      (res, [bid], q) => {
+        const b = find(bid);
+        if (!b) return notFound(res);
+        if (!guard(res, b, q)) return;
+        json(res, 200, { principal: b, user: users[b.userId] });
+      },
+    ],
+
+    // ---- booking actions (state changes are visible on the next read)
+    [
+      'POST',
+      new RegExp(`^/api/v1(?:\\.0)?/Booking/cancel/(${mine.source})$`),
+      (res, [bid], q) => {
+        const b = find(bid);
+        if (!b) return notFound(res);
+        if (!guard(res, b, q)) return;
+        if (b.status !== 'Pending') return problem(res, 409, 'Conflict', 'Only pending bookings can be cancelled');
+        b.status = 'Cancelled';
+        b.completedAt = new Date().toISOString();
+        json(res, 200, b);
+      },
+    ],
+    [
+      'POST',
+      new RegExp(`^/api/v1(?:\\.0)?/Booking/terminate/(${mine.source})$`),
+      (res, [bid], q) => {
+        const b = find(bid);
+        if (!b) return notFound(res);
+        if (!guard(res, b, q)) return;
+        if (b.status !== 'Completed') return problem(res, 409, 'Conflict', 'Only completed bookings can be terminated');
+        b.status = 'Terminated';
+        b.completedAt = new Date().toISOString();
+        json(res, 200, b);
+      },
+    ],
+    [
+      'POST',
+      new RegExp(`^/api/v1(?:\\.0)?/Booking/(${mine.source})/prioritize$`),
+      (res, [bid], q) => {
+        const b = find(bid);
+        if (!b) return notFound(res);
+        if (!guard(res, b, q)) return;
+        b.priority = true;
+        json(res, 200, b);
+      },
+    ],
+    [
+      'POST',
+      new RegExp(`^/api/v1(?:\\.0)?/Booking/revert/(${mine.source})$`),
+      (res, [bid]) => {
+        const b = find(bid);
+        if (!b) return notFound(res);
+        b.status = 'Pending';
+        json(res, 200, b);
+      },
+    ],
+    [
+      'POST',
+      new RegExp(`^/api/v1(?:\\.0)?/Booking/complete(?:-no-collect)?/(${mine.source})$`),
+      (res, [bid], q) => {
+        const b = find(bid);
+        if (!b) return notFound(res);
+        b.status = 'Completed';
+        b.completedAt = new Date().toISOString();
+        b.bookingNo = q.get('bookingNo');
+        b.ticketNo = q.get('ticketNo');
+        b.ticketLink = 'https://example.com/ticket/manual.pdf';
+        json(res, 200, b);
+      },
+    ],
+    [
+      'GET',
+      /^\/api\/v1(?:\.0)?\/Fee\/Termination$/,
+      res => json(res, 200, { percentage: 4, flatAmount: 2, cap: null }),
+    ],
+
+    // ---- passengers (stateful CRUD, filtered like zinc)
+    [
+      'GET',
+      /^\/api\/v1(?:\.0)?\/Passenger$/,
+      (res, _m, q) => {
+        const uid = q.get('UserId');
+        const name = (q.get('Name') ?? '').toLowerCase();
+        json(
+          res,
+          200,
+          passengers.filter(p => (!uid || p.userId === uid) && (!name || p.fullName.toLowerCase().includes(name))),
+        );
+      },
+    ],
+    [
+      'POST',
+      new RegExp(`^/api/v1(?:\\.0)?/Passenger/${U}$`),
+      async (res, [userId], _q, req) => {
+        const b = await body(req);
+        if (passengers.some(p => p.userId === userId && p.passportNumber === b.passportNumber))
+          return problem(res, 409, 'Conflict', 'A passenger with this passport number already exists');
+        const p = { id: crypto.randomUUID(), userId, ...b };
+        passengers.push(p);
+        json(res, 200, p);
+      },
+    ],
+    [
+      'PUT',
+      new RegExp(`^/api/v1(?:\\.0)?/Passenger/${U}$`),
+      async (res, [pid], q, req) => {
+        const p = passengers.find(x => x.id === pid);
+        if (!p) return problem(res, 404, 'Not Found', 'passenger not found');
+        const uid = q.get('userId');
+        if (uid && p.userId !== uid) return problem(res, 403, 'Forbidden', 'not your passenger');
+        Object.assign(p, await body(req));
+        json(res, 200, p);
+      },
+    ],
+    [
+      'DELETE',
+      new RegExp(`^/api/v1(?:\\.0)?/Passenger/${U}$`),
+      (res, [pid], q) => {
+        const i = passengers.findIndex(x => x.id === pid);
+        if (i < 0) return problem(res, 404, 'Not Found', 'passenger not found');
+        const uid = q.get('userId');
+        if (uid && passengers[i].userId !== uid) return problem(res, 403, 'Forbidden', 'not your passenger');
+        const [p] = passengers.splice(i, 1);
+        json(res, 200, p);
+      },
+    ],
+  ];
+}

@@ -1,0 +1,16 @@
+import { PageContainer } from '@/components/data/page-header';
+import { Skeleton } from '@/components/ui/skeleton';
+
+export default function Loading() {
+  return (
+    <PageContainer className="max-w-3xl">
+      <Skeleton className="h-11 w-24" />
+      <Skeleton className="h-40 w-full rounded-2xl" />
+      <Skeleton className="h-36 w-full rounded-2xl" />
+      <div className="grid gap-4 md:grid-cols-2">
+        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-40 rounded-2xl" />
+      </div>
+    </PageContainer>
+  );
+}
