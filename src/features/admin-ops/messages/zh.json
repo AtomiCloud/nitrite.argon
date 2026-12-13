@@ -57,6 +57,16 @@
       "ruleN": "第 {n} 条，共 {total} 条",
       "feeValueLabel": "费用金额",
       "loading": "正在加载费用"
+    },
+    "fees": {
+      "pageTitle": "费用",
+      "pageDescription": "平台费用、预定变更、提现设置和费用公告。",
+      "selectedCount": "已选 {count} 项",
+      "scheduledCount": "{count} 项已排期",
+      "userIdLabel": "用户 ID（测试发送）",
+      "testSendHint": "只向该用户发送一封邮件，方便先检查文案。",
+      "broadcastHint": "会向所有用户发送邮件，请先测试发送。",
+      "selectAll": "全选已排期变更"
     }
   }
 }
