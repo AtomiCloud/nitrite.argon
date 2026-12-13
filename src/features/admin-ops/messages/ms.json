@@ -1,1 +1,42 @@
-{}
+{
+  "adminOps": {
+    "discounts": {
+      "pageTitle": "Diskaun",
+      "pageDescription": "Cipta, aktifkan dan henti diskaun. Perubahan terpakai pada sebut harga baharu serta-merta.",
+      "filtersLabel": "Tapis diskaun",
+      "filterAny": "Semua",
+      "reset": "Set semula penapis",
+      "count": "{count, plural, other {# diskaun}}",
+      "appliesTo": "Terpakai kepada",
+      "everySlot": "Setiap perlepasan",
+      "enableSwitch": "Aktifkan {name}",
+      "edit": "Sunting {name}",
+      "remove": "Padam {name}",
+      "typeLabel": "Jenis diskaun",
+      "amountPercent": "Peratus diskaun",
+      "amountFlat": "Jumlah diskaun",
+      "matchModeLabel": "Siapa yang layak",
+      "matchTargets": "Sasaran padanan",
+      "matchValue": "Peranan atau ID pengguna",
+      "matchTypeLabel": "Jenis sasaran",
+      "removeMatch": "Buang sasaran {n}",
+      "addMatch": "Tambah sasaran padanan",
+      "noneModeHint": "Semua orang layak, jadi tiada sasaran diperlukan.",
+      "retry": "Cuba lagi",
+      "saving": "Menyimpan…",
+      "deleting": "Memadam…",
+      "confirmField": "Nama diskaun",
+      "errors": {
+        "nameRequired": "Masukkan nama",
+        "nameTooLong": "Nama paling banyak 256 aksara",
+        "descriptionMin": "Penerangan memerlukan sekurang-kurangnya 2 aksara",
+        "descriptionTooLong": "Penerangan paling banyak 2048 aksara",
+        "amountInvalid": "Masukkan nombor 0 atau lebih",
+        "percentRange": "Peratusan tidak boleh melebihi 100",
+        "matchTypeMissing": "Pilih Peranan atau ID Pengguna",
+        "matchValueRequired": "Masukkan nilai",
+        "matchValueTooLong": "Nilai paling banyak 256 aksara"
+      }
+    }
+  }
+}

@@ -226,11 +226,7 @@ export function validateDraft(d: DiscountDraft): DraftErrors {
 
 export function isValid(e: DraftErrors): boolean {
   return (
-    !e.name &&
-    !e.description &&
-    !e.amount &&
-    e.matchers.length === 0 &&
-    e.matches.every(m => !m.matchType && !m.value)
+    !e.name && !e.description && !e.amount && e.matchers.length === 0 && e.matches.every(m => !m.matchType && !m.value)
   );
 }
 

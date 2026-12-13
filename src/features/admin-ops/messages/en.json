@@ -1,1 +1,42 @@
-{}
+{
+  "adminOps": {
+    "discounts": {
+      "pageTitle": "Discounts",
+      "pageDescription": "Create, switch on and retire discounts. Changes apply to new quotes straight away.",
+      "filtersLabel": "Filter discounts",
+      "filterAny": "Any",
+      "reset": "Reset filters",
+      "count": "{count, plural, one {# discount} other {# discounts}}",
+      "appliesTo": "Applies to",
+      "everySlot": "Every departure",
+      "enableSwitch": "Enable {name}",
+      "edit": "Edit {name}",
+      "remove": "Delete {name}",
+      "typeLabel": "Discount type",
+      "amountPercent": "Percent off",
+      "amountFlat": "Amount off",
+      "matchModeLabel": "Who gets it",
+      "matchTargets": "Match targets",
+      "matchValue": "Role or user ID",
+      "matchTypeLabel": "Target kind",
+      "removeMatch": "Remove target {n}",
+      "addMatch": "Add match target",
+      "noneModeHint": "Everyone qualifies, so no targets are needed.",
+      "retry": "Try again",
+      "saving": "Saving…",
+      "deleting": "Deleting…",
+      "confirmField": "Discount name",
+      "errors": {
+        "nameRequired": "Enter a name",
+        "nameTooLong": "The name can be at most 256 characters",
+        "descriptionMin": "The description needs at least 2 characters",
+        "descriptionTooLong": "The description can be at most 2048 characters",
+        "amountInvalid": "Enter a number of 0 or more",
+        "percentRange": "A percentage cannot exceed 100",
+        "matchTypeMissing": "Pick Role or UserId",
+        "matchValueRequired": "Enter a value",
+        "matchValueTooLong": "The value can be at most 256 characters"
+      }
+    }
+  }
+}
