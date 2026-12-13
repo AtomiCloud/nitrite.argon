@@ -1,3 +1,5 @@
+import { withdrawalSettings, resetWithdrawalSettings } from './_shared.mjs';
+
 /** Local, deterministic sandbox fixtures. No network payment/ticket calls. */
 export function makeRoutes({ json, problem, body, USER_ID }) {
   const wallet = { id: 'w-0001', userId: USER_ID, usable: 48.5, bookingReserve: 12, withdrawReserve: 10 };
@@ -7,7 +9,7 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
   let requests = [];
   let next = 100;
   let pool = 35;
-  let settings = { cardRefundEnabled: true, payNowMode: 'FallbackOnly', sweepEnabled: false };
+  const settings = withdrawalSettings;
   const row = (id, status = 'Pending', method = 'CardRefund', amount = 10) => ({
     id,
     createAt: now,
@@ -88,7 +90,7 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
         const data = await body(req);
         if (typeof data?.balance === 'number') wallet.usable = data.balance;
         pool = data?.pool ?? 35;
-        settings = data?.settings ?? { cardRefundEnabled: true, payNowMode: 'FallbackOnly', sweepEnabled: false };
+        resetWithdrawalSettings(data?.settings);
         json(res, 200, {});
       },
     ],
@@ -188,7 +190,8 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
     ],
     [
       'POST',
-      /^\/api\/v1\.0\/Withdrawal\/([^/]+)$/,
+      // `settings` is the fees plugin's POST /Withdrawal/settings, not a user id
+      /^\/api\/v1\.0\/Withdrawal\/(?!settings$)([^/]+)$/,
       async (res, [], q, req) => {
         const data = await body(req);
         record(req, q, data);

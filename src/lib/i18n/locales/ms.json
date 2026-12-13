@@ -417,7 +417,7 @@
       "windowTitle": "Tetingkap Kejayaan Terbaik",
       "windowDesc": "1-2 hari sebelum berlepas adalah masa kebanyakan tiket berjaya ditempah",
       "patienceTitle": "Kesabaran Berbaloi",
-      "patienceDesc": "Kadar kejayaan 99% kami datang daripada pelanggan yang menunggu tetingkap tempahan optimum",
+      "patienceDesc": "Menunggu tetingkap tempahan optimum memberi anda peluang yang lebih baik untuk mendapatkan tiket",
       "proTipTitle": "Petua Pro",
       "proTipBody": "Memandangkan anda lebih hampir dengan tarikh berlepas, anda sebenarnya berada di kedudukan terbaik di mana tiket paling berkemungkinan tersedia.",
       "proTipEmphasis": "Kebanyakan tempahan kami yang berjaya berlaku dalam tempoh 48 jam sebelum berlepas!",
@@ -674,11 +674,11 @@
     "notFound": "Halaman utama tidak dapat ditemui",
     "meta": {
       "title": "__BRAND__ - Pembantu Tempahan Tiket Kereta Api KTMB Tanpa Tekanan | Singapura ke Johor Bahru",
-      "description": "Tempah tiket kereta api KTMB dari Singapura ke Johor Bahru dengan mudah bersama __BRAND__. Kadar kejayaan 99%, tempahan automatik, perkhidmatan 24/7. Langkau barisan dan biar AI kami menguruskan tempahan kereta api anda.",
+      "description": "Tempah tiket kereta api KTMB dari Singapura ke Johor Bahru dengan mudah bersama __BRAND__. Buat pesanan, kami pantau tempat duduk yang dilepaskan dan dikembalikan, lalu menempahnya untuk anda.",
       "keywords": "tiket kereta api KTMB, Singapura ke Johor Bahru, JB Sentral, tempahan automatik, tempahan kereta api, perjalanan Malaysia Singapura, pengangkutan rentas sempadan",
       "ogTitle": "__BRAND__ - Tempahan Tiket Kereta Api KTMB Automatik",
-      "ogDescription": "Langkau kerumitan menempah KTMB (Kereta Api Singapura-Johor) secara manual. Arnab AI kami mengamankan tiket kereta api anda secara automatik dengan kadar kejayaan 99%. Tempah tiket kereta api Singapura-JB tanpa tekanan!",
-      "twitterDescription": "Langkau kerumitan tempahan KTMB secara manual. Arnab AI kami mengamankan tiket kereta api anda secara automatik dengan kadar kejayaan 99%."
+      "ogDescription": "Langkau kerumitan menempah KTMB (Kereta Api Singapura-Johor) secara manual. __BRAND__ memantau tempat duduk yang kosong dan menempah tiket kereta api anda secara automatik.",
+      "twitterDescription": "Langkau kerumitan tempahan KTMB secara manual. __BRAND__ memantau tempat duduk yang kosong dan menempah tiket kereta api anda secara automatik."
     },
     "hero": {
       "ariaLabel": "Bahagian hero",
@@ -697,7 +697,7 @@
       "step2": {
         "label": "LANGKAH 2",
         "title": "Berehat & Bersantai",
-        "body": "Tiada lagi tekanan tentang tiket habis dijual. AI kami memantau KTMB 24/7, jadi anda boleh fokus merancang perjalanan anda dan bukannya memburu tiket.",
+        "body": "Tiada lagi tekanan tentang tiket habis dijual. AI kami terus memantau KTMB, jadi anda boleh fokus merancang perjalanan anda dan bukannya memburu tiket.",
         "imageAlt": "Langkah 2: Berehat dan bersantai sementara arnab kami menguruskan tempahan anda"
       },
       "step3": {
@@ -857,7 +857,7 @@
       "heading": "Mulakan Hari Ini",
       "subtitle": "Sertai beribu-ribu pengembara yang mempercayai __BRAND__ untuk tiket KTMB mereka.",
       "bookNow": "Tempah Sekarang",
-      "guarantees": "Jaminan pemulangan wang penuh • Notifikasi e-mel • Platform selamat"
+      "guarantees": "Notifikasi e-mel • Platform selamat"
     }
   },
   "legal": {

@@ -2,9 +2,8 @@ import { PageContainer } from '@/components/data/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /**
- * Generic page skeleton. This file also wraps the other /bookings/* routes that
- * have no loading.tsx of their own (e.g. /bookings/purchase), so it stays
- * neutral: a title and a few cards, not a list-specific layout.
+ * Generic /bookings list skeleton (a title, filter chips and a few cards). Checkout
+ * (/bookings/purchase), its success page and the booking detail have their own.
  */
 export default function Loading() {
   return (

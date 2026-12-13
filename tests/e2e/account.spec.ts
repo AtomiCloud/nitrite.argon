@@ -1,5 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { sgtDate } from './helpers';
+import { ZINC_URL } from './ports';
 
 /**
  * Page group E: landing, register, profile, legal pages. Runs against the mock
@@ -7,7 +8,7 @@ import { sgtDate } from './helpers';
  * auth is always signed in; the `ss-mock-user` cookie switches to a user zinc
  * does not know = an UNREGISTERED viewer. Screenshots go to docs/screens/e/.
  */
-const ZINC = `http://localhost:${process.env.MOCK_ZINC_PORT ?? 9102}`;
+const ZINC = ZINC_URL;
 const NEW_USER = 'mock-new-user';
 
 async function asUnregistered(page: Page, baseURL: string | undefined) {

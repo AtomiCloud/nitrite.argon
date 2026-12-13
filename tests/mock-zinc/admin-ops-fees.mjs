@@ -10,6 +10,8 @@
  *   POST   /api/v1.0/Announcement/fee            -> {sent, failed, failedUserIds}
  *   POST   /api/v1.0/Announcement/fee/{userId}   -> {userId, email}
  */
+import { withdrawalSettings } from './_shared.mjs';
+
 const TYPES = ['Withdrawal', 'Deposit', 'Termination'];
 let seq = 1;
 const id = () => `fee00000-0000-4000-8000-${String(seq++).padStart(12, '0')}`;
@@ -28,7 +30,8 @@ const queue = {
   Deposit: [],
   Termination: [],
 };
-let settings = { cardRefundEnabled: true, payNowMode: 'FallbackOnly', sweepEnabled: false };
+// withdrawal settings are shared with the money plugin (one zinc row)
+const settings = withdrawalSettings;
 
 export function makeRoutes({ json, problem, body }) {
   const known = t => TYPES.includes(t);
@@ -93,11 +96,11 @@ export function makeRoutes({ json, problem, body }) {
         const b = await body(req);
         if (!['Enabled', 'Disabled', 'FallbackOnly'].includes(b.payNowMode))
           return problem(res, 400, 'Bad Request', 'invalid payNowMode');
-        settings = {
+        Object.assign(settings, {
           cardRefundEnabled: !!b.cardRefundEnabled,
           payNowMode: b.payNowMode,
           sweepEnabled: !!b.sweepEnabled,
-        };
+        });
         return json(res, 200, settings);
       },
     ],

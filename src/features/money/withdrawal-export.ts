@@ -126,10 +126,7 @@ export function buildExportUrl(baseUrl: string, filters: WithdrawalExportFilters
  * otherwise land in the anchor's `download` attribute.
  */
 function sanitizeFilename(name: string): string {
-  const cleaned = name
-    .replace(/[/\\]/g, '_')
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u001F\u007F-\u009F]/g, '');
+  const cleaned = name.replace(/[/\\]/g, '_').replace(/[\u0000-\u001F\u007F-\u009F]/g, '');
   const trimmed = cleaned.trim();
   return trimmed === '' || trimmed === '.' || trimmed === '..' ? '' : trimmed;
 }

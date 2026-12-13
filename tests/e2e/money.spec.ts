@@ -1,9 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
+import { ZINC_URL } from './ports';
 
 const admin = (process.env.AUTH_MOCK_ROLES ?? '').split(',').includes('admin');
 const owner = (process.env.AUTH_MOCK_ROLES ?? '').split(',').some(r => r.toLowerCase() === 'owner');
-const zinc = process.env.MONEY_TEST_ZINC_URL ?? 'http://localhost:9102';
+const zinc = process.env.MONEY_TEST_ZINC_URL ?? ZINC_URL;
 test.beforeEach(async ({ page, request }, testInfo) => {
   const account = await (await request.get(`${zinc}/api/v1/User/mock-user-0001`)).json();
   await request.post(`${zinc}/__money/reset`, { data: { balance: account.wallet.usable } });
@@ -374,7 +375,7 @@ test('320px short viewport keeps receipt and staff actions reachable above phone
   await button.click({ trial: true });
   await expect(dialog.getByRole('heading', { name: 'Complete parked card refund by hand' })).toBeInViewport();
   await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
-  await expect(dialog.getByText('$9.10',{exact:true})).toBeInViewport();
+  await expect(dialog.getByText('$9.10', { exact: true })).toBeInViewport();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await screen(page, 'small-manual-dialog', info.project.name);
   await page.keyboard.press('Escape');

@@ -417,7 +417,7 @@
       "windowTitle": "最佳成功时段",
       "windowDesc": "出发前1-2天是大多数车票成功预订的时候",
       "patienceTitle": "耐心终有回报",
-      "patienceDesc": "我们99%的成功率来自于那些等待最佳预订时段的客户",
+      "patienceDesc": "等待最佳预订时段，能为您带来更好的订到票机会",
       "proTipTitle": "专业提示",
       "proTipBody": "由于您距离出发日期更近，您实际上正处于车票最有可能可用的最佳时段。",
       "proTipEmphasis": "我们大多数成功的预订都发生在出发前48小时内！",
@@ -674,11 +674,11 @@
     "notFound": "找不到主页面",
     "meta": {
       "title": "__BRAND__ - 您无压力的 KTMB 火车票预订助手 | 新加坡至新山",
-      "description": "通过 __BRAND__ 轻松预订从新加坡到新山的 KTMB 火车票。99% 成功率、自动预订、全天候服务。免去排队，让我们的 AI 为您处理火车票预订。",
+      "description": "通过 __BRAND__ 轻松预订从新加坡到新山的 KTMB 火车票。下单后，我们会留意释放和退回的座位，并为您自动预订。",
       "keywords": "KTMB 火车票, 新加坡至新山, JB Sentral, 自动预订, 火车票预订, 马来西亚新加坡旅行, 跨境交通",
       "ogTitle": "__BRAND__ - 自动 KTMB 火车票预订",
-      "ogDescription": "省去手动预订 KTMB（新加坡-新山火车）的麻烦。我们的 AI 兔子以 99% 的成功率自动为您锁定火车票。无压力预订新加坡-新山火车票！",
-      "twitterDescription": "省去手动预订 KTMB 的麻烦。我们的 AI 兔子以 99% 的成功率自动为您锁定火车票。"
+      "ogDescription": "省去手动预订 KTMB（新加坡-新山火车）的麻烦。__BRAND__ 会留意空出的座位，并自动为您预订火车票。",
+      "twitterDescription": "省去手动预订 KTMB 的麻烦。__BRAND__ 会留意空出的座位，并自动为您预订火车票。"
     },
     "hero": {
       "ariaLabel": "主视觉区域",
@@ -697,7 +697,7 @@
       "step2": {
         "label": "步骤 2",
         "title": "坐下来放松",
-        "body": "不再为车票售罄而烦恼。我们的 AI 全天候监控 KTMB，让您专注于规划旅程，而不必费心抢票。",
+        "body": "不再为车票售罄而烦恼。我们的 AI 会持续监控 KTMB，让您专注于规划旅程，而不必费心抢票。",
         "imageAlt": "步骤 2：坐下来放松，让我们的兔子为您整理预订"
       },
       "step3": {
@@ -857,7 +857,7 @@
       "heading": "今天就开始",
       "subtitle": "加入数千名信赖 __BRAND__ 预订 KTMB 车票的旅客。",
       "bookNow": "立即预订",
-      "guarantees": "全额退款保证 • 电子邮件通知 • 安全平台"
+      "guarantees": "电子邮件通知 • 安全平台"
     }
   },
   "legal": {

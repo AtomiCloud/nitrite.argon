@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ZINC_URL } from './ports';
 
 /**
  * Page group A (Trips): /bookings, /bookings/[id], /passengers against the
@@ -17,7 +18,7 @@ const id = (n: number) => `b0000000-0000-4000-8000-${String(n).padStart(12, '0')
 const card = (page: Page, n: number) => page.locator(`[data-testid=booking-card][data-booking-id="${id(n)}"]`);
 
 test.beforeAll(async ({ request }) => {
-  const r = await request.get(`http://localhost:${process.env.PW_ZINC_PORT ?? 9102}/api/v1/__trips`).catch(() => null);
+  const r = await request.get(`${ZINC_URL}/api/v1/__trips`).catch(() => null);
   test.skip(!r?.ok(), 'tests/mock-zinc/trips.mjs is not mounted');
 });
 
