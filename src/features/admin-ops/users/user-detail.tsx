@@ -157,6 +157,7 @@ export function UserDetail({ user }: { user: UserRes }) {
 function RolesCard({ user }: { user: UserRes }) {
   const t = useTranslations('admin.users');
   const tr = useTranslations('admin.users.rolesCard');
+  const ta = useTranslations('adminOps.users');
   const router = useRouter();
   const p = user.principal;
   const userId = p.id ?? '';
@@ -178,7 +179,7 @@ function RolesCard({ user }: { user: UserRes }) {
       toast.error(problemMessage(r.problem));
       return;
     }
-    toast.success(tr('addSuccess', { role: newRole }));
+    toast.success(ta('addSuccess', { role: newRole }));
     setAddOpen(false);
     router.refresh();
   }
@@ -193,7 +194,7 @@ function RolesCard({ user }: { user: UserRes }) {
       toast.error(problemMessage(r.problem));
       return;
     }
-    toast.success(tr('removeSuccess', { role: removeTarget }));
+    toast.success(ta('removeSuccess', { role: removeTarget }));
     setRemoveTarget(null);
     router.refresh();
   }
@@ -287,7 +288,7 @@ function RolesCard({ user }: { user: UserRes }) {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>{tr('removeTitle')}</DialogTitle>
-            <DialogDescription>{tr('removeBody', { role: removeTarget ?? '' })}</DialogDescription>
+            <DialogDescription>{ta('removeBody', { role: removeTarget ?? '' })}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="destructive" onClick={remove} disabled={busy}>

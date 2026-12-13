@@ -6,7 +6,11 @@
       "resultCount": "{count, plural, =0 {Tiada pengguna} other {# pengguna}}",
       "noUsersHint": "Tiada padanan untuk penapis ini. Cuba kurangkan atau pendekkan kata carian.",
       "wipedShort": "Dipadam",
-      "manageWallet": "Buka dompet"
+      "manageWallet": "Buka dompet",
+      "title": "Pengguna",
+      "addSuccess": "Tag “{role}” ditambah",
+      "removeSuccess": "Tag “{role}” dibuang",
+      "removeBody": "Ini membuang tag “{role}”: harga, diskaun dan penjejakan rakan kongsi berhenti menyasarkannya serta-merta."
     },
     "discounts": {
       "pageTitle": "Diskaun",
@@ -44,7 +48,10 @@
         "matchTypeMissing": "Pilih Peranan atau ID Pengguna",
         "matchValueRequired": "Masukkan nilai",
         "matchValueTooLong": "Nilai paling banyak 256 aksara"
-      }
+      },
+      "createdToast": "Berjaya mencipta diskaun “{name}”",
+      "updatedToast": "Berjaya mengemas kini diskaun “{name}”",
+      "deletedToast": "Berjaya memadam diskaun “{name}”"
     },
     "costs": {
       "pageTitle": "Kos",

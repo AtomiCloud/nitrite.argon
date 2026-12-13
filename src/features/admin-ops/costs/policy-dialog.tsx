@@ -224,7 +224,7 @@ function PolicyForm({
         </ul>
       ) : null}
 
-      <DialogFooter>
+      <DialogFooter className="bg-background sticky bottom-0 z-10 -mx-6 -mb-6 border-t px-6 py-4">
         <Button type="submit" data-testid="policy-save" className="h-11 w-full sm:h-10 sm:w-auto" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
           {t('save')}

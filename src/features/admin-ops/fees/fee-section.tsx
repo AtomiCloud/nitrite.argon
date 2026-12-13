@@ -72,8 +72,8 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
 
   return (
     <Card data-testid={`fee-section-${type}`} aria-labelledby={`fee-title-${type}`}>
-      <CardHeader className="gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-1">
+      <CardHeader className="gap-4 sm:flex sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <CardTitle id={`fee-title-${type}`} className="text-lg">
             {t(`section.${type}.title`)}
           </CardTitle>

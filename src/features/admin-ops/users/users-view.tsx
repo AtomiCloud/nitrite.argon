@@ -170,29 +170,29 @@ export function UsersView({ users, filters }: { users: UserPrincipalRes[]; filte
             </div>
           ))}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-muted-foreground max-w-prose text-xs">{t('extraRolesTip')}</p>
-          {hasFilter || draft.username || draft.userId || draft.email ? (
-            <Button type="button" variant="ghost" size="sm" onClick={clear}>
-              <X aria-hidden="true" />
-              {ta('clearFilters')}
-            </Button>
-          ) : null}
-        </div>
       </form>
 
-      <p className="text-muted-foreground text-sm" role="status" aria-live="polite" data-testid="users-count">
-        {ta('resultCount', { count: users.length })}
-      </p>
+      <div className="flex min-h-9 items-center justify-between gap-2">
+        <p className="text-muted-foreground text-sm" role="status" aria-live="polite" data-testid="users-count">
+          {ta('resultCount', { count: users.length })}
+        </p>
+        {hasFilter || draft.username || draft.userId || draft.email ? (
+          <Button type="button" variant="ghost" size="sm" onClick={clear}>
+            <X aria-hidden="true" />
+            {ta('clearFilters')}
+          </Button>
+        ) : null}
+      </div>
 
       <DataTable
         rows={users}
         columns={columns}
         rowKey={u => u.id ?? u.email ?? u.username ?? ''}
         rowHref={u => `/users/${u.id}`}
-        caption={t('userHeading')}
+        caption={ta('title')}
         empty={<EmptyState title={t('noUsersFound')} body={hasFilter ? ta('noUsersHint') : undefined} />}
       />
+      <p className="text-muted-foreground max-w-prose text-xs">{t('extraRolesTip')}</p>
     </>
   );
 }

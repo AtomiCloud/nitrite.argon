@@ -179,7 +179,7 @@ export function CostsView({
   ];
 
   return (
-    <PageContainer wide>
+    <PageContainer>
       <PageHeader title={tx('pageTitle')} description={tx('pageDescription')} />
 
       <BaseCostCard current={costs[0]?.cost ?? null} />

@@ -118,3 +118,165 @@ test.describe('users', () => {
     await expect(page.getByText('404')).toBeVisible();
   });
 });
+
+test.describe('screens: discounts, costs, fees', () => {
+  test('discounts', async ({ page }, info) => {
+    await page.goto('/discounts');
+    await expect(page.getByTestId('discount-card').first()).toBeVisible();
+    await shots(page, info.project.name, 'discounts', async () => {
+      await expect(page.getByTestId('discount-list')).toBeVisible();
+    });
+    await page.getByTestId('discount-create').first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await shots(page, info.project.name, 'discounts-create', async () => {
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+  });
+
+  test('costs', async ({ page }, info) => {
+    await page.goto('/costs');
+    await expect(page.getByTestId('base-cost-input')).toBeVisible();
+    await shots(page, info.project.name, 'costs', async () => {
+      await expect(page.getByTestId('base-cost-input')).toBeVisible();
+    });
+    await page.getByTestId('policy-add').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await shots(page, info.project.name, 'costs-policy', async () => {
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+  });
+
+  test('fees', async ({ page }, info) => {
+    await page.goto('/fees');
+    await expect(page.getByTestId('fee-section-Withdrawal')).toBeVisible();
+    await shots(page, info.project.name, 'fees', async () => {
+      await expect(page.getByTestId('fee-section-Withdrawal')).toBeVisible();
+    });
+  });
+});
+
+test.describe('discounts', () => {
+  test('create, switch off, and delete (typed name) a discount', async ({ page }, info) => {
+    const name = `E2E ${info.project.name} promo`;
+    await page.goto('/discounts');
+    await page.getByTestId('discount-create').first().click();
+    const form = page.getByTestId('discount-form');
+    await form.getByTestId('discount-name').fill(name);
+    await form.getByTestId('discount-description').fill('Created by the e2e test');
+    await form.getByTestId('discount-amount').fill('15');
+    await form.getByTestId('discount-submit').click();
+    const card = page.getByTestId('discount-card').filter({ hasText: name });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('15%');
+
+    // filter by search
+    await page.getByTestId('filter-search').fill('E2E');
+    await expect(page).toHaveURL(/search=E2E/);
+    await expect(page.getByTestId('discount-card')).toHaveCount(1);
+
+    // the enable switch is immediate
+    const sw = card.getByTestId('discount-switch');
+    await expect(sw).toBeChecked();
+    await sw.click();
+    await expect(sw).not.toBeChecked();
+
+    await card.getByTestId('discount-delete').click();
+    const del = page.getByRole('dialog');
+    await expect(del.getByTestId('discount-delete-submit')).toBeDisabled();
+    await del.getByTestId('discount-delete-confirm').fill(name);
+    await del.getByTestId('discount-delete-submit').click();
+    await expect(page.getByTestId('discount-card').filter({ hasText: name })).toHaveCount(0);
+  });
+});
+
+test.describe('costs', () => {
+  test('base cost, policy create/toggle/delete', async ({ page }, info) => {
+    const name = `E2E ${info.project.name} surge`;
+    await page.goto('/costs');
+
+    await expect(page.getByTestId('base-cost-update')).toBeDisabled();
+    await page.getByTestId('base-cost-input').fill('21');
+    await page.getByTestId('base-cost-update').click();
+    await expect(page.getByTestId('current-cost')).toContainText('21');
+
+    await page.getByTestId('policy-add').click();
+    const dlg = page.getByTestId('policy-dialog');
+    await dlg.getByTestId('policy-name').fill(name);
+    await dlg.getByTestId('policy-amount').fill('1.234');
+    await dlg.getByTestId('policy-save').click();
+    await expect(dlg.getByText(/at most 2 decimals/)).toBeVisible();
+    await dlg.getByTestId('policy-amount').fill('1.5');
+    await dlg.getByTestId('policy-save').click();
+    const row = page.getByTestId('policies-card').locator('tr, li').filter({ hasText: name }).filter({ visible: true });
+    await expect(row.first()).toBeVisible();
+
+    const toggle = row.first().getByTestId('policy-toggle');
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
+
+    await row.first().getByTestId('policy-delete').click();
+    await page.getByTestId('delete-confirm').click();
+    await expect(page.getByTestId('policies-card').getByText(name)).toHaveCount(0);
+  });
+
+  test('priority rules can be added and saved', async ({ page }) => {
+    await page.goto('/costs');
+    const before = await page.getByTestId('priority-rule').count();
+    await page.getByTestId('rule-add').click();
+    await expect(page.getByTestId('priority-rule')).toHaveCount(before + 1);
+    await page.getByTestId('priority-rule').last().getByTestId('rule-name').fill('E2E rule');
+    await page.getByTestId('priority-save').click();
+    await expect(page.getByTestId('priority-rule').last().getByTestId('rule-name')).toHaveValue('E2E rule');
+    await page.reload();
+    await expect(page.getByTestId('priority-rule').last().getByTestId('rule-name')).toHaveValue('E2E rule');
+    // clean up
+    await page.getByTestId('priority-rule').last().getByTestId('rule-remove').click();
+    await page.getByTestId('priority-save').click();
+  });
+});
+
+test.describe('fees', () => {
+  test('queue a fee change, cancel it, and save withdrawal settings', async ({ page }) => {
+    await page.goto('/fees');
+    const section = page.getByTestId('fee-section-Deposit');
+    await section.getByTestId('fee-add-Deposit').click();
+    const dlg = page.getByTestId('fee-add-dialog');
+    await dlg.getByTestId('fee-add-percentage').fill('3');
+    await dlg.getByTestId('fee-add-flatAmount').fill('0.5');
+    const future = new Date(Date.now() + 3 * 86_400_000);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    await dlg
+      .getByTestId('fee-add-effectiveAt')
+      .fill(`${future.getFullYear()}-${pad(future.getMonth() + 1)}-${pad(future.getDate())}T10:00`);
+    await dlg.getByTestId('fee-add-save').click();
+    await expect(section.getByTestId('fee-queue-row')).toHaveCount(1);
+
+    await section.getByTestId('fee-queue-row').getByRole('checkbox').check();
+    await section.getByTestId('fee-cancel-selected-Deposit').click();
+    await page.getByTestId('fee-cancel-confirm').click();
+    await expect(section.getByTestId('fee-queue-row')).toHaveCount(0);
+
+    const ws = page.getByTestId('withdrawal-settings');
+    const sweep = ws.getByTestId('w-sweep');
+    const was = await sweep.isChecked();
+    await sweep.click();
+    await ws.getByTestId('w-save').click();
+    await page.reload();
+    await expect(page.getByTestId('withdrawal-settings').getByTestId('w-sweep')).toHaveJSProperty(
+      'ariaChecked',
+      was ? 'false' : 'true',
+    );
+    // restore
+    await page.getByTestId('withdrawal-settings').getByTestId('w-sweep').click();
+    await page.getByTestId('withdrawal-settings').getByTestId('w-save').click();
+  });
+
+  test('announcement test-send needs a user id', async ({ page }) => {
+    await page.goto('/fees');
+    const card = page.getByTestId('announcement-card');
+    await card.getByTestId('announce-user-id').fill('u-0002-aaaa-bbbb-cccc');
+    await card.getByTestId('announce-send-test').click();
+    await expect(page.getByText(/sent/i).first()).toBeVisible();
+  });
+});

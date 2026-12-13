@@ -70,7 +70,10 @@ export function PrioritySection({ settings }: { settings: PrioritySettingsRes })
     current === '' || HALF_HOURS.includes(current) ? HALF_HOURS : [current, ...HALF_HOURS];
   const timeSelect = (id: number, key: 'winStart' | 'winEnd', value: string, label: string) => (
     <Select value={value} onValueChange={v => patch(id, { [key]: v })}>
-      <SelectTrigger className="h-11 w-36 md:h-10" aria-label={label}>
+      <SelectTrigger
+        className="h-11 w-36 data-[size=default]:h-11 md:h-10 md:data-[size=default]:h-10"
+        aria-label={label}
+      >
         <SelectValue placeholder={tp('anyTime')} />
       </SelectTrigger>
       <SelectContent className="max-h-64">
@@ -194,7 +197,7 @@ export function PrioritySection({ settings }: { settings: PrioritySettingsRes })
                   </Button>
                 ) : null}
               </div>
-              <div className="flex flex-wrap items-end gap-3">
+              <div className="flex flex-wrap items-end gap-6">
                 <label className="flex flex-col gap-1">
                   <span className={small}>{tp('minHours')}</span>
                   <Input
@@ -216,7 +219,7 @@ export function PrioritySection({ settings }: { settings: PrioritySettingsRes })
                   />
                 </label>
               </div>
-              <p className={small}>{tp('hoursHint')}</p>
+              <p className={`${small} max-w-prose`}>{tp('hoursHint')}</p>
             </div>
 
             {d.allow ? (

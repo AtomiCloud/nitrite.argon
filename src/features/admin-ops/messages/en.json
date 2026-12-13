@@ -6,7 +6,11 @@
       "resultCount": "{count, plural, =0 {No users} one {# user} other {# users}}",
       "noUsersHint": "Nothing matches these filters. Try fewer or shorter terms.",
       "wipedShort": "Wiped",
-      "manageWallet": "Open wallet"
+      "manageWallet": "Open wallet",
+      "title": "Users",
+      "addSuccess": "Added tag “{role}”",
+      "removeSuccess": "Removed tag “{role}”",
+      "removeBody": "This removes the tag “{role}”: pricing, discounts and partner tracking stop targeting it immediately."
     },
     "discounts": {
       "pageTitle": "Discounts",
@@ -44,7 +48,10 @@
         "matchTypeMissing": "Pick Role or UserId",
         "matchValueRequired": "Enter a value",
         "matchValueTooLong": "The value can be at most 256 characters"
-      }
+      },
+      "createdToast": "Created discount “{name}”",
+      "updatedToast": "Updated discount “{name}”",
+      "deletedToast": "Deleted discount “{name}”"
     },
     "costs": {
       "pageTitle": "Costs",

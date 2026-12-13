@@ -9,8 +9,8 @@ import { filtersToQuery, type UserFilters } from '@/features/admin-ops/users/que
 import { UsersView } from '@/features/admin-ops/users/users-view';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('admin.users');
-  return { title: t('userHeading') };
+  const t = await getTranslations('adminOps.users');
+  return { title: t('title') };
 }
 
 export default async function UsersPage({ searchParams }: { searchParams: SearchParams }) {
@@ -27,8 +27,8 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
   const data = await loadUsers(viewer.session.accessToken, filters);
 
   return (
-    <PageContainer wide>
-      <PageHeader title={t('userHeading')} description={ta('subtitle')} />
+    <PageContainer>
+      <PageHeader title={ta('title')} description={ta('subtitle')} />
       {data.ok ? <UsersView users={data.data} filters={filters} /> : <ProblemState problem={data.problem} />}
     </PageContainer>
   );

@@ -40,7 +40,7 @@ export function DeleteDiscountDialog({ discount }: { discount: DiscountPrincipal
     const r = await callApi(() => browserApi().vDiscountDelete(discount.id, '1.0'), t('deleteError'));
     setBusy(false);
     if (r.ok) {
-      toast.info(t('deletedToast', { name }));
+      toast.info(to('deletedToast', { name }));
       setOpen(false);
       router.refresh();
     } else {

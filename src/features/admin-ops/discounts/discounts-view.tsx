@@ -50,7 +50,11 @@ export function DiscountsView({ discounts, filters }: { discounts: DiscountPrinc
     labelOf: (v: string) => string,
   ) => (
     <Select value={filters[key] || ANY} onValueChange={v => patch({ [key]: v === ANY ? '' : v })}>
-      <SelectTrigger className="h-11 w-full md:h-10 lg:w-52" aria-label={label} data-testid={`filter-${key}`}>
+      <SelectTrigger
+        className="h-11 w-full data-[size=default]:h-11 md:h-10 md:data-[size=default]:h-10 lg:w-52"
+        aria-label={label}
+        data-testid={`filter-${key}`}
+      >
         <SelectValue placeholder={label} />
       </SelectTrigger>
       <SelectContent>
@@ -67,7 +71,7 @@ export function DiscountsView({ discounts, filters }: { discounts: DiscountPrinc
   );
 
   return (
-    <PageContainer wide>
+    <PageContainer>
       <PageHeader title={t('pageTitle')} description={t('pageDescription')} actions={<DiscountFormDialog />} />
 
       <div role="search" aria-label={t('filtersLabel')} className="flex flex-col gap-3 lg:flex-row lg:items-center">

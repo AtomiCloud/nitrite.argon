@@ -82,7 +82,7 @@ export function UserPayments({ walletId }: { walletId: string }) {
       type="button"
       title={id}
       onClick={() => copy(id)}
-      className="focus-visible:ring-ring hover:bg-accent -mx-1 inline-flex min-h-8 items-center gap-1 rounded px-1 font-mono text-xs focus-visible:ring-2 focus-visible:outline-none"
+      className="focus-visible:ring-ring hover:bg-accent -mx-1 inline-flex min-h-11 items-center gap-1 rounded px-1 font-mono text-xs focus-visible:ring-2 focus-visible:outline-none md:min-h-8"
     >
       {shortenId(id)}
       <Copy className="text-muted-foreground size-3" aria-hidden="true" />

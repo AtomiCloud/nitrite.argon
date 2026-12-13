@@ -100,7 +100,11 @@ export function AnnouncementCard({ queues }: { queues: Record<FeeType, FeeChange
                 setEvent(DEFAULT_EVENT); // the queued events belong to the previous type
               }}
             >
-              <SelectTrigger id={`${uid}type`} className="h-11 w-full md:h-9" data-testid="announce-type">
+              <SelectTrigger
+                id={`${uid}type`}
+                className="h-11 w-full data-[size=default]:h-11 md:h-9 md:data-[size=default]:h-9"
+                data-testid="announce-type"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -115,7 +119,11 @@ export function AnnouncementCard({ queues }: { queues: Record<FeeType, FeeChange
           <div className="flex flex-col gap-2">
             <Label htmlFor={`${uid}event`}>{t('announcement.eventLabel')}</Label>
             <Select value={eventValue} onValueChange={setEvent}>
-              <SelectTrigger id={`${uid}event`} className="h-11 w-full md:h-9" data-testid="announce-event">
+              <SelectTrigger
+                id={`${uid}event`}
+                className="h-11 w-full data-[size=default]:h-11 md:h-9 md:data-[size=default]:h-9"
+                data-testid="announce-event"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

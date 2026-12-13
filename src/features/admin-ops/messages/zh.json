@@ -6,7 +6,11 @@
       "resultCount": "{count, plural, =0 {没有用户} other {# 位用户}}",
       "noUsersHint": "没有符合这些筛选条件的用户。请减少或缩短搜索词。",
       "wipedShort": "已清除",
-      "manageWallet": "打开钱包"
+      "manageWallet": "打开钱包",
+      "title": "用户",
+      "addSuccess": "已添加标签“{role}”",
+      "removeSuccess": "已移除标签“{role}”",
+      "removeBody": "这将移除标签“{role}”：定价、折扣和合作伙伴追踪将立即停止作用于它。"
     },
     "discounts": {
       "pageTitle": "折扣",
@@ -44,7 +48,10 @@
         "matchTypeMissing": "请选择角色或用户 ID",
         "matchValueRequired": "请输入值",
         "matchValueTooLong": "值最多 256 个字符"
-      }
+      },
+      "createdToast": "已成功创建折扣“{name}”",
+      "updatedToast": "已成功更新折扣“{name}”",
+      "deletedToast": "已成功删除折扣“{name}”"
     },
     "costs": {
       "pageTitle": "费用",

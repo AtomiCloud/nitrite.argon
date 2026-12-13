@@ -10,6 +10,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -71,8 +72,8 @@ export function DiscountFormDialog({ discount }: { discount?: DiscountPrincipalR
     if (r.ok) {
       toast.info(
         discount
-          ? t('updatedToast', { name: r.data.record.name ?? '' })
-          : t('createdToast', { name: r.data.record.name ?? '' }),
+          ? to('updatedToast', { name: r.data.record.name ?? '' })
+          : to('createdToast', { name: r.data.record.name ?? '' }),
       );
       setOpen(false);
       if (!discount) reseed();
@@ -312,10 +313,12 @@ export function DiscountFormDialog({ discount }: { discount?: DiscountPrincipalR
             leadMode="atLeast"
           />
 
-          <Button type="submit" className="h-11" disabled={busy} data-testid="discount-submit">
-            {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            {busy ? to('saving') : t('trigger')}
-          </Button>
+          <DialogFooter className="bg-background sticky bottom-0 z-10 -mx-6 -mb-6 border-t px-6 py-4">
+            <Button type="submit" className="h-11 w-full sm:w-auto" disabled={busy} data-testid="discount-submit">
+              {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+              {busy ? to('saving') : t('trigger')}
+            </Button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

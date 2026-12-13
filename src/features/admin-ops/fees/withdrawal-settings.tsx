@@ -61,7 +61,7 @@ function Draft({ settings }: { settings: WithdrawalSettingsRes }) {
         <Label htmlFor={id}>{label}</Label>
         <p className="text-muted-foreground text-sm">{hint}</p>
       </div>
-      <Switch id={id} checked={checked} onCheckedChange={on} className="mt-0.5" data-testid={id.split(':').pop()} />
+      <Switch id={id} checked={checked} onCheckedChange={on} className="mt-0.5" data-testid={id.slice(uid.length)} />
     </div>
   );
 
@@ -73,8 +73,12 @@ function Draft({ settings }: { settings: WithdrawalSettingsRes }) {
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${uid}paynow`}>{t('payNowLabel')}</Label>
         <Select value={draft.mode} onValueChange={v => setDraft(d => ({ ...d, mode: normaliseMode(v) }))}>
-          <SelectTrigger id={`${uid}paynow`} className="h-11 w-full md:h-9 lg:max-w-96" data-testid="w-paynow-mode">
-            <SelectValue placeholder={t('payNowLabel')} />
+          <SelectTrigger
+            id={`${uid}paynow`}
+            className="h-11 w-full data-[size=default]:h-11 md:h-9 md:data-[size=default]:h-9 lg:max-w-96"
+            data-testid="w-paynow-mode"
+          >
+            <SelectValue placeholder={t('payNowLabel')}>{t(`modes.${draft.mode}.label`)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {PAYNOW_MODES.map(m => (
