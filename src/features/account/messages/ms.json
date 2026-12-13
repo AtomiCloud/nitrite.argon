@@ -1,1 +1,68 @@
-{}
+{
+  "accountPages": {
+    "register": {
+      "title": "Cipta akaun anda",
+      "checking": "Menyemak ketersediaan…",
+      "rules": "Huruf kecil, nombor dan sengkang. Mesti bermula dengan huruf.",
+      "submit": "Cipta akaun",
+      "signedInAs": "Mendaftar sebagai {identity}"
+    },
+    "profile": {
+      "notifications": "Pemberitahuan",
+      "account": "Butiran akaun"
+    },
+    "legal": {
+      "onThisPage": "Dalam halaman ini",
+      "tbd": "Akan dimaklumkan"
+    },
+    "landing": {
+      "eyebrow": "KTMB Shuttle Tebrau · Woodlands ⇄ JB Sentral",
+      "headline": "Tiket KTMB, kami rebutkan untuk anda.",
+      "faqGeneral": "Tentang perkhidmatan",
+      "faqKtmb": "Menaiki shuttle KTMB",
+      "finalSubtitle": "Pilih tren anda, buat tempahan, dan biar __BRAND__ yang menunggu.",
+      "meta": {
+        "description": "__BRAND__ menempah tiket KTMB Shuttle Tebrau antara Woodlands dan JB Sentral untuk anda. Buat tempahan, kami pantau tempat yang dilepaskan dan dikembalikan, dan e-mel anda sebaik sahaja tiket diperoleh.",
+        "ogDescription": "Tak perlu muat semula berulang kali. Tempah sekali sahaja dan __BRAND__ akan menempah tiket KTMB Shuttle Tebrau sebaik sahaja tempat dibuka."
+      },
+      "ticket": {
+        "shuttle": "Shuttle Tebrau",
+        "ordered": "Tempahan dibuat",
+        "watching": "Memantau KTMB",
+        "live": "Aktif",
+        "secured": "Tiket diperoleh"
+      },
+      "how": {
+        "heading": "Cara ia berfungsi",
+        "lead": "Tiga langkah. Tak perlu muat semula laman KTMB.",
+        "stepLabel": "Langkah {n}",
+        "step1": {
+          "title": "Pilih tren anda",
+          "body": "Pilih Woodlands atau JB, tarikh dan waktu berlepas yang anda mahu. Tarikh yang belum dibuka KTMB boleh ditempah awal."
+        },
+        "step2": {
+          "title": "Kami pantau KTMB untuk anda",
+          "body": "Tempahan anda masuk ke dalam giliran. Apabila tempat untuk tren anda dilepaskan atau dikembalikan di laman KTMB, sistem kami menempahnya bagi pihak anda."
+        },
+        "step3": {
+          "title": "Terima tiket anda",
+          "body": "Anda akan menerima e-mel sebaik sahaja tiket diperoleh. Semak status setiap tiket di Perjalanan pada bila-bila masa."
+        }
+      },
+      "benefits": {
+        "queue": {
+          "title": "Lihat giliran",
+          "body": "Ketahui berapa ramai yang menunggu setiap waktu berlepas sebelum anda menempah."
+        },
+        "status": {
+          "title": "Semak status bila-bila masa",
+          "body": "Setiap tiket sama ada Belum selesai atau Dibeli, hanya satu ketukan."
+        },
+        "preorder": {
+          "title": "Tempah awal untuk sebarang tarikh",
+          "body": "Tempah untuk tarikh yang belum dibuka KTMB, sejauh mana yang anda mahu."
+        }
+      }
+    }
+  }
+}
