@@ -7,6 +7,44 @@
       "noUsersHint": "没有符合这些筛选条件的用户。请减少或缩短搜索词。",
       "wipedShort": "已清除",
       "manageWallet": "打开钱包"
+    },
+    "discounts": {
+      "pageTitle": "折扣",
+      "pageDescription": "创建、启用和停用折扣。更改会立即应用于新的报价。",
+      "filtersLabel": "筛选折扣",
+      "filterAny": "不限",
+      "reset": "重置筛选",
+      "count": "{count, plural, other {# 个折扣}}",
+      "appliesTo": "适用对象",
+      "everySlot": "所有班次",
+      "enableSwitch": "启用 {name}",
+      "edit": "编辑 {name}",
+      "remove": "删除 {name}",
+      "typeLabel": "折扣类型",
+      "amountPercent": "折扣百分比",
+      "amountFlat": "减免金额",
+      "matchModeLabel": "适用人群",
+      "matchTargets": "匹配对象",
+      "matchValue": "角色或用户 ID",
+      "matchTypeLabel": "对象类型",
+      "removeMatch": "移除对象 {n}",
+      "addMatch": "添加匹配对象",
+      "noneModeHint": "所有人均适用，无需添加对象。",
+      "retry": "重试",
+      "saving": "正在保存…",
+      "deleting": "正在删除…",
+      "confirmField": "折扣名称",
+      "errors": {
+        "nameRequired": "请输入名称",
+        "nameTooLong": "名称最多 256 个字符",
+        "descriptionMin": "描述至少需要 2 个字符",
+        "descriptionTooLong": "描述最多 2048 个字符",
+        "amountInvalid": "请输入不小于 0 的数字",
+        "percentRange": "百分比不能超过 100",
+        "matchTypeMissing": "请选择角色或用户 ID",
+        "matchValueRequired": "请输入值",
+        "matchValueTooLong": "值最多 256 个字符"
+      }
     }
   }
 }
