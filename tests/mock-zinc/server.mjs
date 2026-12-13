@@ -13,6 +13,9 @@
  *  - purchases succeed unless expectedCost differs from the current quote.
  */
 import { createServer } from 'node:http';
+import { readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PORT = Number(process.env.PORT ?? 9002);
 const USER_ID = 'mock-user-0001';
@@ -236,6 +239,21 @@ const routes = [
   ['GET', /^\/api\/v1\/Milestone$/, res => json(res, 200, [])],
   ['GET', /^\/api\/v1\/Booking\/stats$/, res => json(res, 200, [])],
 ];
+
+// Page-group plugins: every other tests/mock-zinc/*.mjs that exports
+// `routes` (same [method, regex, handler] shape, handler gets
+// (res, params, searchParams, req) and may use the `json`/`problem`/`body`
+// helpers passed via `helpers`) is mounted BEFORE the base routes, so a
+// group owns its own file and never edits this one.
+const here = dirname(fileURLToPath(import.meta.url));
+for (const file of readdirSync(here).filter(n => n.endsWith('.mjs') && n !== 'server.mjs').sort()) {
+  const mod = await import(pathToFileURL(join(here, file)).href);
+  const extra = typeof mod.makeRoutes === 'function' ? mod.makeRoutes({ json, problem, body, USER_ID }) : mod.routes;
+  if (Array.isArray(extra)) {
+    routes.unshift(...extra);
+    console.log(`mock zinc: mounted ${extra.length} routes from ${file}`);
+  }
+}
 
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
