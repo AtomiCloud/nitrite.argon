@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SchedulePrincipalRes } from '$lib/api/core/data-contracts';
+import type { SchedulePrincipalRes } from '@/lib/api/core/data-contracts';
 import {
   dateSpan,
   detailSchedule,

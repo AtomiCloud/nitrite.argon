@@ -1,4 +1,4 @@
-import type { SchedulePrincipalRes } from '$lib/api/core/data-contracts';
+import type { SchedulePrincipalRes } from '@/lib/api/core/data-contracts';
 import { parse, format } from 'date-fns';
 
 /**

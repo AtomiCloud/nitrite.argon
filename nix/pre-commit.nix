@@ -19,11 +19,11 @@ pre-commit-lib.run {
       enable = false;
     };
 
-    a-oxc-lint = {
+    a-eslint = {
       enable = true;
-      name = "Oxidation Linter";
-      description = "OXC Javascript Linter";
-      entry = "${packages.bun}/bin/bun ./node_modules/.bin/oxlint";
+      name = "ESLint";
+      description = "Next.js + TypeScript lint";
+      entry = "${packages.pnpm}/bin/pnpm exec eslint .";
       language = "system";
       pass_filenames = false;
     };
@@ -84,23 +84,21 @@ pre-commit-lib.run {
       pass_filenames = true;
     };
 
-    a-svelte-check = {
+    a-typecheck = {
       enable = true;
-      name = "Svelte Check";
-      description = "Svelte Check via Bun";
-      entry = "${packages.bun}/bin/bun run check";
+      name = "TypeScript";
+      description = "tsc --noEmit";
+      entry = "${packages.pnpm}/bin/pnpm exec tsc --noEmit";
       language = "system";
       pass_filenames = false;
     };
 
-    # Dedicated i18n catalog-sync hook. Deliberately NOT named `a-svelte-check`
-    # so it is not part of CI's `SKIP=a-svelte-check` set — this runs in both
-    # local pre-commit and CI.
-    a-i18n-check = {
+    # Unit tests include the i18n catalog-sync check (en/zh/ms share one key set).
+    a-unit-tests = {
       enable = true;
-      name = "i18n Catalog Sync";
-      description = "Ensure en/zh/ms i18n catalogs share one key set";
-      entry = "${packages.bun}/bin/bun run i18n:check";
+      name = "Unit tests";
+      description = "vitest run";
+      entry = "${packages.pnpm}/bin/pnpm exec vitest run";
       language = "system";
       pass_filenames = false;
     };

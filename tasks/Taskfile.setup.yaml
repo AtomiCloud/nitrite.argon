@@ -4,13 +4,16 @@ tasks:
   default:
     desc: Setup everything
     cmds:
-      - task: bun
-      - task: secret
-  bun:
-    desc: Setups
+      - task: deps
+      - task: env
+  deps:
+    desc: Install node dependencies
     cmds:
-      - bun i
-  secret:
-    desc: Start development
+      - pnpm install --frozen-lockfile=false
+    sources:
+      - package.json
+      - pnpm-lock.yaml
+  env:
+    desc: Create .env.local from .env.example when missing (never overwrites)
     cmds:
       - ./scripts/local/secrets.sh

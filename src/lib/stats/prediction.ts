@@ -2,7 +2,7 @@
 // BookingStatRes rows and a slot's CURRENT context, estimate the chance a
 // booking made now completes. Definition is refund-only —
 // completed / (completed + refunded) — matching /stats' default.
-import type { BookingStatRes } from '$lib/api/core/data-contracts';
+import type { BookingStatRes } from '@/lib/api/core/data-contracts';
 
 export type OddsContext = {
   dayOfWeek: string; // English day name, matching zinc rows ("Monday" …)

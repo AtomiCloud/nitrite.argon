@@ -6,3 +6,5 @@ trailingComma: all
 arrowParens: avoid
 printWidth: 120
 singleAttributePerLine: false
+plugins:
+  - prettier-plugin-tailwindcss

@@ -8,64 +8,62 @@ includes:
   util: tasks/Taskfile.util.yaml
 
 vars:
-  #  API: http://api.zinc.nitroso.lapras.lvh.me:20010
   API: http://127.0.0.1:9002
-env:
-  SOS_PROJECT_ID: 1cffa31e-7653-4c0d-9a18-9914a2dbc30b
 
 tasks:
   dev:
-    desc: Start development
+    desc: Next.js dev server on :3000 (reads .env.local; needs zinc + Logto)
     cmds:
-      - ./scripts/local/dev.sh ./config/dev.yaml bun run dev
-  run:
-    desc: Start development without background services
+      - pnpm dev
+  dev:mock:
+    desc: Dev server against the mock zinc with a fake signed-in user (no Logto, no zinc)
     cmds:
-      - ./scripts/local/run.sh ./config/dev.yaml bun run dev
+      - >-
+        sh -c 'node tests/mock-zinc/server.mjs & trap "kill $!" EXIT;
+        AUTH_MOCK=1 AUTH_MOCK_ROLES={{.ROLES}} ZINC_API_URL=http://localhost:9002 pnpm dev'
+    vars:
+      ROLES: '{{.ROLES | default ""}}'
+  cluster:
+    desc: Start the k3d dependency cluster (legacy helm flow) then the dev server
+    cmds:
+      - ./scripts/local/dev.sh ./config/dev.yaml pnpm dev
   stop:
     desc: Stop development
     cmds:
       - ./scripts/local/stop.sh
   build:
-    desc: Build project
+    desc: Production build (standalone output)
     cmds:
-      - bun run build
-  add:
-    desc: Add Component
+      - pnpm build
+  start:
+    desc: Serve the production build
     cmds:
-      - bun x shadcn-svelte@latest add {{.CLI_ARGS}}
-  preview:
-    desc: Preview production build
+      - pnpm start
+  check:
+    desc: Type-check, lint and unit tests
     cmds:
-      - bun run preview
-
+      - pnpm typecheck
+      - pnpm lint
+      - pnpm test:unit
   test:
-    desc: Run tests
+    desc: Unit tests
     cmds:
-      - bun run test
-  error-schema:v1:
-    desc: Generate error schema
+      - pnpm test:unit
+  test:e2e:
+    desc: Playwright e2e + screenshots (mock zinc, fake auth). Set PW_CHROMIUM_PATH on Nix hosts.
     cmds:
-      - ./scripts/local/error_schema.sh v1
-
+      - pnpm test:e2e
+  add:
+    desc: Add a shadcn/ui component, e.g. task add -- table
+    cmds:
+      - pnpm dlx shadcn@4.24.1 add {{.CLI_ARGS}}
+  docker:
+    desc: Build the container image locally
+    cmds:
+      - docker build -t snatcherseal-argon:local .
   sdk-gen:
-    desc: Generate SDK from Swagger
+    desc: Regenerate the zinc client from Swagger (keeps HAND-ADDED fields? no; re-apply them, see docs/NEXTJS-PLAN.md)
     env:
       API_URL: '{{.API}}'
     cmds:
       - ./scripts/local/sdk_gen.sh v1
-  latest:
-    desc: Get the latest versions of dependencies
-    cmds:
-      - task: util:latest-oci
-        vars:
-          NAME: zinc
-          OCI: ghcr.io/atomicloud/nitroso.zinc/root-chart
-      - task: util:latest-oci
-        vars:
-          NAME: helium
-          OCI: ghcr.io/atomicloud/nitroso.helium/root-chart
-      - task: util:latest-oci
-        vars:
-          NAME: tin
-          OCI: ghcr.io/atomicloud/nitroso.tin/root-chart

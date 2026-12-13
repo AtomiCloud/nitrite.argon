@@ -1,0 +1,84 @@
+import 'server-only';
+import { cache } from 'react';
+import { decodeJwt } from 'jose';
+import LogtoClient, { getAccessTokenRSC, getLogtoContext } from '@logto/next/server-actions';
+import { authMockEnabled } from '@/lib/env.server';
+import { apiResource, logtoConfig } from './logto';
+import { rolesFromClaims } from './roles';
+
+/** The signed-in Logto user, as this request sees it. Server-only. */
+export interface Session {
+  userId: string;
+  email: string | null;
+  name: string | null;
+  picture: string | null;
+  roles: string[];
+  /** Bearer for zinc (audience = LOGTO_API_RESOURCE). Never sent to the browser. */
+  accessToken: string;
+  /** Raw ID token; zinc's user create/update reads email + verification from it. */
+  idToken: string | null;
+}
+
+export const MOCK_USER_ID = 'mock-user-0001';
+
+function mockSession(): Session {
+  const roles = (process.env.AUTH_MOCK_ROLES ?? '')
+    .split(',')
+    .map(r => r.trim())
+    .filter(Boolean);
+  return {
+    userId: MOCK_USER_ID,
+    email: 'traveller@example.com',
+    name: 'Mock Traveller',
+    picture: null,
+    roles,
+    accessToken: 'mock-access-token',
+    idToken: 'mock-id-token',
+  };
+}
+
+const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null);
+
+/**
+ * Read the Logto session from cookies. Cached per request. Returns null when
+ * signed out, or when the access token can no longer be obtained (the user
+ * then signs in again; Logto's own SSO session usually makes that silent).
+ *
+ * RSC cannot write cookies, so a token refreshed here is not persisted. The
+ * client shell pings /api/auth/keepalive (a route handler, which CAN write
+ * cookies) once per page load to persist refreshed tokens.
+ */
+export const getSession = cache(async (): Promise<Session | null> => {
+  if (authMockEnabled()) return mockSession();
+
+  const config = logtoConfig();
+  const ctx = await getLogtoContext(config);
+  if (!ctx.isAuthenticated || ctx.claims == null) return null;
+
+  let accessToken: string;
+  try {
+    accessToken = await getAccessTokenRSC(config, apiResource());
+  } catch {
+    return null;
+  }
+
+  let idToken: string | null = null;
+  try {
+    const node = await new LogtoClient(config).createNodeClient({ ignoreCookieChange: true });
+    idToken = await node.getIdToken();
+  } catch {
+    idToken = null;
+  }
+
+  const claims = ctx.claims as unknown as Record<string, unknown>;
+  const access = decodeJwt(accessToken) as Record<string, unknown>;
+  return {
+    userId: str(access.sub) ?? str(claims.sub) ?? '',
+    email: str(claims.email),
+    name: str(claims.name) ?? str(claims.username),
+    picture: str(claims.picture),
+    roles: rolesFromClaims(access, claims),
+    accessToken,
+    idToken,
+  };
+});

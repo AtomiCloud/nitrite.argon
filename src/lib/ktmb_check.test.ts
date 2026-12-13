@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BookingKtmbCheckRes } from '$lib/api/core/data-contracts';
+import type { BookingKtmbCheckRes } from '@/lib/api/core/data-contracts';
 import {
   KTMB_CHECK_POLL_TIMEOUT_MS,
   deriveKtmbCheckView,

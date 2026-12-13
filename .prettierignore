@@ -1,2 +1,6 @@
 # kloop spec artifacts (seeded by harness, not app source) — keep verbatim
 spec/
+.next/
+pnpm-lock.yaml
+src/lib/api/core/
+infra/

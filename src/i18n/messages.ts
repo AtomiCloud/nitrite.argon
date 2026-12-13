@@ -1,0 +1,70 @@
+import { brand } from '@/lib/brand';
+import type { SupportedLocale } from '@/lib/i18n/resolve';
+import en from '@/lib/i18n/locales/en.json';
+import ms from '@/lib/i18n/locales/ms.json';
+import zh from '@/lib/i18n/locales/zh.json';
+// Per page-group catalogs (docs/NEXTJS-PLAN.md "Page groups"). Each group owns
+// ONLY its own files and adds keys under its own top-level namespace, so
+// parallel implementers never edit the same catalog. The shared catalog above
+// already holds every argon key; reuse those before adding new ones.
+import accountEn from '@/features/account/messages/en.json';
+import accountMs from '@/features/account/messages/ms.json';
+import accountZh from '@/features/account/messages/zh.json';
+import adminOpsEn from '@/features/admin-ops/messages/en.json';
+import adminOpsMs from '@/features/admin-ops/messages/ms.json';
+import adminOpsZh from '@/features/admin-ops/messages/zh.json';
+import insightsEn from '@/features/insights/messages/en.json';
+import insightsMs from '@/features/insights/messages/ms.json';
+import insightsZh from '@/features/insights/messages/zh.json';
+import moneyEn from '@/features/money/messages/en.json';
+import moneyMs from '@/features/money/messages/ms.json';
+import moneyZh from '@/features/money/messages/zh.json';
+import tripsEn from '@/features/trips/messages/en.json';
+import tripsMs from '@/features/trips/messages/ms.json';
+import tripsZh from '@/features/trips/messages/zh.json';
+
+/** Catalogs say __BRAND__ wherever the product name goes (see src/lib/brand.ts). */
+export const BRAND_TOKEN = '__BRAND__';
+
+export type Messages = typeof en;
+type Catalog = Record<string, unknown>;
+
+export const GROUP_CATALOGS: Record<SupportedLocale, Catalog[]> = {
+  en: [tripsEn, moneyEn, adminOpsEn, insightsEn, accountEn],
+  zh: [tripsZh, moneyZh, adminOpsZh, insightsZh, accountZh],
+  ms: [tripsMs, moneyMs, adminOpsMs, insightsMs, accountMs],
+};
+
+const BASE: Record<SupportedLocale, Catalog> = { en, zh, ms };
+
+function withBrand<T>(value: T): T {
+  if (typeof value === 'string') return value.split(BRAND_TOKEN).join(brand.name) as T;
+  if (Array.isArray(value)) return value.map(withBrand) as T;
+  if (value != null && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withBrand(v)])) as T;
+  }
+  return value;
+}
+
+/** Group catalogs may only ADD top-level namespaces; a clash is a bug. */
+export function mergeCatalogs(base: Catalog, groups: Catalog[]): Catalog {
+  const out: Catalog = { ...base };
+  for (const g of groups) {
+    for (const [ns, v] of Object.entries(g)) {
+      if (ns in out) throw new Error(`i18n: namespace "${ns}" is defined twice`);
+      out[ns] = v;
+    }
+  }
+  return out;
+}
+
+const cache = new Map<SupportedLocale, Messages>();
+
+export function messagesFor(locale: SupportedLocale): Messages {
+  let m = cache.get(locale);
+  if (m == null) {
+    m = withBrand(mergeCatalogs(BASE[locale], GROUP_CATALOGS[locale])) as Messages;
+    cache.set(locale, m);
+  }
+  return m;
+}

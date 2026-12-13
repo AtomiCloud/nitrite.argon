@@ -58,4 +58,4 @@ export LANDSCAPE="$landscape"
 export PUBLIC_LANDSCAPE="$landscape"
 
 # shellcheck disable=SC2086
-infisical run --env="$landscape" -- $dev
+$dev

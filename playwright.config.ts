@@ -1,12 +1,52 @@
-import type { PlaywrightTestConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
-const config: PlaywrightTestConfig = {
-  webServer: {
-    command: 'npm run build && npm run preview',
-    port: 4173,
+/**
+ * E2E + screenshots against `next dev` with AUTH_MOCK=1 (fake signed-in
+ * viewer) and the mock zinc server (tests/mock-zinc). No Logto, no real zinc,
+ * no money. Ports are separate from the normal dev ones.
+ */
+const APP_PORT = 3100;
+const ZINC_PORT = 9102;
+const roles = process.env.AUTH_MOCK_ROLES ?? '';
+
+export default defineConfig({
+  testDir: './tests/e2e',
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  reporter: [['list']],
+  use: {
+    baseURL: `http://localhost:${APP_PORT}`,
+    trace: 'retain-on-failure',
+    locale: 'en-SG',
+    timezoneId: 'Asia/Singapore',
+    // Hosts without Playwright's system libs (e.g. Nix): point at a local
+    // Chrome/Chromium, e.g. PW_CHROMIUM_PATH=$(command -v google-chrome).
+    launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   },
-  testDir: 'tests',
-  testMatch: /(.+\.)?(test|spec)\.[jt]s/,
-};
-
-export default config;
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: /screens\.spec/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /screens\.spec/ },
+    { name: 'screens', use: { ...devices['Desktop Chrome'] }, testMatch: /screens\.spec/ },
+  ],
+  webServer: [
+    {
+      command: 'node tests/mock-zinc/server.mjs',
+      port: ZINC_PORT,
+      env: { PORT: String(ZINC_PORT), AUTH_MOCK_ROLES: roles },
+      reuseExistingServer: false,
+    },
+    {
+      command: `pnpm exec next dev --port ${APP_PORT}`,
+      port: APP_PORT,
+      timeout: 120_000,
+      env: {
+        AUTH_MOCK: '1',
+        AUTH_MOCK_ROLES: roles,
+        ZINC_API_URL: `http://localhost:${ZINC_PORT}`,
+        APP_BASE_URL: `http://localhost:${APP_PORT}`,
+      },
+      reuseExistingServer: false,
+    },
+  ],
+});

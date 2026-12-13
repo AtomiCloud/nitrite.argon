@@ -28,6 +28,8 @@ with packages;
   main = [
     infisical
     bun
+    nodejs
+    pnpm
   ];
 
   lint = [

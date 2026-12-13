@@ -1,4 +1,4 @@
-import type { CostSummaryRes, DiscountRecordRes } from '$lib/api/core/data-contracts';
+import type { CostSummaryRes, DiscountRecordRes } from '@/lib/api/core/data-contracts';
 
 // Both the schedule cards and the purchase quote depend on wall-clock lead
 // time. This custom SvelteKit dependency lets one lightweight client timer

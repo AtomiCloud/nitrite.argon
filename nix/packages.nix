@@ -1,4 +1,4 @@
-{ pkgs, pkgs-2411, atomi }:
+{ pkgs, pkgs-2411, pkgs-2605, atomi }:
 let
 
   all = {
@@ -12,6 +12,10 @@ let
           pls;
       }
     );
+    nix-2605 = {
+      nodejs = pkgs-2605.nodejs_22;
+      pnpm = pkgs-2605.pnpm;
+    };
     nix-2411 = (
       with pkgs-2411;
       {
@@ -45,4 +49,5 @@ let
 in
 with all;
 nix-2411 //
+nix-2605 //
 atomipkgs

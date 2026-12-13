@@ -1,0 +1,158 @@
+'use client';
+import { AlertTriangle, Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { useFormat } from '@/hooks/use-format';
+import { track } from '@/lib/analytics';
+import { browserApi } from '@/lib/api/browser';
+import { problemMessage } from '@/lib/api/problem';
+import type { PassengerInput } from './schema';
+import { submitPurchase } from './submit';
+
+export function ConfirmDialog({
+  open,
+  onOpenChange,
+  confirming,
+  query,
+  travelDate,
+  from,
+  to,
+  save,
+  priority,
+  priorityFee,
+  onPriceChanged,
+  onDone,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  confirming: { passenger: PassengerInput; cost: number; quote: string } | null;
+  query: { date: string; time: string; direction: string; userId: string };
+  travelDate: Date;
+  from: string;
+  to: string;
+  save: boolean;
+  priority: boolean;
+  priorityFee: number;
+  onPriceChanged: () => void;
+  onDone: (bookingId: string, priority: 'none' | 'ok' | 'failed') => void;
+}) {
+  const t = useTranslations('bookingActions.purchase');
+  const tp = useTranslations('bookingActions.priority');
+  const tb = useTranslations('bookings.purchase');
+  const tf = useTranslations('flow');
+  const tfields = useTranslations('fields');
+  const f = useFormat();
+  const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
+
+  async function pay() {
+    if (confirming == null) return;
+    setSubmitting(true);
+    track('Buy');
+    const r = await submitPurchase(
+      browserApi(),
+      {
+        ...query,
+        passenger: confirming.passenger,
+        confirmedQuote: confirming.quote,
+        savePassenger: save,
+        priority,
+      },
+      { purchaseError: t('error'), createPassengerError: t('createPassengerError'), priorityError: tp('error') },
+    );
+    setSubmitting(false);
+    switch (r.kind) {
+      case 'price-changed':
+        toast.warning(t('priceChanged'));
+        onPriceChanged();
+        return;
+      case 'quote-failed':
+      case 'passenger-failed':
+      case 'purchase-failed':
+        toast.error(problemMessage(r.problem));
+        onOpenChange(false);
+        router.refresh();
+        return;
+      case 'ok':
+        toast.success(t('success'));
+        if (r.priority === 'ok') toast.success(tp('success'));
+        onDone(r.bookingId, r.priority);
+    }
+  }
+
+  const p = confirming?.passenger;
+  const total = (confirming?.cost ?? 0) + (priority ? priorityFee : 0);
+
+  return (
+    <Dialog open={open} onOpenChange={o => !submitting && onOpenChange(o)}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{tf('confirmTitle')}</DialogTitle>
+          <DialogDescription>
+            <span className="block">
+              {f.calendarDate(travelDate, { dateStyle: 'medium' })} · {f.clock(query.time, { hourCycle: 'h12' })}
+            </span>
+            <span className="text-foreground block font-medium">
+              <span className="whitespace-nowrap">{from}</span> → <span className="whitespace-nowrap">{to}</span>
+            </span>
+          </DialogDescription>
+        </DialogHeader>
+
+        <Alert className="border-warning/50 bg-warning-soft text-warning-soft-foreground">
+          <AlertTriangle className="text-warning-soft-foreground" />
+          <AlertTitle>{t('importantTitle')}</AlertTitle>
+          <AlertDescription className="text-warning-soft-foreground/90">{t('importantBody')}</AlertDescription>
+        </Alert>
+
+        {p ? (
+          <dl className="bg-muted grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-xl p-4 text-sm">
+            <dt className="text-muted-foreground">{tfields('fullName')}</dt>
+            <dd className="text-right font-medium break-words">{p.fullName}</dd>
+            <dt className="text-muted-foreground">{tfields('passportNumber')}</dt>
+            <dd className="text-right font-medium uppercase">{p.passportNumber}</dd>
+            <dt className="text-muted-foreground">{t('passportExpiry')}</dt>
+            <dd className="text-right font-medium">{f.calendarDate(p.passportExpiry, { dateStyle: 'medium' })}</dd>
+            <dt className="text-muted-foreground">{tfields('gender')}</dt>
+            <dd className="text-right font-medium">{p.gender === 'M' ? t('male') : t('female')}</dd>
+          </dl>
+        ) : null}
+
+        <dl className="tabular flex flex-col gap-1 text-sm">
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">{tb('bookingCost')}</dt>
+            <dd>{f.money(confirming?.cost ?? 0)}</dd>
+          </div>
+          {priority ? (
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">{tb('priorityLine')}</dt>
+              <dd>{priorityFee === 0 ? tb('priorityFree') : `+${f.money(priorityFee)}`}</dd>
+            </div>
+          ) : null}
+          <div className="flex justify-between border-t pt-2 text-base font-semibold">
+            <dt>{tf('total')}</dt>
+            <dd data-testid="confirm-total">{f.money(total)}</dd>
+          </div>
+        </dl>
+
+        <DialogFooter>
+          <Button size="lg" className="w-full" onClick={pay} disabled={submitting} data-testid="pay">
+            {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            {tf('confirmPay', { amount: f.money(total) })}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
