@@ -1,1 +1,68 @@
-{}
+{
+  "accountPages": {
+    "register": {
+      "title": "创建账户",
+      "checking": "正在检查是否可用…",
+      "rules": "小写字母、数字和连字符，须以字母开头。",
+      "submit": "创建账户",
+      "signedInAs": "以 {identity} 注册"
+    },
+    "profile": {
+      "notifications": "通知",
+      "account": "账户资料"
+    },
+    "legal": {
+      "onThisPage": "本页目录",
+      "tbd": "待提供"
+    },
+    "landing": {
+      "eyebrow": "KTMB 新山穿梭列车 · 兀兰 ⇄ 新山中央车站",
+      "headline": "KTMB 车票，我们替你抢。",
+      "faqGeneral": "关于本服务",
+      "faqKtmb": "搭乘 KTMB 穿梭列车",
+      "finalSubtitle": "选好班次、下单，其余的等待交给 __BRAND__。",
+      "meta": {
+        "description": "__BRAND__ 为你预订兀兰与新山中央车站之间的 KTMB 穿梭列车车票。下单后，我们会留意释出和退回的座位，并在车票订到的第一时间发邮件通知你。",
+        "ogDescription": "不必再不停刷新。只需下一次单，座位一出现，__BRAND__ 就为你订下 KTMB 穿梭列车车票。"
+      },
+      "ticket": {
+        "shuttle": "新山穿梭列车",
+        "ordered": "已下单",
+        "watching": "正在留意 KTMB",
+        "live": "进行中",
+        "secured": "已订到车票"
+      },
+      "how": {
+        "heading": "运作方式",
+        "lead": "三步完成，无需反复刷新 KTMB 网站。",
+        "stepLabel": "第 {n} 步",
+        "step1": {
+          "title": "选择班次",
+          "body": "选择兀兰或新山出发、日期和想搭的班次。KTMB 尚未开放的日期也可以预订。"
+        },
+        "step2": {
+          "title": "我们替你盯着 KTMB",
+          "body": "你的订单会进入队列。当 KTMB 网站释出或退回你所选班次的座位时，系统会代你订票。"
+        },
+        "step3": {
+          "title": "收到车票",
+          "body": "订到的第一时间你会收到邮件通知，也可以随时在「行程」查看每张车票的状态。"
+        }
+      },
+      "benefits": {
+        "queue": {
+          "title": "查看排队人数",
+          "body": "下单前就知道每个班次有多少人在等候。"
+        },
+        "status": {
+          "title": "随时查看状态",
+          "body": "每张车票不是「待处理」就是「已购买」，一点即可查看。"
+        },
+        "preorder": {
+          "title": "任何日期都能预订",
+          "body": "KTMB 尚未开放的日期也能下单，想提前多久都可以。"
+        }
+      }
+    }
+  }
+}
