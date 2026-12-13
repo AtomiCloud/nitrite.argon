@@ -1,1 +1,57 @@
-{}
+{
+  "trips": {
+    "list": {
+      "subtitle": "Every ride you've requested, with live status.",
+      "subtitleAdmin": "All bookings across users.",
+      "emptyFiltered": "No trips match these filters",
+      "emptyBody": "Book your first ride and it will show up here.",
+      "bookCta": "Book a ride",
+      "clearFilters": "Clear filters"
+    },
+    "filters": {
+      "toggle": "Filters",
+      "statusGroup": "Filter by status",
+      "statusAll": "All",
+      "clearDate": "Clear date",
+      "sort": "Sort by",
+      "direction": "Direction",
+      "active": "{count, plural, one {# filter on} other {# filters on}}",
+      "clear": "Clear filters"
+    },
+    "detail": {
+      "back": "Trips",
+      "trip": "Your trip",
+      "progress": "Progress",
+      "passenger": "Passenger",
+      "ticketNo": "Ticket No",
+      "bookingNo": "Booking No"
+    },
+    "manual": {
+      "cancelRefund": "Cancel (Refund)",
+      "cancelled": "Booking cancelled and refunded",
+      "cancelError": "Failed to cancel booking",
+      "revert": "Revert to Pending",
+      "reverted": "Booking reverted to pending",
+      "revertError": "Failed to revert booking",
+      "complete": "Complete booking",
+      "completeTitle": "Complete booking",
+      "completeBody": "Upload the KTMB ticket and enter its numbers, then choose whether to collect the held reserve.",
+      "ticketPdf": "Ticket PDF",
+      "bookingNo": "Booking No",
+      "ticketNo": "Ticket No",
+      "allRequired": "A ticket PDF, Booking No and Ticket No are all required.",
+      "completeCharge": "Complete & Charge",
+      "completeNoCharge": "Complete (No Charge)",
+      "completedCollected": "Booking completed (reserve collected)",
+      "completedHeld": "Booking completed (reserve left held)",
+      "completeError": "Failed to complete booking"
+    },
+    "passengers": {
+      "count": "{count, plural, =0 {No saved passengers} one {# saved passenger} other {# saved passengers}}",
+      "expires": "Passport expires {date}",
+      "editLabel": "Edit {name}",
+      "deleteLabel": "Delete {name}",
+      "emptyBody": "Save the people you travel with, then pick them in one tap at checkout."
+    }
+  }
+}

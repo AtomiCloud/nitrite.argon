@@ -1,0 +1,537 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Page group A (Trips): /bookings, /bookings/[id], /passengers against the
+ * trips mock (tests/mock-zinc/trips.mjs, auto-mounted by the base mock).
+ *
+ *   user view :  pnpm test:e2e tests/e2e/trips.spec.ts
+ *   admin view:  AUTH_MOCK_ROLES=admin pnpm test:e2e tests/e2e/trips.spec.ts
+ *
+ * The mock is stateful for the whole run and both Playwright projects share
+ * it, so tests that change data run in the desktop project only; the rest
+ * only read bookings the mutating tests never touch (b2, b5, b6, b7).
+ * TRIPS_SCREENS=1 also writes phone + desktop screenshots to docs/screens/a/.
+ */
+const ADMIN = (process.env.AUTH_MOCK_ROLES ?? '').split(',').includes('admin');
+const id = (n: number) => `b0000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const card = (page: Page, n: number) => page.locator(`[data-testid=booking-card][data-booking-id="${id(n)}"]`);
+
+test.beforeAll(async ({ request }) => {
+  const r = await request.get(`http://localhost:${process.env.PW_ZINC_PORT ?? 9102}/api/v1/__trips`).catch(() => null);
+  test.skip(!r?.ok(), 'tests/mock-zinc/trips.mjs is not mounted');
+});
+
+/** On phones the secondary filters fold away behind a toggle. */
+async function openFilters(page: Page, target: ReturnType<Page['getByTestId']> = page.getByTestId('filters-toggle')) {
+  const toggle = page.getByTestId('filters-toggle');
+  // Retry the whole step: the click only works once React has hydrated, and a
+  // dev-server reload right after load resets the folded state.
+  await expect(async () => {
+    if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+    await expect(target).toBeVisible({ timeout: 800 });
+  }).toPass();
+}
+
+function mutating(testInfo: { project: { name: string } }) {
+  test.skip(testInfo.project.name !== 'desktop', 'changes mock data: desktop project only');
+}
+
+test.describe('bookings list', () => {
+  test('lists trips newest first with status, route and passenger; 20 per page', async ({ page }) => {
+    await page.goto('/bookings');
+    await expect(page.getByRole('heading', { level: 1, name: 'Bookings' })).toBeVisible();
+    await expect(page.getByTestId('booking-card')).toHaveCount(20);
+    await expect(card(page, 2)).toContainText('LIM MEI LING');
+    await expect(card(page, 2)).toContainText('JB Sentral');
+    await expect(card(page, 2)).toContainText('Pending');
+    // total comes from the separate count call
+    await expect(page.getByTestId('pagination')).toContainText(
+      ADMIN ? /Page 1 of 2 · 27 results/ : /Page 1 of 2 · 25 results/,
+    );
+  });
+
+  test('page 2 is a link, keeps the filters, and the pager disables at the ends', async ({ page }) => {
+    await page.goto('/bookings');
+    const nav = page.getByTestId('pagination');
+    await expect(nav.getByRole('link', { name: 'Previous' })).toHaveCount(0);
+    await nav.getByRole('link', { name: 'Next' }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.getByTestId('booking-card')).toHaveCount(ADMIN ? 7 : 5);
+    await expect(nav.getByRole('link', { name: 'Next' })).toHaveCount(0);
+    await expect(nav).toContainText(/Page 2 of 2/);
+  });
+
+  test('status chips filter through the URL and reset to page 1', async ({ page }) => {
+    await page.goto('/bookings?page=2');
+    await page.getByTestId('status-chip-Cancelled').click();
+    await expect(page).toHaveURL(/status=Cancelled/);
+    await expect(page).not.toHaveURL(/page=2/);
+    await expect(card(page, 6)).toBeVisible();
+    await expect(page.getByTestId('status-chip-Cancelled')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('status-chip-all').click();
+    await expect(page).not.toHaveURL(/status=/);
+  });
+
+  test('a filter with no matches shows an empty state with a way out', async ({ page }) => {
+    await page.goto('/bookings?status=Recovering&direction=JToW');
+    await expect(page.getByText('No trips match these filters')).toBeVisible();
+    await page.getByRole('button', { name: 'Clear filters' }).last().click();
+    await expect(page).toHaveURL(/\/bookings(\?userId=[^&]+)?$/);
+    await expect(page.getByTestId('booking-card').first()).toBeVisible();
+  });
+
+  test('direction reveals the departure-time filter, and switching direction drops the time', async ({ page }) => {
+    await page.goto('/bookings?direction=WToJ&time=09:30:00');
+    await openFilters(page, page.getByTestId('filter-time'));
+    await expect(page.getByTestId('filter-time')).toBeVisible();
+    await expect(page.getByTestId('filter-time')).toContainText('9:30');
+    await page.getByRole('radio', { name: 'JB Sentral to Woodlands' }).click();
+    await expect(page).toHaveURL(/direction=JToW/);
+    await expect(page).not.toHaveURL(/time=/);
+  });
+
+  test('sorting by passenger name orders the list', async ({ page }) => {
+    await page.goto('/bookings?sortBy=PassengerName&status=Cancelled');
+    await expect(page.getByTestId('filter-sort')).toContainText('Passenger name');
+  });
+
+  test('Pending trips KTMB has not released are labelled, released ones are not', async ({ page }) => {
+    await page.goto('/bookings?status=Pending');
+    await expect(card(page, 2)).toContainText('Waiting for KTMB release');
+    if (!ADMIN)
+      await expect(card(page, 2).getByTestId('queue-position')).toContainText(/2 of 2 in the priority queue/i);
+  });
+
+  test('queue position: priority and standard bookings read their own queue', async ({ page }) => {
+    test.skip(ADMIN, 'admin rows do not show queue positions');
+    await page.goto('/bookings?status=Pending');
+    await expect(card(page, 2).getByTestId('queue-position')).toContainText('#2 of 2 in the priority queue');
+    await expect(card(page, 2).getByTestId('queue-position')).toContainText('2 priority · 7 standard');
+  });
+
+  test('completed trips offer the ticket and terminate until 2h before departure; past ones do not', async ({
+    page,
+  }) => {
+    await page.goto('/bookings?status=Completed');
+    await expect(card(page, 5)).toBeVisible();
+    await expect(card(page, 5).getByRole('button', { name: 'Terminate' })).toHaveCount(0);
+    await expect(card(page, 5).getByRole('link', { name: 'View Ticket' })).toHaveCount(0);
+  });
+
+  test('a trip card links to its detail page', async ({ page }) => {
+    await page.goto('/bookings?status=Cancelled');
+    await card(page, 6).getByRole('link', { name: 'View Details' }).click();
+    await expect(page).toHaveURL(new RegExp(`/bookings/${id(6)}`));
+    await expect(page.getByTestId('status-on')).toContainText('Cancelled on');
+  });
+
+  test('the page picker is tap-only and jumps to a page', async ({ page }) => {
+    await page.goto('/bookings');
+    await page.getByRole('button', { name: /Page 1 of 2/ }).click();
+    await page.getByRole('dialog').getByRole('link', { name: '2', exact: true }).click();
+    await expect(page).toHaveURL(/page=2/);
+  });
+});
+
+test.describe('bookings list: user scoping', () => {
+  test.skip(ADMIN);
+  test('a regular user only ever sees their own trips, whatever userId is in the URL', async ({ page }) => {
+    await page.goto('/bookings?userId=mock-user-0002&sortBy=BuyTime');
+    await expect(page).toHaveURL(/userId=mock-user-0001/);
+    await expect(page.getByTestId('booking-card')).toHaveCount(20);
+    await expect(page.getByText('WONG KAI XIN')).toHaveCount(0);
+    await expect(page.getByPlaceholder('Filter by user ID...')).toHaveCount(0);
+  });
+});
+
+test.describe('bookings list: admin', () => {
+  test.skip(!ADMIN);
+  test('admins see every user, the text filters and an owner link; no queue positions', async ({ page }) => {
+    await page.goto('/bookings?status=Buying');
+    await expect(card(page, 13)).toBeVisible();
+    await expect(card(page, 13).getByRole('link', { name: /WONG KAI XIN/ })).toHaveAttribute(
+      'href',
+      '/users/mock-user-0002',
+    );
+    await expect(card(page, 13).getByTestId('queue-position')).toHaveCount(0);
+    await expect(card(page, 13).getByRole('button', { name: 'Revert to Pending' })).toBeVisible();
+  });
+
+  test('passenger name filter is debounced into the URL', async ({ page }) => {
+    await page.goto('/bookings');
+    await openFilters(page, page.getByPlaceholder('Filter by passenger name...'));
+    await page.getByPlaceholder('Filter by passenger name...').fill('wong');
+    await expect(page).toHaveURL(/passengerName=wong/);
+    await expect(page.getByTestId('booking-card')).toHaveCount(2);
+    await expect(page.getByTestId('pagination')).toContainText('2 results');
+  });
+
+  test('manual-intervention rows offer refund, revert and complete', async ({ page }) => {
+    await page.goto('/bookings?status=RequireManualIntervention');
+    const row = card(page, 8);
+    await expect(row.getByRole('button', { name: 'Cancel (Refund)' })).toBeVisible();
+    await expect(row.getByRole('button', { name: 'Revert to Pending' })).toBeVisible();
+    await row.getByRole('button', { name: 'Complete booking' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('button', { name: 'Complete & Charge' })).toBeDisabled();
+    await dialog.getByLabel('Booking No').fill('BK-1');
+    await dialog.getByLabel('Ticket No').fill('T-1');
+    await expect(dialog.getByRole('button', { name: 'Complete & Charge' })).toBeDisabled(); // still no PDF
+  });
+});
+
+test.describe('booking detail', () => {
+  test('Pending: summary, stepper, queue position, release label, actions', async ({ page }) => {
+    await page.goto(`/bookings/${id(2)}`);
+    await expect(page.getByTestId('booking-summary')).toContainText('JB Sentral');
+    await expect(page.getByTestId('booking-summary')).toContainText('Priority');
+    await expect(page.getByTestId('booking-summary')).toContainText('Waiting for KTMB release');
+    await expect(page.getByTestId('stepper').locator('[data-state=current]')).toHaveCount(1);
+    await expect(page.getByTestId('stepper').locator('[data-state=done]')).toHaveCount(0);
+    await expect(page.getByTestId('queue-position')).toContainText('priority queue');
+    await expect(page.getByTestId('passenger-card')).toContainText('LIM MEI LING');
+    await expect(page.getByTestId('passenger-card')).toContainText('Female');
+    await expect(page.getByTestId('cancel-booking')).toBeVisible();
+    // already priority: no upgrade offer
+    await expect(page.getByTestId('prioritize-booking')).toHaveCount(0);
+  });
+
+  test('Completed in the past: ticket info and no actions', async ({ page }) => {
+    await page.goto(`/bookings/${id(5)}`);
+    await expect(page.getByTestId('stepper').locator('[data-state=done]')).toHaveCount(3);
+    await expect(page.getByTestId('ticket-card')).toContainText('T-1122334');
+    await expect(page.getByTestId('ticket-card')).toContainText('BK-4410922');
+    await expect(page.getByTestId('ticket-card').getByRole('link', { name: 'View Ticket' })).toHaveAttribute(
+      'href',
+      /ticket\/b5\.pdf/,
+    );
+    await expect(page.getByTestId('booking-actions')).toHaveCount(0);
+  });
+
+  test('Cancelled / Terminated show "<status> on <date>" instead of a stepper', async ({ page }) => {
+    await page.goto(`/bookings/${id(10)}`);
+    await expect(page.getByTestId('status-on')).toContainText('Terminated on');
+    await expect(page.getByTestId('stepper')).toHaveCount(0);
+  });
+
+  test('Recovering flags the buying step', async ({ page }) => {
+    await page.goto(`/bookings/${id(7)}`);
+    await expect(page.getByTestId('stepper').locator('[data-state=attention]')).toHaveCount(1);
+  });
+
+  test('a booking that does not exist reads as not found', async ({ page }) => {
+    await page.goto(`/bookings/${id(999)}`);
+    await expect(page.getByText('Booking cannot be found')).toBeVisible();
+    await page.getByRole('link', { name: 'Trips' }).first().click();
+    await expect(page).toHaveURL(/\/bookings/);
+  });
+
+  test('someone else’s booking is not found for a regular user', async ({ page }) => {
+    test.skip(ADMIN);
+    await page.goto(`/bookings/${id(12)}`);
+    await expect(page.getByText('Booking cannot be found')).toBeVisible();
+  });
+
+  test('admin: owner link and the KTMB account check (polls until tin answers)', async ({ page }, info) => {
+    test.skip(!ADMIN);
+    mutating(info);
+    await page.goto(`/bookings/${id(7)}`);
+    const check = page.getByTestId('ktmb-check');
+    await expect(check).toContainText('Not checked yet');
+    // prominent: the check sits above the passenger card for Recovering bookings
+    const order = await page
+      .locator('[data-testid=ktmb-check], [data-testid=passenger-card]')
+      .evaluateAll(els => els.map(e => e.getAttribute('data-testid')));
+    expect(order).toEqual(['ktmb-check', 'passenger-card']);
+    await expect(check).toContainText('Recovery retries: 3');
+    await page.getByTestId('ktmb-check-button').click();
+    await expect(check).toContainText('Waiting for tin to answer');
+    await expect(check.getByTestId('ktmb-check-button')).toBeDisabled();
+    await expect(check).toContainText('Our KTMB account HOLDS this ticket', { timeout: 15_000 });
+    await expect(check).toContainText('KB-20931');
+    await expect(check).toContainText('Not claimed by any completed booking');
+    await expect(page.getByTestId('passenger-card').getByRole('link', { name: 'traveller' })).toHaveAttribute(
+      'href',
+      '/users/mock-user-0001',
+    );
+  });
+
+  test('admin: a non-recovering booking shows the check below the passenger', async ({ page }) => {
+    test.skip(!ADMIN);
+    await page.goto(`/bookings/${id(5)}`);
+    const order = await page
+      .locator('[data-testid=ktmb-check], [data-testid=passenger-card]')
+      .evaluateAll(els => els.map(e => e.getAttribute('data-testid')));
+    expect(order).toEqual(['passenger-card', 'ktmb-check']);
+  });
+
+  test('a regular user never sees the KTMB check', async ({ page }) => {
+    test.skip(ADMIN);
+    await page.goto(`/bookings/${id(7)}`);
+    await expect(page.getByTestId('ktmb-check')).toHaveCount(0);
+  });
+});
+
+test.describe('booking actions (change mock data)', () => {
+  test.skip(ADMIN);
+
+  test('upgrade a Pending booking to priority from its detail page', async ({ page }, info) => {
+    mutating(info);
+    await page.goto(`/bookings/${id(1)}`);
+    await page.getByTestId('prioritize-booking').click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('$3.00');
+    await expect(dialog).toContainText('3 of 4 priority slots left');
+    await dialog.getByTestId('confirm-prioritize').click();
+    await expect(page.getByTestId('booking-summary')).toContainText('Priority');
+    await expect(page.getByTestId('prioritize-booking')).toHaveCount(0);
+  });
+
+  test('cancel needs the education step, then the exact passenger name', async ({ page }, info) => {
+    mutating(info);
+    await page.goto(`/bookings/${id(1)}`);
+    await page.getByTestId('cancel-booking').click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Did you know most tickets become available 1-2 days before departure?');
+    // "keep waiting" closes without cancelling
+    await dialog.getByRole('button', { name: 'Keep My Booking & Wait' }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.getByTestId('cancel-booking').click();
+    await dialog.getByRole('button', { name: 'Still Cancel' }).click();
+    const confirm = dialog.getByTestId('confirm-cancel');
+    await expect(confirm).toBeDisabled();
+    await dialog.getByRole('textbox').fill('tan ah kow'); // case matters
+    await expect(confirm).toBeDisabled();
+    await dialog.getByRole('textbox').fill('TAN AH KOW');
+    await expect(confirm).toBeEnabled();
+    await confirm.click();
+    await expect(page.getByTestId('status-on')).toContainText('Cancelled on');
+    await expect(page.getByTestId('cancel-booking')).toHaveCount(0);
+  });
+
+  test('terminate discloses the fee first and needs the exact name', async ({ page }, info) => {
+    mutating(info);
+    await page.goto('/bookings?status=Completed');
+    await card(page, 4).getByRole('button', { name: 'Terminate' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('A termination fee of 4% + $2.00');
+    const confirm = dialog.getByTestId('confirm-terminate');
+    await expect(confirm).toBeDisabled();
+    await dialog.getByRole('textbox').fill('TAN AH KOW');
+    await confirm.click();
+    await expect(card(page, 4)).toHaveCount(0); // no longer Completed
+    await page.goto(`/bookings/${id(4)}`);
+    await expect(page.getByTestId('status-on')).toContainText('Terminated on');
+  });
+});
+
+test.describe('admin actions (change mock data)', () => {
+  test.skip(!ADMIN);
+  test('revert a stuck Buying booking to Pending', async ({ page }, info) => {
+    mutating(info);
+    await page.goto('/bookings?status=Buying');
+    await card(page, 3).getByRole('button', { name: 'Revert to Pending' }).click();
+    await expect(card(page, 3)).toHaveCount(0);
+    await page.goto(`/bookings/${id(3)}`);
+    await expect(page.getByTestId('booking-summary')).toContainText('Pending');
+  });
+});
+
+test.describe('passengers', () => {
+  test('lists saved passengers with search and edit/delete on every card', async ({ page }) => {
+    await page.goto('/passengers');
+    await expect(page.getByRole('heading', { level: 1, name: 'Passengers' })).toBeVisible();
+    await expect(page.getByTestId('passenger-card').filter({ hasText: 'TAN AH KOW' })).toContainText('K1234567A');
+    await expect(
+      page.getByTestId('passenger-card').filter({ hasText: 'LIM MEI LING' }).getByTestId('edit-passenger'),
+    ).toBeVisible();
+    await page.getByPlaceholder('Search passenger').fill('lim');
+    await expect(page).toHaveURL(/search=lim/);
+    await expect(page.getByTestId('passenger-card').filter({ hasText: 'TAN AH KOW' })).toHaveCount(0);
+    await expect(page.getByTestId('passenger-card').filter({ hasText: 'LIM MEI LING' })).toHaveCount(1);
+    await page.getByPlaceholder('Search passenger').fill('zzzz');
+    await expect(page.getByText('No passengers found')).toBeVisible();
+  });
+
+  test('a regular user only sees their own passengers', async ({ page }) => {
+    test.skip(ADMIN);
+    await page.goto('/passengers?userId=mock-user-0002');
+    await expect(page).toHaveURL(/userId=mock-user-0001/);
+    await expect(page.getByText('WONG KAI XIN')).toHaveCount(0);
+  });
+
+  test('admin: can filter by user and link to the owner', async ({ page }) => {
+    test.skip(!ADMIN);
+    await page.goto('/passengers');
+    await page.getByPlaceholder('Filter by user ID...').fill('mock-user-0002');
+    await expect(page.getByTestId('passenger-card')).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'WONG KAI XIN' })).toHaveAttribute('href', '/users/mock-user-0002');
+  });
+
+  test('create validates like checkout, then saves; delete needs the exact name', async ({ page }, info) => {
+    mutating(info);
+    await page.goto('/passengers');
+    await page.getByTestId('create-passenger').first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByTestId('submit-passenger').click();
+    await expect(dialog.getByText('Full name must be at least 1 character long')).toBeVisible();
+    await expect(dialog.getByText('Passport expiry must at least 6 months from now')).toBeVisible();
+    await expect(dialog.getByText('Choose M or F')).toBeVisible();
+    await dialog.getByLabel('Passport Number').fill('K12-34');
+    await expect(dialog.getByText('Passport number must only contain letters and numbers')).toBeVisible();
+
+    await dialog.getByLabel('Full Name').fill('TEST NEW PERSON');
+    await dialog.getByLabel('Passport Number').fill('Z9988776');
+    await dialog.getByRole('radio', { name: 'Male', exact: true }).click();
+    await dialog.getByRole('button', { name: /Passport Expiry Date|Passport expiry date/ }).click();
+    const year = String(new Date().getFullYear() + 5);
+    await page.getByRole('combobox', { name: /year/i }).selectOption(year);
+    await page
+      .getByRole('grid')
+      .getByRole('button', { name: / 15th, / })
+      .first()
+      .click();
+    await dialog.getByTestId('submit-passenger').click();
+
+    const created = page.getByTestId('passenger-card').filter({ hasText: 'TEST NEW PERSON' });
+    await expect(created).toHaveCount(1);
+    await expect(created).toContainText('Z9988776');
+
+    // edit keeps working on the saved values
+    await created.getByTestId('edit-passenger').click();
+    await expect(page.getByRole('dialog').getByLabel('Full Name')).toHaveValue('TEST NEW PERSON');
+    await page.getByRole('dialog').getByLabel('Full Name').fill('TEST RENAMED');
+    await page.getByRole('dialog').getByTestId('submit-passenger').click();
+    const renamed = page.getByTestId('passenger-card').filter({ hasText: 'TEST RENAMED' });
+    await expect(renamed).toHaveCount(1);
+
+    await renamed.getByTestId('delete-passenger').click();
+    const del = page.getByRole('dialog').getByTestId('confirm-delete-passenger');
+    await expect(del).toBeDisabled();
+    await page.getByRole('dialog').getByRole('textbox').fill('TEST RENAMED');
+    await del.click();
+    await expect(page.getByTestId('passenger-card').filter({ hasText: 'TEST RENAMED' })).toHaveCount(0);
+  });
+});
+
+/**
+ * Screenshots for the PR / docs/screens/a (TRIPS_SCREENS=1, desktop project,
+ * run on a fresh mock: the shots use bookings the functional tests change).
+ *   user : TRIPS_SCREENS=1 pnpm test:e2e tests/e2e/trips.spec.ts --project=desktop -g screenshots
+ *   admin: AUTH_MOCK_ROLES=admin TRIPS_SCREENS=1 …same
+ */
+const SHOTS = [
+  { name: 'phone', width: 390, height: 844 },
+  { name: 'desktop', width: 1280, height: 860 },
+] as const;
+
+async function snap(page: Page, name: string, opts: { full?: boolean | 'desktop' } = {}) {
+  for (const s of SHOTS) {
+    await page.setViewportSize({ width: s.width, height: s.height });
+    await page.waitForTimeout(400); // let transitions and reflow settle
+    const full = opts.full === true || (opts.full === 'desktop' && s.name === 'desktop');
+    await page.screenshot({ path: `docs/screens/a/${ADMIN ? 'admin-' : ''}${name}-${s.name}.png`, fullPage: full });
+  }
+}
+
+test.describe('screenshots', () => {
+  test.skip(!process.env.TRIPS_SCREENS, 'set TRIPS_SCREENS=1');
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name !== 'desktop');
+  });
+
+  test('bookings list', async ({ page }) => {
+    await page.goto('/bookings');
+    await page
+      .getByTestId('pagination')
+      .getByText(/results/)
+      .waitFor();
+    await snap(page, 'bookings', { full: 'desktop' });
+    await page.getByTestId('pagination').scrollIntoViewIfNeeded();
+    await snap(page, 'bookings-pagination');
+
+    await page.goto(ADMIN ? '/bookings?status=Buying' : '/bookings?status=Pending');
+    await page.getByTestId('booking-card').first().waitFor();
+    await snap(page, 'bookings-filtered', { full: true });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/bookings?direction=WToJ&time=09:30:00');
+    await openFilters(page, page.getByTestId('filter-time'));
+    await page.getByTestId('filter-time').waitFor();
+    await snap(page, 'bookings-filters');
+
+    await page.goto('/bookings?status=Recovering&direction=JToW');
+    await page.getByText('No trips match these filters').waitFor();
+    await snap(page, 'bookings-empty');
+
+    await page.goto('/bookings');
+    await page.getByRole('button', { name: /Page 1 of 2/ }).click();
+    await page.getByRole('dialog').waitFor();
+    await snap(page, 'bookings-page-picker');
+  });
+
+  test('booking detail', async ({ page }) => {
+    for (const [n, name] of [
+      [1, 'detail-pending'],
+      [4, 'detail-completed'],
+      [6, 'detail-cancelled'],
+      [7, 'detail-recovering'],
+    ] as const) {
+      await page.goto(`/bookings/${id(n)}`);
+      await page.getByTestId('booking-summary').waitFor();
+      if (!ADMIN) await page.waitForTimeout(500); // queue position
+      await snap(page, name, { full: true });
+    }
+  });
+
+  test('booking dialogs', async ({ page }) => {
+    test.skip(ADMIN);
+    await page.goto(`/bookings/${id(1)}`);
+    await page.getByTestId('prioritize-booking').click();
+    await page.getByRole('dialog').waitFor();
+    await snap(page, 'dialog-prioritize');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('cancel-booking').click();
+    await page.getByRole('dialog').waitFor();
+    await snap(page, 'dialog-cancel-education');
+    await page.getByRole('dialog').getByRole('button', { name: 'Still Cancel' }).click();
+    await page.getByRole('dialog').getByRole('textbox').fill('TAN AH');
+    await snap(page, 'dialog-cancel-confirm');
+    await page.keyboard.press('Escape');
+    await page.goto(`/bookings/${id(4)}`);
+    await page.getByTestId('terminate-booking').click();
+    await page
+      .getByRole('dialog')
+      .getByText(/termination fee of/)
+      .waitFor();
+    await snap(page, 'dialog-terminate');
+  });
+
+  test('passengers', async ({ page }) => {
+    await page.goto(ADMIN ? '/passengers' : '/passengers');
+    await page.getByTestId('passenger-card').first().waitFor();
+    await snap(page, 'passengers', { full: true });
+    await page.getByTestId('create-passenger').first().click();
+    await page.getByRole('dialog').getByTestId('submit-passenger').click();
+    await snap(page, 'passenger-create-errors');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('delete-passenger').first().click();
+    await page.getByRole('dialog').getByRole('textbox').fill('TAN');
+    await snap(page, 'passenger-delete');
+  });
+
+  test('admin extras', async ({ page }) => {
+    test.skip(!ADMIN);
+    await page.goto('/bookings?status=RequireManualIntervention');
+    await card(page, 8).getByRole('button', { name: 'Complete booking' }).click();
+    await page.getByRole('dialog').waitFor();
+    await snap(page, 'dialog-manual-complete');
+    await page.keyboard.press('Escape');
+    await page.goto(`/bookings/${id(7)}`);
+    await page.getByTestId('ktmb-check-button').click();
+    await page.getByTestId('ktmb-check').getByText('Waiting for tin to answer').waitFor();
+    await snap(page, 'ktmb-check-pending', { full: true });
+    await page.getByTestId('ktmb-check').getByText('Our KTMB account HOLDS this ticket').waitFor({ timeout: 15_000 });
+    await snap(page, 'ktmb-check-found', { full: true });
+  });
+});

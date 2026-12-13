@@ -1,0 +1,42 @@
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { PageContainer, PageHeader } from '@/components/data/page-header';
+import { ProblemState } from '@/components/problem-state';
+import { requireViewer } from '@/lib/auth/viewer';
+import { type SearchParams } from '@/lib/search-params';
+import { BookingsView } from '@/features/trips/bookings-view';
+import { bookingsHref, parseFilters } from '@/features/trips/list-query';
+import { loadBookingList } from '@/features/trips/load';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('bookings.list');
+  return { title: t('title') };
+}
+
+export default async function BookingsPage({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  const parsed = parseFilters(sp);
+  const viewer = await requireViewer(bookingsHref(parsed));
+  const userId = viewer.user.principal.id ?? viewer.session.userId;
+  // Non-admins only ever see their own trips (the nav adds ?userId=<own id>; zinc enforces it too).
+  const filters = viewer.isAdmin ? parsed : { ...parsed, userId };
+  if (filters.userId !== parsed.userId) redirect(bookingsHref(filters));
+
+  const t = await getTranslations('trips.list');
+  const data = await loadBookingList(viewer.session.accessToken, filters);
+
+  return (
+    <PageContainer className="max-w-3xl">
+      <PageHeader
+        title={(await getTranslations('bookings.list'))('title')}
+        description={viewer.isAdmin ? t('subtitleAdmin') : t('subtitle')}
+      />
+      {data.ok ? (
+        <BookingsView filters={filters} data={data} actor={{ isAdmin: viewer.isAdmin, userId }} now={data.loadedAt} />
+      ) : (
+        <ProblemState problem={data.problem} />
+      )}
+    </PageContainer>
+  );
+}
