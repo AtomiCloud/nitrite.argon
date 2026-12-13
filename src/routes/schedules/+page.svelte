@@ -138,6 +138,14 @@
 
     $: currDate = toZincDate(bindDate);
 
+    // The slot list on screen was loaded for the date/direction in the URL.
+    // The toggle/date picker (bindDirection/bindDate) change instantly, before
+    // that reload lands, so building the purchase link from them could pair a
+    // time from the old list with the new direction — e.g. a WToJ-only 20:00
+    // bought as JToW. Purchase links must use what the list was loaded for.
+    $: slotDate = $page.url.searchParams.get("date") ?? currDate;
+    $: slotDirection = $page.url.searchParams.get("direction") ?? "WToJ";
+
     // ---- ADMIN-only live odds ----
     // Hidden entirely for non-admins. Historical BookingStatRes rows are
     // fetched ONCE per page load (range: latest milestone → today, matching
@@ -393,7 +401,7 @@
                                         {#if slot != null}
                                             <hr>
                                             <Button on:click={track} class="w-full max-w-24"
-                                                    href="/bookings/purchase?date={currDate}&direction={bindDirection}&time={time}&userId={$page.data.user.principal.id}">
+                                                    href="/bookings/purchase?date={slotDate}&direction={slotDirection}&time={time}&userId={$page.data.user.principal.id}">
                                                 {$_("schedules.buy", { locale: $lang })}
                                             </Button>
                                         {/if}
