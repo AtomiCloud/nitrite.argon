@@ -374,6 +374,7 @@ test('320px short viewport keeps receipt and staff actions reachable above phone
   await button.click({ trial: true });
   await expect(dialog.getByRole('heading', { name: 'Complete parked card refund by hand' })).toBeInViewport();
   await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
+  await expect(dialog.getByText('$9.10',{exact:true})).toBeInViewport();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await screen(page, 'small-manual-dialog', info.project.name);
   await page.keyboard.press('Escape');
