@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { UserPrincipalRes } from '@/lib/api/core/data-contracts';
 import { cn } from '@/lib/utils';
-import type { UserFilters } from './load';
+import { filtersToQuery, type UserFilters } from './query';
 import { isWipedUser } from './wipe';
 
 const FIELDS = [
@@ -21,16 +21,6 @@ const FIELDS = [
 ] as const;
 
 const DEBOUNCE_MS = 300;
-
-/** Query string for the filters; empty values are omitted (argon `triggerSearch`). */
-export function filtersToQuery(f: UserFilters): string {
-  const p = new URLSearchParams();
-  if (f.username) p.set('username', f.username);
-  if (f.userId) p.set('userId', f.userId);
-  if (f.email) p.set('email', f.email);
-  const s = p.toString();
-  return s ? `?${s}` : '';
-}
 
 /** Role chips: filled = access roles from the login token, outlined = admin-granted tags. */
 export function RoleChips({ user }: { user: Pick<UserPrincipalRes, 'roles' | 'extraRoles'> }) {

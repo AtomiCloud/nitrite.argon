@@ -4,8 +4,9 @@ import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { ProblemState } from '@/components/problem-state';
 import { requireAdmin } from '@/lib/auth/viewer';
 import { one, type SearchParams } from '@/lib/search-params';
-import { loadUsers, type UserFilters } from '@/features/admin-ops/users/load';
-import { filtersToQuery, UsersView } from '@/features/admin-ops/users/users-view';
+import { loadUsers } from '@/features/admin-ops/users/load';
+import { filtersToQuery, type UserFilters } from '@/features/admin-ops/users/query';
+import { UsersView } from '@/features/admin-ops/users/users-view';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.users');

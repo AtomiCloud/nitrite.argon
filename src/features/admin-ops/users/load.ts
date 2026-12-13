@@ -4,11 +4,7 @@ import type { UserPrincipalRes, UserRes } from '@/lib/api/core/data-contracts';
 import { callApi, type ApiResult } from '@/lib/api/problem';
 import { zincApi } from '@/lib/api/server';
 
-export interface UserFilters {
-  username: string;
-  userId: string;
-  email: string;
-}
+import type { UserFilters } from './query';
 
 /** Same cap as argon: the directory is a search box, not a pager. */
 export const USER_LIMIT = 100;
