@@ -696,3 +696,14 @@ Icon
 Network Trash Folder
 Temporary Items
 .apdisk
+
+### Next.js
+/.next
+/out
+next-env.d.ts
+*.tsbuildinfo
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache
+bun.lockb

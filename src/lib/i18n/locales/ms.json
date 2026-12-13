@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "BunnyBooker"
+    "appName": "__BRAND__"
   },
   "nav": {
     "bookNow": "Tempah Sekarang"
@@ -444,7 +444,7 @@
       "johorToWoodlands": "Johor ke Woodlands",
       "woodlandsToJohor": "Woodlands ke Johor",
       "importantTitle": "Penting",
-      "importantBody": "BunnyBooker tidak bertanggungjawab jika anda memasukkan maklumat yang salah. Sila semak maklumat anda (di bawah) sebelum meneruskan pembelian anda.",
+      "importantBody": "__BRAND__ tidak bertanggungjawab jika anda memasukkan maklumat yang salah. Sila semak maklumat anda (di bawah) sebelum meneruskan pembelian anda.",
       "passportExpiry": "Tamat Tempoh Pasport",
       "male": "Lelaki",
       "female": "Perempuan"
@@ -456,7 +456,7 @@
       "title": "Tamatkan Tempahan",
       "intro": "Arnab kami telah berjaya mendapatkan tiket anda di KITS! Menamatkan tiket ini akan melepaskan tiket anda semula kepada KITS.",
       "takeNoteTitle": "Ambil Perhatian!",
-      "feeNotice": "Fi penamatan sebanyak {fee} akan ditolak daripada jumlah yang anda bayar. Bakinya akan dikembalikan ke dompet BunnyBooker anda.",
+      "feeNotice": "Fi penamatan sebanyak {fee} akan ditolak daripada jumlah yang anda bayar. Bakinya akan dikembalikan ke dompet __BRAND__ anda.",
       "feeLoading": "Memuatkan fi penamatan semasa…",
       "feeLoadFailed": "Fi penamatan semasa tidak dapat dimuatkan. Cuba lagi sebelum meneruskan.",
       "feeRetry": "Cuba lagi",
@@ -673,16 +673,16 @@
   "landing": {
     "notFound": "Halaman utama tidak dapat ditemui",
     "meta": {
-      "title": "BunnyBooker - Pembantu Tempahan Tiket Kereta Api KTMB Tanpa Tekanan | Singapura ke Johor Bahru",
-      "description": "Tempah tiket kereta api KTMB dari Singapura ke Johor Bahru dengan mudah bersama BunnyBooker. Kadar kejayaan 99%, tempahan automatik, perkhidmatan 24/7. Langkau barisan dan biar AI kami menguruskan tempahan kereta api anda.",
+      "title": "__BRAND__ - Pembantu Tempahan Tiket Kereta Api KTMB Tanpa Tekanan | Singapura ke Johor Bahru",
+      "description": "Tempah tiket kereta api KTMB dari Singapura ke Johor Bahru dengan mudah bersama __BRAND__. Kadar kejayaan 99%, tempahan automatik, perkhidmatan 24/7. Langkau barisan dan biar AI kami menguruskan tempahan kereta api anda.",
       "keywords": "tiket kereta api KTMB, Singapura ke Johor Bahru, JB Sentral, tempahan automatik, tempahan kereta api, perjalanan Malaysia Singapura, pengangkutan rentas sempadan",
-      "ogTitle": "BunnyBooker - Tempahan Tiket Kereta Api KTMB Automatik",
+      "ogTitle": "__BRAND__ - Tempahan Tiket Kereta Api KTMB Automatik",
       "ogDescription": "Langkau kerumitan menempah KTMB (Kereta Api Singapura-Johor) secara manual. Arnab AI kami mengamankan tiket kereta api anda secara automatik dengan kadar kejayaan 99%. Tempah tiket kereta api Singapura-JB tanpa tekanan!",
       "twitterDescription": "Langkau kerumitan tempahan KTMB secara manual. Arnab AI kami mengamankan tiket kereta api anda secara automatik dengan kadar kejayaan 99%."
     },
     "hero": {
       "ariaLabel": "Bahagian hero",
-      "mascotAlt": "Maskot BunnyBooker - watak arnab mesra yang mewakili perkhidmatan tempahan tiket kereta api KTMB automatik",
+      "mascotAlt": "Maskot __BRAND__ - watak arnab mesra yang mewakili perkhidmatan tempahan tiket kereta api KTMB automatik",
       "subtitle": "Semua orang berhak menikmati perjalanan kereta api KTMB yang selesa ke JB. Kami membantu anda melangkau barisan dan orang ramai.",
       "cta": "Amankan Tiket Saya",
       "seeHowItWorks": "Lihat cara ia berfungsi"
@@ -720,7 +720,7 @@
       }
     },
     "whyChoose": {
-      "heading": "Mengapa Pilih BunnyBooker?",
+      "heading": "Mengapa Pilih __BRAND__?",
       "moneyBack": {
         "title": "Jaminan Wang Dikembalikan",
         "body": "Dapatkan wang anda kembali jika kami tidak dapat mengamankan tiket anda"
@@ -741,7 +741,7 @@
     "reviews": {
       "heading": "Kisah Kejayaan",
       "viewAll": "Lihat Semua Ulasan",
-      "joinTagline": "Sertai beribu-ribu pengembara gembira yang mempercayai BunnyBooker!",
+      "joinTagline": "Sertai beribu-ribu pengembara gembira yang mempercayai __BRAND__!",
       "readMore": "Baca lagi →",
       "trustedBy": "Dipercayai oleh 1,000+ Pengembara",
       "stats": {
@@ -759,7 +759,7 @@
         "clarrence": "Sangat mudah dan ringkas untuk digunakan! Telah menggunakan perkhidmatan dua kali dan pada kedua-dua kali saya mendapat 100% tiket! Perkhidmatan yang sangat boleh dipercayai jika anda merancang untuk ke JB! 10/10 saya syorkan!",
         "melissatan": "Sungguh hebat! Menjimatkan saya berjam-jam kekecewaan cuba menempah tiket KTMB sendiri. Mendapat kesemua 4 tiket untuk perjalanan keluarga saya dalam masa 2 hari. Pasti akan guna lagi!",
         "davidlim88": "Pengubah permainan untuk perjalanan ke JB! Tiada lagi tekanan tentang tiket habis dijual. Sistem berfungsi dengan sempurna dan mendapat tiket kami walaupun semasa musim cuti puncak. Sangat disyorkan untuk pengembara kerap!",
-        "sarahTravels": "Menggunakan BunnyBooker untuk perjalanan beli-belah bulanan saya ke JB. Tidak pernah gagal mendapatkan tiket! Khidmat pelanggan responsif dan keseluruhan proses sangat mudah. Berbaloi setiap sen!"
+        "sarahTravels": "Menggunakan __BRAND__ untuk perjalanan beli-belah bulanan saya ke JB. Tidak pernah gagal mendapatkan tiket! Khidmat pelanggan responsif dan keseluruhan proses sangat mudah. Berbaloi setiap sen!"
       }
     },
     "faq": {
@@ -768,22 +768,22 @@
         "policyLinkBefore": "Untuk maklumat lanjut tentang dasar penghantaran, pembatalan dan pemulangan wang, lihat",
         "policyLinkText": "di sini",
         "q1": {
-          "question": "Bagaimana BunnyBooker berfungsi?",
+          "question": "Bagaimana __BRAND__ berfungsi?",
           "answer1": "Sebaik sahaja anda membuat tempahan, kami akan menggunakan sistem AI kami untuk meramal bila tiket akan dikembalikan atau dikeluarkan semula di tapak KTMB. Sebaik sahaja slot masa yang sepadan dengan tempahan anda telah dikembalikan dan disediakan di tapak KTMB, kami akan menempah tiket bagi pihak anda.",
           "answer2": "Kami tidak menyimpan stok tiket kereta api dalam sistem kami dan hanya membuat tempahan berdasarkan pesanan yang belum diselesaikan."
         },
         "q2": {
-          "question": "Mengapa saya patut membeli tiket melalui BunnyBooker?",
+          "question": "Mengapa saya patut membeli tiket melalui __BRAND__?",
           "convenienceTitle": "Kemudahan",
-          "convenienceBody": "Membeli tiket di BunnyBooker menjimatkan masa dan kerumitan anda daripada sentiasa pergi ke tapak KTMB untuk menyemak ketersediaan tiket kerana sistem kami menyemak dan menempah sebarang tiket yang ada sebaik sahaja ia tersedia.",
+          "convenienceBody": "Membeli tiket di __BRAND__ menjimatkan masa dan kerumitan anda daripada sentiasa pergi ke tapak KTMB untuk menyemak ketersediaan tiket kerana sistem kami menyemak dan menempah sebarang tiket yang ada sebaik sahaja ia tersedia.",
           "statusTitle": "Semak status pesanan bila-bila masa, di mana sahaja",
-          "statusBody1": "BunnyBooker membenarkan anda menyemak status pesanan anda bila-bila masa yang anda suka, membolehkan anda menentukan langkah seterusnya bagi perjalanan anda.",
+          "statusBody1": "__BRAND__ membenarkan anda menyemak status pesanan anda bila-bila masa yang anda suka, membolehkan anda menentukan langkah seterusnya bagi perjalanan anda.",
           "statusBody2": "Anda akan dapat menyemak status setiap tiket bagi setiap pesanan, dan ia adalah sama ada \"Dibeli\" atau \"Belum Selesai\".",
           "queueTitle": "Semak barisan tiket untuk merancang perjalanan",
-          "queueBody1": "BunnyBooker membenarkan anda melihat bilangan tiket yang menunggu di hadapan anda dalam semua slot masa bagi hari dan arah kereta api yang anda pilih.",
-          "queueBody2": "cth. Pelanggan 1 membuat pesanan untuk 3 orang bagi CIQ -> JB SENTRAL pada 8.30 PAGI pada 31/12/2023, dan pelanggan 2 ingin membuat pesanan untuk 5 orang bagi arah, tarikh dan masa yang sama. Barisan BunnyBooker akan memaparkan \"3 tiket belum selesai\" untuk Pelanggan 2 membuat pilihan yang berinformasi sama ada dia mahu membuat pesanan untuk slot masa yang sama atau memilih slot masa alternatif.",
+          "queueBody1": "__BRAND__ membenarkan anda melihat bilangan tiket yang menunggu di hadapan anda dalam semua slot masa bagi hari dan arah kereta api yang anda pilih.",
+          "queueBody2": "cth. Pelanggan 1 membuat pesanan untuk 3 orang bagi CIQ -> JB SENTRAL pada 8.30 PAGI pada 31/12/2023, dan pelanggan 2 ingin membuat pesanan untuk 5 orang bagi arah, tarikh dan masa yang sama. Barisan __BRAND__ akan memaparkan \"3 tiket belum selesai\" untuk Pelanggan 2 membuat pilihan yang berinformasi sama ada dia mahu membuat pesanan untuk slot masa yang sama atau memilih slot masa alternatif.",
           "safeTitle": "Selamat",
-          "safeBody": "BunnyBooker mematuhi PDPA dan hanya menyimpan maklumat yang diberikan secara sukarela oleh anda untuk memenuhi pesanan tempahan, serta maklumat pemasaran hanya jika kebenaran diberikan oleh anda."
+          "safeBody": "__BRAND__ mematuhi PDPA dan hanya menyimpan maklumat yang diberikan secara sukarela oleh anda untuk memenuhi pesanan tempahan, serta maklumat pemasaran hanya jika kebenaran diberikan oleh anda."
         },
         "q3": {
           "question": "Bagaimana saya boleh menyemak status pembelian pesanan saya?",
@@ -799,7 +799,7 @@
           "answer": "Pemulangan wang penuh disediakan untuk tiket yang belum diamankan oleh sistem kami. Walau bagaimanapun, tiket yang diamankan oleh sistem kami boleh dibatalkan, tetapi tidak layak untuk pemulangan wang."
         },
         "q6": {
-          "question": "Adakah BunnyBooker membenarkan prapesanan?",
+          "question": "Adakah __BRAND__ membenarkan prapesanan?",
           "answer": "Prapesanan untuk tiket yang belum dikeluarkan dibenarkan. Tiada had tentang berapa jauh ke hadapan anda boleh membuat pesanan."
         },
         "q7": {
@@ -809,14 +809,14 @@
           "item3": "Tiada maklumat pengenalan peribadi dibenarkan untuk diakses oleh kakitangan dalaman",
           "item4": "Selepas penolakan kebenaran pemasaran, tiada data peribadi akan dikumpulkan untuk tujuan pemasaran dan hanya maklumat penting untuk menempah tiket akan dikumpulkan",
           "item5": "Selepas pemadaman akaun, semua maklumat berkaitan pengguna akan dipadamkan serta-merta daripada pangkalan data kami",
-          "privacyBefore": "Pengendalian data peribadi di atas adalah untuk BunnyBooker sahaja. Klik",
+          "privacyBefore": "Pengendalian data peribadi di atas adalah untuk __BRAND__ sahaja. Klik",
           "privacyLinkText": "di sini",
-          "privacyAfter": "untuk membaca lebih lanjut tentang pengendalian data peribadi BunnyBooker.",
+          "privacyAfter": "untuk membaca lebih lanjut tentang pengendalian data peribadi __BRAND__.",
           "ktmbBefore": "Jika anda ingin mengetahui bagaimana data peribadi anda dikendalikan di laman web KTMB, anda boleh melawati",
           "ktmbLinkText": "di sini"
         },
         "q8": {
-          "question": "Apakah kadar kejayaan perkhidmatan tempahan BunnyBooker?",
+          "question": "Apakah kadar kejayaan perkhidmatan tempahan __BRAND__?",
           "answerBefore": "Sehingga kini, kadar kejayaan adalah",
           "answerAfter": "."
         }
@@ -855,7 +855,7 @@
     },
     "finalCta": {
       "heading": "Mulakan Hari Ini",
-      "subtitle": "Sertai beribu-ribu pengembara yang mempercayai BunnyBooker untuk tiket KTMB mereka.",
+      "subtitle": "Sertai beribu-ribu pengembara yang mempercayai __BRAND__ untuk tiket KTMB mereka.",
       "bookNow": "Tempah Sekarang",
       "guarantees": "Jaminan pemulangan wang penuh • Notifikasi e-mel • Platform selamat"
     }
@@ -863,9 +863,9 @@
   "legal": {
     "terms": {
       "heading": "Terma dan Syarat",
-      "intro1": "Semua akses ke mana-mana kawasan di laman web kami di BunnyBooker tertakluk kepada terma dan syarat di bawah (\"Terma\"). Jika anda tidak selesa dengan mana-mana Terma ini, kami menasihatkan anda untuk keluar. Sila teruskan hanya jika anda boleh menerima Terma ini.",
-      "intro2": "Dalam Terma ini, perkataan \"kami\", \"kita\" dan \"kepunyaan kami\" merujuk kepada BunnyBooker.",
-      "accessHeading": "Akses ke BunnyBooker",
+      "intro1": "Semua akses ke mana-mana kawasan di laman web kami di __BRAND__ tertakluk kepada terma dan syarat di bawah (\"Terma\"). Jika anda tidak selesa dengan mana-mana Terma ini, kami menasihatkan anda untuk keluar. Sila teruskan hanya jika anda boleh menerima Terma ini.",
+      "intro2": "Dalam Terma ini, perkataan \"kami\", \"kita\" dan \"kepunyaan kami\" merujuk kepada __BRAND__.",
+      "accessHeading": "Akses ke __BRAND__",
       "accessBody": "Kebolehcapaian dan pengendalian laman web kami bergantung pada teknologi di luar kawalan kami. Kami tidak dapat menjamin kebolehcapaian berterusan atau pengendalian laman web kami tanpa gangguan.",
       "relyingHeading": "Bergantung pada Maklumat",
       "relyingBody": "Kami menyediakan laman web kami sebagai sumber maklumat umum sahaja. Kami tidak terlibat dalam memberikan nasihat profesional di sini. Laman web ini mungkin tidak meliputi semua maklumat yang tersedia tentang sesuatu isu tertentu. Kami menasihatkan anda untuk membuat semakan sendiri atau mendapatkan nasihat profesional yang berkaitan dengan keadaan khusus anda, di luar laman web kami.",
@@ -875,27 +875,27 @@
       "hyperlinksBody1": "Kami tidak bertanggungjawab atau bertanggungan terhadap ketersediaan atau kandungan mana-mana laman Internet lain (yang bukan disediakan oleh kami) yang dipautkan ke atau dari laman web kami. Akses ke mana-mana laman Internet lain adalah atas risiko anda sendiri. Jika anda mencipta pautan atau bingkai ke laman web kami, anda melakukannya atas risiko anda sendiri.",
       "hyperlinksBody2": "Kami berhak untuk membantah atau melumpuhkan sebarang pautan atau bingkai ke atau dari laman web kami.",
       "restrictionsHeading": "Sekatan ke atas Penggunaan Bahan",
-      "restrictionsBody1": "Semua kandungan di laman web ini, termasuk nama dagangan, artikel, teks, karya seni, gambar, foto, filem, logo BunnyBooker dan imej berkaitan, dilindungi oleh undang-undang yang terpakai, termasuk undang-undang hak cipta, dan tidak boleh diterbitkan semula atau diambil tanpa kebenaran bertulis terlebih dahulu daripada pemegang hak yang berkaitan.",
-      "restrictionsBody2": "Tiada lesen atau hak diberikan, dan akses anda ke laman web ini dan/atau penggunaan perkhidmatan dalam talian tidak seharusnya ditafsirkan sebagai memberikan sebarang lesen atau hak untuk menggunakan sebarang harta intelek yang muncul di laman web tanpa kebenaran bertulis terlebih dahulu daripada BunnyBooker atau pemegang hak yang berkaitan.",
-      "restrictionsBody3": "Pengubahsuaian mana-mana bahan atau penggunaan mana-mana bahan untuk sebarang tujuan lain akan menjadi pelanggaran hak cipta BunnyBooker.",
+      "restrictionsBody1": "Semua kandungan di laman web ini, termasuk nama dagangan, artikel, teks, karya seni, gambar, foto, filem, logo __BRAND__ dan imej berkaitan, dilindungi oleh undang-undang yang terpakai, termasuk undang-undang hak cipta, dan tidak boleh diterbitkan semula atau diambil tanpa kebenaran bertulis terlebih dahulu daripada pemegang hak yang berkaitan.",
+      "restrictionsBody2": "Tiada lesen atau hak diberikan, dan akses anda ke laman web ini dan/atau penggunaan perkhidmatan dalam talian tidak seharusnya ditafsirkan sebagai memberikan sebarang lesen atau hak untuk menggunakan sebarang harta intelek yang muncul di laman web tanpa kebenaran bertulis terlebih dahulu daripada __BRAND__ atau pemegang hak yang berkaitan.",
+      "restrictionsBody3": "Pengubahsuaian mana-mana bahan atau penggunaan mana-mana bahan untuk sebarang tujuan lain akan menjadi pelanggaran hak cipta __BRAND__.",
       "thirdPartyHeading": "Kandungan Pihak Ketiga",
-      "thirdPartyBody": "Kandungan pihak ketiga mungkin muncul di laman web atau boleh diakses melalui pautan dari laman web. BunnyBooker tidak akan bertanggungjawab dan tidak menanggung sebarang liabiliti atas sebarang pelanggaran, kesilapan, salah nyata undang-undang, fitnah, libel, slander, peninggalan, kepalsuan atau kata-kata kesat dalam kenyataan, pendapat, perwakilan, atau sebarang bentuk kandungan lain yang terkandung dalam mana-mana kandungan pihak ketiga yang muncul di laman web.",
+      "thirdPartyBody": "Kandungan pihak ketiga mungkin muncul di laman web atau boleh diakses melalui pautan dari laman web. __BRAND__ tidak akan bertanggungjawab dan tidak menanggung sebarang liabiliti atas sebarang pelanggaran, kesilapan, salah nyata undang-undang, fitnah, libel, slander, peninggalan, kepalsuan atau kata-kata kesat dalam kenyataan, pendapat, perwakilan, atau sebarang bentuk kandungan lain yang terkandung dalam mana-mana kandungan pihak ketiga yang muncul di laman web.",
       "nonConfidentialityHeading": "Bukan Kerahsiaan",
-      "nonConfidentialityBody": "Anda bersetuju bahawa semua maklumat dan/atau butiran yang dihantar atau diserahkan oleh anda kepada BunnyBooker berhubung dengan akses laman web ini adalah bukan sulit dan bukan hak milik melainkan dinyatakan secara nyata oleh anda. Anda selanjutnya berjanji untuk tidak menyerahkan sebarang maklumat dan/atau bahan lain yang bersifat atau mungkin menyinggung, menyalahi undang-undang, atau yang tidak boleh disebarkan secara sah di bawah undang-undang Singapura atau mana-mana negara lain yang berkaitan.",
+      "nonConfidentialityBody": "Anda bersetuju bahawa semua maklumat dan/atau butiran yang dihantar atau diserahkan oleh anda kepada __BRAND__ berhubung dengan akses laman web ini adalah bukan sulit dan bukan hak milik melainkan dinyatakan secara nyata oleh anda. Anda selanjutnya berjanji untuk tidak menyerahkan sebarang maklumat dan/atau bahan lain yang bersifat atau mungkin menyinggung, menyalahi undang-undang, atau yang tidak boleh disebarkan secara sah di bawah undang-undang Singapura atau mana-mana negara lain yang berkaitan.",
       "modificationHeading": "Pengubahsuaian kepada Terma dan Syarat Penggunaan",
       "modificationBody": "Terma dan Syarat yang dinyatakan di sini mungkin disunting dari semasa ke semasa. Versi terkini Terma dan Syarat Penggunaan akan disiarkan di laman web dan berkuat kuasa serta-merta.",
       "privacyHeading": "Privasi",
-      "privacyBodyPrefix": "Penggunaan laman web oleh anda tertakluk kepada Dasar Privasi BunnyBooker, yang boleh didapati",
+      "privacyBodyPrefix": "Penggunaan laman web oleh anda tertakluk kepada Dasar Privasi __BRAND__, yang boleh didapati",
       "privacyBodyLink": "di sini",
       "registrationHeading": "Pendaftaran di Laman Web dan Perkhidmatan Tempahan",
       "registrationBody1": "Maklumat yang dikumpul daripada pengguna kami mungkin digunakan untuk pelbagai sebab.",
       "registrationBody2": "Kami komited untuk melindungi privasi anda. Kami tidak mendedahkan maklumat khusus tentang pengguna kami kepada mana-mana pihak ketiga melainkan dikehendaki oleh undang-undang atau mana-mana agensi kerajaan. Sekiranya anda menyertai peraduan atau program promosi lain di laman kami yang ditaja atau dianjurkan oleh pihak ketiga atau membeli barangan dan perkhidmatan yang ditawarkan oleh pihak ketiga atau menawarkan barangan dan perkhidmatan kepada pihak ketiga di laman kami, maklumat anda mungkin didedahkan kepada dan digunakan oleh pihak ketiga tersebut.",
       "accuracyHeading": "Ketepatan Maklumat",
       "accuracyBody1": "Anda menjamin dan berjanji bahawa semua perisytiharan kesihatan yang diserahkan oleh anda adalah perisytiharan yang lengkap dan benar tentang diri anda dan semua orang yang anda belikan tiket.",
-      "accuracyBody2": "Sila ambil perhatian bahawa jika anda tidak menyerahkan perisytiharan yang lengkap dan tepat untuk semua pemegang tiket, anda mungkin tidak dapat membeli tiket atau menaiki kereta api. BunnyBooker tidak akan bertanggungjawab atas maklumat tidak tepat yang dimasukkan oleh anda.",
+      "accuracyBody2": "Sila ambil perhatian bahawa jika anda tidak menyerahkan perisytiharan yang lengkap dan tepat untuk semua pemegang tiket, anda mungkin tidak dapat membeli tiket atau menaiki kereta api. __BRAND__ tidak akan bertanggungjawab atas maklumat tidak tepat yang dimasukkan oleh anda.",
       "limitationsHeading": "Had",
       "limitationsBody1": "Kami tidak menerima liabiliti sekiranya pembekal kereta api menangguhkan, membatalkan, mengganggu atau menghentikan Perkhidmatan disebabkan cuaca buruk, situasi berbahaya, atau sebarang punca lain di luar kawalan munasabah kami. Kami akan berusaha sebaik mungkin untuk menyemak bahawa perkhidmatan kereta api tersedia dan berfungsi sebelum menerima pesanan tiket, tetapi kami tidak dapat memberikan sebarang jaminan bahawa kereta api bebas daripada kerosakan akibat haus dan lusuh atau kerosakan teknikal lain.",
-      "limitationsBody2": "Kami berusaha memenuhi semua pesanan. Walau bagaimanapun, dalam senario di mana kami tidak dapat memenuhi pesanan disebabkan laman KTMB tidak berfungsi, dalam penyelenggaraan atau tidak dapat diakses untuk tempoh yang lama, bayaran balik penuh akan diberikan dan dikreditkan ke akaun BunnyBooker anda. Walau bagaimanapun, kami tidak menerima liabiliti selain daripada menyediakan bayaran balik penuh untuk tiket yang terjejas.",
+      "limitationsBody2": "Kami berusaha memenuhi semua pesanan. Walau bagaimanapun, dalam senario di mana kami tidak dapat memenuhi pesanan disebabkan laman KTMB tidak berfungsi, dalam penyelenggaraan atau tidak dapat diakses untuk tempoh yang lama, bayaran balik penuh akan diberikan dan dikreditkan ke akaun __BRAND__ anda. Walau bagaimanapun, kami tidak menerima liabiliti selain daripada menyediakan bayaran balik penuh untuk tiket yang terjejas.",
       "feesHeading": "Harga, Yuran & Bayaran Balik",
       "feesIntro": "Jumlah tepat yang akan anda bayar atau terima sentiasa dipaparkan dalam aplikasi sebelum anda mengesahkan sesuatu tindakan. Kadar di bawah ialah kadar standard semasa kami; kami mungkin menyemaknya dari semasa ke semasa, dan jumlah yang dipaparkan dalam aplikasi pada masa tindakan anda ialah jumlah yang terpakai.",
       "feesTicketHeading": "Harga tiket",
@@ -903,18 +903,18 @@
       "feesPriorityHeading": "Rangsangan keutamaan (pilihan)",
       "feesPriorityBody": "Anda boleh membeli rangsangan keutamaan secara pilihan untuk menggerakkan tempahan anda ke hadapan barisan pembelian slot masanya. Yuran rangsangan standard pada masa ini ialah SGD 10.00, tetapi yuran dan ketersediaannya ditadbir oleh polisi keutamaan kami dan mungkin berbeza — termasuk mengikut berapa lama sebelum slot masa berlepas, mengikut akaun anda, atau sebagai peratusan daripada harga tiket — dan rangsangan mungkin terhad kepada bilangan slot tetap bagi setiap slot masa. Jika tempahan anda dibatalkan atau dibayar balik sebelum tiket diperoleh, sebarang yuran rangsangan yang anda bayar dipulangkan sepenuhnya; setelah tiket diperoleh, rangsangan telah digunakan dan yurannya tidak akan dikembalikan.",
       "feesCancellationHeading": "Pembatalan dan pembelian gagal",
-      "feesCancellationBody": "Jika anda membatalkan tempahan sebelum tiket diperoleh, atau kami tidak dapat memperoleh tiket untuk anda, jumlah penuh — termasuk sebarang yuran rangsangan keutamaan — akan dipulangkan ke dompet BunnyBooker anda.",
+      "feesCancellationBody": "Jika anda membatalkan tempahan sebelum tiket diperoleh, atau kami tidak dapat memperoleh tiket untuk anda, jumlah penuh — termasuk sebarang yuran rangsangan keutamaan — akan dipulangkan ke dompet __BRAND__ anda.",
       "feesTerminationHeading": "Yuran penamatan",
       "feesTerminationBody": "Jika anda melepaskan tiket yang telah diperoleh sebelum berlepas, kami akan membayar balik harga tiket ditolak yuran penamatan — pada masa ini 50% daripada harga tiket, dihadkan pada SGD 5.00. Sebarang yuran rangsangan keutamaan tidak dikembalikan pada peringkat ini kerana rangsangan telah pun digunakan.",
       "feesWithdrawalHeading": "Pengeluaran",
-      "feesWithdrawalBody1": "Anda boleh mengeluarkan baki dompet BunnyBooker anda pada bila-bila masa. Yuran pemprosesan — pada masa ini 4% daripada jumlah yang diminta — akan ditolak, dan jumlah bersih dibayar kepada anda.",
+      "feesWithdrawalBody1": "Anda boleh mengeluarkan baki dompet __BRAND__ anda pada bila-bila masa. Yuran pemprosesan — pada masa ini 4% daripada jumlah yang diminta — akan ditolak, dan jumlah bersih dibayar kepada anda.",
       "feesWithdrawalBody2": "Pengeluaran dibayar dengan membuat bayaran balik ke pembayaran kad bank yang membiayai dompet anda. Hanya apabila bayaran balik kad tidak dapat menampung jumlah yang diminta — contohnya apabila pembayaran asal terlalu lama untuk dibayar balik (kira-kira 180 hari) atau telah dibayar balik sepenuhnya — barulah kami membayar jumlah tersebut ke nombor PayNow anda. Bayaran balik kad mengikut garis masa bayaran balik Airwallex; kelajuan kredit muncul pada kad anda bergantung pada bank pengeluar anda.",
       "responsibilitiesHeading": "Tanggungjawab Anda",
       "responsibilitiesBody1": "Semua tiket mesti dikutip dalam tempoh masa yang ditetapkan untuk anda. Tiada bayaran balik akan dibuat untuk tiket yang tidak dikutip atau tidak digunakan.",
       "responsibilitiesBody2": "Tiada fotografi, rakaman audio atau video dibenarkan semasa daftar masuk kastam melainkan dinyatakan sebaliknya oleh KTMB.",
       "responsibilitiesBody3": "Anda secara sukarela menanggung semua risiko dan bahaya yang berkaitan dengan perkhidmatan tiket dan di destinasi perjalanan anda sama ada berlaku sebelum, semasa atau selepas perkhidmatan tiket sebenar atau kehadiran anda di destinasi perjalanan, termasuk sebarang kematian, kecederaan diri, kerugian, kerosakan atau liabiliti.",
       "covidHeading": "Peraturan Covid-19",
-      "covidIntro": "Semasa pandemik COVID-19, tanpa menjejaskan sebarang hak lain KTMB dan BunnyBooker, dan walau apa pun yang bertentangan, KTMB dan BunnyBooker berhak untuk tidak memberikan bayaran balik bagi sebarang Tiket yang dibeli untuk Kereta Api (\"Kereta Api\") dalam mana-mana atau semua keadaan berikut (yang tidak menyeluruh):",
+      "covidIntro": "Semasa pandemik COVID-19, tanpa menjejaskan sebarang hak lain KTMB dan __BRAND__, dan walau apa pun yang bertentangan, KTMB dan __BRAND__ berhak untuk tidak memberikan bayaran balik bagi sebarang Tiket yang dibeli untuk Kereta Api (\"Kereta Api\") dalam mana-mana atau semua keadaan berikut (yang tidak menyeluruh):",
       "covidItem1": "di mana Pemegang Tiket sihat, tetapi tidak mahu menaiki Kereta Api kerana takut terdedah kepada COVID-19;",
       "covidItem2": "di mana Pemegang Tiket tidak sihat tetapi diuji negatif untuk COVID-19 dan/atau tidak mempunyai sebarang gejala berkaitan COVID-19, dan tidak menaiki Kereta Api;",
       "covidItem3": "di mana Pemegang Tiket dinafikan kemasukan atau diminta meninggalkan kereta api menurut nasihat kesihatan dalam fasal 1.",
@@ -931,50 +931,50 @@
       "vaccinationItem5": "Jika Pemegang Tiket Tidak Divaksinasi dibenarkan menaiki Kereta Api, mereka dikehendaki mendapatkan ujian pra-Kereta Api atau pra-Perkhidmatan untuk COVID-19 (\"PET\") sama ada di Tempat sebelum kemasukan, atau pada masa dan lokasi yang akan dimaklumkan kepada anda, dan menunjukkan laporan keputusan negatif untuk COVID-19 sebelum kemasukan.",
       "vaccinationBody1": "Sebarang ketidakpatuhan terhadap keperluan di atas akan mengakibatkan penafian kemasukan ke Kereta Api.",
       "vaccinationBody2": "Anda menjamin dan berjanji bahawa semua Perisytiharan yang diserahkan oleh anda adalah Perisytiharan yang lengkap dan benar tentang diri anda dan semua orang yang anda belikan Tiket.",
-      "vaccinationConsentPrefix": "Anda menjamin bahawa anda diberi kuasa oleh semua Pemegang Tiket anda untuk bersetuju, dan dengan ini bersetuju dengan, pengumpulan, penggunaan, pemprosesan dan pendedahan oleh BunnyBooker dan KTMB ke atas semua data peribadi yang terkandung dalam Perisytiharan yang diserahkan oleh anda, selaras dengan",
-      "vaccinationConsentLink": "Dasar Privasi BunnyBooker",
+      "vaccinationConsentPrefix": "Anda menjamin bahawa anda diberi kuasa oleh semua Pemegang Tiket anda untuk bersetuju, dan dengan ini bersetuju dengan, pengumpulan, penggunaan, pemprosesan dan pendedahan oleh __BRAND__ dan KTMB ke atas semua data peribadi yang terkandung dalam Perisytiharan yang diserahkan oleh anda, selaras dengan",
+      "vaccinationConsentLink": "Dasar Privasi __BRAND__",
       "vaccinationConsentSuffix": "serta Terma dan Syarat ini.",
-      "vaccinationBody3": "Sila ambil perhatian bahawa BunnyBooker dan KTMB dikehendaki mematuhi semua Nasihat Kesihatan. Ini termasuk tetapi tidak terhad kepada kriteria kemasukan, langkah penjarakan selamat, seperti pengasingan, jarak dan pemisahan penumpang kereta api yang sesuai, dan peraturan mengenai kapasiti tempat duduk maksimum dalam kereta api.",
-      "vaccinationBody4": "Bagi membolehkan BunnyBooker dan KTMB mematuhi Nasihat Kesihatan, BunnyBooker dan KTMB mengumpul Perisytiharan anda bagi tujuan menentukan status vaksinasi setiap Pemegang Tiket. Ini akan membolehkan mereka menilai keselamatan perjalanan, mematuhi keperluan kemasukan dan kapasiti maksimum, melaksanakan pengurusan orang ramai, mengatur PET, dan memastikan tempat duduk, masa dan tarikh kereta api anda mematuhi semua Nasihat Kesihatan.",
-      "vaccinationBody5": "Oleh itu, BunnyBooker dan KTMB berhak mengambil sebarang tindakan yang mungkin diperlukan untuk mematuhi sebarang Nasihat Kesihatan berdasarkan maklumat yang terkandung dalam Perisytiharan yang diberikan oleh anda, yang mungkin termasuk tetapi tidak terhad kepada: memperuntukkan semula atau membuat sebarang perubahan kepada susunan tempat duduk, tarikh dan/atau masa Tiket anda; membatalkan atau membatalkan sebarang Tiket yang dibeli; menafikan kemasukan mana-mana Pemegang Tiket ke Acara dan/atau Tempat; menghendaki Pemegang Tiket Tidak Divaksinasi menjalani PET; dan menangguhkan atau membatalkan kereta api.",
-      "vaccinationBody6": "Perisytiharan tersebut adalah untuk kegunaan dalaman BunnyBooker dan KTMB dan hanya akan diakses oleh pekerja dan pembekal perkhidmatan mereka, dan tidak akan didedahkan kepada mana-mana pihak ketiga yang tidak dibenarkan.",
+      "vaccinationBody3": "Sila ambil perhatian bahawa __BRAND__ dan KTMB dikehendaki mematuhi semua Nasihat Kesihatan. Ini termasuk tetapi tidak terhad kepada kriteria kemasukan, langkah penjarakan selamat, seperti pengasingan, jarak dan pemisahan penumpang kereta api yang sesuai, dan peraturan mengenai kapasiti tempat duduk maksimum dalam kereta api.",
+      "vaccinationBody4": "Bagi membolehkan __BRAND__ dan KTMB mematuhi Nasihat Kesihatan, __BRAND__ dan KTMB mengumpul Perisytiharan anda bagi tujuan menentukan status vaksinasi setiap Pemegang Tiket. Ini akan membolehkan mereka menilai keselamatan perjalanan, mematuhi keperluan kemasukan dan kapasiti maksimum, melaksanakan pengurusan orang ramai, mengatur PET, dan memastikan tempat duduk, masa dan tarikh kereta api anda mematuhi semua Nasihat Kesihatan.",
+      "vaccinationBody5": "Oleh itu, __BRAND__ dan KTMB berhak mengambil sebarang tindakan yang mungkin diperlukan untuk mematuhi sebarang Nasihat Kesihatan berdasarkan maklumat yang terkandung dalam Perisytiharan yang diberikan oleh anda, yang mungkin termasuk tetapi tidak terhad kepada: memperuntukkan semula atau membuat sebarang perubahan kepada susunan tempat duduk, tarikh dan/atau masa Tiket anda; membatalkan atau membatalkan sebarang Tiket yang dibeli; menafikan kemasukan mana-mana Pemegang Tiket ke Acara dan/atau Tempat; menghendaki Pemegang Tiket Tidak Divaksinasi menjalani PET; dan menangguhkan atau membatalkan kereta api.",
+      "vaccinationBody6": "Perisytiharan tersebut adalah untuk kegunaan dalaman __BRAND__ dan KTMB dan hanya akan diakses oleh pekerja dan pembekal perkhidmatan mereka, dan tidak akan didedahkan kepada mana-mana pihak ketiga yang tidak dibenarkan.",
       "vaccinationBody7": "Sila ambil perhatian bahawa jika anda tidak menyerahkan perisytiharan yang lengkap dan tepat untuk semua Pemegang Tiket, anda mungkin tidak dapat membeli tiket atau menaiki kereta api.",
       "deliveryHeading": "Dasar Penghantaran, Bayaran Balik & Pertukaran",
       "deliveryIntro": "Anda menerima terma berikut untuk penghantaran, bayaran balik dan pertukaran tiket:",
-      "deliveryItem1": "Bayaran balik penuh akan diberikan untuk tiket yang tidak berjaya diperoleh oleh sistem BunnyBooker di laman web KTMB.",
-      "deliveryItem2": "Tiket yang telah berjaya diperoleh di laman web KTMB tidak layak untuk bayaran balik atau pertukaran percuma. Tempahan sedemikian boleh ditamatkan, tertakluk kepada fi penamatan yang dikonfigurasi pada masa itu dan dipaparkan sebelum pengesahan; baki akan dikembalikan sebagai kredit ke dompet BunnyBooker anda.",
-      "deliveryItem3": "Pembatalan boleh dimulakan setelah tiket ditempah dan adalah percuma selagi tiket belum diperoleh. Selepas sistem BunnyBooker berjaya memperoleh tiket di laman web KTMB, pembatalan tidak lagi tersedia — hanya penamatan, yang dikenakan fi penamatan yang dikonfigurasi seperti dinyatakan di atas.",
+      "deliveryItem1": "Bayaran balik penuh akan diberikan untuk tiket yang tidak berjaya diperoleh oleh sistem __BRAND__ di laman web KTMB.",
+      "deliveryItem2": "Tiket yang telah berjaya diperoleh di laman web KTMB tidak layak untuk bayaran balik atau pertukaran percuma. Tempahan sedemikian boleh ditamatkan, tertakluk kepada fi penamatan yang dikonfigurasi pada masa itu dan dipaparkan sebelum pengesahan; baki akan dikembalikan sebagai kredit ke dompet __BRAND__ anda.",
+      "deliveryItem3": "Pembatalan boleh dimulakan setelah tiket ditempah dan adalah percuma selagi tiket belum diperoleh. Selepas sistem __BRAND__ berjaya memperoleh tiket di laman web KTMB, pembatalan tidak lagi tersedia — hanya penamatan, yang dikenakan fi penamatan yang dikonfigurasi seperti dinyatakan di atas.",
       "deliveryItem4": "Setelah tiket dipesan dan perkhidmatan tempahan kami digunakan, arnab kami akan secara aktif cuba memperoleh tiket anda.",
       "deliveryItem5": "Usaha tempahan akan diteruskan sehingga 30 minit sebelum waktu berlepas yang dijadualkan dalam arah kereta api yang dipilih.",
       "deliveryItem6": "Jika berjaya, anda akan dimaklumkan dengan segera tentang butiran tempahan anda yang disahkan.",
-      "deliveryItem7": "Jika tidak berjaya, anda akan dibayar balik sepenuhnya sebagai kredit dalam dompet BunnyBooker anda, yang boleh dikeluarkan.",
+      "deliveryItem7": "Jika tidak berjaya, anda akan dibayar balik sepenuhnya sebagai kredit dalam dompet __BRAND__ anda, yang boleh dikeluarkan.",
       "fairUseHeading": "Penggunaan Adil",
-      "fairUseIntro": "Anda bersetuju bahawa anda tidak akan menggunakan perkhidmatan BunnyBooker untuk sebarang tujuan selain daripada menempah tiket kereta api, ini termasuk tetapi tidak terhad kepada:",
-      "fairUseItem1": "Menggunakan perkhidmatan BunnyBooker untuk mengaut keuntungan daripada tiket yang anda beli.",
-      "fairUseItem2": "Menggunakan dompet BunnyBooker untuk membeli barangan yang bukan tiket kereta api atau sebagai mekanisme untuk memindahkan atau mengalihkan dana.",
-      "fairUseItem3": "Menggunakan perkhidmatan BunnyBooker untuk terlibat dalam sebarang aktiviti haram lain.",
-      "fairUseItem4": "Cuba menggunakan perkhidmatan BunnyBooker untuk melanggar sebarang undang-undang yang terpakai.",
+      "fairUseIntro": "Anda bersetuju bahawa anda tidak akan menggunakan perkhidmatan __BRAND__ untuk sebarang tujuan selain daripada menempah tiket kereta api, ini termasuk tetapi tidak terhad kepada:",
+      "fairUseItem1": "Menggunakan perkhidmatan __BRAND__ untuk mengaut keuntungan daripada tiket yang anda beli.",
+      "fairUseItem2": "Menggunakan dompet __BRAND__ untuk membeli barangan yang bukan tiket kereta api atau sebagai mekanisme untuk memindahkan atau mengalihkan dana.",
+      "fairUseItem3": "Menggunakan perkhidmatan __BRAND__ untuk terlibat dalam sebarang aktiviti haram lain.",
+      "fairUseItem4": "Cuba menggunakan perkhidmatan __BRAND__ untuk melanggar sebarang undang-undang yang terpakai.",
       "fairUseConsequencesIntro": "Jika anda didapati atau disyaki melanggar mana-mana perkara di atas, anda akan tertakluk kepada tindakan undang-undang yang sewajarnya, yang mungkin termasuk tetapi tidak terhad kepada:",
       "fairUseConsequence1": "Penggantungan atau penamatan akaun anda.",
       "fairUseConsequence2": "Penyenaraihitaman semua penumpang yang dikaitkan dengan akaun anda.",
       "fairUseConsequence3": "Menahan dana daripada akaun anda sehingga pelanggaran diselesaikan.",
       "fairUseConsequence4": "Mengeskalasikan pelanggaran kepada pihak berkuasa yang berkaitan.",
       "fairUseReserve": "Kami berhak mengambil sebarang tindakan terhadap anda atas sebarang pelanggaran dasar ini.",
-      "interestsHeading": "Melindungi Kepentingan BunnyBooker",
-      "interestsIntro": "BunnyBooker berhak melindungi kepentingannya selaras dengan undang-undang bidang kuasa tempat ia beroperasi. Ini termasuk tetapi tidak terhad kepada:",
-      "interestsItem1": "Mengubah suai atau menghentikan perkhidmatan BunnyBooker pada bila-bila masa tanpa notis.",
-      "interestsItem2": "Mengubah terma dan syarat penggunaan BunnyBooker pada bila-bila masa tanpa notis.",
-      "interestsItem3": "Mengubah dasar privasi BunnyBooker pada bila-bila masa tanpa notis.",
+      "interestsHeading": "Melindungi Kepentingan __BRAND__",
+      "interestsIntro": "__BRAND__ berhak melindungi kepentingannya selaras dengan undang-undang bidang kuasa tempat ia beroperasi. Ini termasuk tetapi tidak terhad kepada:",
+      "interestsItem1": "Mengubah suai atau menghentikan perkhidmatan __BRAND__ pada bila-bila masa tanpa notis.",
+      "interestsItem2": "Mengubah terma dan syarat penggunaan __BRAND__ pada bila-bila masa tanpa notis.",
+      "interestsItem3": "Mengubah dasar privasi __BRAND__ pada bila-bila masa tanpa notis.",
       "interestsItem4": "Mengambil sebarang tindakan terhadap anda atas sebarang pelanggaran dasar ini.",
       "interestsItem5": "Menamatkan akaun anda pada bila-bila masa tanpa notis.",
       "interestsItem6": "Menahan dana dalam akaun anda pada bila-bila masa, tanpa notis.",
       "interestsItem7": "Mengeskalasikan sebarang pelanggaran dasar ini kepada pihak berkuasa yang berkaitan, tanpa notis.",
-      "deliveryItem8": "Pengeluaran daripada dompet BunnyBooker anda dikenakan yuran pemprosesan 4% yang ditolak daripada jumlah pengeluaran; deposit adalah percuma. Yuran ini diperkenalkan untuk mencegah penyalahgunaan sistem dompet, dan kadarnya boleh disemak semula dengan notis."
+      "deliveryItem8": "Pengeluaran daripada dompet __BRAND__ anda dikenakan yuran pemprosesan 4% yang ditolak daripada jumlah pengeluaran; deposit adalah percuma. Yuran ini diperkenalkan untuk mencegah penyalahgunaan sistem dompet, dan kadarnya boleh disemak semula dengan notis."
     },
     "privacy": {
       "heading": "Dasar Privasi",
       "noticeHeading": "NOTIS PERLINDUNGAN DATA",
-      "noticeBody": "Notis Perlindungan Data ini (\"Notis\") menetapkan asas BunnyBooker (\"kami\", \"kita\", atau \"kepunyaan kami\") boleh mengumpul, menggunakan, mendedahkan atau selainnya memproses data peribadi pelanggan kami selaras dengan Akta Perlindungan Data Peribadi (\"PDPA\"). Notis ini terpakai kepada data peribadi dalam pemilikan kami atau di bawah kawalan kami, termasuk data peribadi dalam pemilikan organisasi yang telah kami libatkan untuk mengumpul, menggunakan, mendedahkan atau memproses data peribadi bagi tujuan kami.",
+      "noticeBody": "Notis Perlindungan Data ini (\"Notis\") menetapkan asas __BRAND__ (\"kami\", \"kita\", atau \"kepunyaan kami\") boleh mengumpul, menggunakan, mendedahkan atau selainnya memproses data peribadi pelanggan kami selaras dengan Akta Perlindungan Data Peribadi (\"PDPA\"). Notis ini terpakai kepada data peribadi dalam pemilikan kami atau di bawah kawalan kami, termasuk data peribadi dalam pemilikan organisasi yang telah kami libatkan untuk mengumpul, menggunakan, mendedahkan atau memproses data peribadi bagi tujuan kami.",
       "personalDataHeading": "DATA PERIBADI",
       "definitionsIntro": "Sebagaimana digunakan dalam Notis ini:",
       "definitionCustomer": "\"pelanggan\" bermaksud individu yang (a) telah menghubungi kami melalui sebarang cara untuk mengetahui lebih lanjut tentang sebarang barangan atau perkhidmatan yang kami sediakan, atau (b) mungkin, atau telah, memeterai kontrak dengan kami untuk pembekalan sebarang barangan atau perkhidmatan oleh kami; dan",
@@ -1033,20 +1033,20 @@
     "policy": {
       "heading": "Dasar Penghantaran, Pembatalan & Bayaran Balik",
       "ticketRefundsHeading": "Bayaran Balik Tiket",
-      "ticketRefundsItem1": "Jika sistem kami tidak berjaya memperoleh tiket anda di KTMB, anda layak mendapat bayaran balik penuh, yang akan diberikan dalam bentuk kredit dalam dompet BunnyBooker anda. Anda kemudiannya boleh mengeluarkan kredit ini dengan menggunakan sistem pengeluaran dalam BunnyBooker.",
+      "ticketRefundsItem1": "Jika sistem kami tidak berjaya memperoleh tiket anda di KTMB, anda layak mendapat bayaran balik penuh, yang akan diberikan dalam bentuk kredit dalam dompet __BRAND__ anda. Anda kemudiannya boleh mengeluarkan kredit ini dengan menggunakan sistem pengeluaran dalam __BRAND__.",
       "ticketRefundsItem2": "Tiket yang telah diperoleh oleh sistem kami di KTMB tidak layak untuk bayaran balik atau pertukaran.",
       "cancellationsHeading": "Pembatalan",
       "cancellationsBody": "Anda boleh meminta pembatalan pada bila-bila masa, tetapi sila maklum bahawa jika sistem kami telah berjaya memperoleh tiket anda di KTMB, tiada bayaran balik akan diberikan untuk tiket yang dibatalkan.",
       "walletWithdrawalHeading": "Pengeluaran Dompet",
       "walletWithdrawalBody1": "Pengeluaran dibayar dengan membuat bayaran balik ke pembayaran kad bank yang membiayai dompet anda. Hanya apabila bayaran balik kad tidak dapat menampung jumlah yang diminta — contohnya apabila pembayaran asal terlalu lama untuk dibayar balik — barulah kami membayar melalui PayNow.",
-      "walletWithdrawalBody2": "Anda boleh mengeluarkan baki dompet anda dengan menyerahkan permintaan pengeluaran di laman BunnyBooker. Setelah diluluskan, bayaran balik kad mengikut garis masa bayaran balik Airwallex — kelajuan kredit muncul pada kad anda bergantung pada bank pengeluar anda. Yuran pemprosesan (pada masa ini 4% daripada jumlah yang diminta) akan ditolak dan jumlah bersih dibayar kepada anda. Untuk sebarang konflik, soalan atau kebimbangan, sila hubungi kami melalui WhatsApp, Telegram, atau e-mel.",
+      "walletWithdrawalBody2": "Anda boleh mengeluarkan baki dompet anda dengan menyerahkan permintaan pengeluaran di laman __BRAND__. Setelah diluluskan, bayaran balik kad mengikut garis masa bayaran balik Airwallex — kelajuan kredit muncul pada kad anda bergantung pada bank pengeluar anda. Yuran pemprosesan (pada masa ini 4% daripada jumlah yang diminta) akan ditolak dan jumlah bersih dibayar kepada anda. Untuk sebarang konflik, soalan atau kebimbangan, sila hubungi kami melalui WhatsApp, Telegram, atau e-mel.",
       "bookingProcessHeading": "Proses Tempahan",
-      "bookingProcessStep1": "Tambah nilai wang ke dalam dompet BunnyBooker melalui gerbang pembayaran kami.",
+      "bookingProcessStep1": "Tambah nilai wang ke dalam dompet __BRAND__ melalui gerbang pembayaran kami.",
       "bookingProcessStep2": "Pilih tiket yang anda perlukan dan buat pesanan.",
       "bookingProcessStep3": "Setelah tiket dipesan dan perkhidmatan tempahan kami digunakan, sistem kami akan secara aktif cuba memperoleh tiket anda.",
       "bookingProcessStep4": "Usaha tempahan akan diteruskan sehingga 30 minit sebelum waktu berlepas yang dijadualkan dalam arah kereta api yang anda pesan.",
       "bookingProcessStep5": "Jika berjaya, anda akan dimaklumkan dengan segera tentang butiran tempahan anda yang disahkan.",
-      "bookingProcessStep6": "Jika tidak berjaya, anda akan dimaklumkan dan dibayar balik jumlah penuh tiket ke dompet akaun BunnyBooker anda."
+      "bookingProcessStep6": "Jika tidak berjaya, anda akan dimaklumkan dan dibayar balik jumlah penuh tiket ke dompet akaun __BRAND__ anda."
     }
   },
   "passengers": {
@@ -1125,7 +1125,7 @@
     "rolesDesc": "Peranan yang ditugaskan kepada anda",
     "permissionsTitle": "Kebenaran",
     "permissionsDesc": "Kebenaran yang dikaitkan dengan akaun anda",
-    "managedByAdmins": "Ini diuruskan oleh pentadbir BunnyBooker.",
+    "managedByAdmins": "Ini diuruskan oleh pentadbir __BRAND__.",
     "jwtAccessTitle": "Token Akses JWT",
     "jwtAccessDesc": "Token Akses untuk pembangunan",
     "jwtIdTitle": "Token ID JWT",
@@ -1139,7 +1139,7 @@
   },
   "auth": {
     "userNotFound": "Pengguna tidak dijumpai",
-    "chooseUsername": "Pilih nama pengguna anda untuk BunnyBooker. Ini tidak boleh diubah dan mesti unik.",
+    "chooseUsername": "Pilih nama pengguna anda untuk __BRAND__. Ini tidak boleh diubah dan mesti unik.",
     "usernameLabel": "Nama Pengguna",
     "usernamePlaceholder": "Nama pengguna anda",
     "usernameTaken": "Nama pengguna telah diambil",
@@ -1163,7 +1163,7 @@
     "jbSentralToWoodlands": "JB Sentral ke Woodlands",
     "noSchedulesFound": "Tiada jadual dijumpai",
     "ticketsInQueue": "{count} orang dalam giliran",
-    "queueSplit": "P:{priority} · B:{normal}",
+    "queueSplit": "{priority} keutamaan · {normal} biasa",
     "queueSplitAria": "{priority} keutamaan dan {normal} biasa dalam giliran",
     "buy": "Beli",
     "pricingUnavailable": "Sesetengah harga tepat setiap slot tidak dapat dimuatkan. Hanya pelepasan terjejas dijeda. Sila cuba lagi.",
@@ -1277,27 +1277,27 @@
     },
     "deposit": {
       "title": "Deposit",
-      "subtitle": "Deposit ke BunnyBooker",
+      "subtitle": "Deposit ke __BRAND__",
       "balance": "Baki: {amount}",
       "prompt": "Berapa banyak dalam SGD yang anda ingin depositkan?",
       "viewWallet": "Lihat Dompet",
       "cancel": {
         "title": "Deposit Dibatalkan",
-        "message": "Deposit ke BunnyBooker telah dibatalkan."
+        "message": "Deposit ke __BRAND__ telah dibatalkan."
       },
       "failed": {
         "title": "Deposit Gagal",
-        "message": "Gagal membuat deposit ke BunnyBooker",
+        "message": "Gagal membuat deposit ke __BRAND__",
         "tryAgain": "Cuba Lagi"
       },
       "success": {
         "title": "Berjaya!",
-        "message": "Berjaya membuat deposit ke BunnyBooker",
+        "message": "Berjaya membuat deposit ke __BRAND__",
         "currentBalance": "Baki Semasa: {amount}"
       },
       "initError": "Gagal memulakan pembayaran",
-      "feeTooltip": "Mengapa ada yuran? Sesetengah pengguna menyalahgunakan sistem dompet dengan berulang kali mendeposit dan mengeluarkan jumlah yang besar. Yuran pengeluaran {desc} menghalang penyalahgunaan ini dan memastikan BunnyBooker kekal mampan.",
-      "feeTooltipGeneric": "Mengapa ada yuran? Sesetengah pengguna menyalahgunakan sistem dompet dengan berulang kali mendeposit dan mengeluarkan jumlah yang besar. Yuran pengeluaran menghalang penyalahgunaan ini dan memastikan BunnyBooker kekal mampan.",
+      "feeTooltip": "Mengapa ada yuran? Sesetengah pengguna menyalahgunakan sistem dompet dengan berulang kali mendeposit dan mengeluarkan jumlah yang besar. Yuran pengeluaran {desc} menghalang penyalahgunaan ini dan memastikan __BRAND__ kekal mampan.",
+      "feeTooltipGeneric": "Mengapa ada yuran? Sesetengah pengguna menyalahgunakan sistem dompet dengan berulang kali mendeposit dan mengeluarkan jumlah yang besar. Yuran pengeluaran menghalang penyalahgunaan ini dan memastikan __BRAND__ kekal mampan.",
       "feeLoadFailed": "Gagal memuatkan maklumat yuran",
       "amountLabel": "Jumlah deposit",
       "keypadBackspace": "Padam digit terakhir",
@@ -1311,7 +1311,7 @@
       "feeNoticeWithdrawGeneric": "Yuran dikenakan pada pengeluaran sahaja.",
       "feeNoticeWithdrawAlso": "Yuran {desc} juga dikenakan pada pengeluaran.",
       "feeNoticeDeposit": "Yuran {desc} dikenakan pada deposit.",
-      "feeTooltipDeposit": "Mengapa ada yuran? Sesetengah pengguna menyalahgunakan sistem dompet dengan berulang kali mendeposit dan mengeluarkan jumlah yang besar. Yuran deposit {desc} menghalang penyalahgunaan ini dan memastikan BunnyBooker kekal mampan."
+      "feeTooltipDeposit": "Mengapa ada yuran? Sesetengah pengguna menyalahgunakan sistem dompet dengan berulang kali mendeposit dan mengeluarkan jumlah yang besar. Yuran deposit {desc} menghalang penyalahgunaan ini dan memastikan __BRAND__ kekal mampan."
     },
     "adminIn": {
       "trigger": "Tambah Baki Boleh Guna",
@@ -1781,13 +1781,13 @@
       "failed": "Gagal membuat pengeluaran",
       "feeLine": "Yuran pengeluaran ({desc}): −{fee}",
       "youReceive": "Anda akan menerima: {net}",
-      "feeTooltip": "Mengapa ada yuran? Sesetengah pengguna menyalahgunakan sistem dompet dengan berulang kali mendeposit dan mengeluarkan jumlah yang besar. Yuran pengeluaran {desc} menghalang penyalahgunaan ini dan memastikan BunnyBooker kekal mampan.",
+      "feeTooltip": "Mengapa ada yuran? Sesetengah pengguna menyalahgunakan sistem dompet dengan berulang kali mendeposit dan mengeluarkan jumlah yang besar. Yuran pengeluaran {desc} menghalang penyalahgunaan ini dan memastikan __BRAND__ kekal mampan.",
       "feeLoadFailed": "Gagal memuatkan kadar yuran pengeluaran"
     },
     "completeManual": {
       "trigger": "Selesaikan secara manual (muat naik resit)",
       "title": "Selesaikan pengeluaran secara manual",
-      "instructions": "Pengguna menerima jumlah bersih (jumlah pengeluaran ditolak yuran); yuran disimpan oleh BunnyBooker. Pindahkan jumlah bersih yang tepat di bawah melalui PayNow, ambil tangkapan skrin, muat naik resit, dan klik selesai.",
+      "instructions": "Pengguna menerima jumlah bersih (jumlah pengeluaran ditolak yuran); yuran disimpan oleh __BRAND__. Pindahkan jumlah bersih yang tepat di bawah melalui PayNow, ambil tangkapan skrin, muat naik resit, dan klik selesai.",
       "amountLine": "Jumlah pengeluaran: {amount}",
       "feeLine": "Yuran pengeluaran: −{fee}",
       "transferExactly": "Pindahkan tepat: {net} ke PayNow {payNowNumber}",
@@ -2252,10 +2252,10 @@
       "colNet": "Bersih",
       "colWdCost": "Kos pengeluaran",
       "colWithdrawals": "Pengeluaran",
-      "wdCostHint": "kadar gerbang × kasar + fi pembayaran keluar − 4% hasil fi — kos saluran yang BunnyBooker tanggung pada pembayaran keluar bulan itu (sistem paparkan tanda sengkang bila pecahan gagal dimuatkan)",
+      "wdCostHint": "kadar gerbang × kasar + fi pembayaran keluar − 4% hasil fi — kos saluran yang __BRAND__ tanggung pada pembayaran keluar bulan itu (sistem paparkan tanda sengkang bila pecahan gagal dimuatkan)",
       "wdCostDash": "—",
       "wdCount": "{count} · {gross}",
-      "internalHint": "Fi deposit, pengeluaran dan keutamaan bersih yang diperoleh BunnyBooker bulan itu — konteks sahaja, tidak ditolak daripada bersih.",
+      "internalHint": "Fi deposit, pengeluaran dan keutamaan bersih yang diperoleh __BRAND__ bulan itu — konteks sahaja, tidak ditolak daripada bersih.",
       "empty": "Tiada bulan dalam julat ini",
       "sync": "Segerakkan fi gerbang",
       "syncSuccess": "{synced} fi disegerakkan; {missing} masih tiada",
@@ -2316,7 +2316,7 @@
     },
     "withdrawals": {
       "title": "Pengeluaran",
-      "description": "Pecahan acara terminal pengeluaran berbayar setiap bulan kalendar SGT: setiap dolar yang dikeluarkan merealisasikan fi deposit (kadar gerbang × kasar) dan menambah fi pembayaran keluar / pemulangan; fi pengeluaran 4% mengimbangi sebahagiannya. %% kerugian campuran ialah kos saluran bersih setiap dolar dibayar keluar — positif apabila BunnyBooker kehilangan wang pada pembayaran keluar itu.",
+      "description": "Pecahan acara terminal pengeluaran berbayar setiap bulan kalendar SGT: setiap dolar yang dikeluarkan merealisasikan fi deposit (kadar gerbang × kasar) dan menambah fi pembayaran keluar / pemulangan; fi pengeluaran 4% mengimbangi sebahagiannya. %% kerugian campuran ialah kos saluran bersih setiap dolar dibayar keluar — positif apabila __BRAND__ kehilangan wang pada pembayaran keluar itu.",
       "loadError": "Gagal memuatkan pecahan pengeluaran",
       "empty": "Tiada pengeluaran dalam julat ini",
       "colMonth": "Bulan",
@@ -2328,7 +2328,7 @@
       "colNetLoss": "Kerugian bersih",
       "colBlendedLossPct": "Kerugian campuran %",
       "blendedLossDash": "—",
-      "grossNote": "Kasar dibayar keluar ialah debit dompet (Amaun + Fi); hanya Amaun − Fi benar-benar meninggalkan bank. Fi deposit yang direalisasikan dan fi pembayaran keluar ialah kos saluran yang BunnyBooker tanggung. Lajur kerugian bersih adalah positif apabila BunnyBooker kehilangan wang pada pembayaran keluar bulan itu dan negatif apabila fi 4% melebihi kos saluran."
+      "grossNote": "Kasar dibayar keluar ialah debit dompet (Amaun + Fi); hanya Amaun − Fi benar-benar meninggalkan bank. Fi deposit yang direalisasikan dan fi pembayaran keluar ialah kos saluran yang __BRAND__ tanggung. Lajur kerugian bersih adalah positif apabila __BRAND__ kehilangan wang pada pembayaran keluar bulan itu dan negatif apabila fi 4% melebihi kos saluran."
     }
   },
   "pnl": {
@@ -2390,14 +2390,84 @@
     },
     "cash": {
       "title": "Pandangan tunai",
-      "description": "Wang melalui BunnyBooker setiap bulan kalendar SGT: deposit − bayaran keluar bersih (pengeluaran kasar tolak fi yang kami simpan) − fi gerbang. Termasuk lebihan dompet yang belum dibelanjakan dalam deposit.",
+      "description": "Wang melalui __BRAND__ setiap bulan kalendar SGT: deposit − bayaran keluar bersih (pengeluaran kasar tolak fi yang kami simpan) − fi gerbang. Termasuk lebihan dompet yang belum dibelanjakan dalam deposit.",
       "loadError": "Gagal memuatkan ringkasan Untung Rugi bulanan",
       "colDeposits": "Deposit",
       "colWithdrawals": "Pengeluaran",
       "colGwFees": "Fi gerbang",
       "colCashNet": "Bersih tunai",
       "withdrawals": "{count} · {total}",
-      "cashNote": "Pandangan tunai mengira lebihan dompet yang belum dibelanjakan sebagai tunai BunnyBooker kerana deposit termasuk wang yang dibayar pengguna tetapi belum dikeluarkan. Untuk P&L operasi BunnyBooker gunakan pandangan Diperoleh (EBITDA)."
+      "cashNote": "Pandangan tunai mengira lebihan dompet yang belum dibelanjakan sebagai tunai __BRAND__ kerana deposit termasuk wang yang dibayar pengguna tetapi belum dikeluarkan. Untuk P&L operasi __BRAND__ gunakan pandangan Diperoleh (EBITDA)."
     }
+  },
+  "shell": {
+    "skipToContent": "Langkau ke kandungan",
+    "book": "Tempah",
+    "trips": "Perjalanan",
+    "wallet": "Dompet",
+    "account": "Akaun",
+    "admin": "Pentadbir",
+    "owner": "Pemilik",
+    "primaryNav": "Navigasi utama",
+    "language": "Bahasa",
+    "theme": "Tema",
+    "themeLight": "Cerah",
+    "themeDark": "Gelap",
+    "themeSystem": "Sistem",
+    "openMenu": "Buka menu",
+    "balance": "Baki",
+    "signedInAs": "Log masuk sebagai {name}",
+    "footerTagline": "Tiket KTMB Shuttle Tebrau antara Woodlands dan JB Sentral, dibeli untuk anda sebaik sahaja dibuka."
+  },
+  "flow": {
+    "from": "Dari",
+    "to": "Ke",
+    "swap": "Tukar arah",
+    "pickDate": "Pilih tarikh lain",
+    "dateStrip": "Tarikh perjalanan",
+    "today": "Hari ini",
+    "tomorrow": "Esok",
+    "chooseDeparture": "Pilih waktu bertolak",
+    "departures": "{count, plural, =0 {Tiada perlepasan} other {# perlepasan}}",
+    "liveprices": "Harga dikemas kini secara langsung",
+    "queueShort": "Barisan pendek",
+    "queueBusy": "Sibuk",
+    "queueVeryBusy": "Sangat sibuk",
+    "checkout": "Pembayaran",
+    "yourTrip": "Perjalanan anda",
+    "change": "Tukar",
+    "savedPassengers": "Penumpang disimpan",
+    "newPassenger": "Penumpang baharu",
+    "priceSummary": "Ringkasan harga",
+    "total": "Jumlah",
+    "seeDetails": "Lihat butiran",
+    "review": "Semak & bayar",
+    "paidFromWallet": "Dibayar daripada baki dompet anda",
+    "balanceAfter": "Baki selepas: {amount}",
+    "shortBy": "Anda perlukan {amount} lagi",
+    "youSave": "Anda jimat {amount}",
+    "confirmTitle": "Sahkan tempahan anda",
+    "confirmPay": "Bayar {amount}",
+    "passportExpiryHelp": "Mesti sah sekurang-kurangnya 6 bulan selepas perjalanan",
+    "whatNext": "Apa seterusnya",
+    "next1": "Permintaan anda menyertai barisan untuk kereta api ini.",
+    "next2": "Kami beli tiket sebaik sahaja KTMB ada.",
+    "next3": "Anda akan terima e-mel apabila selesai. Jejak dalam Perjalanan.",
+    "pickYear": "Tahun",
+    "pickMonth": "Bulan",
+    "genderRequired": "Pilih M atau F",
+    "passportExpiryPick": "Tarikh luput pasport",
+    "bookingFor": "Tempahan untuk",
+    "walletTitle": "Dompet"
+  },
+  "system": {
+    "errorTitle": "Sesuatu tidak kena",
+    "errorBody": "Sila cuba lagi. Jika berterusan, hubungi kami.",
+    "notFoundTitle": "Halaman tidak dijumpai",
+    "notFoundBody": "Halaman yang anda cari tidak wujud atau telah dipindahkan.",
+    "home": "Ke laman utama",
+    "signInTitle": "Log masuk ke {brand}",
+    "signInBody": "Tempah tiket KTMB Shuttle Tebrau, jejak barisan anda dan urus dompet anda.",
+    "signInCta": "Teruskan"
   }
 }

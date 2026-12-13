@@ -2,7 +2,7 @@
  * Locale-aware formatting helpers (FR12).
  *
  * SSR-safe by construction: every function takes the active locale explicitly
- * (pass `$lang` from `$lib/i18n`) and uses the stateless `Intl` APIs. They never
+ * (pass `$lang` from `@/lib/i18n`) and uses the stateless `Intl` APIs. They never
  * read svelte-i18n's process-global `$locale`, so a server render is always
  * driven by the request-scoped locale and can never bleed across requests.
  *

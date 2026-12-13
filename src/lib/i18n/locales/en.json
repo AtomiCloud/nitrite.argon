@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "BunnyBooker"
+    "appName": "__BRAND__"
   },
   "nav": {
     "bookNow": "Book Now"
@@ -444,7 +444,7 @@
       "johorToWoodlands": "Johor to Woodlands",
       "woodlandsToJohor": "Woodlands to Johor",
       "importantTitle": "Important",
-      "importantBody": "BunnyBooker is not responsible if you enter incorrect information. Please check your information (below) before proceeding to your purchase.",
+      "importantBody": "__BRAND__ is not responsible if you enter incorrect information. Please check your information (below) before proceeding to your purchase.",
       "passportExpiry": "Passport Expiry",
       "male": "Male",
       "female": "Female"
@@ -456,7 +456,7 @@
       "title": "Terminate Booking",
       "intro": "Our bunnies have already secured your ticket on KITS. Terminating the booking releases the ticket back to KITS.",
       "takeNoteTitle": "Take Note!",
-      "feeNotice": "A termination fee of {fee} will be deducted from the amount you paid. The remainder will be refunded to your BunnyBooker wallet.",
+      "feeNotice": "A termination fee of {fee} will be deducted from the amount you paid. The remainder will be refunded to your __BRAND__ wallet.",
       "feeLoading": "Loading the current termination fee…",
       "feeLoadFailed": "The current termination fee could not be loaded. Retry before continuing.",
       "feeRetry": "Retry fee",
@@ -673,16 +673,16 @@
   "landing": {
     "notFound": "Main page cannot be found",
     "meta": {
-      "title": "BunnyBooker - Your Stress-Free KTMB Train Ticket Booking Assistant | Singapore to Johor Bahru",
-      "description": "Book KTMB train tickets from Singapore to Johor Bahru effortlessly with BunnyBooker. 99% success rate, automated booking, 24/7 service. Skip the queue and let our AI handle your train reservations.",
+      "title": "__BRAND__ - Your Stress-Free KTMB Train Ticket Booking Assistant | Singapore to Johor Bahru",
+      "description": "Book KTMB train tickets from Singapore to Johor Bahru effortlessly with __BRAND__. 99% success rate, automated booking, 24/7 service. Skip the queue and let our AI handle your train reservations.",
       "keywords": "KTMB train tickets, Singapore to Johor Bahru, JB Sentral, automated booking, train reservation, Malaysia Singapore travel, cross-border transport",
-      "ogTitle": "BunnyBooker - Automated KTMB Train Ticket Booking",
+      "ogTitle": "__BRAND__ - Automated KTMB Train Ticket Booking",
       "ogDescription": "Skip the hassle of manual KTMB (Singapore-Johor Train) booking. Our AI bunnies secure your train tickets automatically with 99% success rate. Book Singapore-JB train tickets stress-free!",
       "twitterDescription": "Skip the hassle of manual KTMB booking. Our AI bunnies secure your train tickets automatically with 99% success rate."
     },
     "hero": {
       "ariaLabel": "Hero section",
-      "mascotAlt": "BunnyBooker mascot - friendly bunny character representing automated KTMB train ticket booking service",
+      "mascotAlt": "__BRAND__ mascot - friendly bunny character representing automated KTMB train ticket booking service",
       "subtitle": "Everyone deserves a comfortable KTMB train ride to JB. We help you skip the queue and crowd.",
       "cta": "Secure My Tickets",
       "seeHowItWorks": "See how it works"
@@ -720,7 +720,7 @@
       }
     },
     "whyChoose": {
-      "heading": "Why Choose BunnyBooker?",
+      "heading": "Why Choose __BRAND__?",
       "moneyBack": {
         "title": "Money Back Guarantee",
         "body": "Get your money back if we can't secure your tickets"
@@ -741,7 +741,7 @@
     "reviews": {
       "heading": "Success Stories",
       "viewAll": "View All Reviews",
-      "joinTagline": "Join thousands of happy travelers who trust BunnyBooker!",
+      "joinTagline": "Join thousands of happy travelers who trust __BRAND__!",
       "readMore": "Read more →",
       "trustedBy": "Trusted by 1,000+ Travelers",
       "stats": {
@@ -759,7 +759,7 @@
         "clarrence": "Super easy and straightforward to use! Used the service twice and on both occasions I got 100% of the tickets! A very reliable service to use if you are planning to go into JB! 10/10 would recommend!",
         "melissatan": "Absolutely fantastic! Saved me hours of frustration trying to book KTMB tickets myself. Got all 4 tickets for my family trip within 2 days. Will definitely use again!",
         "davidlim88": "Game changer for JB trips! No more stress about sold out tickets. The system worked perfectly and got our tickets even during peak holiday season. Highly recommended for frequent travelers!",
-        "sarahTravels": "Used BunnyBooker for my monthly JB shopping trips. Never failed to get tickets! Customer service is responsive and the whole process is so convenient. Worth every penny!"
+        "sarahTravels": "Used __BRAND__ for my monthly JB shopping trips. Never failed to get tickets! Customer service is responsive and the whole process is so convenient. Worth every penny!"
       }
     },
     "faq": {
@@ -768,22 +768,22 @@
         "policyLinkBefore": "For more information on delivery, cancellation and refund policies, see",
         "policyLinkText": "here",
         "q1": {
-          "question": "How does BunnyBooker work?",
+          "question": "How does __BRAND__ work?",
           "answer1": "Once you have made an order, we will use our AI systems to predict when tickets will refunded or re-released on the KTMB site. Once a timeslot that matches your order has been refunded and made available on the KTMB site, we will book the ticket on your behalf.",
           "answer2": "We do not keep stock of any train tickets in our system and only make bookings based on pending orders."
         },
         "q2": {
-          "question": "Why should I buy tickets via BunnyBooker?",
+          "question": "Why should I buy tickets via __BRAND__?",
           "convenienceTitle": "Convenience",
-          "convenienceBody": "Buying tickets on BunnyBooker saves you the time and hassle from constantly going to the KTMB site to check on ticket availability as our systems checks and books any available tickets as soon as they are available.",
+          "convenienceBody": "Buying tickets on __BRAND__ saves you the time and hassle from constantly going to the KTMB site to check on ticket availability as our systems checks and books any available tickets as soon as they are available.",
           "statusTitle": "Check order status anytime, anywhere",
-          "statusBody1": "BunnyBooker allows you to check the status of your order whenever you like, allowing you to decide on the next steps of your travel.",
+          "statusBody1": "__BRAND__ allows you to check the status of your order whenever you like, allowing you to decide on the next steps of your travel.",
           "statusBody2": "You will be able to check the status of each ticket per order, and it will be either \"Purchased\" or \"Pending\".",
           "queueTitle": "Check ticket queue to plan for travels",
-          "queueBody1": "BunnyBooker allows you to see the number of tickets pending before you in all the timeslots for the day and train direction you have selected.",
-          "queueBody2": "e.g. Customer 1 placed an order for 3 people for CIQ -> JB SENTRAL at 8.30AM on 31/12/2023, and customer 2 is looking to place an order for 5 people for the same direction, date and time. BunnyBooker queue will display \"3 pending tickets\" for Customer 2 to make an informed choice of whether or not she wants to make the order for the same timeslot or choose an alternative timeslot.",
+          "queueBody1": "__BRAND__ allows you to see the number of tickets pending before you in all the timeslots for the day and train direction you have selected.",
+          "queueBody2": "e.g. Customer 1 placed an order for 3 people for CIQ -> JB SENTRAL at 8.30AM on 31/12/2023, and customer 2 is looking to place an order for 5 people for the same direction, date and time. __BRAND__ queue will display \"3 pending tickets\" for Customer 2 to make an informed choice of whether or not she wants to make the order for the same timeslot or choose an alternative timeslot.",
           "safeTitle": "Safe",
-          "safeBody": "BunnyBooker complies with PDPA and only retains information consensually provided by you for fulfilling booking orders, as well as marketing information only if consent is given by you."
+          "safeBody": "__BRAND__ complies with PDPA and only retains information consensually provided by you for fulfilling booking orders, as well as marketing information only if consent is given by you."
         },
         "q3": {
           "question": "How can I check the purchase status of my order?",
@@ -799,7 +799,7 @@
           "answer": "Full refunds are provided for tickets that have not been secured by our system. However, tickets secured by our system can be cancelled, but will not be eligible for refunds."
         },
         "q6": {
-          "question": "Does BunnyBooker allow preorders?",
+          "question": "Does __BRAND__ allow preorders?",
           "answer": "Preorders for unreleased tickets are allowed. There are no limitations on how far in the future you may place the order for."
         },
         "q7": {
@@ -809,14 +809,14 @@
           "item3": "No personal identifiable information is allowed to be accessed by internal staff",
           "item4": "Upon rejection of marketing permissions, no personal data will be collected for marketing purposes and only essential information for booking tickets will be collected",
           "item5": "Upon deletion of account, all information related to the user will instantly be deleted from our database",
-          "privacyBefore": "The above personal data handling is for BunnyBooker only. Click",
+          "privacyBefore": "The above personal data handling is for __BRAND__ only. Click",
           "privacyLinkText": "here",
-          "privacyAfter": "to read more about BunnyBooker's personal data handling.",
+          "privacyAfter": "to read more about __BRAND__'s personal data handling.",
           "ktmbBefore": "If you would like to find out how your personal data is handled on the KTMB website, you may visit",
           "ktmbLinkText": "here"
         },
         "q8": {
-          "question": "What is the success rate of BunnyBooker booking service?",
+          "question": "What is the success rate of __BRAND__ booking service?",
           "answerBefore": "To date, the success rate is",
           "answerAfter": "."
         }
@@ -855,7 +855,7 @@
     },
     "finalCta": {
       "heading": "Get Started Today",
-      "subtitle": "Join thousands of travelers who trust BunnyBooker for their KTMB tickets.",
+      "subtitle": "Join thousands of travelers who trust __BRAND__ for their KTMB tickets.",
       "bookNow": "Book Now",
       "guarantees": "Full refund guarantee • Email notifications • Secure platform"
     }
@@ -863,9 +863,9 @@
   "legal": {
     "terms": {
       "heading": "Terms and Condition",
-      "intro1": "All access to any area on our websites at BunnyBooker is governed by the terms and conditions below (\"Terms\"). If you are not comfortable with any of these Terms, we would advise you to exit. Please continue only if you can accept these Terms.",
-      "intro2": "In these Terms, the words \"we,\" \"our,\" and \"us\" refer to BunnyBooker.",
-      "accessHeading": "Access to BunnyBooker",
+      "intro1": "All access to any area on our websites at __BRAND__ is governed by the terms and conditions below (\"Terms\"). If you are not comfortable with any of these Terms, we would advise you to exit. Please continue only if you can accept these Terms.",
+      "intro2": "In these Terms, the words \"we,\" \"our,\" and \"us\" refer to __BRAND__.",
+      "accessHeading": "Access to __BRAND__",
       "accessBody": "The accessibility and operation of our website rely on technologies outside our control. We cannot guarantee continuous accessibility or uninterrupted operation of our website.",
       "relyingHeading": "Relying on Information",
       "relyingBody": "We provide our website as a general information source only. We are not involved in giving professional advice here. The website may not cover all information available on a particular issue. We advise that you conduct your own checks or obtain professional advice relevant to your particular circumstances, outside of our website.",
@@ -875,27 +875,27 @@
       "hyperlinksBody1": "We are not responsible or liable for the availability or content of any other Internet site (not provided by us) linked to or from our website. Access to any other Internet site is at your own risk. If you create a link or frame to our website, you do so at your own risk.",
       "hyperlinksBody2": "We reserve the right to object or disable any link or frame to or from our website.",
       "restrictionsHeading": "Restrictions on Use of Materials",
-      "restrictionsBody1": "All content on this website, including trade names, articles, texts, artwork, pictures, photographs, films, the BunnyBooker logo, and related images, are protected by applicable laws, including copyright laws, and may not be reproduced or appropriated without the prior written consent of the relevant rights holder.",
-      "restrictionsBody2": "No license or right is granted, and your access to this website and/or use of the online services should not be construed as granting any license or right to use any intellectual property appearing on the website without the prior written consent of BunnyBooker or the relevant rights holder.",
-      "restrictionsBody3": "Modification of any of the materials or use of any of the materials for any other purpose will be a violation of BunnyBooker’s copyright.",
+      "restrictionsBody1": "All content on this website, including trade names, articles, texts, artwork, pictures, photographs, films, the __BRAND__ logo, and related images, are protected by applicable laws, including copyright laws, and may not be reproduced or appropriated without the prior written consent of the relevant rights holder.",
+      "restrictionsBody2": "No license or right is granted, and your access to this website and/or use of the online services should not be construed as granting any license or right to use any intellectual property appearing on the website without the prior written consent of __BRAND__ or the relevant rights holder.",
+      "restrictionsBody3": "Modification of any of the materials or use of any of the materials for any other purpose will be a violation of __BRAND__’s copyright.",
       "thirdPartyHeading": "Third-Party Content",
-      "thirdPartyBody": "Third-party content may appear on the website or may be accessible via links from the website. BunnyBooker shall not be responsible and assumes no liability for any infringement, mistakes, misstatements of law, defamation, libel, slander, omissions, falsehood, or profanity in the statements, opinions, representations, or any other form of content contained in any third-party content appearing on the website.",
+      "thirdPartyBody": "Third-party content may appear on the website or may be accessible via links from the website. __BRAND__ shall not be responsible and assumes no liability for any infringement, mistakes, misstatements of law, defamation, libel, slander, omissions, falsehood, or profanity in the statements, opinions, representations, or any other form of content contained in any third-party content appearing on the website.",
       "nonConfidentialityHeading": "Non-Confidentiality",
-      "nonConfidentialityBody": "You agree that all information and/or particulars sent or submitted by you to BunnyBooker in relation to the access of this website is non-confidential and non-proprietary unless otherwise expressly indicated by you. You further undertake not to submit any information and/or other materials which are or may be offensive, illegal, or which may not be lawfully disseminated under the laws of Singapore or any other relevant country.",
+      "nonConfidentialityBody": "You agree that all information and/or particulars sent or submitted by you to __BRAND__ in relation to the access of this website is non-confidential and non-proprietary unless otherwise expressly indicated by you. You further undertake not to submit any information and/or other materials which are or may be offensive, illegal, or which may not be lawfully disseminated under the laws of Singapore or any other relevant country.",
       "modificationHeading": "Modification to Terms and Conditions of Use",
       "modificationBody": "The Terms and Conditions set out here may be edited from time to time. Updated versions of the Terms and Conditions of Use will be posted on the website and are effective immediately.",
       "privacyHeading": "Privacy",
-      "privacyBodyPrefix": "Your use of the website is subject to BunnyBooker’s Privacy Policy, which can be found",
+      "privacyBodyPrefix": "Your use of the website is subject to __BRAND__’s Privacy Policy, which can be found",
       "privacyBodyLink": "here",
       "registrationHeading": "Registration on Website and Booking Service",
       "registrationBody1": "Information collected from our users may be used for various reasons.",
       "registrationBody2": "We are committed to safeguarding your privacy. We do not disclose specific information about our users to any third parties unless so required by law or any government agencies. In the event that you participate in contests or other promotional programs on our site sponsored or organized by third parties or purchase goods and services offered by third parties or offer goods and services to third parties on our sites, your information may be disclosed to and used by such third parties.",
       "accuracyHeading": "Accuracy of Information",
       "accuracyBody1": "You warrant and undertake that all health declarations submitted by you are the complete and true declarations of yourself and all the people for whom you are purchasing tickets.",
-      "accuracyBody2": "Please note that if you do not submit full and accurate declarations for all ticket holders, you may not be able to purchase tickets to or board the train. BunnyBooker will not be liable for inaccurate information inputted by you.",
+      "accuracyBody2": "Please note that if you do not submit full and accurate declarations for all ticket holders, you may not be able to purchase tickets to or board the train. __BRAND__ will not be liable for inaccurate information inputted by you.",
       "limitationsHeading": "Limitations",
       "limitationsBody1": "We do not accept liabilities in the event where the train provider postpones, cancels, interrupts or stops the Services due to adverse weather, dangerous situations, or any other causes beyond our reasonable control. We will do our best to check that the train services are available and functioning before accepting ticket orders, but we cannot make any warranties that the train is free of fault by wear and tear or other technical faults.",
-      "limitationsBody2": "We strive to fulfill all orders. However, in the scenario where we are unable to meet orders due to the KTMB site being down, under maintenance or inaccessible for an extended period of time, full refunds will be provided and credited to your BunnyBooker account. However, we do not accept liabilities outside of providing a full refund for affected tickets.",
+      "limitationsBody2": "We strive to fulfill all orders. However, in the scenario where we are unable to meet orders due to the KTMB site being down, under maintenance or inaccessible for an extended period of time, full refunds will be provided and credited to your __BRAND__ account. However, we do not accept liabilities outside of providing a full refund for affected tickets.",
       "feesHeading": "Pricing, Fees & Refunds",
       "feesIntro": "The exact amounts you will pay or receive are always shown in the app before you confirm an action. The rates below are our current standard rates; we may revise them from time to time, and the amount shown in the app at the time of your action is the amount that applies.",
       "feesTicketHeading": "Ticket price",
@@ -903,18 +903,18 @@
       "feesPriorityHeading": "Priority boost (optional)",
       "feesPriorityBody": "You may optionally purchase a priority boost to move a booking to the front of its timeslot's purchase queue. The standard boost fee is currently SGD 10.00, but the fee and availability are governed by our priority policies and may vary — including by how far away the timeslot's departure is, by your account, or as a percentage of the ticket amount — and boosts may be limited to a fixed number of slots per timeslot. If your booking is cancelled or refunded before a ticket is secured, any boost fee you paid is returned in full; once a ticket is secured the boost has been consumed and its fee is not refundable.",
       "feesCancellationHeading": "Cancellations and failed purchases",
-      "feesCancellationBody": "If you cancel a booking before a ticket is secured, or we are unable to secure a ticket for you, the full amount — including any priority boost fee — is returned to your BunnyBooker wallet.",
+      "feesCancellationBody": "If you cancel a booking before a ticket is secured, or we are unable to secure a ticket for you, the full amount — including any priority boost fee — is returned to your __BRAND__ wallet.",
       "feesTerminationHeading": "Termination fee",
       "feesTerminationBody": "If you give up a secured ticket before departure, we refund the ticket amount minus a termination fee — currently 50% of the ticket amount, capped at SGD 5.00. Any priority boost fee is not refunded at this stage, as the boost has already been consumed.",
       "feesWithdrawalHeading": "Withdrawals",
-      "feesWithdrawalBody1": "You may withdraw your BunnyBooker wallet balance at any time. A processing fee — currently 4% of the requested amount — is deducted, and the net amount is paid out to you.",
+      "feesWithdrawalBody1": "You may withdraw your __BRAND__ wallet balance at any time. A processing fee — currently 4% of the requested amount — is deducted, and the net amount is paid out to you.",
       "feesWithdrawalBody2": "Withdrawals are paid out by refunding the bank card payments that funded your wallet. Only when a card refund cannot cover the requested amount — for example when the funding payment is too old to refund (about 180 days) or has already been fully refunded — will we pay the amount to your PayNow number instead. Card refunds follow Airwallex's refund timeline; how quickly the credit appears on your card depends on your issuing bank.",
       "responsibilitiesHeading": "Your Responsibilities",
       "responsibilitiesBody1": "All tickets must be collected within the time periods stipulated for you. No refunds will be made for uncollected or unused tickets.",
       "responsibilitiesBody2": "No photography, audio or video recording is allowed during customs check-in unless otherwise stated by KTMB.",
       "responsibilitiesBody3": "You voluntarily assume all risk and danger incidental to the ticket service and in your travel destination whether occurring prior to, during or subsequent to the actual ticket service or your presence at the travel destination, including any death, personal injury, loss, damage or liability.",
       "covidHeading": "Covid-19 Regulations",
-      "covidIntro": "During the COVID-19 pandemic, without prejudice to any other rights of the KTMB and BunnyBooker, and notwithstanding anything to the contrary, KTMB and BunnyBooker reserve the right not to grant refunds for any Tickets purchased for a Train (\"Train\") in any or all of the following circumstances (which are non-exhaustive):",
+      "covidIntro": "During the COVID-19 pandemic, without prejudice to any other rights of the KTMB and __BRAND__, and notwithstanding anything to the contrary, KTMB and __BRAND__ reserve the right not to grant refunds for any Tickets purchased for a Train (\"Train\") in any or all of the following circumstances (which are non-exhaustive):",
       "covidItem1": "where the Ticket Holder is well, but does not wish to board the Train for fears of exposure to COVID-19;",
       "covidItem2": "where the Ticket Holder is unwell but tests negative for COVID-19 and/or does not have any COVID-19 related symptoms, and does not board the Train;",
       "covidItem3": "where the Ticket Holder is denied entry or asked to leave the train pursuant to health advisories in clause 1.",
@@ -931,50 +931,50 @@
       "vaccinationItem5": "If Unvaccinated Ticket Holders are permitted on the Train, they are required to obtain pre-Train or pre-Service testing for COVID-19 (\"PET\") either at the Venue prior to entry, or at a time and location to be notified to you, and display a negative result report for COVID-19 prior to entry.",
       "vaccinationBody1": "Any non-compliance with the above requirements will result in denial of entry on the Train.",
       "vaccinationBody2": "You warrant and undertake that all Declarations submitted by you are the complete and true Declarations of yourself and all persons for whom you are purchasing Tickets.",
-      "vaccinationConsentPrefix": "You warrant that you are authorised by all your Ticket Holders, to consent, and hereby consent to, BunnyBooker's and KTMB's collection, use, processing and disclosure of all personal data contained in the Declarations submitted by you, in accordance with",
-      "vaccinationConsentLink": "BunnyBooker's Privacy Policy",
+      "vaccinationConsentPrefix": "You warrant that you are authorised by all your Ticket Holders, to consent, and hereby consent to, __BRAND__'s and KTMB's collection, use, processing and disclosure of all personal data contained in the Declarations submitted by you, in accordance with",
+      "vaccinationConsentLink": "__BRAND__'s Privacy Policy",
       "vaccinationConsentSuffix": "as well as these Terms and Conditions.",
-      "vaccinationBody3": "Please note that BunnyBooker and KTMB are required to comply with all Health Advisories. These include but are not limited to admission criteria, safe distancing measures, such as the appropriate segregation, spacing, and separation of train passengers, and rules on maximum seating capacity in trains.",
-      "vaccinationBody4": "To enable BunnyBooker and KTMB to comply with Health Advisories, BunnyBookerker and KTMB collect your Declarations for the purposes of ascertaining the vaccination status of each Ticket Holder. This will enable them to assess travel safety, comply with entry and maximum capacity requirements, perform crowd management, arrange for PET, and ensure that your seats, time and date of the train are in compliance with all Health Advisories.",
-      "vaccinationBody5": "As such, BunnyBooker and KTMB reserves the right to take any actions as may be required to comply with any Health Advisories based on the information contained in the Declarations provided by you, which may include but are not limited to: reallocating or making any changes to your seating arrangements, Ticket date and/or timing; cancelling or invalidating any Tickets purchased; denying any Ticket Holder entry to the Event and/or the Venue; requiring that Unvaccinated Ticket Holders submit to PET; and postponing or cancelling the train.",
-      "vaccinationBody6": "The declarations will be for BunnyBooker's and KTMB's internal use and will be accessed only by their employees and service providers, and will not be disclosed to any unauthorised third parties.",
+      "vaccinationBody3": "Please note that __BRAND__ and KTMB are required to comply with all Health Advisories. These include but are not limited to admission criteria, safe distancing measures, such as the appropriate segregation, spacing, and separation of train passengers, and rules on maximum seating capacity in trains.",
+      "vaccinationBody4": "To enable __BRAND__ and KTMB to comply with Health Advisories, __BRAND__ker and KTMB collect your Declarations for the purposes of ascertaining the vaccination status of each Ticket Holder. This will enable them to assess travel safety, comply with entry and maximum capacity requirements, perform crowd management, arrange for PET, and ensure that your seats, time and date of the train are in compliance with all Health Advisories.",
+      "vaccinationBody5": "As such, __BRAND__ and KTMB reserves the right to take any actions as may be required to comply with any Health Advisories based on the information contained in the Declarations provided by you, which may include but are not limited to: reallocating or making any changes to your seating arrangements, Ticket date and/or timing; cancelling or invalidating any Tickets purchased; denying any Ticket Holder entry to the Event and/or the Venue; requiring that Unvaccinated Ticket Holders submit to PET; and postponing or cancelling the train.",
+      "vaccinationBody6": "The declarations will be for __BRAND__'s and KTMB's internal use and will be accessed only by their employees and service providers, and will not be disclosed to any unauthorised third parties.",
       "vaccinationBody7": "Please note that if you do not submit full and accurate declarations for all Ticket Holders, you may not be able to purchase tickets to or board the train.",
       "deliveryHeading": "Delivery, Refunds & Exchange Policy",
       "deliveryIntro": "You accept the following terms for delivery, refund and exchange of tickets:",
-      "deliveryItem1": "Full refunds will be provided for tickets that have not been successfully secured by the BunnyBooker system on the KTMB website.",
-      "deliveryItem2": "Tickets that have been secured on KTMB's website successfully are not eligible for free refunds or exchanges. Such bookings may be terminated instead, subject to the termination fee configured at that time and shown before confirmation; the remaining amount is refunded as credit to your BunnyBooker wallet.",
-      "deliveryItem3": "Cancellations can be initiated once a ticket is booked and are free of charge while the ticket has not yet been secured. After the BunnyBooker system successfully secures the ticket on the KTMB website, cancellation is no longer available — only termination, which carries the configured termination fee described above.",
+      "deliveryItem1": "Full refunds will be provided for tickets that have not been successfully secured by the __BRAND__ system on the KTMB website.",
+      "deliveryItem2": "Tickets that have been secured on KTMB's website successfully are not eligible for free refunds or exchanges. Such bookings may be terminated instead, subject to the termination fee configured at that time and shown before confirmation; the remaining amount is refunded as credit to your __BRAND__ wallet.",
+      "deliveryItem3": "Cancellations can be initiated once a ticket is booked and are free of charge while the ticket has not yet been secured. After the __BRAND__ system successfully secures the ticket on the KTMB website, cancellation is no longer available — only termination, which carries the configured termination fee described above.",
       "deliveryItem4": "Once a ticket is ordered and our booking service is engaged, our bunnies will actively attempt to secure your ticket.",
       "deliveryItem5": "Booking efforts will continue up until 30 minutes before the scheduled departure time in the chosen train direction.",
       "deliveryItem6": "If successful, you will be promptly notified of your confirmed booking details.",
-      "deliveryItem7": "If unsuccessful, you will be refunded in full as credit in your BunnyBooker wallet, which can be withdrawn.",
+      "deliveryItem7": "If unsuccessful, you will be refunded in full as credit in your __BRAND__ wallet, which can be withdrawn.",
       "fairUseHeading": "Fair Use",
-      "fairUseIntro": "You agree that you will not use the services of BunnyBooker for any purpose other than booking train tickets, this includes but is not limited to:",
-      "fairUseItem1": "Using the services of BunnyBooker to make profit from the tickets you purchase.",
-      "fairUseItem2": "Using BunnyBooker wallet to purchase items that are not train tickets or as an mechanism transfer or move funds.",
-      "fairUseItem3": "Using the services of BunnyBooker to engage in any other illegal activities.",
-      "fairUseItem4": "Attempting to use the services of BunnyBooker to violate any applicable laws.",
+      "fairUseIntro": "You agree that you will not use the services of __BRAND__ for any purpose other than booking train tickets, this includes but is not limited to:",
+      "fairUseItem1": "Using the services of __BRAND__ to make profit from the tickets you purchase.",
+      "fairUseItem2": "Using __BRAND__ wallet to purchase items that are not train tickets or as an mechanism transfer or move funds.",
+      "fairUseItem3": "Using the services of __BRAND__ to engage in any other illegal activities.",
+      "fairUseItem4": "Attempting to use the services of __BRAND__ to violate any applicable laws.",
       "fairUseConsequencesIntro": "If you are found or suspected to be in violation of any of the above, you will be subject to appropriate legal action, which may include but is not limited to:",
       "fairUseConsequence1": "Suspension or termination of your account.",
       "fairUseConsequence2": "Blacklist of all passengers associated with your account.",
       "fairUseConsequence3": "Withholding of funds from your account until the violation is resolved.",
       "fairUseConsequence4": "Escalation of the violation to the relevant authorities.",
       "fairUseReserve": "We reserve the right to take any action against you for any violation of this policy.",
-      "interestsHeading": "Protecting BunnyBooker's Interests",
-      "interestsIntro": "BunnyBooker reserves the right to protect its interests in accordance with the laws of the jurisdiction in which it operates. This includes but is not limited to:",
-      "interestsItem1": "Modify or discontinue the services of BunnyBooker at any time without notice.",
-      "interestsItem2": "Change the terms and conditions of use of BunnyBooker at any time without notice.",
-      "interestsItem3": "Change the privacy policy of BunnyBooker at any time without notice.",
+      "interestsHeading": "Protecting __BRAND__'s Interests",
+      "interestsIntro": "__BRAND__ reserves the right to protect its interests in accordance with the laws of the jurisdiction in which it operates. This includes but is not limited to:",
+      "interestsItem1": "Modify or discontinue the services of __BRAND__ at any time without notice.",
+      "interestsItem2": "Change the terms and conditions of use of __BRAND__ at any time without notice.",
+      "interestsItem3": "Change the privacy policy of __BRAND__ at any time without notice.",
       "interestsItem4": "Take any action against you for any violation of this policy.",
       "interestsItem5": "Terminate your account at any time without notice.",
       "interestsItem6": "Withhold funds within your account at any time, without notice.",
       "interestsItem7": "Escalate any violation of this policy to the relevant authorities, without notice.",
-      "deliveryItem8": "Withdrawals from your BunnyBooker wallet incur a 4% processing fee, deducted from the withdrawn amount; deposits are free. This fee was introduced to prevent abuse of the wallet system, and the rate may be revised with notice."
+      "deliveryItem8": "Withdrawals from your __BRAND__ wallet incur a 4% processing fee, deducted from the withdrawn amount; deposits are free. This fee was introduced to prevent abuse of the wallet system, and the rate may be revised with notice."
     },
     "privacy": {
       "heading": "Privacy Policy",
       "noticeHeading": "DATA PROTECTION NOTICE",
-      "noticeBody": "This Data Protection Notice (\"Notice\") sets out the basis which BunnyBooker (\"we\", \"us\", or \"our\") may collect, use, disclose or otherwise process personal data of our customers in accordance with the Personal Data Protection Act (\"PDPA\"). This Notice applies to personal data in our possession or under our control, including personal data in the possession of organisations which we have engaged to collect, use, disclose or process personal data for our purposes.",
+      "noticeBody": "This Data Protection Notice (\"Notice\") sets out the basis which __BRAND__ (\"we\", \"us\", or \"our\") may collect, use, disclose or otherwise process personal data of our customers in accordance with the Personal Data Protection Act (\"PDPA\"). This Notice applies to personal data in our possession or under our control, including personal data in the possession of organisations which we have engaged to collect, use, disclose or process personal data for our purposes.",
       "personalDataHeading": "PERSONAL DATA",
       "definitionsIntro": "As used in this Notice:",
       "definitionCustomer": "\"customer\" means an individual who (a) has contacted us through any means to find out more about any goods or services we provide, or (b) may, or has, entered into a contract with us for the supply of any goods or services by us; and",
@@ -1033,20 +1033,20 @@
     "policy": {
       "heading": "Delivery, Cancellation & Refund Policy",
       "ticketRefundsHeading": "Ticket Refunds",
-      "ticketRefundsItem1": "If our system has not successfully secured your ticket on KTMB, you will be eligible for a full refund, which will be provided in the form of credits in your BunnyBooker wallet. You can then withdraw these credits by using the withdrawal system in BunnyBooker.",
+      "ticketRefundsItem1": "If our system has not successfully secured your ticket on KTMB, you will be eligible for a full refund, which will be provided in the form of credits in your __BRAND__ wallet. You can then withdraw these credits by using the withdrawal system in __BRAND__.",
       "ticketRefundsItem2": "Tickets that have been secured by our system on KTMB are not eligible for refunds or exchanges.",
       "cancellationsHeading": "Cancellations",
       "cancellationsBody": "You can request a cancellation at any time, but please aware that if our system has already successfully secured your ticket on KTMB, no refunds will be provided for the cancelled tickets.",
       "walletWithdrawalHeading": "Wallet Withdrawal",
       "walletWithdrawalBody1": "Withdrawals are paid out by refunding the bank card payments that funded your wallet. Only when a card refund cannot cover the requested amount — for example when the funding payment is too old to refund — do we pay via PayNow instead.",
-      "walletWithdrawalBody2": "You can withdraw your wallet balance by submitting a withdrawal request in BunnyBooker site. Once approved, card refunds follow Airwallex's refund timeline — how quickly the credit appears on your card depends on your issuing bank. A processing fee (currently 4% of the requested amount) is deducted and the net amount is paid out. For any conflict, questions or concerns, please contact us via WhatsApp, Telegram, or email.",
+      "walletWithdrawalBody2": "You can withdraw your wallet balance by submitting a withdrawal request in __BRAND__ site. Once approved, card refunds follow Airwallex's refund timeline — how quickly the credit appears on your card depends on your issuing bank. A processing fee (currently 4% of the requested amount) is deducted and the net amount is paid out. For any conflict, questions or concerns, please contact us via WhatsApp, Telegram, or email.",
       "bookingProcessHeading": "Booking Process",
-      "bookingProcessStep1": "Top up money into BunnyBooker's wallet via our payment gateway.",
+      "bookingProcessStep1": "Top up money into __BRAND__'s wallet via our payment gateway.",
       "bookingProcessStep2": "Select tickets you need and place an order.",
       "bookingProcessStep3": "Once a ticket is ordered and our booking service is engaged, our system will actively attempt to secure your ticket.",
       "bookingProcessStep4": "Booking efforts will continue up until 30 minutes before the scheduled departure time in the train direction you ordered.",
       "bookingProcessStep5": "If successful, you will be promptly notified of your confirmed booking details.",
-      "bookingProcessStep6": "If unsuccessful, you will be notified and refunded the full amount of the ticket to your BunnyBooker account wallet."
+      "bookingProcessStep6": "If unsuccessful, you will be notified and refunded the full amount of the ticket to your __BRAND__ account wallet."
     }
   },
   "passengers": {
@@ -1125,7 +1125,7 @@
     "rolesDesc": "The roles you are assigned",
     "permissionsTitle": "Permissions",
     "permissionsDesc": "The permissions associated with your account",
-    "managedByAdmins": "This is managed by BunnyBooker administrators.",
+    "managedByAdmins": "This is managed by __BRAND__ administrators.",
     "jwtAccessTitle": "JWT Access Token",
     "jwtAccessDesc": "Access Token for development",
     "jwtIdTitle": "JWT ID Token",
@@ -1139,7 +1139,7 @@
   },
   "auth": {
     "userNotFound": "User not found",
-    "chooseUsername": "Choose your username for BunnyBooker. This cannot be changed and needs to be unique.",
+    "chooseUsername": "Choose your username for __BRAND__. This cannot be changed and needs to be unique.",
     "usernameLabel": "Username",
     "usernamePlaceholder": "Your username",
     "usernameTaken": "Username has been taken",
@@ -1162,8 +1162,8 @@
     "jbToWoodlands": "JB to Woodlands",
     "jbSentralToWoodlands": "JB Sentral to Woodlands",
     "noSchedulesFound": "No schedules found",
-    "ticketsInQueue": "{count} people in queue",
-    "queueSplit": "P:{priority} · N:{normal}",
+    "ticketsInQueue": "{count, plural, one {# person} other {# people}} in queue",
+    "queueSplit": "{priority} priority · {normal} regular",
     "queueSplitAria": "{priority} priority and {normal} normal in queue",
     "buy": "Buy",
     "pricingUnavailable": "Some exact slot prices could not be loaded. Only affected departures are paused. Please retry.",
@@ -1277,27 +1277,27 @@
     },
     "deposit": {
       "title": "Deposit",
-      "subtitle": "Deposit to BunnyBooker",
+      "subtitle": "Deposit to __BRAND__",
       "balance": "Balance: {amount}",
       "prompt": "How much in SGD would you like to deposit?",
       "viewWallet": "View Wallet",
       "cancel": {
         "title": "Deposit Cancelled",
-        "message": "Deposit to BunnyBooker has been cancelled."
+        "message": "Deposit to __BRAND__ has been cancelled."
       },
       "failed": {
         "title": "Deposit Failed",
-        "message": "Failed to deposit into BunnyBooker",
+        "message": "Failed to deposit into __BRAND__",
         "tryAgain": "Try Again"
       },
       "success": {
         "title": "Success!",
-        "message": "Successfully deposited into BunnyBooker",
+        "message": "Successfully deposited into __BRAND__",
         "currentBalance": "Current Balance: {amount}"
       },
       "initError": "Failed to initialize payment",
-      "feeTooltip": "Why a fee? Some users have been abusing the wallet system by repeatedly depositing and withdrawing large sums. The {desc} withdrawal fee discourages this abuse and keeps BunnyBooker sustainable.",
-      "feeTooltipGeneric": "Why a fee? Some users have been abusing the wallet system by repeatedly depositing and withdrawing large sums. The withdrawal fee discourages this abuse and keeps BunnyBooker sustainable.",
+      "feeTooltip": "Why a fee? Some users have been abusing the wallet system by repeatedly depositing and withdrawing large sums. The {desc} withdrawal fee discourages this abuse and keeps __BRAND__ sustainable.",
+      "feeTooltipGeneric": "Why a fee? Some users have been abusing the wallet system by repeatedly depositing and withdrawing large sums. The withdrawal fee discourages this abuse and keeps __BRAND__ sustainable.",
       "feeLoadFailed": "Failed to load fee information",
       "amountLabel": "Deposit amount",
       "keypadBackspace": "Delete last digit",
@@ -1311,7 +1311,7 @@
       "feeNoticeWithdrawGeneric": "A fee applies to withdrawals only.",
       "feeNoticeWithdrawAlso": "A {desc} fee also applies to withdrawals.",
       "feeNoticeDeposit": "A {desc} fee applies to deposits.",
-      "feeTooltipDeposit": "Why a fee? Some users have been abusing the wallet system by repeatedly depositing and withdrawing large sums. The {desc} deposit fee discourages this abuse and keeps BunnyBooker sustainable."
+      "feeTooltipDeposit": "Why a fee? Some users have been abusing the wallet system by repeatedly depositing and withdrawing large sums. The {desc} deposit fee discourages this abuse and keeps __BRAND__ sustainable."
     },
     "adminIn": {
       "trigger": "Add Usable Balance",
@@ -1781,13 +1781,13 @@
       "failed": "Failed to make withdrawal",
       "feeLine": "Withdrawal fee ({desc}): −{fee}",
       "youReceive": "You'll receive: {net}",
-      "feeTooltip": "Why a fee? Some users have been abusing the wallet system by repeatedly depositing and withdrawing large sums. The {desc} withdrawal fee discourages this abuse and keeps BunnyBooker sustainable.",
+      "feeTooltip": "Why a fee? Some users have been abusing the wallet system by repeatedly depositing and withdrawing large sums. The {desc} withdrawal fee discourages this abuse and keeps __BRAND__ sustainable.",
       "feeLoadFailed": "Failed to load withdrawal fee rate"
     },
     "completeManual": {
       "trigger": "Complete manually (receipt upload)",
       "title": "Complete withdrawal manually",
-      "instructions": "The user receives the net amount (withdrawal amount minus the fee); the fee stays with BunnyBooker. Transfer the exact net amount below via PayNow, screenshot, and upload the receipt, and click complete.",
+      "instructions": "The user receives the net amount (withdrawal amount minus the fee); the fee stays with __BRAND__. Transfer the exact net amount below via PayNow, screenshot, and upload the receipt, and click complete.",
       "amountLine": "Withdrawal amount: {amount}",
       "feeLine": "Withdrawal fee: −{fee}",
       "transferExactly": "Transfer exactly: {net} to PayNow {payNowNumber}",
@@ -2252,10 +2252,10 @@
       "colNet": "Net",
       "colWdCost": "Withdrawal cost",
       "colWithdrawals": "Withdrawals",
-      "wdCostHint": "gwRate × gross + payout fees − 4% fee income — the channel cost BunnyBooker absorbs on payouts that month (em-dash when the breakdown failed to load)",
+      "wdCostHint": "gwRate × gross + payout fees − 4% fee income — the channel cost __BRAND__ absorbs on payouts that month (em-dash when the breakdown failed to load)",
       "wdCostDash": "—",
       "wdCount": "{count} · {gross}",
-      "internalHint": "Deposit, withdrawal and net priority fees BunnyBooker earned — context only, not subtracted from net.",
+      "internalHint": "Deposit, withdrawal and net priority fees __BRAND__ earned — context only, not subtracted from net.",
       "empty": "No months in this range",
       "sync": "Sync gateway fees",
       "syncSuccess": "Synced {synced} fees; {missing} still missing",
@@ -2316,7 +2316,7 @@
     },
     "withdrawals": {
       "title": "Withdrawals",
-      "description": "Terminal-event breakdown of paid-out withdrawals per SGT calendar month: every withdrawn dollar materializes the deposit fee (gwRate × gross) and adds payout / refund fees; the 4% withdrawal fee offsets part of it. The blended loss %% is the net channel cost per paid-out dollar — positive when BunnyBooker loses money on the payout.",
+      "description": "Terminal-event breakdown of paid-out withdrawals per SGT calendar month: every withdrawn dollar materializes the deposit fee (gwRate × gross) and adds payout / refund fees; the 4% withdrawal fee offsets part of it. The blended loss %% is the net channel cost per paid-out dollar — positive when __BRAND__ loses money on the payout.",
       "loadError": "Failed to load the withdrawals breakdown",
       "empty": "No withdrawals in this range",
       "colMonth": "Month",
@@ -2328,7 +2328,7 @@
       "colNetLoss": "Net loss",
       "colBlendedLossPct": "Blended loss %",
       "blendedLossDash": "—",
-      "grossNote": "Gross paid out is the wallet debit (Amount + Fee); only Amount − Fee actually leaves the bank. The deposit fee materialized and payout fees are the channel costs BunnyBooker absorbs. The net loss column is positive when BunnyBooker lost money on the payout that month and negative when the 4% fee exceeded the channel costs."
+      "grossNote": "Gross paid out is the wallet debit (Amount + Fee); only Amount − Fee actually leaves the bank. The deposit fee materialized and payout fees are the channel costs __BRAND__ absorbs. The net loss column is positive when __BRAND__ lost money on the payout that month and negative when the 4% fee exceeded the channel costs."
     }
   },
   "pnl": {
@@ -2390,14 +2390,84 @@
     },
     "cash": {
       "title": "Cash view",
-      "description": "Money through BunnyBooker per SGT calendar month: deposits − net payouts (gross withdrawals minus the fee we keep) − gateway fees. Includes unspent wallet float sitting inside deposits.",
+      "description": "Money through __BRAND__ per SGT calendar month: deposits − net payouts (gross withdrawals minus the fee we keep) − gateway fees. Includes unspent wallet float sitting inside deposits.",
       "loadError": "Failed to load the monthly P&L rollup",
       "colDeposits": "Deposits",
       "colWithdrawals": "Withdrawals",
       "colGwFees": "Gateway fees",
       "colCashNet": "Cash net",
       "withdrawals": "{count} · {total}",
-      "cashNote": "The cash view counts unspent wallet float as BunnyBooker cash because deposits include money users paid in but haven't withdrawn yet. For BunnyBooker's operational P&L use the Earned (EBITDA) view."
+      "cashNote": "The cash view counts unspent wallet float as __BRAND__ cash because deposits include money users paid in but haven't withdrawn yet. For __BRAND__'s operational P&L use the Earned (EBITDA) view."
     }
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "book": "Book",
+    "trips": "Trips",
+    "wallet": "Wallet",
+    "account": "Account",
+    "admin": "Admin",
+    "owner": "Owner",
+    "primaryNav": "Main navigation",
+    "language": "Language",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "openMenu": "Open menu",
+    "balance": "Balance",
+    "signedInAs": "Signed in as {name}",
+    "footerTagline": "KTMB Shuttle Tebrau tickets between Woodlands and JB Sentral, bought for you the moment they open."
+  },
+  "flow": {
+    "from": "From",
+    "to": "To",
+    "swap": "Swap direction",
+    "pickDate": "Pick another date",
+    "dateStrip": "Travel date",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "chooseDeparture": "Choose a departure",
+    "departures": "{count, plural, =0 {No departures} one {# departure} other {# departures}}",
+    "liveprices": "Prices update live",
+    "queueShort": "Short queue",
+    "queueBusy": "Busy",
+    "queueVeryBusy": "Very busy",
+    "checkout": "Checkout",
+    "yourTrip": "Your trip",
+    "change": "Change",
+    "savedPassengers": "Saved passengers",
+    "newPassenger": "New passenger",
+    "priceSummary": "Price summary",
+    "total": "Total",
+    "seeDetails": "See details",
+    "review": "Review & pay",
+    "paidFromWallet": "Paid from your wallet balance",
+    "balanceAfter": "Balance after: {amount}",
+    "shortBy": "You need {amount} more",
+    "youSave": "You save {amount}",
+    "confirmTitle": "Confirm your booking",
+    "confirmPay": "Pay {amount}",
+    "passportExpiryHelp": "Must be valid at least 6 months after travel",
+    "whatNext": "What happens next",
+    "next1": "Your request joins the queue for this train.",
+    "next2": "We buy the ticket the moment KTMB has one.",
+    "next3": "You get an email when it's done. Track it in Trips.",
+    "pickYear": "Year",
+    "pickMonth": "Month",
+    "genderRequired": "Choose M or F",
+    "passportExpiryPick": "Passport expiry date",
+    "bookingFor": "Booking for",
+    "walletTitle": "Wallet"
+  },
+  "system": {
+    "errorTitle": "Something went wrong",
+    "errorBody": "Please try again. If it keeps happening, contact us.",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you are looking for does not exist or has moved.",
+    "home": "Go home",
+    "signInTitle": "Sign in to {brand}",
+    "signInBody": "Book KTMB Shuttle Tebrau tickets, track your queue and manage your wallet.",
+    "signInCta": "Continue"
   }
 }

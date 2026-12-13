@@ -1,0 +1,7 @@
+# pnpm 11 blocks dependency build scripts unless listed here.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  '@parcel/watcher': false
+  '@swc/core': false

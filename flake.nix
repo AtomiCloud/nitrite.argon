@@ -8,6 +8,7 @@
     # registry
     nixpkgs.url = "nixpkgs/88195a94f390381c6afcdaa933c2f6ff93959cb4";
     nixpkgs-2411.url = "nixpkgs/nixos-24.11";
+    nixpkgs-2605.url = "nixpkgs/nixos-26.05";
     atomipkgs.url = "github:kirinnee/test-nix-repo/v28.0.0";
 
   };
@@ -23,6 +24,7 @@
     , atomipkgs
     , nixpkgs
     , nixpkgs-2411
+    , nixpkgs-2605
 
     } @inputs:
     (flake-utils.lib.eachDefaultSystem
@@ -31,6 +33,7 @@
         let
           pkgs = nixpkgs.legacyPackages.${system};
           pkgs-2411 = nixpkgs-2411.legacyPackages.${system};
+          pkgs-2605 = nixpkgs-2605.legacyPackages.${system};
           atomi = atomipkgs.packages.${system};
           pre-commit-lib = pre-commit-hooks.lib.${system};
         in
@@ -43,7 +46,7 @@
           };
           packages = import ./nix/packages.nix
             {
-              inherit pkgs pkgs-2411 atomi;
+              inherit pkgs pkgs-2411 pkgs-2605 atomi;
             };
           env = import ./nix/env.nix {
             inherit pkgs packages;

@@ -596,6 +596,21 @@
         "type": "indirect"
       }
     },
+    "nixpkgs-2605": {
+      "locked": {
+        "lastModified": 1796961681,
+        "narHash": "sha256-qKfKNbrQdLlr6oLhAnLBy0DauTxLahtUDAolnDLX+2s=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "d80303f81960ce9fb2a936d5346dc2d84b847b6f",
+        "type": "github"
+      },
+      "original": {
+        "id": "nixpkgs",
+        "ref": "nixos-26.05",
+        "type": "indirect"
+      }
+    },
     "nixpkgs-stable": {
       "locked": {
         "lastModified": 1730741070,
@@ -904,6 +919,7 @@
         "flake-utils": "flake-utils_7",
         "nixpkgs": "nixpkgs_4",
         "nixpkgs-2411": "nixpkgs-2411",
+        "nixpkgs-2605": "nixpkgs-2605",
         "pre-commit-hooks": "pre-commit-hooks",
         "treefmt-nix": "treefmt-nix"
       }

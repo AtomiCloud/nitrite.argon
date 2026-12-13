@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "BunnyBooker"
+    "appName": "__BRAND__"
   },
   "nav": {
     "bookNow": "立即预订"
@@ -444,7 +444,7 @@
       "johorToWoodlands": "新山至兀兰",
       "woodlandsToJohor": "兀兰至新山",
       "importantTitle": "重要",
-      "importantBody": "如果您输入了错误的信息，BunnyBooker 概不负责。请在继续购买前核对您的信息（如下）。",
+      "importantBody": "如果您输入了错误的信息，__BRAND__ 概不负责。请在继续购买前核对您的信息（如下）。",
       "passportExpiry": "护照到期日",
       "male": "男",
       "female": "女"
@@ -456,7 +456,7 @@
       "title": "终止预订",
       "intro": "我们的小兔子们已经成功在 KITS 上为您锁定了车票！终止此车票会将您的车票释放回 KITS。",
       "takeNoteTitle": "请注意！",
-      "feeNotice": "将从您实际支付的金额中扣除 {fee} 的终止手续费，余额将退回您的 BunnyBooker 钱包。",
+      "feeNotice": "将从您实际支付的金额中扣除 {fee} 的终止手续费，余额将退回您的 __BRAND__ 钱包。",
       "feeLoading": "正在加载当前终止手续费……",
       "feeLoadFailed": "无法加载当前终止手续费。请重试后再继续。",
       "feeRetry": "重试",
@@ -673,16 +673,16 @@
   "landing": {
     "notFound": "找不到主页面",
     "meta": {
-      "title": "BunnyBooker - 您无压力的 KTMB 火车票预订助手 | 新加坡至新山",
-      "description": "通过 BunnyBooker 轻松预订从新加坡到新山的 KTMB 火车票。99% 成功率、自动预订、全天候服务。免去排队，让我们的 AI 为您处理火车票预订。",
+      "title": "__BRAND__ - 您无压力的 KTMB 火车票预订助手 | 新加坡至新山",
+      "description": "通过 __BRAND__ 轻松预订从新加坡到新山的 KTMB 火车票。99% 成功率、自动预订、全天候服务。免去排队，让我们的 AI 为您处理火车票预订。",
       "keywords": "KTMB 火车票, 新加坡至新山, JB Sentral, 自动预订, 火车票预订, 马来西亚新加坡旅行, 跨境交通",
-      "ogTitle": "BunnyBooker - 自动 KTMB 火车票预订",
+      "ogTitle": "__BRAND__ - 自动 KTMB 火车票预订",
       "ogDescription": "省去手动预订 KTMB（新加坡-新山火车）的麻烦。我们的 AI 兔子以 99% 的成功率自动为您锁定火车票。无压力预订新加坡-新山火车票！",
       "twitterDescription": "省去手动预订 KTMB 的麻烦。我们的 AI 兔子以 99% 的成功率自动为您锁定火车票。"
     },
     "hero": {
       "ariaLabel": "主视觉区域",
-      "mascotAlt": "BunnyBooker 吉祥物 - 代表自动 KTMB 火车票预订服务的友好兔子角色",
+      "mascotAlt": "__BRAND__ 吉祥物 - 代表自动 KTMB 火车票预订服务的友好兔子角色",
       "subtitle": "每个人都应享受舒适的 KTMB 前往新山的火车之旅。我们帮您避开排队和人潮。",
       "cta": "锁定我的车票",
       "seeHowItWorks": "查看运作方式"
@@ -720,7 +720,7 @@
       }
     },
     "whyChoose": {
-      "heading": "为什么选择 BunnyBooker？",
+      "heading": "为什么选择 __BRAND__？",
       "moneyBack": {
         "title": "退款保证",
         "body": "如果我们无法为您锁定车票，将退还您的款项"
@@ -741,7 +741,7 @@
     "reviews": {
       "heading": "成功案例",
       "viewAll": "查看所有评价",
-      "joinTagline": "加入数千名信赖 BunnyBooker 的快乐旅客！",
+      "joinTagline": "加入数千名信赖 __BRAND__ 的快乐旅客！",
       "readMore": "阅读更多 →",
       "trustedBy": "1,000+ 旅客的信赖之选",
       "stats": {
@@ -759,7 +759,7 @@
         "clarrence": "使用起来超级简单直接！用过两次服务，两次都拿到了 100% 的车票！如果你打算前往新山，这是一个非常可靠的服务！满分推荐！",
         "melissatan": "绝对棒极了！为我省去了自己预订 KTMB 车票数小时的烦恼。两天内拿到了全家出行所需的全部 4 张票。一定会再次使用！",
         "davidlim88": "新山之旅的游戏规则改变者！不再为车票售罄而烦恼。系统运作完美，即使在假期高峰期也帮我们拿到了车票。强烈推荐给经常出行的旅客！",
-        "sarahTravels": "我每月去新山购物都用 BunnyBooker。从未抢不到票！客服响应迅速，整个流程非常便利。物超所值！"
+        "sarahTravels": "我每月去新山购物都用 __BRAND__。从未抢不到票！客服响应迅速，整个流程非常便利。物超所值！"
       }
     },
     "faq": {
@@ -768,22 +768,22 @@
         "policyLinkBefore": "有关配送、取消和退款政策的更多信息，请参阅",
         "policyLinkText": "这里",
         "q1": {
-          "question": "BunnyBooker 是如何运作的？",
+          "question": "__BRAND__ 是如何运作的？",
           "answer1": "您下单后，我们会使用 AI 系统预测车票何时会在 KTMB 网站上被退票或重新释出。一旦与您订单匹配的时段被退票并在 KTMB 网站上可订，我们就会代您预订车票。",
           "answer2": "我们的系统不囤积任何火车票，仅根据待处理的订单进行预订。"
         },
         "q2": {
-          "question": "我为什么应该通过 BunnyBooker 购票？",
+          "question": "我为什么应该通过 __BRAND__ 购票？",
           "convenienceTitle": "便利",
-          "convenienceBody": "在 BunnyBooker 上购票可省去您不断前往 KTMB 网站查询车票余量的时间和麻烦，因为我们的系统会在车票一可订时立即查询并预订。",
+          "convenienceBody": "在 __BRAND__ 上购票可省去您不断前往 KTMB 网站查询车票余量的时间和麻烦，因为我们的系统会在车票一可订时立即查询并预订。",
           "statusTitle": "随时随地查看订单状态",
-          "statusBody1": "BunnyBooker 让您可以随时查看订单状态，以便决定下一步的旅行安排。",
+          "statusBody1": "__BRAND__ 让您可以随时查看订单状态，以便决定下一步的旅行安排。",
           "statusBody2": "您将能够查看每个订单中每张车票的状态，状态为「已购买」或「待处理」。",
           "queueTitle": "查看车票排队情况以规划行程",
-          "queueBody1": "BunnyBooker 让您可以查看在您所选当天和列车方向的所有时段中，排在您前面的待处理车票数量。",
-          "queueBody2": "例如：顾客 1 为 3 人下单了 2023 年 12 月 31 日上午 8.30 CIQ -> JB SENTRAL 的车票，顾客 2 想为 5 人下单同一方向、日期和时间的车票。BunnyBooker 队列将为顾客 2 显示「3 张待处理车票」，让她可以明智地决定是否要为同一时段下单或选择其他时段。",
+          "queueBody1": "__BRAND__ 让您可以查看在您所选当天和列车方向的所有时段中，排在您前面的待处理车票数量。",
+          "queueBody2": "例如：顾客 1 为 3 人下单了 2023 年 12 月 31 日上午 8.30 CIQ -> JB SENTRAL 的车票，顾客 2 想为 5 人下单同一方向、日期和时间的车票。__BRAND__ 队列将为顾客 2 显示「3 张待处理车票」，让她可以明智地决定是否要为同一时段下单或选择其他时段。",
           "safeTitle": "安全",
-          "safeBody": "BunnyBooker 遵守 PDPA，仅保留您自愿提供用于完成预订订单的信息，以及在您同意的情况下保留营销信息。"
+          "safeBody": "__BRAND__ 遵守 PDPA，仅保留您自愿提供用于完成预订订单的信息，以及在您同意的情况下保留营销信息。"
         },
         "q3": {
           "question": "我如何查看订单的购买状态？",
@@ -799,7 +799,7 @@
           "answer": "对于尚未被我们系统锁定的车票，提供全额退款。但是，已被我们系统锁定的车票可以取消，但不符合退款资格。"
         },
         "q6": {
-          "question": "BunnyBooker 允许预订未释出的车票吗？",
+          "question": "__BRAND__ 允许预订未释出的车票吗？",
           "answer": "允许预订尚未释出的车票。您下单的日期可以提前多久没有任何限制。"
         },
         "q7": {
@@ -809,14 +809,14 @@
           "item3": "内部员工不得访问任何个人身份识别信息",
           "item4": "在拒绝营销许可后，不会为营销目的收集任何个人数据，仅收集预订车票所必需的信息",
           "item5": "删除账户后，与该用户相关的所有信息将立即从我们的数据库中删除",
-          "privacyBefore": "以上个人数据处理仅适用于 BunnyBooker。点击",
+          "privacyBefore": "以上个人数据处理仅适用于 __BRAND__。点击",
           "privacyLinkText": "这里",
-          "privacyAfter": "了解更多有关 BunnyBooker 个人数据处理的信息。",
+          "privacyAfter": "了解更多有关 __BRAND__ 个人数据处理的信息。",
           "ktmbBefore": "如果您想了解 KTMB 网站如何处理您的个人数据，可以访问",
           "ktmbLinkText": "这里"
         },
         "q8": {
-          "question": "BunnyBooker 预订服务的成功率是多少？",
+          "question": "__BRAND__ 预订服务的成功率是多少？",
           "answerBefore": "迄今为止，成功率为",
           "answerAfter": "。"
         }
@@ -855,7 +855,7 @@
     },
     "finalCta": {
       "heading": "今天就开始",
-      "subtitle": "加入数千名信赖 BunnyBooker 预订 KTMB 车票的旅客。",
+      "subtitle": "加入数千名信赖 __BRAND__ 预订 KTMB 车票的旅客。",
       "bookNow": "立即预订",
       "guarantees": "全额退款保证 • 电子邮件通知 • 安全平台"
     }
@@ -863,9 +863,9 @@
   "legal": {
     "terms": {
       "heading": "条款与条件",
-      "intro1": "对 BunnyBooker 网站任何区域的所有访问均受以下条款与条件（\"条款\"）的约束。如果您不接受其中任何条款，我们建议您退出。仅在您能够接受这些条款的情况下继续使用。",
-      "intro2": "在本条款中，\"我们\"、\"我们的\"等词语均指 BunnyBooker。",
-      "accessHeading": "访问 BunnyBooker",
+      "intro1": "对 __BRAND__ 网站任何区域的所有访问均受以下条款与条件（\"条款\"）的约束。如果您不接受其中任何条款，我们建议您退出。仅在您能够接受这些条款的情况下继续使用。",
+      "intro2": "在本条款中，\"我们\"、\"我们的\"等词语均指 __BRAND__。",
+      "accessHeading": "访问 __BRAND__",
       "accessBody": "本网站的可访问性和运行依赖于我们无法控制的技术。我们无法保证本网站持续可访问或不间断运行。",
       "relyingHeading": "信息依赖",
       "relyingBody": "我们仅将本网站作为一般信息来源提供。我们不在此提供专业建议。本网站可能未涵盖某一特定问题的所有可用信息。我们建议您在本网站之外，针对您的具体情况自行核实或获取相关的专业建议。",
@@ -875,27 +875,27 @@
       "hyperlinksBody1": "对于与本网站链接的任何其他互联网网站（非我们提供）的可用性或内容，我们不承担任何责任或义务。访问任何其他互联网网站的风险由您自行承担。如果您创建指向本网站的链接或框架，风险由您自行承担。",
       "hyperlinksBody2": "我们保留反对或禁用任何指向或来自本网站的链接或框架的权利。",
       "restrictionsHeading": "材料使用限制",
-      "restrictionsBody1": "本网站上的所有内容，包括商号、文章、文本、艺术作品、图片、照片、影片、BunnyBooker 标志及相关图像，均受适用法律（包括版权法）的保护，未经相关权利人事先书面同意，不得复制或挪用。",
-      "restrictionsBody2": "未授予任何许可或权利，您对本网站的访问和/或对在线服务的使用，不应被解释为授予任何使用本网站上出现的任何知识产权的许可或权利，除非事先获得 BunnyBooker 或相关权利人的书面同意。",
-      "restrictionsBody3": "修改任何材料或将任何材料用于任何其他目的，均构成对 BunnyBooker 版权的侵犯。",
+      "restrictionsBody1": "本网站上的所有内容，包括商号、文章、文本、艺术作品、图片、照片、影片、__BRAND__ 标志及相关图像，均受适用法律（包括版权法）的保护，未经相关权利人事先书面同意，不得复制或挪用。",
+      "restrictionsBody2": "未授予任何许可或权利，您对本网站的访问和/或对在线服务的使用，不应被解释为授予任何使用本网站上出现的任何知识产权的许可或权利，除非事先获得 __BRAND__ 或相关权利人的书面同意。",
+      "restrictionsBody3": "修改任何材料或将任何材料用于任何其他目的，均构成对 __BRAND__ 版权的侵犯。",
       "thirdPartyHeading": "第三方内容",
-      "thirdPartyBody": "第三方内容可能出现在本网站上，或可通过本网站的链接访问。对于本网站上出现的任何第三方内容中所含的陈述、意见、表述或任何其他形式内容中的任何侵权、错误、对法律的不实陈述、诽谤、书面诽谤、口头诽谤、遗漏、虚假或亵渎内容，BunnyBooker 概不负责，亦不承担任何责任。",
+      "thirdPartyBody": "第三方内容可能出现在本网站上，或可通过本网站的链接访问。对于本网站上出现的任何第三方内容中所含的陈述、意见、表述或任何其他形式内容中的任何侵权、错误、对法律的不实陈述、诽谤、书面诽谤、口头诽谤、遗漏、虚假或亵渎内容，__BRAND__ 概不负责，亦不承担任何责任。",
       "nonConfidentialityHeading": "非保密性",
-      "nonConfidentialityBody": "您同意，除非您另有明确说明，否则您就访问本网站向 BunnyBooker 发送或提交的所有信息和/或资料均为非保密和非专有信息。您进一步承诺不提交任何具有或可能具有冒犯性、非法性，或根据新加坡或任何其他相关国家法律不得合法传播的信息和/或其他材料。",
+      "nonConfidentialityBody": "您同意，除非您另有明确说明，否则您就访问本网站向 __BRAND__ 发送或提交的所有信息和/或资料均为非保密和非专有信息。您进一步承诺不提交任何具有或可能具有冒犯性、非法性，或根据新加坡或任何其他相关国家法律不得合法传播的信息和/或其他材料。",
       "modificationHeading": "使用条款与条件的修改",
       "modificationBody": "此处列出的条款与条件可能会不时修订。更新后的使用条款与条件将发布在本网站上，并立即生效。",
       "privacyHeading": "隐私",
-      "privacyBodyPrefix": "您对本网站的使用受 BunnyBooker 隐私政策的约束，可在",
+      "privacyBodyPrefix": "您对本网站的使用受 __BRAND__ 隐私政策的约束，可在",
       "privacyBodyLink": "此处",
       "registrationHeading": "网站注册与预订服务",
       "registrationBody1": "从我们用户处收集的信息可能用于各种目的。",
       "registrationBody2": "我们致力于保护您的隐私。除非法律或任何政府机构要求，我们不会向任何第三方披露有关用户的具体信息。如果您参加由第三方赞助或组织的在我们网站上举办的竞赛或其他促销活动，或购买第三方提供的商品和服务，或在我们网站上向第三方提供商品和服务，您的信息可能会被披露给此类第三方并由其使用。",
       "accuracyHeading": "信息准确性",
       "accuracyBody1": "您保证并承诺，您提交的所有健康申报均为您本人以及您为之购买车票的所有人的完整且真实的申报。",
-      "accuracyBody2": "请注意，如果您未能为所有持票人提交完整且准确的申报，您可能无法购买车票或乘坐火车。对于您输入的不准确信息，BunnyBooker 概不负责。",
+      "accuracyBody2": "请注意，如果您未能为所有持票人提交完整且准确的申报，您可能无法购买车票或乘坐火车。对于您输入的不准确信息，__BRAND__ 概不负责。",
       "limitationsHeading": "限制",
       "limitationsBody1": "如果火车运营方因恶劣天气、危险情况或任何其他超出我们合理控制范围的原因而推迟、取消、中断或停止服务，我们不承担任何责任。在接受车票订单之前，我们会尽力检查火车服务是否可用并正常运行，但我们无法保证火车不存在因磨损或其他技术故障导致的问题。",
-      "limitationsBody2": "我们努力完成所有订单。但是，如果由于 KTMB 网站宕机、维护或长时间无法访问而导致我们无法满足订单，我们将提供全额退款并记入您的 BunnyBooker 账户。但是，除为受影响车票提供全额退款外，我们不承担任何责任。",
+      "limitationsBody2": "我们努力完成所有订单。但是，如果由于 KTMB 网站宕机、维护或长时间无法访问而导致我们无法满足订单，我们将提供全额退款并记入您的 __BRAND__ 账户。但是，除为受影响车票提供全额退款外，我们不承担任何责任。",
       "feesHeading": "价格、费用与退款",
       "feesIntro": "您将支付或收到的确切金额，均会在您确认操作前于应用内显示。以下为我们目前的标准费率；我们可能不时作出调整，以您操作时应用内显示的金额为准。",
       "feesTicketHeading": "车票价格",
@@ -903,18 +903,18 @@
       "feesPriorityHeading": "优先加速（可选）",
       "feesPriorityBody": "您可选择购买优先加速，让您的预订排到所在班次购买队列的最前面。目前标准加速费为 SGD 10.00，但费用与可用性由我们的优先政策决定，可能有所变化——包括根据距发车时间的长短、您的账户、或按票价的百分比计算——且每个班次的加速名额可能有限。如果您的预订在出票前被取消或退款，已支付的加速费将全额退还；一旦车票已出，加速即已被使用，其费用不予退还。",
       "feesCancellationHeading": "取消与购票失败",
-      "feesCancellationBody": "如果您在出票前取消预订，或我们未能为您购得车票，全额款项——包括任何优先加速费——将退回您的 BunnyBooker 钱包。",
+      "feesCancellationBody": "如果您在出票前取消预订，或我们未能为您购得车票，全额款项——包括任何优先加速费——将退回您的 __BRAND__ 钱包。",
       "feesTerminationHeading": "终止费",
       "feesTerminationBody": "如果您在发车前放弃已出票的车票，我们将退还票款并扣除终止费——目前为票价的 50%，上限 SGD 5.00。此阶段优先加速费不予退还，因为加速已被使用。",
       "feesWithdrawalHeading": "提现",
-      "feesWithdrawalBody1": "您可以随时提取 BunnyBooker 钱包余额。系统将扣除手续费——目前为提取金额的 4%——余下净额支付给您。",
+      "feesWithdrawalBody1": "您可以随时提取 __BRAND__ 钱包余额。系统将扣除手续费——目前为提取金额的 4%——余下净额支付给您。",
       "feesWithdrawalBody2": "提现将退回到为您的钱包充值的银行卡付款。只有当银行卡退款无法覆盖所申请的金额时——例如原付款时间过久（约 180 天）或已全额退款——我们才会将款项支付到您的 PayNow 账号。银行卡退款遵循 Airwallex 的退款时间线；退款到账时间取决于您的发卡银行。",
       "responsibilitiesHeading": "您的责任",
       "responsibilitiesBody1": "所有车票必须在为您规定的时间段内领取。未领取或未使用的车票将不予退款。",
       "responsibilitiesBody2": "除非 KTMB 另有说明，否则在海关检查登记期间不得进行任何摄影、录音或录像。",
       "responsibilitiesBody3": "您自愿承担与车票服务以及您旅行目的地相关的所有风险和危险，无论其发生在实际车票服务之前、期间或之后，或您在旅行目的地的逗留期间，包括任何死亡、人身伤害、损失、损害或责任。",
       "covidHeading": "新冠疫情相关规定",
-      "covidIntro": "在 COVID-19 大流行期间，在不影响 KTMB 和 BunnyBooker 任何其他权利的情况下，且无论有任何相反规定，KTMB 和 BunnyBooker 保留在以下任何或全部情况下（非穷尽列举）对为某趟列车（\"列车\"）购买的任何车票不予退款的权利：",
+      "covidIntro": "在 COVID-19 大流行期间，在不影响 KTMB 和 __BRAND__ 任何其他权利的情况下，且无论有任何相反规定，KTMB 和 __BRAND__ 保留在以下任何或全部情况下（非穷尽列举）对为某趟列车（\"列车\"）购买的任何车票不予退款的权利：",
       "covidItem1": "持票人身体健康，但因担心暴露于 COVID-19 而不愿登上列车；",
       "covidItem2": "持票人身体不适但 COVID-19 检测呈阴性和/或没有任何 COVID-19 相关症状，且未登上列车；",
       "covidItem3": "持票人根据第 1 条款中的健康通告被拒绝进入或被要求离开列车。",
@@ -931,50 +931,50 @@
       "vaccinationItem5": "如果允许未接种持票人登上列车，他们需要在进入前于场所，或在通知您的时间和地点，进行列车前或服务前 COVID-19 检测（\"PET\"），并在进入前出示 COVID-19 阴性结果报告。",
       "vaccinationBody1": "任何不符合上述要求的情况都将导致被拒绝登上列车。",
       "vaccinationBody2": "您保证并承诺，您提交的所有申报均为您本人以及您为之购买车票的所有人的完整且真实的申报。",
-      "vaccinationConsentPrefix": "您保证您已获得所有持票人的授权进行同意，并在此同意 BunnyBooker 和 KTMB 根据",
-      "vaccinationConsentLink": "BunnyBooker 隐私政策",
+      "vaccinationConsentPrefix": "您保证您已获得所有持票人的授权进行同意，并在此同意 __BRAND__ 和 KTMB 根据",
+      "vaccinationConsentLink": "__BRAND__ 隐私政策",
       "vaccinationConsentSuffix": "以及本条款与条件，收集、使用、处理和披露您提交的申报中所含的所有个人数据。",
-      "vaccinationBody3": "请注意，BunnyBooker 和 KTMB 必须遵守所有健康通告。这些包括但不限于准入标准、安全距离措施，例如对火车乘客进行适当的隔离、间隔和分隔，以及关于火车最大座位容量的规定。",
-      "vaccinationBody4": "为使 BunnyBooker 和 KTMB 能够遵守健康通告，BunnyBooker 和 KTMB 收集您的申报，以确定每位持票人的疫苗接种状态。这将使他们能够评估出行安全、遵守进入和最大容量要求、进行人群管理、安排 PET，并确保您的座位、火车的时间和日期符合所有健康通告。",
-      "vaccinationBody5": "因此，BunnyBooker 和 KTMB 保留根据您提供的申报中所含信息采取任何必要行动以遵守任何健康通告的权利，这些行动可能包括但不限于：重新分配或对您的座位安排、车票日期和/或时间进行任何更改；取消或使任何已购买车票失效；拒绝任何持票人进入活动和/或场所；要求未接种持票人接受 PET；以及推迟或取消列车。",
-      "vaccinationBody6": "这些申报将供 BunnyBooker 和 KTMB 内部使用，仅由其员工和服务提供商访问，不会向任何未经授权的第三方披露。",
+      "vaccinationBody3": "请注意，__BRAND__ 和 KTMB 必须遵守所有健康通告。这些包括但不限于准入标准、安全距离措施，例如对火车乘客进行适当的隔离、间隔和分隔，以及关于火车最大座位容量的规定。",
+      "vaccinationBody4": "为使 __BRAND__ 和 KTMB 能够遵守健康通告，__BRAND__ 和 KTMB 收集您的申报，以确定每位持票人的疫苗接种状态。这将使他们能够评估出行安全、遵守进入和最大容量要求、进行人群管理、安排 PET，并确保您的座位、火车的时间和日期符合所有健康通告。",
+      "vaccinationBody5": "因此，__BRAND__ 和 KTMB 保留根据您提供的申报中所含信息采取任何必要行动以遵守任何健康通告的权利，这些行动可能包括但不限于：重新分配或对您的座位安排、车票日期和/或时间进行任何更改；取消或使任何已购买车票失效；拒绝任何持票人进入活动和/或场所；要求未接种持票人接受 PET；以及推迟或取消列车。",
+      "vaccinationBody6": "这些申报将供 __BRAND__ 和 KTMB 内部使用，仅由其员工和服务提供商访问，不会向任何未经授权的第三方披露。",
       "vaccinationBody7": "请注意，如果您未能为所有持票人提交完整且准确的申报，您可能无法购买车票或乘坐火车。",
       "deliveryHeading": "交付、退款与换票政策",
       "deliveryIntro": "您接受以下关于车票交付、退款和换票的条款：",
-      "deliveryItem1": "对于 BunnyBooker 系统未能在 KTMB 网站上成功锁定的车票，将提供全额退款。",
-      "deliveryItem2": "已在 KTMB 网站上成功锁定的车票不可免费退款或换票。此类订单可选择终止，但需支付当时配置并在确认前显示的终止手续费；余额将退回您的 BunnyBooker 钱包。",
-      "deliveryItem3": "车票预订后即可发起取消；在车票尚未锁定前，取消是免费的。当 BunnyBooker 系统在 KTMB 网站上成功锁定车票后，将无法再取消，只能终止订单，并按上述规定收取已配置的终止手续费。",
+      "deliveryItem1": "对于 __BRAND__ 系统未能在 KTMB 网站上成功锁定的车票，将提供全额退款。",
+      "deliveryItem2": "已在 KTMB 网站上成功锁定的车票不可免费退款或换票。此类订单可选择终止，但需支付当时配置并在确认前显示的终止手续费；余额将退回您的 __BRAND__ 钱包。",
+      "deliveryItem3": "车票预订后即可发起取消；在车票尚未锁定前，取消是免费的。当 __BRAND__ 系统在 KTMB 网站上成功锁定车票后，将无法再取消，只能终止订单，并按上述规定收取已配置的终止手续费。",
       "deliveryItem4": "车票一经订购并启用我们的预订服务，我们的小兔子将积极尝试锁定您的车票。",
       "deliveryItem5": "预订工作将持续到所选列车方向预定出发时间前 30 分钟。",
       "deliveryItem6": "如果成功，您将及时收到确认的预订详情通知。",
-      "deliveryItem7": "如果不成功，将以可提现的额度全额退款至您的 BunnyBooker 钱包。",
+      "deliveryItem7": "如果不成功，将以可提现的额度全额退款至您的 __BRAND__ 钱包。",
       "fairUseHeading": "合理使用",
-      "fairUseIntro": "您同意除预订火车票外，不会将 BunnyBooker 的服务用于任何其他目的，这包括但不限于：",
-      "fairUseItem1": "使用 BunnyBooker 的服务从您购买的车票中牟利。",
-      "fairUseItem2": "使用 BunnyBooker 钱包购买非火车票的物品，或作为转移或移动资金的机制。",
-      "fairUseItem3": "使用 BunnyBooker 的服务从事任何其他非法活动。",
-      "fairUseItem4": "试图使用 BunnyBooker 的服务违反任何适用法律。",
+      "fairUseIntro": "您同意除预订火车票外，不会将 __BRAND__ 的服务用于任何其他目的，这包括但不限于：",
+      "fairUseItem1": "使用 __BRAND__ 的服务从您购买的车票中牟利。",
+      "fairUseItem2": "使用 __BRAND__ 钱包购买非火车票的物品，或作为转移或移动资金的机制。",
+      "fairUseItem3": "使用 __BRAND__ 的服务从事任何其他非法活动。",
+      "fairUseItem4": "试图使用 __BRAND__ 的服务违反任何适用法律。",
       "fairUseConsequencesIntro": "如果您被发现或被怀疑违反上述任何规定，您将受到适当的法律行动，这些行动可能包括但不限于：",
       "fairUseConsequence1": "暂停或终止您的账户。",
       "fairUseConsequence2": "将与您账户关联的所有乘客列入黑名单。",
       "fairUseConsequence3": "在违规问题解决之前扣留您账户中的资金。",
       "fairUseConsequence4": "将违规情况上报相关当局。",
       "fairUseReserve": "对于您违反本政策的任何行为，我们保留采取任何行动的权利。",
-      "interestsHeading": "保护 BunnyBooker 的利益",
-      "interestsIntro": "BunnyBooker 保留根据其运营所在司法管辖区的法律保护其利益的权利。这包括但不限于：",
-      "interestsItem1": "随时修改或停止 BunnyBooker 的服务，恕不另行通知。",
-      "interestsItem2": "随时更改 BunnyBooker 的使用条款与条件，恕不另行通知。",
-      "interestsItem3": "随时更改 BunnyBooker 的隐私政策，恕不另行通知。",
+      "interestsHeading": "保护 __BRAND__ 的利益",
+      "interestsIntro": "__BRAND__ 保留根据其运营所在司法管辖区的法律保护其利益的权利。这包括但不限于：",
+      "interestsItem1": "随时修改或停止 __BRAND__ 的服务，恕不另行通知。",
+      "interestsItem2": "随时更改 __BRAND__ 的使用条款与条件，恕不另行通知。",
+      "interestsItem3": "随时更改 __BRAND__ 的隐私政策，恕不另行通知。",
       "interestsItem4": "对于您违反本政策的任何行为采取任何行动。",
       "interestsItem5": "随时终止您的账户，恕不另行通知。",
       "interestsItem6": "随时扣留您账户内的资金，恕不另行通知。",
       "interestsItem7": "将任何违反本政策的行为上报相关当局，恕不另行通知。",
-      "deliveryItem8": "从 BunnyBooker 钱包提款将收取 4% 的手续费，从提款金额中扣除；存款免费。该手续费旨在防止钱包系统被滥用，费率可能在另行通知后调整。"
+      "deliveryItem8": "从 __BRAND__ 钱包提款将收取 4% 的手续费，从提款金额中扣除；存款免费。该手续费旨在防止钱包系统被滥用，费率可能在另行通知后调整。"
     },
     "privacy": {
       "heading": "隐私政策",
       "noticeHeading": "数据保护声明",
-      "noticeBody": "本数据保护声明（\"声明\"）阐明了 BunnyBooker（\"我们\"、\"我们\"或\"我们的\"）依据《个人数据保护法》（\"PDPA\"）收集、使用、披露或以其他方式处理我们客户个人数据的依据。本声明适用于我们拥有或控制的个人数据，包括我们委托收集、使用、披露或处理个人数据以达成我们目的的组织所拥有的个人数据。",
+      "noticeBody": "本数据保护声明（\"声明\"）阐明了 __BRAND__（\"我们\"、\"我们\"或\"我们的\"）依据《个人数据保护法》（\"PDPA\"）收集、使用、披露或以其他方式处理我们客户个人数据的依据。本声明适用于我们拥有或控制的个人数据，包括我们委托收集、使用、披露或处理个人数据以达成我们目的的组织所拥有的个人数据。",
       "personalDataHeading": "个人数据",
       "definitionsIntro": "在本声明中：",
       "definitionCustomer": "\"客户\"指（a）通过任何方式联系我们以了解更多关于我们提供的任何商品或服务的个人，或（b）可能或已经与我们就由我们提供任何商品或服务订立合同的个人；以及",
@@ -1033,20 +1033,20 @@
     "policy": {
       "heading": "交付、取消与退款政策",
       "ticketRefundsHeading": "车票退款",
-      "ticketRefundsItem1": "如果我们的系统未能在 KTMB 上成功锁定您的车票，您将有资格获得全额退款，退款将以额度形式提供至您的 BunnyBooker 钱包。您随后可以通过 BunnyBooker 的提现系统提取这些额度。",
+      "ticketRefundsItem1": "如果我们的系统未能在 KTMB 上成功锁定您的车票，您将有资格获得全额退款，退款将以额度形式提供至您的 __BRAND__ 钱包。您随后可以通过 __BRAND__ 的提现系统提取这些额度。",
       "ticketRefundsItem2": "已由我们系统在 KTMB 上锁定的车票不符合退款或换票条件。",
       "cancellationsHeading": "取消",
       "cancellationsBody": "您可以随时请求取消，但请注意，如果我们的系统已经在 KTMB 上成功锁定您的车票，则已取消的车票将不予退款。",
       "walletWithdrawalHeading": "钱包提现",
       "walletWithdrawalBody1": "提现将退回到为您的钱包充值的银行卡付款。只有当银行卡退款无法覆盖所申请的金额时——例如原付款时间过久——我们才会通过 PayNow 支付。",
-      "walletWithdrawalBody2": "您可以通过在 BunnyBooker 网站提交提现请求来提取您的钱包余额。提现获批准后，银行卡退款遵循 Airwallex 的退款时间线——退款到账时间取决于您的发卡银行。系统将扣除手续费（目前为提取金额的 4%），余下净额支付给您。如有任何冲突、疑问或顾虑，请通过 WhatsApp、Telegram 或电子邮件联系我们。",
+      "walletWithdrawalBody2": "您可以通过在 __BRAND__ 网站提交提现请求来提取您的钱包余额。提现获批准后，银行卡退款遵循 Airwallex 的退款时间线——退款到账时间取决于您的发卡银行。系统将扣除手续费（目前为提取金额的 4%），余下净额支付给您。如有任何冲突、疑问或顾虑，请通过 WhatsApp、Telegram 或电子邮件联系我们。",
       "bookingProcessHeading": "预订流程",
-      "bookingProcessStep1": "通过我们的支付网关向 BunnyBooker 钱包充值。",
+      "bookingProcessStep1": "通过我们的支付网关向 __BRAND__ 钱包充值。",
       "bookingProcessStep2": "选择您需要的车票并下单。",
       "bookingProcessStep3": "车票一经订购并启用我们的预订服务，我们的系统将积极尝试锁定您的车票。",
       "bookingProcessStep4": "预订工作将持续到您所订列车方向预定出发时间前 30 分钟。",
       "bookingProcessStep5": "如果成功，您将及时收到确认的预订详情通知。",
-      "bookingProcessStep6": "如果不成功，您将收到通知，且车票全额退款至您的 BunnyBooker 账户钱包。"
+      "bookingProcessStep6": "如果不成功，您将收到通知，且车票全额退款至您的 __BRAND__ 账户钱包。"
     }
   },
   "passengers": {
@@ -1125,7 +1125,7 @@
     "rolesDesc": "分配给您的角色",
     "permissionsTitle": "权限",
     "permissionsDesc": "与您账户关联的权限",
-    "managedByAdmins": "这由 BunnyBooker 管理员管理。",
+    "managedByAdmins": "这由 __BRAND__ 管理员管理。",
     "jwtAccessTitle": "JWT 访问令牌",
     "jwtAccessDesc": "用于开发的访问令牌",
     "jwtIdTitle": "JWT ID 令牌",
@@ -1139,7 +1139,7 @@
   },
   "auth": {
     "userNotFound": "未找到用户",
-    "chooseUsername": "为 BunnyBooker 选择您的用户名。此用户名无法更改且必须唯一。",
+    "chooseUsername": "为 __BRAND__ 选择您的用户名。此用户名无法更改且必须唯一。",
     "usernameLabel": "用户名",
     "usernamePlaceholder": "您的用户名",
     "usernameTaken": "该用户名已被占用",
@@ -1277,27 +1277,27 @@
     },
     "deposit": {
       "title": "充值",
-      "subtitle": "充值到 BunnyBooker",
+      "subtitle": "充值到 __BRAND__",
       "balance": "余额：{amount}",
       "prompt": "您想充值多少新元（SGD）？",
       "viewWallet": "查看钱包",
       "cancel": {
         "title": "充值已取消",
-        "message": "已取消向 BunnyBooker 充值。"
+        "message": "已取消向 __BRAND__ 充值。"
       },
       "failed": {
         "title": "充值失败",
-        "message": "向 BunnyBooker 充值失败",
+        "message": "向 __BRAND__ 充值失败",
         "tryAgain": "重试"
       },
       "success": {
         "title": "成功！",
-        "message": "已成功充值到 BunnyBooker",
+        "message": "已成功充值到 __BRAND__",
         "currentBalance": "当前余额：{amount}"
       },
       "initError": "初始化付款失败",
-      "feeTooltip": "为什么收取手续费？部分用户滥用钱包系统，反复存入和提取大额资金。{desc} 的提款手续费旨在遏制这种滥用行为，保持 BunnyBooker 的可持续运营。",
-      "feeTooltipGeneric": "为什么收取手续费？部分用户滥用钱包系统，反复存入和提取大额资金。提款手续费旨在遏制这种滥用行为，保持 BunnyBooker 的可持续运营。",
+      "feeTooltip": "为什么收取手续费？部分用户滥用钱包系统，反复存入和提取大额资金。{desc} 的提款手续费旨在遏制这种滥用行为，保持 __BRAND__ 的可持续运营。",
+      "feeTooltipGeneric": "为什么收取手续费？部分用户滥用钱包系统，反复存入和提取大额资金。提款手续费旨在遏制这种滥用行为，保持 __BRAND__ 的可持续运营。",
       "feeLoadFailed": "无法加载手续费信息",
       "amountLabel": "充值金额",
       "keypadBackspace": "删除最后一位",
@@ -1311,7 +1311,7 @@
       "feeNoticeWithdrawGeneric": "提款将收取手续费。",
       "feeNoticeWithdrawAlso": "提款还将收取 {desc} 的手续费。",
       "feeNoticeDeposit": "充值将收取 {desc} 的手续费。",
-      "feeTooltipDeposit": "为什么收取手续费？部分用户滥用钱包系统，反复存入和提取大额资金。{desc} 的充值手续费旨在遏制这种滥用行为，保持 BunnyBooker 的可持续运营。"
+      "feeTooltipDeposit": "为什么收取手续费？部分用户滥用钱包系统，反复存入和提取大额资金。{desc} 的充值手续费旨在遏制这种滥用行为，保持 __BRAND__ 的可持续运营。"
     },
     "adminIn": {
       "trigger": "增加可用余额",
@@ -1781,13 +1781,13 @@
       "failed": "申请提款失败",
       "feeLine": "提款手续费（{desc}）：−{fee}",
       "youReceive": "您将收到：{net}",
-      "feeTooltip": "为什么收取手续费？部分用户滥用钱包系统，反复存入和提取大额资金。{desc} 的提款手续费旨在遏制这种滥用行为，保持 BunnyBooker 的可持续运营。",
+      "feeTooltip": "为什么收取手续费？部分用户滥用钱包系统，反复存入和提取大额资金。{desc} 的提款手续费旨在遏制这种滥用行为，保持 __BRAND__ 的可持续运营。",
       "feeLoadFailed": "无法加载提款手续费率"
     },
     "completeManual": {
       "trigger": "手动完成（上传收据）",
       "title": "手动完成提款",
-      "instructions": "用户将收到净额（提款金额减去手续费），手续费由 BunnyBooker 保留。请通过 PayNow 转账下方的确切净额，截图并上传收据，然后点击完成。",
+      "instructions": "用户将收到净额（提款金额减去手续费），手续费由 __BRAND__ 保留。请通过 PayNow 转账下方的确切净额，截图并上传收据，然后点击完成。",
       "amountLine": "提款金额：{amount}",
       "feeLine": "提款手续费：−{fee}",
       "transferExactly": "请准确转账：{net} 至 PayNow {payNowNumber}",
@@ -2252,10 +2252,10 @@
       "colNet": "净收入",
       "colWdCost": "提现成本",
       "colWithdrawals": "提现",
-      "wdCostHint": "通道费率 × 提现总额 + 打款费 − 4% 费收入——BunnyBooker 当月承担的渠道成本（明细加载失败时显示破折号）",
+      "wdCostHint": "通道费率 × 提现总额 + 打款费 − 4% 费收入——__BRAND__ 当月承担的渠道成本（明细加载失败时显示破折号）",
       "wdCostDash": "—",
       "wdCount": "{count} · {gross}",
-      "internalHint": "BunnyBooker 当月赚取的充值、提现和优先净费用——仅供参考，不计入净收入的扣减。",
+      "internalHint": "__BRAND__ 当月赚取的充值、提现和优先净费用——仅供参考，不计入净收入的扣减。",
       "empty": "此范围内没有月份",
       "sync": "同步通道费",
       "syncSuccess": "已同步 {synced} 笔费用；{missing} 笔仍缺失",
@@ -2316,7 +2316,7 @@
     },
     "withdrawals": {
       "title": "提现",
-      "description": "按 SGT 日历月展示已支付提现的终态事件拆解：每提取一元都会落实充值通道费（通道费率 × 提现总额）并叠加打款 / 退款费用；4% 的提现手续费可部分抵消。混合亏损 %% 是每支付一元所承担的净渠道成本——当 BunnyBooker 在该次打款上亏钱时为正。",
+      "description": "按 SGT 日历月展示已支付提现的终态事件拆解：每提取一元都会落实充值通道费（通道费率 × 提现总额）并叠加打款 / 退款费用；4% 的提现手续费可部分抵消。混合亏损 %% 是每支付一元所承担的净渠道成本——当 __BRAND__ 在该次打款上亏钱时为正。",
       "loadError": "加载提现拆解失败",
       "empty": "此范围内没有提现",
       "colMonth": "月份",
@@ -2328,7 +2328,7 @@
       "colNetLoss": "净亏损",
       "colBlendedLossPct": "混合亏损 %",
       "blendedLossDash": "—",
-      "grossNote": "支付总额是钱包扣款（金额 + 手续费）；实际离开银行的只有金额 − 手续费。已落实的充值通道费和打款费是 BunnyBooker 承担的渠道成本。当 BunnyBooker 在当月打款上亏钱时净亏损列为正，4% 手续费超过渠道成本时为负。"
+      "grossNote": "支付总额是钱包扣款（金额 + 手续费）；实际离开银行的只有金额 − 手续费。已落实的充值通道费和打款费是 __BRAND__ 承担的渠道成本。当 __BRAND__ 在当月打款上亏钱时净亏损列为正，4% 手续费超过渠道成本时为负。"
     }
   },
   "pnl": {
@@ -2390,14 +2390,84 @@
     },
     "cash": {
       "title": "现金视图",
-      "description": "每个新加坡日历月流经 BunnyBooker 的资金：充值 − 净打款（提现总额减去我们保留的手续费）− 通道费。包含仍留在充值里的未花钱包余额。",
+      "description": "每个新加坡日历月流经 __BRAND__ 的资金：充值 − 净打款（提现总额减去我们保留的手续费）− 通道费。包含仍留在充值里的未花钱包余额。",
       "loadError": "加载月度损益汇总失败",
       "colDeposits": "充值",
       "colWithdrawals": "提现",
       "colGwFees": "通道费",
       "colCashNet": "现金净",
       "withdrawals": "{count} · {total}",
-      "cashNote": "现金视图将未花钱包余额计为 BunnyBooker 的现金，因为充值中包含用户已付款但尚未提现的资金。要查看 BunnyBooker 的运营损益请使用已赚取（EBITDA）视图。"
+      "cashNote": "现金视图将未花钱包余额计为 __BRAND__ 的现金，因为充值中包含用户已付款但尚未提现的资金。要查看 __BRAND__ 的运营损益请使用已赚取（EBITDA）视图。"
     }
+  },
+  "shell": {
+    "skipToContent": "跳到主要内容",
+    "book": "订票",
+    "trips": "行程",
+    "wallet": "钱包",
+    "account": "账户",
+    "admin": "管理",
+    "owner": "所有者",
+    "primaryNav": "主导航",
+    "language": "语言",
+    "theme": "主题",
+    "themeLight": "浅色",
+    "themeDark": "深色",
+    "themeSystem": "跟随系统",
+    "openMenu": "打开菜单",
+    "balance": "余额",
+    "signedInAs": "已登录：{name}",
+    "footerTagline": "兀兰与新山中央车站之间的 KTMB Shuttle Tebrau 车票，开售即为您抢购。"
+  },
+  "flow": {
+    "from": "出发",
+    "to": "到达",
+    "swap": "切换方向",
+    "pickDate": "选择其他日期",
+    "dateStrip": "出行日期",
+    "today": "今天",
+    "tomorrow": "明天",
+    "chooseDeparture": "选择班次",
+    "departures": "{count, plural, =0 {没有班次} other {# 个班次}}",
+    "liveprices": "价格实时更新",
+    "queueShort": "排队少",
+    "queueBusy": "较忙",
+    "queueVeryBusy": "非常忙",
+    "checkout": "结账",
+    "yourTrip": "您的行程",
+    "change": "更改",
+    "savedPassengers": "已保存的乘客",
+    "newPassenger": "新乘客",
+    "priceSummary": "价格明细",
+    "total": "总计",
+    "seeDetails": "查看明细",
+    "review": "确认并支付",
+    "paidFromWallet": "从钱包余额支付",
+    "balanceAfter": "支付后余额：{amount}",
+    "shortBy": "还差 {amount}",
+    "youSave": "节省 {amount}",
+    "confirmTitle": "确认您的预订",
+    "confirmPay": "支付 {amount}",
+    "passportExpiryHelp": "出行后护照须至少还有 6 个月有效期",
+    "whatNext": "接下来",
+    "next1": "您的请求已加入该班次的队列。",
+    "next2": "KTMB 一有票，我们立即为您购买。",
+    "next3": "完成后您会收到邮件，可在“行程”中跟踪。",
+    "pickYear": "年",
+    "pickMonth": "月",
+    "genderRequired": "请选择 M 或 F",
+    "passportExpiryPick": "护照到期日",
+    "bookingFor": "预订人",
+    "walletTitle": "钱包"
+  },
+  "system": {
+    "errorTitle": "出了点问题",
+    "errorBody": "请重试。如果问题持续，请联系我们。",
+    "notFoundTitle": "找不到页面",
+    "notFoundBody": "您要找的页面不存在或已移动。",
+    "home": "返回首页",
+    "signInTitle": "登录 {brand}",
+    "signInBody": "预订 KTMB Shuttle Tebrau 车票、查看排队并管理钱包。",
+    "signInCta": "继续"
   }
 }

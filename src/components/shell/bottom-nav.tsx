@@ -1,0 +1,45 @@
+'use client';
+import { CircleUserRound } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { AccountSheet } from './account-menu';
+import { NavIcon } from './nav-icon';
+import { NavLinkItem } from './nav-link-item';
+import type { NavModel } from './nav-model';
+
+/** Mobile tab bar (thumb reach): Book · Trips · Wallet · Account. Hidden from md up. */
+export function BottomNav({ nav }: { nav: NavModel }) {
+  const t = useTranslations('shell');
+  const ta = useTranslations('account');
+  const pathname = usePathname();
+  // Checkout has its own sticky total bar; two fixed bars would crowd the thumb zone.
+  if (!nav.registered || pathname.startsWith('/bookings/purchase')) return null;
+
+  return (
+    <nav
+      aria-label={t('primaryNav')}
+      className="pb-safe bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur md:hidden"
+    >
+      <div className="mx-auto flex max-w-md items-stretch px-2 pt-1">
+        {nav.primary.map(l => (
+          <NavLinkItem key={l.href} href={l.href} match={l.match} exclude={l.exclude} variant="tab">
+            <NavIcon name={l.icon} className="size-5" />
+            {l.label.ns === 'shell' ? t(l.label.key) : ta(l.label.key)}
+          </NavLinkItem>
+        ))}
+        <AccountSheet
+          nav={nav}
+          trigger={
+            <button
+              type="button"
+              className="text-muted-foreground focus-visible:ring-ring flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <CircleUserRound className="size-5" aria-hidden="true" />
+              {t('account')}
+            </button>
+          }
+        />
+      </div>
+    </nav>
+  );
+}

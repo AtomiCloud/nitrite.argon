@@ -1,0 +1,55 @@
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { ProblemState } from '@/components/problem-state';
+import { requireViewer } from '@/lib/auth/viewer';
+import { one, type SearchParams } from '@/lib/search-params';
+import { LivePricingRefresh } from '@/features/pricing/live-refresh';
+import { Checkout } from '@/features/purchase/checkout';
+import { loadPurchase, purchaseRedirect } from '@/features/purchase/load';
+import type { Direction } from '@/features/schedules/query';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('flow');
+  return { title: t('checkout') };
+}
+
+export default async function PurchasePage({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  const raw = { date: one(sp.date), time: one(sp.time), direction: one(sp.direction) };
+  const self = `/bookings/purchase?${new URLSearchParams(
+    Object.entries({ ...raw, userId: one(sp.userId) }).filter((e): e is [string, string] => e[1] != null),
+  )}`;
+
+  const viewer = await requireViewer(self);
+  const back = await purchaseRedirect(raw, viewer.session.accessToken);
+  if (back) redirect(back);
+
+  const ownUserId = viewer.user.principal.id ?? viewer.session.userId;
+  const query = {
+    date: raw.date!,
+    time: raw.time!,
+    direction: raw.direction as Direction,
+    // argon: the purchase is for ?userId (admins may buy for a user); zinc authorizes it
+    userId: one(sp.userId) || ownUserId,
+  };
+  const data = await loadPurchase(viewer.session.accessToken, query, { isAdmin: viewer.isAdmin, ownUserId });
+
+  return (
+    <>
+      <LivePricingRefresh />
+      {data.ok ? (
+        <Checkout
+          query={query}
+          passengers={data.passengers}
+          cost={data.cost}
+          eligibility={data.eligibility}
+          awaitingRelease={data.awaitingRelease}
+          wallet={viewer.user.wallet?.usable ?? 0}
+        />
+      ) : (
+        <ProblemState problem={data.problem} />
+      )}
+    </>
+  );
+}

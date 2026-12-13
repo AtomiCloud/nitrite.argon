@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BookingStatRes } from '$lib/api/core/data-contracts';
+import type { BookingStatRes } from '@/lib/api/core/data-contracts';
 import {
   oddsClass,
   oddsConfidence,

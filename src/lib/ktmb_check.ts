@@ -1,4 +1,4 @@
-import type { BookingKtmbCheckRes } from '$lib/api/core/data-contracts';
+import type { BookingKtmbCheckRes } from '@/lib/api/core/data-contracts';
 
 export const KTMB_CHECK_POLL_INTERVAL_MS = 2000;
 export const KTMB_CHECK_POLL_TIMEOUT_MS = 90_000;

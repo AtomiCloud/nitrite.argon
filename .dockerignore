@@ -1,0 +1,15 @@
+.git
+.github
+.direnv
+.next
+node_modules
+docs
+spec
+infra
+tests
+test-results
+playwright-report
+.env
+.env.*
+!.env.example
+*.md
