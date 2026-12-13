@@ -1,5 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
+import { cookies } from 'next/headers';
 import { decodeJwt } from 'jose';
 import LogtoClient, { getAccessTokenRSC, getLogtoContext } from '@logto/next/server-actions';
 import { authMockEnabled } from '@/lib/env.server';
@@ -21,13 +22,21 @@ export interface Session {
 
 export const MOCK_USER_ID = 'mock-user-0001';
 
-function mockSession(): Session {
+/**
+ * Dev/e2e only (AUTH_MOCK=1): the `ss-mock-user` cookie overrides the mock
+ * user id, so tests can be an UNREGISTERED viewer (mock zinc 404s any id other
+ * than MOCK_USER_ID). Never read outside mock auth.
+ */
+export const MOCK_USER_COOKIE = 'ss-mock-user';
+
+async function mockSession(): Promise<Session> {
+  const override = (await cookies()).get(MOCK_USER_COOKIE)?.value;
   const roles = (process.env.AUTH_MOCK_ROLES ?? '')
     .split(',')
     .map(r => r.trim())
     .filter(Boolean);
   return {
-    userId: MOCK_USER_ID,
+    userId: override && /^[A-Za-z0-9_-]{1,64}$/.test(override) ? override : MOCK_USER_ID,
     email: 'traveller@example.com',
     name: 'Mock Traveller',
     picture: null,
@@ -49,7 +58,7 @@ const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 
  * cookies) once per page load to persist refreshed tokens.
  */
 export const getSession = cache(async (): Promise<Session | null> => {
-  if (authMockEnabled()) return mockSession();
+  if (authMockEnabled()) return await mockSession();
 
   const config = logtoConfig();
   const ctx = await getLogtoContext(config);
