@@ -1,1 +1,85 @@
-{}
+{
+  "adminOps": {
+    "users": {
+      "subtitle": "查找账户，然后管理其角色、钱包和个人数据。",
+      "clearFilters": "清除筛选",
+      "resultCount": "{count, plural, =0 {没有用户} other {# 位用户}}",
+      "noUsersHint": "没有符合这些筛选条件的用户。请减少或缩短搜索词。",
+      "wipedShort": "已清除",
+      "manageWallet": "打开钱包",
+      "title": "用户",
+      "addSuccess": "已添加标签“{role}”",
+      "removeSuccess": "已移除标签“{role}”",
+      "removeBody": "这将移除标签“{role}”：定价、折扣和合作伙伴追踪将立即停止作用于它。",
+      "rolesDescription": "访问角色来自用户的登录令牌并控制权限（如 admin、owner），在 Logto 中管理。标签由管理员在此授予，仅用于定价、折扣和合作伙伴追踪。",
+      "rolesLegend": "实心徽章 = 访问角色（权限，在 Logto 中管理）。空心徽章 = 标签（仅用于定价/折扣/合作伙伴定向）。",
+      "identityReminder": "同时请在 Logto 中删除该登录身份：平台无法自动完成。",
+      "wipedBody": "该用户的个人数据已因 PDPA 请求被永久删除。钱包、交易和提现记录仍为会计用途保留。已禁止登录，登录身份仍需在 Logto 中删除。"
+    },
+    "discounts": {
+      "pageTitle": "折扣",
+      "pageDescription": "创建、启用和停用折扣。更改会立即应用于新的报价。",
+      "filtersLabel": "筛选折扣",
+      "filterAny": "不限",
+      "reset": "重置筛选",
+      "count": "{count, plural, other {# 个折扣}}",
+      "appliesTo": "适用对象",
+      "everySlot": "所有班次",
+      "enableSwitch": "启用 {name}",
+      "edit": "编辑 {name}",
+      "remove": "删除 {name}",
+      "typeLabel": "折扣类型",
+      "amountPercent": "折扣百分比",
+      "amountFlat": "减免金额",
+      "matchModeLabel": "适用人群",
+      "matchTargets": "匹配对象",
+      "matchValue": "角色或用户 ID",
+      "matchTypeLabel": "对象类型",
+      "removeMatch": "移除对象 {n}",
+      "addMatch": "添加匹配对象",
+      "noneModeHint": "所有人均适用，无需添加对象。",
+      "retry": "重试",
+      "saving": "正在保存…",
+      "deleting": "正在删除…",
+      "confirmField": "折扣名称",
+      "errors": {
+        "nameRequired": "请输入名称",
+        "nameTooLong": "名称最多 256 个字符",
+        "descriptionMin": "描述至少需要 2 个字符",
+        "descriptionTooLong": "描述最多 2048 个字符",
+        "amountInvalid": "请输入不小于 0 的数字",
+        "percentRange": "百分比不能超过 100",
+        "matchTypeMissing": "请选择角色或用户 ID",
+        "matchValueRequired": "请输入值",
+        "matchValueTooLong": "值最多 256 个字符"
+      },
+      "createdToast": "已成功创建折扣“{name}”",
+      "updatedToast": "已成功更新折扣“{name}”",
+      "deletedToast": "已成功删除折扣“{name}”",
+      "matchTypeUserId": "用户 ID"
+    },
+    "costs": {
+      "pageTitle": "费用",
+      "pageDescription": "基础价格、自动调价以及优先队列规则。",
+      "noBaseCost": "尚未设置基础费用",
+      "newCostLabel": "新的基础费用（S$）",
+      "baseCostTitle": "基础费用",
+      "windowFrom": "新加坡时间窗口开始",
+      "windowTo": "新加坡时间窗口结束",
+      "ruleN": "第 {n} 条，共 {total} 条",
+      "feeValueLabel": "费用金额",
+      "loading": "正在加载费用",
+      "clearWindow": "清除时段"
+    },
+    "fees": {
+      "pageTitle": "费用",
+      "pageDescription": "平台费用、预定变更、提现设置和费用公告。",
+      "selectedCount": "已选 {count} 项",
+      "scheduledCount": "{count} 项已排期",
+      "userIdLabel": "用户 ID（测试发送）",
+      "testSendHint": "只向该用户发送一封邮件，方便先检查文案。",
+      "broadcastHint": "会向所有用户发送邮件，请先测试发送。",
+      "selectAll": "全选已排期变更"
+    }
+  }
+}

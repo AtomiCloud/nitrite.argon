@@ -1,1 +1,85 @@
-{}
+{
+  "adminOps": {
+    "users": {
+      "subtitle": "Find an account, then manage its roles, wallet and personal data.",
+      "clearFilters": "Clear filters",
+      "resultCount": "{count, plural, =0 {No users} one {# user} other {# users}}",
+      "noUsersHint": "Nothing matches these filters. Try fewer or shorter terms.",
+      "wipedShort": "Wiped",
+      "manageWallet": "Open wallet",
+      "title": "Users",
+      "addSuccess": "Added tag “{role}”",
+      "removeSuccess": "Removed tag “{role}”",
+      "removeBody": "This removes the tag “{role}”: pricing, discounts and partner tracking stop targeting it immediately.",
+      "rolesDescription": "Access roles come from the user's login token and control permissions (e.g. admin, owner), managed in Logto. Tags are granted here by admins and only steer pricing, discounts and partner tracking.",
+      "rolesLegend": "Filled badges = access roles (permissions, managed in Logto). Outlined badges = tags (pricing / discount / partner targeting only).",
+      "identityReminder": "Also delete the login identity in Logto: the platform cannot do this automatically.",
+      "wipedBody": "The user's personal data has been permanently deleted for a PDPA request. Wallets, transactions and withdrawal records remain for accounting. Sign-in is blocked, and the login identity still needs to be deleted in Logto."
+    },
+    "discounts": {
+      "pageTitle": "Discounts",
+      "pageDescription": "Create, switch on and retire discounts. Changes apply to new quotes straight away.",
+      "filtersLabel": "Filter discounts",
+      "filterAny": "Any",
+      "reset": "Reset filters",
+      "count": "{count, plural, one {# discount} other {# discounts}}",
+      "appliesTo": "Applies to",
+      "everySlot": "Every departure",
+      "enableSwitch": "Enable {name}",
+      "edit": "Edit {name}",
+      "remove": "Delete {name}",
+      "typeLabel": "Discount type",
+      "amountPercent": "Percent off",
+      "amountFlat": "Amount off",
+      "matchModeLabel": "Who gets it",
+      "matchTargets": "Match targets",
+      "matchValue": "Role or user ID",
+      "matchTypeLabel": "Target kind",
+      "removeMatch": "Remove target {n}",
+      "addMatch": "Add match target",
+      "noneModeHint": "Everyone qualifies, so no targets are needed.",
+      "retry": "Try again",
+      "saving": "Saving…",
+      "deleting": "Deleting…",
+      "confirmField": "Discount name",
+      "errors": {
+        "nameRequired": "Enter a name",
+        "nameTooLong": "The name can be at most 256 characters",
+        "descriptionMin": "The description needs at least 2 characters",
+        "descriptionTooLong": "The description can be at most 2048 characters",
+        "amountInvalid": "Enter a number of 0 or more",
+        "percentRange": "A percentage cannot exceed 100",
+        "matchTypeMissing": "Pick Role or UserId",
+        "matchValueRequired": "Enter a value",
+        "matchValueTooLong": "The value can be at most 256 characters"
+      },
+      "createdToast": "Created discount “{name}”",
+      "updatedToast": "Updated discount “{name}”",
+      "deletedToast": "Deleted discount “{name}”",
+      "matchTypeUserId": "User ID"
+    },
+    "costs": {
+      "pageTitle": "Costs",
+      "pageDescription": "Base price, automatic price adjustments and the priority queue rules.",
+      "noBaseCost": "No base cost set",
+      "newCostLabel": "New base cost (S$)",
+      "baseCostTitle": "Base cost",
+      "windowFrom": "SGT window from",
+      "windowTo": "SGT window to",
+      "ruleN": "Rule {n} of {total}",
+      "feeValueLabel": "Fee amount",
+      "loading": "Loading costs",
+      "clearWindow": "Clear window"
+    },
+    "fees": {
+      "pageTitle": "Fees",
+      "pageDescription": "Platform fees, scheduled changes, withdrawal settings and fee announcements.",
+      "selectedCount": "{count} selected",
+      "scheduledCount": "{count} scheduled",
+      "userIdLabel": "User ID (test send)",
+      "testSendHint": "Sends one email to this user only, so you can check the wording first.",
+      "broadcastHint": "Emails every user. Check with a test send first.",
+      "selectAll": "Select all scheduled changes"
+    }
+  }
+}

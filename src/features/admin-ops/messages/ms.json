@@ -1,1 +1,85 @@
-{}
+{
+  "adminOps": {
+    "users": {
+      "subtitle": "Cari akaun, kemudian urus peranan, dompet dan data peribadinya.",
+      "clearFilters": "Kosongkan penapis",
+      "resultCount": "{count, plural, =0 {Tiada pengguna} other {# pengguna}}",
+      "noUsersHint": "Tiada padanan untuk penapis ini. Cuba kurangkan atau pendekkan kata carian.",
+      "wipedShort": "Dipadam",
+      "manageWallet": "Buka dompet",
+      "title": "Pengguna",
+      "addSuccess": "Tag “{role}” ditambah",
+      "removeSuccess": "Tag “{role}” dibuang",
+      "removeBody": "Ini membuang tag “{role}”: harga, diskaun dan penjejakan rakan kongsi berhenti menyasarkannya serta-merta.",
+      "rolesDescription": "Peranan akses datang daripada token log masuk pengguna dan mengawal kebenaran (cth. admin, owner), diurus dalam Logto. Tag diberi di sini oleh admin dan hanya mempengaruhi harga, diskaun dan penjejakan rakan kongsi.",
+      "rolesLegend": "Lencana penuh = peranan akses (kebenaran, diurus dalam Logto). Lencana bergaris = tag (harga / diskaun / rakan kongsi sahaja).",
+      "identityReminder": "Padam juga identiti log masuk dalam Logto: platform tidak boleh berbuat demikian secara automatik.",
+      "wipedBody": "Data peribadi pengguna telah dipadam secara kekal atas permintaan PDPA. Dompet, transaksi dan rekod pengeluaran kekal untuk perakaunan. Log masuk disekat, dan identiti log masuk masih perlu dipadam dalam Logto."
+    },
+    "discounts": {
+      "pageTitle": "Diskaun",
+      "pageDescription": "Cipta, aktifkan dan henti diskaun. Perubahan terpakai pada sebut harga baharu serta-merta.",
+      "filtersLabel": "Tapis diskaun",
+      "filterAny": "Semua",
+      "reset": "Set semula penapis",
+      "count": "{count, plural, other {# diskaun}}",
+      "appliesTo": "Terpakai kepada",
+      "everySlot": "Setiap perlepasan",
+      "enableSwitch": "Aktifkan {name}",
+      "edit": "Sunting {name}",
+      "remove": "Padam {name}",
+      "typeLabel": "Jenis diskaun",
+      "amountPercent": "Peratus diskaun",
+      "amountFlat": "Jumlah diskaun",
+      "matchModeLabel": "Siapa yang layak",
+      "matchTargets": "Sasaran padanan",
+      "matchValue": "Peranan atau ID pengguna",
+      "matchTypeLabel": "Jenis sasaran",
+      "removeMatch": "Buang sasaran {n}",
+      "addMatch": "Tambah sasaran padanan",
+      "noneModeHint": "Semua orang layak, jadi tiada sasaran diperlukan.",
+      "retry": "Cuba lagi",
+      "saving": "Menyimpan…",
+      "deleting": "Memadam…",
+      "confirmField": "Nama diskaun",
+      "errors": {
+        "nameRequired": "Masukkan nama",
+        "nameTooLong": "Nama paling banyak 256 aksara",
+        "descriptionMin": "Penerangan memerlukan sekurang-kurangnya 2 aksara",
+        "descriptionTooLong": "Penerangan paling banyak 2048 aksara",
+        "amountInvalid": "Masukkan nombor 0 atau lebih",
+        "percentRange": "Peratusan tidak boleh melebihi 100",
+        "matchTypeMissing": "Pilih Peranan atau ID Pengguna",
+        "matchValueRequired": "Masukkan nilai",
+        "matchValueTooLong": "Nilai paling banyak 256 aksara"
+      },
+      "createdToast": "Berjaya mencipta diskaun “{name}”",
+      "updatedToast": "Berjaya mengemas kini diskaun “{name}”",
+      "deletedToast": "Berjaya memadam diskaun “{name}”",
+      "matchTypeUserId": "ID Pengguna"
+    },
+    "costs": {
+      "pageTitle": "Kos",
+      "pageDescription": "Harga asas, pelarasan harga automatik dan peraturan baris gilir keutamaan.",
+      "noBaseCost": "Kos asas belum ditetapkan",
+      "newCostLabel": "Kos asas baharu (S$)",
+      "baseCostTitle": "Kos asas",
+      "windowFrom": "Tetingkap SGT bermula",
+      "windowTo": "Tetingkap SGT berakhir",
+      "ruleN": "Peraturan {n} daripada {total}",
+      "feeValueLabel": "Jumlah yuran",
+      "loading": "Memuatkan kos",
+      "clearWindow": "Kosongkan tempoh"
+    },
+    "fees": {
+      "pageTitle": "Yuran",
+      "pageDescription": "Yuran platform, perubahan berjadual, tetapan pengeluaran dan pengumuman yuran.",
+      "selectedCount": "{count} dipilih",
+      "scheduledCount": "{count} dijadualkan",
+      "userIdLabel": "ID pengguna (hantaran ujian)",
+      "testSendHint": "Hanya menghantar satu e-mel kepada pengguna ini supaya anda boleh semak ayat dahulu.",
+      "broadcastHint": "Menghantar e-mel kepada semua pengguna. Buat hantaran ujian dahulu.",
+      "selectAll": "Pilih semua perubahan berjadual"
+    }
+  }
+}
