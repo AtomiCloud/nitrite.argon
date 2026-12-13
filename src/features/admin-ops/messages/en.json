@@ -1,1 +1,14 @@
-{}
+{
+  "adminOps": {
+    "fees": {
+      "pageTitle": "Fees",
+      "pageDescription": "Platform fees, scheduled changes, withdrawal settings and fee announcements.",
+      "selectedCount": "{count} selected",
+      "scheduledCount": "{count} scheduled",
+      "userIdLabel": "User ID (test send)",
+      "testSendHint": "Sends one email to this user only, so you can check the wording first.",
+      "broadcastHint": "Emails every user. Check with a test send first.",
+      "selectAll": "Select all scheduled changes"
+    }
+  }
+}

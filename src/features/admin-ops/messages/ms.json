@@ -1,1 +1,14 @@
-{}
+{
+  "adminOps": {
+    "fees": {
+      "pageTitle": "Yuran",
+      "pageDescription": "Yuran platform, perubahan berjadual, tetapan pengeluaran dan pengumuman yuran.",
+      "selectedCount": "{count} dipilih",
+      "scheduledCount": "{count} dijadualkan",
+      "userIdLabel": "ID pengguna (hantaran ujian)",
+      "testSendHint": "Hanya menghantar satu e-mel kepada pengguna ini supaya anda boleh semak ayat dahulu.",
+      "broadcastHint": "Menghantar e-mel kepada semua pengguna. Buat hantaran ujian dahulu.",
+      "selectAll": "Pilih semua perubahan berjadual"
+    }
+  }
+}
