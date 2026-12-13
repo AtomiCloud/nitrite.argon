@@ -89,7 +89,7 @@ export function UserDetail({ user }: { user: UserRes }) {
         <Alert variant="destructive">
           <AlertTriangle aria-hidden="true" />
           <AlertTitle>{t('wiped.title')}</AlertTitle>
-          <AlertDescription>{t('wiped.body')}</AlertDescription>
+          <AlertDescription>{ta('wipedBody')}</AlertDescription>
         </Alert>
       ) : null}
 
@@ -203,7 +203,7 @@ function RolesCard({ user }: { user: UserRes }) {
     <Card>
       <CardHeader>
         <CardTitle>{tr('title')}</CardTitle>
-        <CardDescription>{tr('description')}</CardDescription>
+        <CardDescription>{ta('rolesDescription')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <ul className="flex flex-wrap items-center gap-2" aria-label={tr('title')}>
@@ -229,7 +229,7 @@ function RolesCard({ user }: { user: UserRes }) {
             <li className="text-muted-foreground text-sm">{t('noRoles')}</li>
           ) : null}
         </ul>
-        <p className="text-muted-foreground text-sm">{tr('legend')}</p>
+        <p className="text-muted-foreground text-sm">{ta('rolesLegend')}</p>
         <Button
           variant="outline"
           className="self-start"
@@ -305,6 +305,7 @@ function RolesCard({ user }: { user: UserRes }) {
 /** PDPA wipe (POST User/{id}/wipe): irreversible, so typed username + acknowledgement. */
 function DangerZone({ user }: { user: UserRes }) {
   const tw = useTranslations('admin.users.wipe');
+  const ta = useTranslations('adminOps.users');
   const router = useRouter();
   const username = user.principal.username ?? '';
   const userId = user.principal.id ?? '';
@@ -360,7 +361,7 @@ function DangerZone({ user }: { user: UserRes }) {
         </div>
         <Alert>
           <AlertTriangle aria-hidden="true" />
-          <AlertDescription>{tw('descopeReminder')}</AlertDescription>
+          <AlertDescription>{ta('identityReminder')}</AlertDescription>
         </Alert>
         <Button
           variant="destructive"

@@ -193,7 +193,7 @@ export function PrioritySection({ settings }: { settings: PrioritySettingsRes })
                     className="h-11 px-3 text-xs md:h-8"
                     onClick={() => patch(id, { winStart: '', winEnd: '' })}
                   >
-                    {tp('anyTime')}
+                    {tx('clearWindow')}
                   </Button>
                 ) : null}
               </div>
@@ -223,7 +223,7 @@ export function PrioritySection({ settings }: { settings: PrioritySettingsRes })
             </div>
 
             {d.allow ? (
-              <div className="flex flex-wrap items-end gap-4">
+              <div className="flex flex-wrap items-start gap-4">
                 <div className="flex flex-col gap-1">
                   <span className={small}>{tp('fee')}</span>
                   <div className="flex items-center gap-2">

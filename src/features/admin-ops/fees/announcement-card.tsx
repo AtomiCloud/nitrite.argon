@@ -182,9 +182,9 @@ export function AnnouncementCard({ queues }: { queues: Record<FeeType, FeeChange
             <p className="text-muted-foreground text-sm">{tp('testSendHint')}</p>
           </div>
           <div className="flex flex-col gap-2 md:items-start">
-            <span className="text-sm font-medium" aria-hidden="true">
+            <Label aria-hidden="true" className="invisible">
               &nbsp;
-            </span>
+            </Label>
             <Button
               variant="destructive"
               className="h-11 md:h-9"

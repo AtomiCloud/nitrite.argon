@@ -313,7 +313,7 @@ export function DiscountFormDialog({ discount }: { discount?: DiscountPrincipalR
             leadMode="atLeast"
           />
 
-          <DialogFooter className="bg-background sticky bottom-0 z-10 -mx-6 -mb-6 border-t px-6 py-4">
+          <DialogFooter className="bg-background sticky -bottom-6 z-10 -mx-6 -mb-6 border-t px-6 py-4">
             <Button type="submit" className="h-11 w-full sm:w-auto" disabled={busy} data-testid="discount-submit">
               {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
               {busy ? to('saving') : t('trigger')}

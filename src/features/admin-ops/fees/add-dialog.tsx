@@ -141,7 +141,7 @@ export function AddFeeDialog({
             hint: t('add.capHint'),
           })}
           {field('effectiveAt', t('add.effectiveFrom'), { type: 'datetime-local', min, hint: t('add.effectiveHint') })}
-          <DialogFooter className="bg-background sticky bottom-0 z-10 -mx-6 -mb-6 gap-2 border-t px-6 py-4 sm:gap-2">
+          <DialogFooter className="bg-background sticky -bottom-6 z-10 -mx-6 -mb-6 gap-2 border-t px-6 py-4 sm:gap-2">
             <Button
               type="button"
               variant="outline"

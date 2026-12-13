@@ -10,7 +10,11 @@
       "title": "Pengguna",
       "addSuccess": "Tag “{role}” ditambah",
       "removeSuccess": "Tag “{role}” dibuang",
-      "removeBody": "Ini membuang tag “{role}”: harga, diskaun dan penjejakan rakan kongsi berhenti menyasarkannya serta-merta."
+      "removeBody": "Ini membuang tag “{role}”: harga, diskaun dan penjejakan rakan kongsi berhenti menyasarkannya serta-merta.",
+      "rolesDescription": "Peranan akses datang daripada token log masuk pengguna dan mengawal kebenaran (cth. admin, owner), diurus dalam Logto. Tag diberi di sini oleh admin dan hanya mempengaruhi harga, diskaun dan penjejakan rakan kongsi.",
+      "rolesLegend": "Lencana penuh = peranan akses (kebenaran, diurus dalam Logto). Lencana bergaris = tag (harga / diskaun / rakan kongsi sahaja).",
+      "identityReminder": "Padam juga identiti log masuk dalam Logto: platform tidak boleh berbuat demikian secara automatik.",
+      "wipedBody": "Data peribadi pengguna telah dipadam secara kekal atas permintaan PDPA. Dompet, transaksi dan rekod pengeluaran kekal untuk perakaunan. Log masuk disekat, dan identiti log masuk masih perlu dipadam dalam Logto."
     },
     "discounts": {
       "pageTitle": "Diskaun",
@@ -51,7 +55,8 @@
       },
       "createdToast": "Berjaya mencipta diskaun “{name}”",
       "updatedToast": "Berjaya mengemas kini diskaun “{name}”",
-      "deletedToast": "Berjaya memadam diskaun “{name}”"
+      "deletedToast": "Berjaya memadam diskaun “{name}”",
+      "matchTypeUserId": "ID Pengguna"
     },
     "costs": {
       "pageTitle": "Kos",
@@ -63,7 +68,8 @@
       "windowTo": "Tetingkap SGT berakhir",
       "ruleN": "Peraturan {n} daripada {total}",
       "feeValueLabel": "Jumlah yuran",
-      "loading": "Memuatkan kos"
+      "loading": "Memuatkan kos",
+      "clearWindow": "Kosongkan tempoh"
     },
     "fees": {
       "pageTitle": "Yuran",

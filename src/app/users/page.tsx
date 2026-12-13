@@ -22,7 +22,6 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
   };
   // admin only (404 for everyone else, argon's guardAdmin)
   const viewer = await requireAdmin(`/users${filtersToQuery(filters)}`);
-  const t = await getTranslations('admin.users');
   const ta = await getTranslations('adminOps.users');
   const data = await loadUsers(viewer.session.accessToken, filters);
 

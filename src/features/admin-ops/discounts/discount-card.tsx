@@ -81,7 +81,11 @@ export function DiscountCard({ discount: d }: { discount: DiscountPrincipalRes }
             {matches.map((m, i) => (
               <li key={i} className="flex items-center gap-2">
                 <span className="flex items-center gap-1.5 rounded-lg border px-2 py-1">
-                  {m.matchType ? ts(`discountMatchType.${m.matchType}`) : ''}
+                  {m.matchType === 'UserId'
+                    ? to('matchTypeUserId')
+                    : m.matchType
+                      ? ts(`discountMatchType.${m.matchType}`)
+                      : ''}
                   <Badge>{m.value}</Badge>
                 </span>
                 {i !== matches.length - 1 ? (

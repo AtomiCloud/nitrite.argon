@@ -10,7 +10,11 @@
       "title": "Users",
       "addSuccess": "Added tag “{role}”",
       "removeSuccess": "Removed tag “{role}”",
-      "removeBody": "This removes the tag “{role}”: pricing, discounts and partner tracking stop targeting it immediately."
+      "removeBody": "This removes the tag “{role}”: pricing, discounts and partner tracking stop targeting it immediately.",
+      "rolesDescription": "Access roles come from the user's login token and control permissions (e.g. admin, owner), managed in Logto. Tags are granted here by admins and only steer pricing, discounts and partner tracking.",
+      "rolesLegend": "Filled badges = access roles (permissions, managed in Logto). Outlined badges = tags (pricing / discount / partner targeting only).",
+      "identityReminder": "Also delete the login identity in Logto: the platform cannot do this automatically.",
+      "wipedBody": "The user's personal data has been permanently deleted for a PDPA request. Wallets, transactions and withdrawal records remain for accounting. Sign-in is blocked, and the login identity still needs to be deleted in Logto."
     },
     "discounts": {
       "pageTitle": "Discounts",
@@ -51,7 +55,8 @@
       },
       "createdToast": "Created discount “{name}”",
       "updatedToast": "Updated discount “{name}”",
-      "deletedToast": "Deleted discount “{name}”"
+      "deletedToast": "Deleted discount “{name}”",
+      "matchTypeUserId": "User ID"
     },
     "costs": {
       "pageTitle": "Costs",
@@ -63,7 +68,8 @@
       "windowTo": "SGT window to",
       "ruleN": "Rule {n} of {total}",
       "feeValueLabel": "Fee amount",
-      "loading": "Loading costs"
+      "loading": "Loading costs",
+      "clearWindow": "Clear window"
     },
     "fees": {
       "pageTitle": "Fees",

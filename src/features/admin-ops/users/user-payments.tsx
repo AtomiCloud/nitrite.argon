@@ -17,6 +17,12 @@ import { shortenId } from './ids';
 
 const PAGE = 20;
 
+/** REQUIRES_PAYMENT_METHOD -> Requires payment method */
+export function statusLabel(status: string): string {
+  const s = status.replace(/_/g, ' ').toLowerCase();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 // SUCCEEDED = money captured; CANCELLED = dead intent; anything else is an
 // in-flight Airwallex state (REQUIRES_PAYMENT_METHOD, ...) shown as pending.
 const TONE: Record<string, Tone> = { SUCCEEDED: 'success', CANCELLED: 'danger' };
@@ -126,7 +132,7 @@ export function UserPayments({ walletId }: { walletId: string }) {
       header: t('colStatus'),
       cell: p =>
         p.status ? (
-          <StatusBadge tone={TONE[p.status] ?? 'warning'}>{p.status}</StatusBadge>
+          <StatusBadge tone={TONE[p.status] ?? 'warning'}>{statusLabel(p.status)}</StatusBadge>
         ) : (
           <span className="text-muted-foreground">—</span>
         ),
