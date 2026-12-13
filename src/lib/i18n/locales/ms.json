@@ -141,21 +141,21 @@
       "withdrawals": "Pengeluaran",
       "rolesCard": {
         "title": "Peranan akses & tag",
-        "description": "Peranan akses datang daripada token log masuk pengguna dan mengawal kebenaran (cth. admin, owner — diurus dalam Descope). Tag diberikan oleh admin di sini dan hanya mempengaruhi harga, diskaun dan penjejakan rakan kongsi.",
-        "legend": "Lencana berisi = peranan akses (kebenaran, diurus dalam Descope). Lencana bergaris = tag (penyasaran harga / diskaun / rakan kongsi sahaja).",
+        "description": "Peranan akses datang daripada token log masuk pengguna dan mengawal kebenaran (cth. admin, owner — diurus dalam Logto). Tag diberikan oleh admin di sini dan hanya mempengaruhi harga, diskaun dan penjejakan rakan kongsi.",
+        "legend": "Lencana berisi = peranan akses (kebenaran, diurus dalam Logto). Lencana bergaris = tag (penyasaran harga / diskaun / rakan kongsi sahaja).",
         "addTrigger": "Tambah tag",
         "addTitle": "Tambah tag",
         "addIntro": "Memberikan tag untuk penyasaran harga, diskaun dan rakan kongsi sahaja — ia tidak mengubah kebenaran pengguna ini.",
         "rolePlaceholder": "cth. frequent-traveller",
         "roleInvalid": "1–64 aksara: huruf kecil, digit, '-' atau '_' sahaja",
         "addConfirm": "Tambah tag",
-        "addSuccess": "Tag '{role}' ditambah",
+        "addSuccess": "Tag ‘{role}’ ditambah",
         "addError": "Gagal menambah tag",
         "removeAria": "Buang tag {role}",
         "removeTitle": "Buang tag?",
-        "removeBody": "Ini membuang tag '{role}' — harga, diskaun dan penjejakan rakan kongsi berhenti menyasarkannya serta-merta.",
+        "removeBody": "Ini membuang tag ‘{role}’ — harga, diskaun dan penjejakan rakan kongsi berhenti menyasarkannya serta-merta.",
         "removeConfirm": "Buang tag",
-        "removeSuccess": "Tag '{role}' dibuang",
+        "removeSuccess": "Tag ‘{role}’ dibuang",
         "removeError": "Gagal membuang tag"
       },
       "wipe": {
@@ -167,7 +167,7 @@
         "deletesIdentity": "Identiti akaun — nama pengguna ditukar kepada \"deleted-xxxxxxxx\", e-mel dibuang dan log masuk disekat",
         "keptHeading": "Apa yang disimpan (dan sebabnya)",
         "keptBody": "Dompet, transaksi, pembayaran dan rekod pengeluaran — termasuk rujukan PayNow, nombor pengesahan dan resit — disimpan untuk perakaunan (penyimpanan 5 tahun IRAS) dan untuk mengenal pasti penerima bayaran.",
-        "descopeReminder": "Juga padam identiti log masuk dalam Descope — platform tidak boleh melakukannya secara automatik.",
+        "descopeReminder": "Juga padam identiti log masuk dalam Logto — platform tidak boleh melakukannya secara automatik.",
         "trigger": "Padam akaun",
         "dialogTitle": "Padam akaun ini?",
         "dialogBody": "Ini memadam data peribadi {username} secara kekal. Untuk sahkan, taip nama pengguna dengan tepat dan tandakan kotak di bawah.",
@@ -186,7 +186,7 @@
       },
       "wiped": {
         "title": "Akaun ini telah dipadam",
-        "body": "Data peribadi pengguna telah dipadam secara kekal atas permintaan PDPA. Dompet, transaksi dan rekod pengeluaran kekal untuk perakaunan. Log masuk disekat, dan identiti log masuk masih perlu dipadam dalam Descope."
+        "body": "Data peribadi pengguna telah dipadam secara kekal atas permintaan PDPA. Dompet, transaksi dan rekod pengeluaran kekal untuk perakaunan. Log masuk disekat, dan identiti log masuk masih perlu dipadam dalam Logto."
       },
       "paymentsCard": {
         "title": "Pembayaran",
@@ -639,7 +639,7 @@
       "matchType": "Jenis Padanan",
       "matchTarget": "Sasaran Padanan",
       "addMatchTarget": "Tambah Sasaran Padanan",
-      "createdToast": "Berjaya mencipta diskaun '{name}'",
+      "createdToast": "Berjaya mencipta diskaun ‘{name}’",
       "createError": "Gagal mencipta diskaun"
     },
     "update": {
@@ -648,7 +648,7 @@
       "intro": "Sunting Diskaun sedia ada yang terpakai kepada ahli yang memenuhi syarat tertentu.",
       "takeNote": "Ambil Perhatian!",
       "noteBody": "Diskaun berkuat kuasa sebaik sahaja dikemas kini. Anda boleh menyahaktifkannya pada bila-bila masa.",
-      "updatedToast": "Berjaya mengemas kini diskaun '{name}'",
+      "updatedToast": "Berjaya mengemas kini diskaun ‘{name}’",
       "updateError": "Gagal mengemas kini diskaun"
     },
     "matchers": {
@@ -666,7 +666,7 @@
       "confirmPrefix": "Sila taipkan nama diskaun,",
       "confirmSuffix": "untuk meneruskan.",
       "typeNameHint": "Sila taipkan nama diskaun untuk meneruskan.",
-      "deletedToast": "Berjaya memadam diskaun '{name}'",
+      "deletedToast": "Berjaya memadam diskaun ‘{name}’",
       "deleteError": "Gagal memadam diskaun"
     }
   },
@@ -1073,7 +1073,7 @@
       "subtitle": "Cipta Penumpang baharu untuk memudahkan tempahan.",
       "fullNamePlaceholder": "Nama penuh seperti dalam Pasport",
       "submit": "Cipta Penumpang",
-      "successToast": "Berjaya mencipta penumpang '{name}'",
+      "successToast": "Berjaya mencipta penumpang ‘{name}’",
       "errorToast": "Gagal mencipta penumpang",
       "validation": {
         "fullNameMin": "Nama penuh mestilah sekurang-kurangnya 1 aksara",
@@ -1089,7 +1089,7 @@
       "title": "Mengemas kini penumpang",
       "subtitle": "Mengemas kini Penumpang sedia ada.",
       "submit": "Kemas Kini Penumpang",
-      "successToast": "Berjaya mengemas kini penumpang '{name}'",
+      "successToast": "Berjaya mengemas kini penumpang ‘{name}’",
       "errorToast": "Gagal mengemas kini penumpang"
     },
     "delete": {
@@ -1100,7 +1100,7 @@
       "confirmTrail": "untuk meneruskan.",
       "confirmHint": "Sila taipkan nama penumpang untuk meneruskan.",
       "submit": "Padam Penumpang",
-      "successToast": "Berjaya memadam penumpang '{name}'",
+      "successToast": "Berjaya memadam penumpang ‘{name}’",
       "errorToast": "Gagal memadam penumpang"
     }
   },

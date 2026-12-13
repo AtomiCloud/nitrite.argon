@@ -141,21 +141,21 @@
       "withdrawals": "Withdrawals",
       "rolesCard": {
         "title": "Access roles & tags",
-        "description": "Access roles come from the user's login token and control permissions (e.g. admin, owner — managed in Descope). Tags are granted here by admins and only steer pricing, discounts and partner tracking.",
-        "legend": "Filled badges = access roles (permissions, managed in Descope). Outlined badges = tags (pricing / discount / partner targeting only).",
+        "description": "Access roles come from the user's login token and control permissions (e.g. admin, owner — managed in Logto). Tags are granted here by admins and only steer pricing, discounts and partner tracking.",
+        "legend": "Filled badges = access roles (permissions, managed in Logto). Outlined badges = tags (pricing / discount / partner targeting only).",
         "addTrigger": "Add tag",
         "addTitle": "Add a tag",
         "addIntro": "Grants a tag used for pricing, discount and partner targeting only — it never changes what this user is allowed to do.",
         "rolePlaceholder": "e.g. frequent-traveller",
         "roleInvalid": "1–64 characters: lowercase letters, digits, '-' or '_' only",
         "addConfirm": "Add tag",
-        "addSuccess": "Added tag '{role}'",
+        "addSuccess": "Added tag ‘{role}’",
         "addError": "Failed to add tag",
         "removeAria": "Remove tag {role}",
         "removeTitle": "Remove tag?",
-        "removeBody": "This removes the tag '{role}' — pricing, discounts and partner tracking stop targeting it immediately.",
+        "removeBody": "This removes the tag ‘{role}’ — pricing, discounts and partner tracking stop targeting it immediately.",
         "removeConfirm": "Remove tag",
-        "removeSuccess": "Removed tag '{role}'",
+        "removeSuccess": "Removed tag ‘{role}’",
         "removeError": "Failed to remove tag"
       },
       "wipe": {
@@ -167,7 +167,7 @@
         "deletesIdentity": "Account identity — username becomes \"deleted-xxxxxxxx\", the email is removed and sign-in is blocked",
         "keptHeading": "What is kept (and why)",
         "keptBody": "Wallets, transactions, payments and withdrawal records — including PayNow references, confirmation numbers and receipts — are kept for accounting (IRAS 5-year retention) and to identify payees.",
-        "descopeReminder": "Also delete the login identity in Descope — the platform cannot do this automatically.",
+        "descopeReminder": "Also delete the login identity in Logto — the platform cannot do this automatically.",
         "trigger": "Wipe account",
         "dialogTitle": "Wipe this account?",
         "dialogBody": "This permanently deletes {username}'s personal data. To confirm, type the username exactly and tick the box below.",
@@ -186,7 +186,7 @@
       },
       "wiped": {
         "title": "This account was wiped",
-        "body": "The user's personal data has been permanently deleted for a PDPA request. Wallets, transactions and withdrawal records remain for accounting. Sign-in is blocked, and the login identity still needs to be deleted in Descope."
+        "body": "The user's personal data has been permanently deleted for a PDPA request. Wallets, transactions and withdrawal records remain for accounting. Sign-in is blocked, and the login identity still needs to be deleted in Logto."
       },
       "paymentsCard": {
         "title": "Payments",
@@ -639,7 +639,7 @@
       "matchType": "Match Type",
       "matchTarget": "Match Target",
       "addMatchTarget": "Add Match Target",
-      "createdToast": "Successfully created discount '{name}'",
+      "createdToast": "Successfully created discount ‘{name}’",
       "createError": "Failed to create discount"
     },
     "update": {
@@ -648,7 +648,7 @@
       "intro": "Edit an existing Discount that applies to members who meet a certain condition.",
       "takeNote": "Take Note!",
       "noteBody": "Discounts are effective the moment they are updated. You can disable them at any time.",
-      "updatedToast": "Successfully updated discount '{name}'",
+      "updatedToast": "Successfully updated discount ‘{name}’",
       "updateError": "Failed to update discount"
     },
     "matchers": {
@@ -666,7 +666,7 @@
       "confirmPrefix": "Please type the name of the discount,",
       "confirmSuffix": "to proceed.",
       "typeNameHint": "Please type the name of the discount to proceed.",
-      "deletedToast": "Successfully deleted discount '{name}'",
+      "deletedToast": "Successfully deleted discount ‘{name}’",
       "deleteError": "Failed to delete discount"
     }
   },
@@ -1073,7 +1073,7 @@
       "subtitle": "Create a new Passenger for ease of bookings.",
       "fullNamePlaceholder": "Fullname as per Passport",
       "submit": "Create Passenger",
-      "successToast": "Successfully created passenger '{name}'",
+      "successToast": "Successfully created passenger ‘{name}’",
       "errorToast": "Failed to create passenger",
       "validation": {
         "fullNameMin": "Full name must be at least 1 character long",
@@ -1089,7 +1089,7 @@
       "title": "Updating a passenger",
       "subtitle": "Updating an existing Passenger.",
       "submit": "Update Passenger",
-      "successToast": "Successfully updated passenger '{name}'",
+      "successToast": "Successfully updated passenger ‘{name}’",
       "errorToast": "Failed to update passenger"
     },
     "delete": {
@@ -1100,7 +1100,7 @@
       "confirmTrail": "to proceed.",
       "confirmHint": "Please type the name of the passenger to proceed.",
       "submit": "Delete Passenger",
-      "successToast": "Successfully deleted passenger '{name}'",
+      "successToast": "Successfully deleted passenger ‘{name}’",
       "errorToast": "Failed to delete passenger"
     }
   },

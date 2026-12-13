@@ -141,21 +141,21 @@
       "withdrawals": "提现",
       "rolesCard": {
         "title": "访问角色与标签",
-        "description": "访问角色来自用户的登录令牌并控制权限（如 admin、owner——在 Descope 管理）。标签由管理员在此授予，仅影响定价、折扣和合作伙伴追踪。",
-        "legend": "实心徽章 = 访问角色（权限，在 Descope 管理）。描边徽章 = 标签（仅用于定价/折扣/合作伙伴定位）。",
+        "description": "访问角色来自用户的登录令牌并控制权限（如 admin、owner——在 Logto 管理）。标签由管理员在此授予，仅影响定价、折扣和合作伙伴追踪。",
+        "legend": "实心徽章 = 访问角色（权限，在 Logto 管理）。描边徽章 = 标签（仅用于定价/折扣/合作伙伴定位）。",
         "addTrigger": "添加标签",
         "addTitle": "添加标签",
         "addIntro": "授予仅用于定价、折扣和合作伙伴定位的标签——不会改变该用户的任何权限。",
         "rolePlaceholder": "例如 frequent-traveller",
         "roleInvalid": "1–64 个字符：仅限小写字母、数字、'-' 或 '_'",
         "addConfirm": "添加标签",
-        "addSuccess": "已添加标签 '{role}'",
+        "addSuccess": "已添加标签 ‘{role}’",
         "addError": "添加标签失败",
         "removeAria": "移除标签 {role}",
         "removeTitle": "移除标签？",
-        "removeBody": "这将移除标签 '{role}'——定价、折扣和合作伙伴追踪将立即停止作用于它。",
+        "removeBody": "这将移除标签 ‘{role}’——定价、折扣和合作伙伴追踪将立即停止作用于它。",
         "removeConfirm": "移除标签",
-        "removeSuccess": "已移除标签 '{role}'",
+        "removeSuccess": "已移除标签 ‘{role}’",
         "removeError": "移除标签失败"
       },
       "wipe": {
@@ -167,7 +167,7 @@
         "deletesIdentity": "账户身份 — 用户名变为 \"deleted-xxxxxxxx\"，移除电邮并封锁登录",
         "keptHeading": "会保留的内容（及原因）",
         "keptBody": "钱包、交易、付款与提款记录 — 包括 PayNow 参考号、确认编号与收据 — 予以保留以作会计之用（IRAS 五年保存期）并识别收款人。",
-        "descopeReminder": "还需在 Descope 中删除登录身份 — 平台无法自动完成此操作。",
+        "descopeReminder": "还需在 Logto 中删除登录身份 — 平台无法自动完成此操作。",
         "trigger": "清除账户",
         "dialogTitle": "确定清除此账户？",
         "dialogBody": "这将永久删除 {username} 的个人资料。为确认，请准确输入用户名并勾选下方选框。",
@@ -186,7 +186,7 @@
       },
       "wiped": {
         "title": "此账户已被清除",
-        "body": "应 PDPA 要求，该用户的个人资料已被永久删除。钱包、交易与提款记录予以保留以作会计之用。登录已被封锁，登录身份仍需在 Descope 中删除。"
+        "body": "应 PDPA 要求，该用户的个人资料已被永久删除。钱包、交易与提款记录予以保留以作会计之用。登录已被封锁，登录身份仍需在 Logto 中删除。"
       },
       "paymentsCard": {
         "title": "付款记录",
@@ -639,7 +639,7 @@
       "matchType": "匹配类型",
       "matchTarget": "匹配目标",
       "addMatchTarget": "添加匹配目标",
-      "createdToast": "已成功创建折扣 '{name}'",
+      "createdToast": "已成功创建折扣 ‘{name}’",
       "createError": "创建折扣失败"
     },
     "update": {
@@ -648,7 +648,7 @@
       "intro": "编辑适用于满足特定条件成员的现有折扣。",
       "takeNote": "请注意！",
       "noteBody": "折扣自更新之时起即刻生效。您可以随时停用它们。",
-      "updatedToast": "已成功更新折扣 '{name}'",
+      "updatedToast": "已成功更新折扣 ‘{name}’",
       "updateError": "更新折扣失败"
     },
     "matchers": {
@@ -666,7 +666,7 @@
       "confirmPrefix": "请输入折扣的名称，",
       "confirmSuffix": "以继续。",
       "typeNameHint": "请输入折扣的名称以继续。",
-      "deletedToast": "已成功删除折扣 '{name}'",
+      "deletedToast": "已成功删除折扣 ‘{name}’",
       "deleteError": "删除折扣失败"
     }
   },
@@ -1073,7 +1073,7 @@
       "subtitle": "创建新乘客以便于预订。",
       "fullNamePlaceholder": "与护照一致的全名",
       "submit": "创建乘客",
-      "successToast": "成功创建乘客 '{name}'",
+      "successToast": "成功创建乘客 ‘{name}’",
       "errorToast": "创建乘客失败",
       "validation": {
         "fullNameMin": "全名长度至少为 1 个字符",
@@ -1089,7 +1089,7 @@
       "title": "更新乘客",
       "subtitle": "更新现有乘客。",
       "submit": "更新乘客",
-      "successToast": "成功更新乘客 '{name}'",
+      "successToast": "成功更新乘客 ‘{name}’",
       "errorToast": "更新乘客失败"
     },
     "delete": {
@@ -1100,7 +1100,7 @@
       "confirmTrail": "以继续。",
       "confirmHint": "请输入乘客的姓名以继续。",
       "submit": "删除乘客",
-      "successToast": "成功删除乘客 '{name}'",
+      "successToast": "成功删除乘客 ‘{name}’",
       "errorToast": "删除乘客失败"
     }
   },
