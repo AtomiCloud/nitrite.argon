@@ -3,8 +3,8 @@ import { ProblemState } from '@/components/problem-state';
 import { loadWithdrawal } from '@/features/money/load';
 import { WithdrawalView } from '@/features/money/withdrawals-view';
 export default async function Page({ params }: { params: Promise<{ withdrawal_id: string }> }) {
-  const viewer = await requireViewer('/withdrawals');
   const { withdrawal_id } = await params;
+  const viewer = await requireViewer(`/withdrawals/${encodeURIComponent(withdrawal_id)}`);
   const result = await loadWithdrawal(
     viewer.session.accessToken,
     withdrawal_id,

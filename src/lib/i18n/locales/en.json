@@ -417,7 +417,7 @@
       "windowTitle": "Best Success Window",
       "windowDesc": "1-2 days before departure is when most tickets get successfully booked",
       "patienceTitle": "Patience Pays Off",
-      "patienceDesc": "Our 99% success rate comes from customers who wait for the optimal booking window",
+      "patienceDesc": "Waiting for the optimal booking window gives you a better chance of securing a ticket",
       "proTipTitle": "Pro Tip",
       "proTipBody": "Since you're closer to your departure date, you're actually in the sweet spot where tickets are most likely to become available.",
       "proTipEmphasis": "Most of our successful bookings happen within 48 hours of departure!",
@@ -454,7 +454,7 @@
       "error": "Failed to terminate booking",
       "trigger": "Terminate",
       "title": "Terminate Booking",
-      "intro": "Our bunnies have already secured your ticket on KITS. Terminating the booking releases the ticket back to KITS.",
+      "intro": "Our system has already secured your ticket on KITS. Terminating the booking releases the ticket back to KITS.",
       "takeNoteTitle": "Take Note!",
       "feeNotice": "A termination fee of {fee} will be deducted from the amount you paid. The remainder will be refunded to your __BRAND__ wallet.",
       "feeLoading": "Loading the current termination fee…",
@@ -674,11 +674,11 @@
     "notFound": "Main page cannot be found",
     "meta": {
       "title": "__BRAND__ - Your Stress-Free KTMB Train Ticket Booking Assistant | Singapore to Johor Bahru",
-      "description": "Book KTMB train tickets from Singapore to Johor Bahru effortlessly with __BRAND__. 99% success rate, automated booking, 24/7 service. Skip the queue and let our AI handle your train reservations.",
+      "description": "Book KTMB train tickets from Singapore to Johor Bahru with __BRAND__. Place an order and we watch for released and refunded seats and book them for you.",
       "keywords": "KTMB train tickets, Singapore to Johor Bahru, JB Sentral, automated booking, train reservation, Malaysia Singapore travel, cross-border transport",
       "ogTitle": "__BRAND__ - Automated KTMB Train Ticket Booking",
-      "ogDescription": "Skip the hassle of manual KTMB (Singapore-Johor Train) booking. Our AI bunnies secure your train tickets automatically with 99% success rate. Book Singapore-JB train tickets stress-free!",
-      "twitterDescription": "Skip the hassle of manual KTMB booking. Our AI bunnies secure your train tickets automatically with 99% success rate."
+      "ogDescription": "Skip the hassle of manual KTMB (Singapore-Johor Train) booking. __BRAND__ watches for open seats and books your train ticket automatically.",
+      "twitterDescription": "Skip the hassle of manual KTMB booking. __BRAND__ watches for open seats and books your train ticket automatically."
     },
     "hero": {
       "ariaLabel": "Hero section",
@@ -697,7 +697,7 @@
       "step2": {
         "label": "STEP 2",
         "title": "Sit Back & Relax",
-        "body": "No more stressing about sold-out tickets. Our AI monitors KTMB 24/7, so you can focus on planning your trip instead of hunting for tickets.",
+        "body": "No more stressing about sold-out tickets. Our AI keeps watching KTMB, so you can focus on planning your trip instead of hunting for tickets.",
         "imageAlt": "Step 2: Sit back and relax while our bunnies organize your booking"
       },
       "step3": {
@@ -857,12 +857,12 @@
       "heading": "Get Started Today",
       "subtitle": "Join thousands of travelers who trust __BRAND__ for their KTMB tickets.",
       "bookNow": "Book Now",
-      "guarantees": "Full refund guarantee • Email notifications • Secure platform"
+      "guarantees": "Email notifications • Secure platform"
     }
   },
   "legal": {
     "terms": {
-      "heading": "Terms and Condition",
+      "heading": "Terms and Conditions",
       "intro1": "All access to any area on our websites at __BRAND__ is governed by the terms and conditions below (\"Terms\"). If you are not comfortable with any of these Terms, we would advise you to exit. Please continue only if you can accept these Terms.",
       "intro2": "In these Terms, the words \"we,\" \"our,\" and \"us\" refer to __BRAND__.",
       "accessHeading": "Access to __BRAND__",
@@ -944,7 +944,7 @@
       "deliveryItem1": "Full refunds will be provided for tickets that have not been successfully secured by the __BRAND__ system on the KTMB website.",
       "deliveryItem2": "Tickets that have been secured on KTMB's website successfully are not eligible for free refunds or exchanges. Such bookings may be terminated instead, subject to the termination fee configured at that time and shown before confirmation; the remaining amount is refunded as credit to your __BRAND__ wallet.",
       "deliveryItem3": "Cancellations can be initiated once a ticket is booked and are free of charge while the ticket has not yet been secured. After the __BRAND__ system successfully secures the ticket on the KTMB website, cancellation is no longer available — only termination, which carries the configured termination fee described above.",
-      "deliveryItem4": "Once a ticket is ordered and our booking service is engaged, our bunnies will actively attempt to secure your ticket.",
+      "deliveryItem4": "Once a ticket is ordered and our booking service is engaged, our system will actively attempt to secure your ticket.",
       "deliveryItem5": "Booking efforts will continue up until 30 minutes before the scheduled departure time in the chosen train direction.",
       "deliveryItem6": "If successful, you will be promptly notified of your confirmed booking details.",
       "deliveryItem7": "If unsuccessful, you will be refunded in full as credit in your __BRAND__ wallet, which can be withdrawn.",
@@ -1036,7 +1036,7 @@
       "ticketRefundsItem1": "If our system has not successfully secured your ticket on KTMB, you will be eligible for a full refund, which will be provided in the form of credits in your __BRAND__ wallet. You can then withdraw these credits by using the withdrawal system in __BRAND__.",
       "ticketRefundsItem2": "Tickets that have been secured by our system on KTMB are not eligible for refunds or exchanges.",
       "cancellationsHeading": "Cancellations",
-      "cancellationsBody": "You can request a cancellation at any time, but please aware that if our system has already successfully secured your ticket on KTMB, no refunds will be provided for the cancelled tickets.",
+      "cancellationsBody": "You can request a cancellation at any time, but please be aware that if our system has already successfully secured your ticket on KTMB, no refunds will be provided for the cancelled tickets.",
       "walletWithdrawalHeading": "Wallet Withdrawal",
       "walletWithdrawalBody1": "Withdrawals are paid out by refunding the bank card payments that funded your wallet. Only when a card refund cannot cover the requested amount — for example when the funding payment is too old to refund — do we pay via PayNow instead.",
       "walletWithdrawalBody2": "You can withdraw your wallet balance by submitting a withdrawal request in __BRAND__ site. Once approved, card refunds follow Airwallex's refund timeline — how quickly the credit appears on your card depends on your issuing bank. A processing fee (currently 4% of the requested amount) is deducted and the net amount is paid out. For any conflict, questions or concerns, please contact us via WhatsApp, Telegram, or email.",
@@ -1115,14 +1115,14 @@
     "nameImmutable": "There is no restriction to this name. However, changing it is not supported yet",
     "userIdTitle": "User ID",
     "userIdDesc": "Unique index for your user.",
-    "userIdHelp": "This is automated generated by your OAuth provider",
+    "userIdHelp": "This is automatically generated by your OAuth provider",
     "avatarTitle": "Avatar",
     "avatarDesc": "This is your profile picture",
     "avatarSource": "This is obtained directly from your login method",
     "emailDesc": "This is the email associated with your sign up",
     "emailSource": "This is associated with your login method",
     "rolesTitle": "Roles",
-    "rolesDesc": "The roles you are assigned",
+    "rolesDesc": "The roles you are assigned.",
     "permissionsTitle": "Permissions",
     "permissionsDesc": "The permissions associated with your account",
     "managedByAdmins": "This is managed by __BRAND__ administrators.",

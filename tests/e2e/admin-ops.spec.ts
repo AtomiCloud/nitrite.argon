@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ZINC_URL } from './ports';
 
 /**
  * Group C (admin ops): /users, /users/[id], /discounts, /costs, /fees.
@@ -25,12 +26,12 @@ async function shots(page: Page, project: string, name: string, ready: () => Pro
 
 test.describe('users', () => {
   test.beforeEach(async ({ request }) => {
-    await request.post('http://localhost:9102/__mock/admin-ops-users/reset');
+    await request.post(`${ZINC_URL}/__mock/admin-ops-users/reset`);
   });
 
   test('directory filters through the URL and links to the detail page', async ({ page }, info) => {
     await page.goto('/users');
-    await expect(page.getByTestId('users-count')).toHaveText('6 users');
+    await expect(page.getByTestId('users-count')).toHaveText('8 users');
     await shots(page, info.project.name, 'users', async () => {
       await expect(page.getByTestId('users-count')).toBeVisible();
     });
@@ -43,7 +44,7 @@ test.describe('users', () => {
     await expect(page.getByText('No users found')).toBeVisible();
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect(page).not.toHaveURL(/username=/);
-    await expect(page.getByTestId('users-count')).toHaveText('6 users');
+    await expect(page.getByTestId('users-count')).toHaveText('8 users');
 
     await page.getByLabel('Search by Username').fill('alice');
     await expect(page.getByTestId('users-count')).toHaveText('1 user');

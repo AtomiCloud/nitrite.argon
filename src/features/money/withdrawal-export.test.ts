@@ -193,8 +193,8 @@ describe('fallbackExportFilename', () => {
 
 describe('requestWithdrawalExport', () => {
   it('sends the exact URL and authenticated CSV headers, then downloads the response blob with its header filename', async () => {
-    const fetch = vi.fn(
-      async (_input: RequestInfo | URL, _init?: RequestInit) =>
+    const fetch = vi.fn<typeof globalThis.fetch>(
+      async () =>
         new Response(new Blob(['id,status\nw-1,Pending\n']), {
           headers: { 'Content-Disposition': 'attachment; filename="ledger.csv"' },
         }),

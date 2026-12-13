@@ -1,10 +1,14 @@
-/** Insights fixtures only. Never forwards to zinc, KTMB or a payment gateway. */
+import { users } from './_shared.mjs';
+
+/**
+ * Insights fixtures only. Never forwards to zinc, KTMB or a payment gateway.
+ * The partner list and candidate pool are views of the shared user directory
+ * (_shared.mjs), which admin-ops-users.mjs serves for GET /api/v1/User, so the
+ * two page groups never fight over that route.
+ */
 export function makeRoutes({ json, problem, body, USER_ID }) {
-  const partners = [{ id: 'partner-1', username: 'northstar', email: 'partner@example.test', extraRoles: ['partner'] }];
-  const candidates = [
-    ...partners,
-    { id: 'candidate-1', username: 'seaside', email: 'seaside@example.test', extraRoles: [] },
-  ];
+  const isPartner = u => u.extraRoles.includes('partner');
+  const slim = u => ({ id: u.id, username: u.username, email: u.email, extraRoles: u.extraRoles });
   const milestones = [{ id: 'milestone-1', date: '01-11-2026', label: 'Autumn release' }];
   const fareHistory = [
     {
@@ -194,8 +198,7 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
     };
   }
   const routes = [
-    ['GET', /^\/api\/v1\/User\/partners$/, res => json(res, 200, partners)],
-    ['GET', /^\/api\/v1\/User$/, res => json(res, 200, candidates)],
+    ['GET', /^\/api\/v1\/User\/partners$/, res => json(res, 200, users.filter(isPartner).map(slim))],
     [
       'GET',
       /^\/api\/v1\/User\/([^/]+)\/pnl$/,
@@ -219,11 +222,8 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       'POST',
       /^\/api\/v1\/User\/([^/]+)\/roles\/partner$/,
       (res, [id]) => {
-        const user = candidates.find(p => p.id === id);
-        if (user && !partners.some(p => p.id === id)) {
-          user.extraRoles = ['partner'];
-          partners.push(user);
-        }
+        const user = users.find(p => p.id === id);
+        if (user && !isPartner(user)) user.extraRoles = [...user.extraRoles, 'partner'];
         json(res, 200, {});
       },
     ],
@@ -231,10 +231,8 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       'DELETE',
       /^\/api\/v1\/User\/([^/]+)\/roles\/partner$/,
       (res, [id]) => {
-        const index = partners.findIndex(p => p.id === id);
-        if (index >= 0) partners.splice(index, 1);
-        const user = candidates.find(p => p.id === id);
-        if (user) user.extraRoles = [];
+        const user = users.find(p => p.id === id);
+        if (user) user.extraRoles = user.extraRoles.filter(r => r !== 'partner');
         json(res, 200, {});
       },
     ],

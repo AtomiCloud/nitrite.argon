@@ -5,8 +5,8 @@ import { defineConfig, devices } from '@playwright/test';
  * viewer) and the mock zinc server (tests/mock-zinc). No Logto, no real zinc,
  * no money. Ports are separate from the normal dev ones.
  */
-const APP_PORT = 3100;
-const ZINC_PORT = 9102;
+const APP_PORT = Number(process.env.PW_APP_PORT ?? 3100);
+const ZINC_PORT = Number(process.env.PW_ZINC_PORT ?? 9102);
 const roles = process.env.AUTH_MOCK_ROLES ?? '';
 
 export default defineConfig({

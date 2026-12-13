@@ -417,7 +417,7 @@
       "windowTitle": "Tetingkap Kejayaan Terbaik",
       "windowDesc": "1-2 hari sebelum berlepas adalah masa kebanyakan tiket berjaya ditempah",
       "patienceTitle": "Kesabaran Berbaloi",
-      "patienceDesc": "Kadar kejayaan 99% kami datang daripada pelanggan yang menunggu tetingkap tempahan optimum",
+      "patienceDesc": "Menunggu tetingkap tempahan optimum memberi anda peluang yang lebih baik untuk mendapatkan tiket",
       "proTipTitle": "Petua Pro",
       "proTipBody": "Memandangkan anda lebih hampir dengan tarikh berlepas, anda sebenarnya berada di kedudukan terbaik di mana tiket paling berkemungkinan tersedia.",
       "proTipEmphasis": "Kebanyakan tempahan kami yang berjaya berlaku dalam tempoh 48 jam sebelum berlepas!",
@@ -454,7 +454,7 @@
       "error": "Gagal menamatkan tempahan",
       "trigger": "Tamatkan",
       "title": "Tamatkan Tempahan",
-      "intro": "Arnab kami telah berjaya mendapatkan tiket anda di KITS! Menamatkan tiket ini akan melepaskan tiket anda semula kepada KITS.",
+      "intro": "Sistem kami telah berjaya mendapatkan tiket anda di KITS! Menamatkan tiket ini akan melepaskan tiket anda semula kepada KITS.",
       "takeNoteTitle": "Ambil Perhatian!",
       "feeNotice": "Fi penamatan sebanyak {fee} akan ditolak daripada jumlah yang anda bayar. Bakinya akan dikembalikan ke dompet __BRAND__ anda.",
       "feeLoading": "Memuatkan fi penamatan semasa…",
@@ -674,11 +674,11 @@
     "notFound": "Halaman utama tidak dapat ditemui",
     "meta": {
       "title": "__BRAND__ - Pembantu Tempahan Tiket Kereta Api KTMB Tanpa Tekanan | Singapura ke Johor Bahru",
-      "description": "Tempah tiket kereta api KTMB dari Singapura ke Johor Bahru dengan mudah bersama __BRAND__. Kadar kejayaan 99%, tempahan automatik, perkhidmatan 24/7. Langkau barisan dan biar AI kami menguruskan tempahan kereta api anda.",
+      "description": "Tempah tiket kereta api KTMB dari Singapura ke Johor Bahru dengan mudah bersama __BRAND__. Buat pesanan, kami pantau tempat duduk yang dilepaskan dan dikembalikan, lalu menempahnya untuk anda.",
       "keywords": "tiket kereta api KTMB, Singapura ke Johor Bahru, JB Sentral, tempahan automatik, tempahan kereta api, perjalanan Malaysia Singapura, pengangkutan rentas sempadan",
       "ogTitle": "__BRAND__ - Tempahan Tiket Kereta Api KTMB Automatik",
-      "ogDescription": "Langkau kerumitan menempah KTMB (Kereta Api Singapura-Johor) secara manual. Arnab AI kami mengamankan tiket kereta api anda secara automatik dengan kadar kejayaan 99%. Tempah tiket kereta api Singapura-JB tanpa tekanan!",
-      "twitterDescription": "Langkau kerumitan tempahan KTMB secara manual. Arnab AI kami mengamankan tiket kereta api anda secara automatik dengan kadar kejayaan 99%."
+      "ogDescription": "Langkau kerumitan menempah KTMB (Kereta Api Singapura-Johor) secara manual. __BRAND__ memantau tempat duduk yang kosong dan menempah tiket kereta api anda secara automatik.",
+      "twitterDescription": "Langkau kerumitan tempahan KTMB secara manual. __BRAND__ memantau tempat duduk yang kosong dan menempah tiket kereta api anda secara automatik."
     },
     "hero": {
       "ariaLabel": "Bahagian hero",
@@ -697,7 +697,7 @@
       "step2": {
         "label": "LANGKAH 2",
         "title": "Berehat & Bersantai",
-        "body": "Tiada lagi tekanan tentang tiket habis dijual. AI kami memantau KTMB 24/7, jadi anda boleh fokus merancang perjalanan anda dan bukannya memburu tiket.",
+        "body": "Tiada lagi tekanan tentang tiket habis dijual. AI kami terus memantau KTMB, jadi anda boleh fokus merancang perjalanan anda dan bukannya memburu tiket.",
         "imageAlt": "Langkah 2: Berehat dan bersantai sementara arnab kami menguruskan tempahan anda"
       },
       "step3": {
@@ -857,7 +857,7 @@
       "heading": "Mulakan Hari Ini",
       "subtitle": "Sertai beribu-ribu pengembara yang mempercayai __BRAND__ untuk tiket KTMB mereka.",
       "bookNow": "Tempah Sekarang",
-      "guarantees": "Jaminan pemulangan wang penuh • Notifikasi e-mel • Platform selamat"
+      "guarantees": "Notifikasi e-mel • Platform selamat"
     }
   },
   "legal": {
@@ -944,7 +944,7 @@
       "deliveryItem1": "Bayaran balik penuh akan diberikan untuk tiket yang tidak berjaya diperoleh oleh sistem __BRAND__ di laman web KTMB.",
       "deliveryItem2": "Tiket yang telah berjaya diperoleh di laman web KTMB tidak layak untuk bayaran balik atau pertukaran percuma. Tempahan sedemikian boleh ditamatkan, tertakluk kepada fi penamatan yang dikonfigurasi pada masa itu dan dipaparkan sebelum pengesahan; baki akan dikembalikan sebagai kredit ke dompet __BRAND__ anda.",
       "deliveryItem3": "Pembatalan boleh dimulakan setelah tiket ditempah dan adalah percuma selagi tiket belum diperoleh. Selepas sistem __BRAND__ berjaya memperoleh tiket di laman web KTMB, pembatalan tidak lagi tersedia — hanya penamatan, yang dikenakan fi penamatan yang dikonfigurasi seperti dinyatakan di atas.",
-      "deliveryItem4": "Setelah tiket dipesan dan perkhidmatan tempahan kami digunakan, arnab kami akan secara aktif cuba memperoleh tiket anda.",
+      "deliveryItem4": "Setelah tiket dipesan dan perkhidmatan tempahan kami digunakan, sistem kami akan secara aktif cuba memperoleh tiket anda.",
       "deliveryItem5": "Usaha tempahan akan diteruskan sehingga 30 minit sebelum waktu berlepas yang dijadualkan dalam arah kereta api yang dipilih.",
       "deliveryItem6": "Jika berjaya, anda akan dimaklumkan dengan segera tentang butiran tempahan anda yang disahkan.",
       "deliveryItem7": "Jika tidak berjaya, anda akan dibayar balik sepenuhnya sebagai kredit dalam dompet __BRAND__ anda, yang boleh dikeluarkan.",

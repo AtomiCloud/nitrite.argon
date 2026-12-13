@@ -102,11 +102,13 @@ export function navModel(viewer: ViewerState): NavModel {
           { href: '/users', label: { ns: 'account', key: 'users' }, icon: 'users' },
         ]
       : [],
-    owner: owner
-      ? [
-          { href: '/partners', label: { ns: 'account', key: 'partners' }, icon: 'partners' },
-          { href: '/partners/invoices', label: { ns: 'account', key: 'invoices' }, icon: 'invoices' },
-        ]
-      : [],
+    // the owner pages also call requireAdmin(), so an owner without admin would only meet a 404
+    owner:
+      admin && owner
+        ? [
+            { href: '/partners', label: { ns: 'account', key: 'partners' }, icon: 'partners' },
+            { href: '/partners/invoices', label: { ns: 'account', key: 'invoices' }, icon: 'invoices' },
+          ]
+        : [],
   };
 }

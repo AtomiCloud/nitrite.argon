@@ -246,7 +246,9 @@ const routes = [
 // helpers passed via `helpers`) is mounted BEFORE the base routes, so a
 // group owns its own file and never edits this one.
 const here = dirname(fileURLToPath(import.meta.url));
-for (const file of readdirSync(here).filter(n => n.endsWith('.mjs') && n !== 'server.mjs').sort()) {
+for (const file of readdirSync(here)
+  .filter(n => n.endsWith('.mjs') && n !== 'server.mjs')
+  .sort()) {
   const mod = await import(pathToFileURL(join(here, file)).href);
   const extra = typeof mod.makeRoutes === 'function' ? mod.makeRoutes({ json, problem, body, USER_ID }) : mod.routes;
   if (Array.isArray(extra)) {

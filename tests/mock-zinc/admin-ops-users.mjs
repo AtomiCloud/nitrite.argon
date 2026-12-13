@@ -2,66 +2,9 @@
 // Stateful: roles and wipe mutate the in-memory directory. The signed-in mock
 // user (mock-user-0001) is served by the base mock; these cover every other id.
 
-const SELF = 'mock-user-0001';
+import { users, resetUsers } from './_shared.mjs';
 
-const seed = () =>
-  [
-    {
-      id: 'u-0002-aaaa-bbbb-cccc',
-      username: 'alice-tan',
-      email: 'alice.tan@example.com',
-      emailVerified: true,
-      roles: [],
-      extraRoles: ['frequent-traveller'],
-      usable: 0,
-    },
-    {
-      id: 'u-0003-aaaa-bbbb-cccc',
-      username: 'bob-lim',
-      email: 'bob.lim@example.com',
-      emailVerified: false,
-      roles: [],
-      extraRoles: [],
-      usable: 12.5,
-    },
-    {
-      id: 'u-0004-aaaa-bbbb-cccc',
-      username: 'staff-siti',
-      email: 'siti@example.com',
-      emailVerified: true,
-      roles: ['admin'],
-      extraRoles: ['partner', 'vip'],
-      usable: 0,
-    },
-    {
-      id: 'u-0005-aaaa-bbbb-cccc',
-      username: 'owner-wei',
-      email: 'wei@example.com',
-      emailVerified: true,
-      roles: ['admin', 'owner'],
-      extraRoles: [],
-      usable: 0,
-    },
-    {
-      id: 'u-0006-aaaa-bbbb-cccc',
-      username: 'deleted-a1b2c3d4',
-      email: null,
-      emailVerified: false,
-      roles: [],
-      extraRoles: [],
-      usable: 0,
-    },
-    {
-      id: 'u-0007-aaaa-bbbb-cccc',
-      username: 'chen-jia-hui',
-      email: 'jiahui@example.com',
-      emailVerified: true,
-      roles: [],
-      extraRoles: [],
-      usable: 0,
-    },
-  ].map(u => ({ ...u, extraRoles: [...u.extraRoles], withdrawing: u.username === 'chen-jia-hui' }));
-let users = seed();
+const SELF = 'mock-user-0001';
 
 const principal = u => ({
   id: u.id,
@@ -102,7 +45,7 @@ export function makeRoutes({ json, problem }) {
       'POST',
       /^\/__mock\/admin-ops-users\/reset$/,
       res => {
-        users = seed();
+        resetUsers();
         json(res, 200, { ok: true });
       },
     ],

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ZINC_URL } from './ports';
 
 /**
  * Page group A (Trips): /bookings, /bookings/[id], /passengers against the
@@ -17,7 +18,7 @@ const id = (n: number) => `b0000000-0000-4000-8000-${String(n).padStart(12, '0')
 const card = (page: Page, n: number) => page.locator(`[data-testid=booking-card][data-booking-id="${id(n)}"]`);
 
 test.beforeAll(async ({ request }) => {
-  const r = await request.get(`http://localhost:${process.env.PW_ZINC_PORT ?? 9102}/api/v1/__trips`).catch(() => null);
+  const r = await request.get(`${ZINC_URL}/api/v1/__trips`).catch(() => null);
   test.skip(!r?.ok(), 'tests/mock-zinc/trips.mjs is not mounted');
 });
 
@@ -141,6 +142,14 @@ test.describe('bookings list: user scoping', () => {
     await expect(page.getByTestId('booking-card')).toHaveCount(20);
     await expect(page.getByText('WONG KAI XIN')).toHaveCount(0);
     await expect(page.getByPlaceholder('Filter by user ID...')).toHaveCount(0);
+  });
+
+  test('manual-intervention money actions are staff-only on the list too', async ({ page }) => {
+    await page.goto('/bookings?status=RequireManualIntervention');
+    await expect(card(page, 8)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cancel (Refund)' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Revert to Pending' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Complete booking' })).toHaveCount(0);
   });
 });
 

@@ -8,6 +8,7 @@ import { Logo } from './logo';
 import { NavIcon } from './nav-icon';
 import type { NavModel } from './nav-model';
 import { NavLinkItem } from './nav-link-item';
+import { PreferencesMenu } from './preferences-menu';
 
 /** Sticky top bar. Desktop: primary links + balance + account menu. Mobile: logo + balance + menu. */
 export async function SiteHeader({ nav }: { nav: NavModel }) {
@@ -45,9 +46,12 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
           {nav.signedIn ? (
             <AccountMenu nav={nav} />
           ) : (
-            <Button asChild>
-              <a href="/sign-in">{ta('signIn')}</a>
-            </Button>
+            <>
+              <PreferencesMenu />
+              <Button asChild>
+                <a href="/sign-in">{ta('signIn')}</a>
+              </Button>
+            </>
           )}
         </div>
       </div>
