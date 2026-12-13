@@ -143,6 +143,14 @@ test.describe('bookings list: user scoping', () => {
     await expect(page.getByText('WONG KAI XIN')).toHaveCount(0);
     await expect(page.getByPlaceholder('Filter by user ID...')).toHaveCount(0);
   });
+
+  test('manual-intervention money actions are staff-only on the list too', async ({ page }) => {
+    await page.goto('/bookings?status=RequireManualIntervention');
+    await expect(card(page, 8)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cancel (Refund)' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Revert to Pending' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Complete booking' })).toHaveCount(0);
+  });
 });
 
 test.describe('bookings list: admin', () => {

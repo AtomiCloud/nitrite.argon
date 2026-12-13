@@ -62,13 +62,13 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
       </p>
 
       <div className="flex w-full flex-col gap-3 sm:flex-row">
-        <Button asChild size="lg" className="flex-1">
+        <Button asChild size="lg" className="w-full sm:flex-1">
           <Link href={bookings}>
             <Ticket />
             {t('viewBookings')}
           </Link>
         </Button>
-        <Button asChild size="lg" variant="outline" className="flex-1">
+        <Button asChild size="lg" variant="outline" className="w-full sm:flex-1">
           <Link href={again}>
             <ShoppingBasket />
             {t('purchaseAnother')}

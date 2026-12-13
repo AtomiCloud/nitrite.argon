@@ -205,7 +205,7 @@ test.describe('profile', () => {
 
 test.describe('legal', () => {
   for (const [path, heading, firstSection] of [
-    ['/terms', 'Terms and Condition', 'Access to SnatcherSeal'],
+    ['/terms', 'Terms and Conditions', 'Access to SnatcherSeal'],
     ['/privacy', 'Privacy Policy', 'DATA PROTECTION NOTICE'],
     ['/policy', 'Delivery, Cancellation & Refund Policy', 'Ticket Refunds'],
   ] as const) {

@@ -19,7 +19,7 @@ export default async function BookingPage({ params }: { params: Promise<{ bookin
   const { booking_id } = await params;
   const viewer = await requireViewer(`/bookings/${encodeURIComponent(booking_id)}`);
   const userId = viewer.user.principal.id ?? viewer.session.userId;
-  const t = await getTranslations('bookings.detail');
+  const [t, ts] = await Promise.all([getTranslations('bookings.detail'), getTranslations('system')]);
   const data = await loadBookingDetail(viewer.session.accessToken, booking_id, { isAdmin: viewer.isAdmin, userId });
   const backHref = viewer.isAdmin ? '/bookings' : `/bookings?${new URLSearchParams({ userId })}`;
 
@@ -31,6 +31,8 @@ export default async function BookingPage({ params }: { params: Promise<{ bookin
           <EmptyState
             icon={SearchX}
             title={t('notFound')}
+            titleAs="h1"
+            body={ts('notFoundBody')}
             action={
               <Button asChild variant="outline">
                 <Link href={backHref}>{(await getTranslations('trips.detail'))('back')}</Link>

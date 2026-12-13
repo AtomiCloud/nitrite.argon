@@ -108,7 +108,7 @@ export function BookingCard({
           </>
         ) : null}
         {b.status === 'Buying' && actor.isAdmin ? <RevertButton booking={b} className="flex-1 sm:flex-none" /> : null}
-        {b.status === 'RequireManualIntervention' ? (
+        {actor.isAdmin && b.status === 'RequireManualIntervention' ? (
           <ManualInterventionActions booking={b} className="flex-1 sm:flex-none" />
         ) : null}
         <Button asChild className="h-11 flex-1 sm:flex-none">
