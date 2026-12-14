@@ -9,7 +9,12 @@ const bad = () =>
     data: null,
     status: 409,
     statusText: 'x',
-    error: { type: 'https://e.example/c', title: 'Dup', status: 409, detail: 'Already saved' },
+    error: {
+      type: 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/passenger_conflict',
+      title: 'Dup',
+      status: 409,
+      detail: 'Already saved',
+    },
   });
 
 describe('passengerApi', () => {

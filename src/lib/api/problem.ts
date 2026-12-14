@@ -2,13 +2,15 @@ import { z } from 'zod';
 import type { HttpResponse } from '@/lib/api/core/http-client';
 
 /**
- * RFC 7807 problem details, as zinc returns them. Local failures (network,
- * parse) are wrapped into the same shape so every caller handles ONE type.
- * Backend `detail` strings stay English (argon behaviour); local fallbacks
- * are passed in already translated.
+ * The API edge. Only this module knows what a wire Problem is (RFC 9457 body
+ * from zinc, or from this app's own proxy). Everything past it speaks
+ * `Failure`: a classified kind, the Problem id from the approved type URI,
+ * a ready-to-show message, an opaque trace id and, for the few Problems whose
+ * payload a screen acts on, a typed `detail`. Local failures (network, parse)
+ * use the same shape. Backend `detail` strings stay English; local fallbacks
+ * arrive already translated.
  */
-const problemDetailsSchema = z.looseObject({
-  /** zinc sends an absolute problem type URI; this app's own proxy sends short codes (csrf, not_found); `local` is client-side. Must be non-empty text. */
+const problemSchema = z.looseObject({
   type: z.string().min(1),
   title: z.string(),
   detail: z.string().nullish(),
@@ -17,7 +19,7 @@ const problemDetailsSchema = z.looseObject({
   data: z.unknown().optional(),
 });
 
-export interface ProblemDetails {
+interface Problem {
   type: string;
   title: string;
   detail?: string | null;
@@ -26,13 +28,28 @@ export interface ProblemDetails {
   data?: unknown;
 }
 
-/** What a feature may know about a failed call. The wire Problem never leaves this adapter. */
 export type FailureKind =
-  'unauthenticated' | 'forbidden' | 'notFound' | 'conflict' | 'invalid' | 'unavailable' | 'server' | 'client';
+  | 'unauthenticated'
+  | 'forbidden'
+  | 'notFound'
+  | 'conflict'
+  | 'invalid'
+  | 'unavailable'
+  | 'server'
+  | 'client'
+  /** The body was a Problem but its type is not an approved portal URI: nothing is assumed about it. */
+  | 'unknown';
+
+/** Typed payloads. */
+export type FailurePayload =
+  | { type: 'refundablePool'; required: number; available: number }
+  | { type: 'userWipeConflict'; reason: WipeConflictReason };
+
+export type WipeConflictReason = 'wallet_not_empty' | 'withdrawal_in_flight' | 'already_wiped';
 
 export interface Failure {
   kind: FailureKind;
-  /** Problem type code from zinc (or this app's proxy), for narrow feature-level matching; 'local' for client failures. */
+  /** Problem id (last segment of the type URI), `local` for client failures, `unknown` when unclassifiable. */
   code: string;
   status: number;
   title: string;
@@ -40,8 +57,37 @@ export interface Failure {
   message: string;
   /** Opaque support id; 'local' for client failures. */
   traceId?: string | null;
-  /** Opaque extension payload; only narrow it with a feature-owned guard (e.g. wipeConflictReason). */
-  data?: unknown;
+  /** zinc's own explanation, when it sent a non-empty one. */
+  detail?: string;
+  /** Typed payload for the few Problems a screen acts on; narrowed here and nowhere else. */
+  payload?: FailurePayload;
+}
+
+/**
+ * Approved Problem identity: `{portal}/docs/{landscape}/{platform}/{service}/{module}/{version}/{id}`.
+ * Classification reads the path segments, never the host.
+ */
+export interface ProblemIdentity {
+  landscape: string;
+  platform: string;
+  service: string;
+  module: string;
+  version: string;
+  id: string;
+}
+
+export function parseProblemType(type: string): ProblemIdentity | null {
+  let url: URL;
+  try {
+    url = new URL(type);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+  const seg = url.pathname.split('/').filter(Boolean);
+  if (seg.length !== 7 || seg[0] !== 'docs') return null;
+  const [, landscape, platform, service, module, version, id] = seg;
+  return { landscape, platform, service, module, version, id };
 }
 
 export function classifyStatus(status: number, local = false): FailureKind {
@@ -56,32 +102,32 @@ export function classifyStatus(status: number, local = false): FailureKind {
   return 'client';
 }
 
-/** Plain, serializable result: safe to pass from a server component to a client one. */
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; problem: Failure };
+const poolSchema = z.object({ required: z.number(), available: z.number() });
+const wipeSchema = z.object({ reason: z.enum(['wallet_not_empty', 'withdrawal_in_flight', 'already_wiped']) });
 
-/** Validate an untrusted body at the HTTP boundary: every field's type, not just its presence. */
-export function parseProblemDetails(value: unknown): ProblemDetails | null {
-  const parsed = problemDetailsSchema.safeParse(value);
-  return parsed.success ? (parsed.data as ProblemDetails) : null;
+function narrow(id: string, data: unknown): FailurePayload | undefined {
+  if (id === 'insufficient_refundable_pool') {
+    const p = poolSchema.safeParse(data);
+    return p.success ? { type: 'refundablePool', ...p.data } : undefined;
+  }
+  if (id === 'invalid_user_wipe_operation') {
+    const w = wipeSchema.safeParse(data);
+    return w.success ? { type: 'userWipeConflict', reason: w.data.reason } : undefined;
+  }
+  return undefined;
 }
 
-export function isProblemDetails(value: unknown): value is ProblemDetails {
-  return parseProblemDetails(value) !== null;
-}
-
-function isHttpResponse(value: unknown): value is HttpResponse<unknown, unknown> {
-  return typeof value === 'object' && value !== null && 'ok' in value && 'error' in value && 'data' in value;
-}
-
-function toFailure(p: ProblemDetails): Failure {
+function toFailure(p: Problem): Failure {
+  const identity = parseProblemType(p.type);
   return {
-    kind: classifyStatus(p.status),
-    code: p.type,
+    kind: identity ? classifyStatus(p.status) : 'unknown',
+    code: identity?.id ?? 'unknown',
     status: p.status,
     title: p.title,
     message: p.detail || p.title || p.type,
     traceId: p.traceId,
-    data: p.data,
+    detail: p.detail ? p.detail : undefined,
+    payload: identity ? narrow(identity.id, p.data) : undefined,
   };
 }
 
@@ -97,10 +143,31 @@ export function localProblem(detail: string, error?: unknown, status = 0): Failu
   };
 }
 
-async function fromResponse(r: HttpResponse<unknown, unknown>, fallback: string): Promise<Failure> {
-  const problem = parseProblemDetails(r.error);
-  if (problem) return toFailure(problem);
-  return localProblem(fallback, typeof r.error === 'string' ? r.error : r.statusText, r.status);
+/** Plain, serializable result: safe to pass from a server component to a client one. */
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; problem: Failure };
+
+/**
+ * Validate an untrusted body at the HTTP boundary (every field's type, not just
+ * its presence) and classify it. Null when the body is not a Problem at all.
+ */
+export function parseFailure(body: unknown): Failure | null {
+  const parsed = problemSchema.safeParse(body);
+  return parsed.success ? toFailure(parsed.data as Problem) : null;
+}
+
+function isHttpResponse(value: unknown): value is HttpResponse<unknown, unknown> {
+  return typeof value === 'object' && value !== null && 'ok' in value && 'error' in value && 'data' in value;
+}
+
+function fromResponse(r: HttpResponse<unknown, unknown>, fallback: string): Failure {
+  return (
+    parseFailure(r.error) ?? localProblem(fallback, typeof r.error === 'string' ? r.error : r.statusText, r.status)
+  );
+}
+
+/** Fold anything a generated-client call can throw (the Response, a network error) into a Failure. */
+export function failureFromThrown(e: unknown, fallback: string): Failure {
+  return isHttpResponse(e) ? fromResponse(e, fallback) : localProblem(fallback, e);
 }
 
 /**
@@ -112,10 +179,9 @@ export async function callApi<T>(f: () => Promise<HttpResponse<T, unknown>>, fal
   try {
     const r = await f();
     if (r.ok) return { ok: true, data: r.data };
-    return { ok: false, problem: await fromResponse(r as HttpResponse<unknown, unknown>, fallback) };
+    return { ok: false, problem: fromResponse(r as HttpResponse<unknown, unknown>, fallback) };
   } catch (e) {
-    if (isHttpResponse(e)) return { ok: false, problem: await fromResponse(e, fallback) };
-    return { ok: false, problem: localProblem(fallback, e) };
+    return { ok: false, problem: failureFromThrown(e, fallback) };
   }
 }
 

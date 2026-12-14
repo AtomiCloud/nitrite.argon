@@ -14,6 +14,7 @@
  * `fetch` is injected rather than reached for globally so every path below is
  * unit-testable without a browser.
  */
+import { parseFailure } from '@/lib/api/problem';
 
 import type {
   InvoiceComputedRes,
@@ -48,10 +49,6 @@ export interface ApiContext {
  */
 export type ApiResult<T> = { ok: true; value: T } | { ok: false; reauth?: true; message: string };
 
-function isProblemDetails(value: unknown): value is { detail?: unknown; title?: unknown } {
-  return typeof value === 'object' && value !== null && 'status' in value && 'title' in value && 'type' in value;
-}
-
 /**
  * The most specific message the response carries.
  *
@@ -63,10 +60,9 @@ function isProblemDetails(value: unknown): value is { detail?: unknown; title?: 
 export async function errorMessage(res: Response, fallback: string): Promise<string> {
   try {
     const body = await res.json();
-    if (isProblemDetails(body)) {
-      if (typeof body.detail === 'string' && body.detail !== '') return body.detail;
-      if (typeof body.title === 'string' && body.title !== '') return body.title;
-    }
+    const failure = parseFailure(body);
+    if (failure?.detail) return failure.detail;
+    if (failure?.title) return failure.title;
   } catch {
     // Non-JSON or empty body — the generic message below is all there is.
   }

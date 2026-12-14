@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isWipedUser, wipeConflictReason, WIPED_USERNAME_PREFIX } from './wipe';
+import { parseFailure } from '@/lib/api/problem';
 
 describe('isWipedUser', () => {
   it('is true when the username was rewritten to deleted-xxxxxxxx', () => {
@@ -26,30 +27,41 @@ describe('isWipedUser', () => {
   });
 });
 
+const wipeType = 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/invalid_user_wipe_operation';
+const problem = (data: unknown) => parseFailure({ type: wipeType, title: 'Invalid wipe', status: 409, data });
+
 describe('wipeConflictReason', () => {
-  it('returns each known wipe-conflict reason from a 409 problem', () => {
-    expect(wipeConflictReason({ data: { reason: 'wallet_not_empty' } })).toBe('wallet_not_empty');
-    expect(wipeConflictReason({ data: { reason: 'withdrawal_in_flight' } })).toBe('withdrawal_in_flight');
-    expect(wipeConflictReason({ data: { reason: 'already_wiped' } })).toBe('already_wiped');
+  it.each(['wallet_not_empty', 'withdrawal_in_flight', 'already_wiped'])('returns %s from a 409 problem', reason => {
+    // Arrange
+    const failure = problem({ detail: 'x', userId: 'u-1', reason });
+    // Act
+    const r = wipeConflictReason(failure);
+    // Assert
+    expect(r).toBe(reason);
   });
 
   it('returns null for an unknown reason string', () => {
-    expect(wipeConflictReason({ data: { reason: 'nope' } })).toBeNull();
+    // Arrange
+    const failure = problem({ reason: 'nope' });
+    // Act
+    const r = wipeConflictReason(failure);
+    // Assert
+    expect(r).toBeNull();
   });
 
-  it('returns null when there is no data payload', () => {
-    expect(wipeConflictReason({})).toBeNull();
-    expect(wipeConflictReason({ data: null })).toBeNull();
-    expect(wipeConflictReason({ data: undefined })).toBeNull();
+  it('returns null when there is no payload, or the problem is another type', () => {
+    // Arrange
+    const other = parseFailure({
+      type: 'https://e.example/docs/l/p/s/m/v1/other',
+      title: 't',
+      status: 409,
+      data: { reason: 'wallet_not_empty' },
+    });
+    // Act + Assert
+    expect(wipeConflictReason(problem(undefined))).toBeNull();
+    expect(wipeConflictReason(problem(null))).toBeNull();
+    expect(wipeConflictReason(other)).toBeNull();
     expect(wipeConflictReason(null)).toBeNull();
     expect(wipeConflictReason(undefined)).toBeNull();
-  });
-
-  it('reads reason from the full zinc payload (detail + userId + reason)', () => {
-    expect(
-      wipeConflictReason({
-        data: { detail: 'wallet not empty', userId: 'u-1', reason: 'wallet_not_empty' },
-      }),
-    ).toBe('wallet_not_empty');
   });
 });

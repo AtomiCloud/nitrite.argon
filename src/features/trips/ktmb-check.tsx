@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
 import { browserApi } from '@/lib/api/browser';
 import type { BookingKtmbCheckRes, BookingPrincipalRes } from '@/lib/api/core/data-contracts';
-import { isProblemDetails } from '@/lib/api/problem';
+import { failureFromThrown } from '@/lib/api/problem';
 import {
   KTMB_CHECK_POLL_INTERVAL_MS,
   deriveKtmbCheckView,
@@ -21,13 +21,9 @@ import { cn } from '@/lib/utils';
 
 type Fetched = { kind: 'ok'; check: BookingKtmbCheckRes } | { kind: 'never' } | { kind: 'failed' };
 
-/** The generated client throws the Response on non-2xx; its parsed body is `.error`. */
-function statusOf(e: unknown): number | undefined {
-  return typeof e === 'object' && e !== null && 'status' in e ? Number((e as { status: unknown }).status) : undefined;
-}
-function detailOf(e: unknown): string | undefined {
-  const err = typeof e === 'object' && e !== null && 'error' in e ? (e as { error: unknown }).error : undefined;
-  return isProblemDetails(err) ? (err.detail ?? undefined) : undefined;
+/** The generated client throws the Response on non-2xx; the API adapter classifies it. */
+function failureOf(e: unknown) {
+  return failureFromThrown(e, '');
 }
 
 /**
@@ -61,7 +57,7 @@ export function KtmbCheck({ booking }: { booking: BookingPrincipalRes }) {
       const r = await browserApi().vBookingKtmbCheckDetail(booking.id, '1');
       return { kind: 'ok', check: r.data };
     } catch (e) {
-      if (statusOf(e) === 404) return { kind: 'never' }; // never checked
+      if (failureOf(e).kind === 'notFound') return { kind: 'never' }; // never checked
       console.error(e);
       return { kind: 'failed' };
     }
@@ -119,7 +115,7 @@ export function KtmbCheck({ booking }: { booking: BookingPrincipalRes }) {
       schedulePoll(r.data);
     } catch (e) {
       console.error(e);
-      toast.error(detailOf(e) ?? t('requestFailed'));
+      toast.error(failureOf(e).detail ?? t('requestFailed'));
       // the click bumped the generation, so an initial load still in flight was
       // discarded: reload it rather than spin "Loading…" forever
       if (!loaded) void load();

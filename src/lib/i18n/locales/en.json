@@ -279,7 +279,8 @@
           "leadMissing": "Pick a lead time or switch that condition off",
           "effectiveMissing": "Pick a start date or switch the schedule off",
           "expiryMissing": "Pick an end date or switch the schedule off",
-          "windowOrder": "The schedule must start before it ends"
+          "windowOrder": "The schedule must start before it ends",
+          "timeInvalid": "Enter the time as HH:mm (00:00 to 23:59)"
         }
       },
       "preview": {

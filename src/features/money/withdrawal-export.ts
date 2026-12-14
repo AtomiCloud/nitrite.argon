@@ -1,3 +1,5 @@
+import { parseFailure } from '@/lib/api/problem';
+
 /**
  * Helpers for the withdrawals CSV export.
  *
@@ -7,12 +9,6 @@
  * component so the request and download behavior can be unit tested without a
  * browser DOM.
  */
-
-function isProblemDetails(
-  value: unknown,
-): value is { detail?: unknown; status: unknown; title: unknown; type: unknown } {
-  return typeof value === 'object' && value !== null && 'status' in value && 'title' in value && 'type' in value;
-}
 
 /**
  * The subset of the withdrawals list filters the export honours.
@@ -233,7 +229,8 @@ export async function exportErrorMessage(res: Response, messages: WithdrawalExpo
   if (res.status === 404) return messages.unavailable;
   try {
     const body = await res.json();
-    if (isProblemDetails(body) && typeof body.detail === 'string' && body.detail !== '') return body.detail;
+    const failure = parseFailure(body);
+    if (failure?.detail) return failure.detail;
   } catch {
     // Non-JSON (or empty) bodies use the generic localized message below.
   }
