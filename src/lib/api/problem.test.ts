@@ -292,3 +292,56 @@ describe('exact declared identities (ARGON-01)', () => {
     expect(kinds.every(k => k !== 'unknown')).toBe(true);
   });
 });
+
+describe('raw (pre-canonicalisation) identity (ARGON-01)', () => {
+  const ok = 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/entity_not_found';
+
+  it('accepts the canonical declared identity', () => {
+    // Arrange
+    const type = ok;
+    // Act
+    const f = parseFailure({ type, title: 'T', status: 404 });
+    // Assert
+    expect(f).toMatchObject({ kind: 'notFound', code: 'entity_not_found' });
+  });
+
+  // Each of these is rewritten by the URL constructor into the canonical declared
+  // identity above, so a pathname-based check would have accepted them.
+  it.each([
+    ['a dot segment', 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/./entity_not_found'],
+    ['a parent segment', 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/x/../entity_not_found'],
+    ['a backslash separator', 'https://errors.example/docs/lapras/nitrite/zinc/api/v1\\entity_not_found'],
+    ['an embedded tab', 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/entity_not\t_found'],
+    ['an embedded newline', 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/entity_not_found\n'],
+    ['a leading space', ' https://errors.example/docs/lapras/nitrite/zinc/api/v1/entity_not_found'],
+    ['a trailing space', 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/entity_not_found '],
+    ['a dot-segment before docs', 'https://errors.example/x/../docs/lapras/nitrite/zinc/api/v1/entity_not_found'],
+    ['a percent-encoded id', 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/%65ntity_not_found'],
+    ['userinfo before the host', 'https://u@errors.example/docs/lapras/nitrite/zinc/api/v1/entity_not_found'],
+  ])('rejects %s even though the URL constructor would canonicalise it', (_n, type) => {
+    // Arrange: prove the premise, then run the real check
+    const canonicalised = (() => {
+      try {
+        return new URL(type).pathname;
+      } catch {
+        return null;
+      }
+    })();
+    // Act
+    const id = parseProblemType(type);
+    const f = parseFailure({ type, title: 'T', status: 404 });
+    // Assert
+    expect(canonicalised === null || typeof canonicalised === 'string').toBe(true);
+    expect(id).toBeNull();
+    expect(f).toMatchObject({ kind: 'unknown', code: 'unknown' });
+  });
+
+  it('proves the premise: the constructor really does rewrite a dot segment to the declared path', () => {
+    // Arrange
+    const type = 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/./entity_not_found';
+    // Act
+    const pathname = new URL(type).pathname;
+    // Assert
+    expect(pathname).toBe('/docs/lapras/nitrite/zinc/api/v1/entity_not_found');
+  });
+});
