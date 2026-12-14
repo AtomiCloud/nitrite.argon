@@ -1,0 +1,85 @@
+{
+  "cards": {
+    "pageTitle": "Kad anda",
+    "eyebrow": "Kaedah pembayaran",
+    "description": "Kad yang kami guna apabila robot kami mendapatkan tempat duduk untuk salah satu tempahan anda.",
+    "agreement": "Kami hanya mengecaj kad ini apabila robot kami mempunyai tempat duduk untuk salah satu tempahan anda, sejurus sebelum membelinya. Jika kami tidak mendapat tiket, caj itu dibatalkan.",
+    "empty": {
+      "title": "Belum ada kad disimpan",
+      "body": "Tambah kad untuk menempah perjalanan. Tiada caj dikenakan semasa anda menambahnya."
+    },
+    "card": {
+      "label": "Kad yang disimpan",
+      "fallbackBrand": "Kad",
+      "ending": "•••• {last4}",
+      "expires": "Tamat tempoh {date}",
+      "pendingNote": "Kami masih mengesahkan kad ini dengan bank anda."
+    },
+    "status": {
+      "Pending": "Mengesahkan",
+      "Active": "Aktif",
+      "Invalid": "Ditolak",
+      "Removed": "Dibuang",
+      "Unknown": "Tidak diketahui"
+    },
+    "invalid": {
+      "title": "Kad anda ditolak",
+      "body": "Tambah kad baharu, atau beritahu kami anda telah membetulkannya. Sehingga itu tempahan anda yang menunggu kekal dalam baris gilir tetapi dilangkau.",
+      "reason": "Sebab: {reason}",
+      "reactivate": "Saya telah mengemas kini kad saya",
+      "reactivating": "Menyemak…",
+      "reactivated": "Terima kasih, kad anda aktif semula.",
+      "usedUp": "Anda sudah menggunakan pilihan ini sekali untuk kad ini. Sila tambah kad baharu."
+    },
+    "actions": {
+      "add": "Tambah kad",
+      "replace": "Tukar kad",
+      "remove": "Buang kad"
+    },
+    "form": {
+      "title": "Butiran kad",
+      "preparing": "Menyediakan borang kad…",
+      "secure": "Bank anda mungkin meminta pengesahan 3-D Secure. Kami tidak pernah melihat nombor kad anda.",
+      "save": "Simpan kad",
+      "saving": "Menyimpan…",
+      "confirming": "Mengesahkan dengan bank anda…",
+      "cancel": "Batal",
+      "saved": "Kad disimpan.",
+      "elementLabel": "Nombor kad, tarikh tamat dan kod keselamatan",
+      "fake": {
+        "title": "Kad ujian (Airwallex palsu)",
+        "note": "Untuk ujian setempat sahaja. Ini bukan kad sebenar.",
+        "card": "Kad ujian",
+        "brand": "Jenama",
+        "outcome": {
+          "4242": "4242 diluluskan",
+          "0002": "0002 ditolak apabila dicaj",
+          "9995": "9995 ditolak dengan ralat",
+          "3220": "3220 memerlukan tindakan pelanggan",
+          "0119": "0119 perlahan, kemudian diluluskan",
+          "0341": "0341 menolak pengambilan caj"
+        }
+      }
+    },
+    "remove": {
+      "title": "Buang kad ini?",
+      "body": "Tempahan anda yang menunggu kekal dalam baris gilir, tetapi dilangkau sehingga anda menambah kad baharu.",
+      "confirm": "Buang kad",
+      "removing": "Membuang…",
+      "cancel": "Simpan kad",
+      "done": "Kad dibuang."
+    },
+    "errors": {
+      "load": "Kami tidak dapat memuatkan kad anda.",
+      "setup": "Kami tidak dapat memulakan penyediaan kad. Cuba lagi.",
+      "sdk": "Borang kad tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.",
+      "create": "Borang kad tidak dapat menyimpan kad ini. Semak butiran dan cuba lagi.",
+      "complete": "Kami tidak dapat menyimpan kad. Cuba lagi.",
+      "poll": "Kami belum dapat menyemak kad. Muat semula sebentar lagi.",
+      "notActive": "Kad ini tidak dapat digunakan. Cuba kad lain.",
+      "timeout": "Bank anda mengambil masa. Muat semula sebentar lagi untuk melihat kad.",
+      "reactivate": "Kami tidak dapat mengaktifkan semula kad. Cuba lagi.",
+      "remove": "Kami tidak dapat membuang kad. Cuba lagi."
+    }
+  }
+}

@@ -109,12 +109,23 @@ export function WalletList({ wallets }: { wallets: WalletPrincipalRes[] }) {
     </PageContainer>
   );
 }
-export function WalletView({ wallet, admin }: { wallet: WalletRes; admin: boolean }) {
+export function WalletView({
+  wallet,
+  admin,
+  canTopUp = true,
+  canWithdraw = true,
+}: {
+  wallet: WalletRes;
+  admin: boolean;
+  /** zinc Payment/features */
+  canTopUp?: boolean;
+  canWithdraw?: boolean;
+}) {
   const { t } = useMoney();
   return (
     <PageContainer className="max-w-4xl pb-24 md:pb-10">
       <PageHeader title={t('wallets.detail.title')} description={wallet.user.username ?? wallet.principal.userId} />
-      <Balance wallet={wallet.principal} />
+      <Balance wallet={wallet.principal} canTopUp={canTopUp} canWithdraw={canWithdraw} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Link
           className="surface group font-display flex items-center justify-between px-5 py-4 text-lg font-extrabold transition-transform hover:-translate-y-0.5"

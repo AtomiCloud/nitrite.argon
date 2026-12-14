@@ -9,6 +9,7 @@ import { BottomNav } from '@/components/shell/bottom-nav';
 import { Analytics } from '@/components/shell/analytics';
 import { brand } from '@/lib/brand';
 import { getViewer } from '@/lib/auth/viewer';
+import { paymentFeatures } from '@/features/cards/gateway';
 import { navModel } from '@/components/shell/nav-model';
 import './globals.css';
 
@@ -37,8 +38,13 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [locale, viewer, t] = await Promise.all([getLocale(), getViewer(), getTranslations('shell')]);
-  const nav = navModel(viewer);
+  const [locale, viewer, t, features] = await Promise.all([
+    getLocale(),
+    getViewer(),
+    getTranslations('shell'),
+    paymentFeatures(),
+  ]);
+  const nav = navModel(viewer, features);
 
   return (
     <html lang={locale} suppressHydrationWarning className={GeistMono.variable} data-palette={brand.palette}>

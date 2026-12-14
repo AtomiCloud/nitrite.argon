@@ -30,7 +30,18 @@ export function BigMoney({ value, className }: { value: string; className?: stri
   );
 }
 /** Wallet balance (foodpanda pandapay / Careem wallet refs): navy block, big number, seal peeking. */
-export function Balance({ wallet, actions = true }: { wallet: WalletPrincipalRes; actions?: boolean }) {
+export function Balance({
+  wallet,
+  actions = true,
+  canTopUp = true,
+  canWithdraw = true,
+}: {
+  wallet: WalletPrincipalRes;
+  actions?: boolean;
+  /** zinc Payment/features: hide the buttons whose feature is off */
+  canTopUp?: boolean;
+  canWithdraw?: boolean;
+}) {
   const { t, money } = useMoney();
   return (
     <section className="bg-block text-block-foreground relative overflow-hidden rounded-[1.75rem] p-6 sm:p-8">
@@ -54,18 +65,22 @@ export function Balance({ wallet, actions = true }: { wallet: WalletPrincipalRes
             <p className="font-display tabular mt-1 text-xl font-bold">{money(wallet.withdrawReserve)}</p>
           </div>
         </div>
-        {actions && (
+        {actions && (canTopUp || canWithdraw) && (
           <div className="mt-7 flex flex-wrap gap-3">
-            <Button asChild variant="catch">
-              <Link href="/wallets/deposit">{t('money.addMoney')}</Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="border-block-foreground/30 text-block-foreground hover:border-block-foreground/60 bg-transparent shadow-none hover:bg-white/5"
-            >
-              <Link href="/withdrawals">{t('withdrawals.create.trigger')}</Link>
-            </Button>
+            {canTopUp && (
+              <Button asChild variant="catch">
+                <Link href="/wallets/deposit">{t('money.addMoney')}</Link>
+              </Button>
+            )}
+            {canWithdraw && (
+              <Button
+                asChild
+                variant="outline"
+                className="border-block-foreground/30 text-block-foreground hover:border-block-foreground/60 bg-transparent shadow-none hover:bg-white/5"
+              >
+                <Link href="/withdrawals">{t('withdrawals.create.trigger')}</Link>
+              </Button>
+            )}
           </div>
         )}
       </div>

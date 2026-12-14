@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { toCardSetup, toCardStatus, toPaymentFeatures, toSavedCard } from './mappers';
+import { NO_FEATURES } from './model';
+
+describe('toPaymentFeatures', () => {
+  it('maps zinc’s flag names to the feature model', () => {
+    // Arrange
+    const wire = {
+      cardEnabled: true,
+      walletTopUp: false,
+      walletWithdrawal: true,
+      walletPurchase: false,
+      cardBookings: true,
+    };
+    // Act
+    const features = toPaymentFeatures(wire);
+    // Assert
+    expect(features).toEqual({
+      card: true,
+      cardBookings: true,
+      walletTopUp: false,
+      walletWithdrawal: true,
+      walletPurchase: false,
+    });
+  });
+
+  it('treats a missing flag as off (an older zinc without cardBookings)', () => {
+    // Arrange
+    const wire = { cardEnabled: true, walletTopUp: true, walletWithdrawal: true, walletPurchase: true };
+    // Act
+    const features = toPaymentFeatures(wire);
+    // Assert
+    expect(features.cardBookings).toBe(false);
+  });
+
+  it('is all off for an empty answer', () => {
+    // Arrange: nothing
+    // Act
+    const features = toPaymentFeatures({});
+    // Assert
+    expect(features).toEqual(NO_FEATURES);
+  });
+});
+
+describe('toSavedCard', () => {
+  it('maps a declined card with its reason and the used-up reactivation', () => {
+    // Arrange
+    const wire = {
+      id: 'c1',
+      status: 'Invalid',
+      brand: 'visa',
+      last4: '0002',
+      expMonth: 12,
+      expYear: 2029,
+      invalidReason: 'issuer_declined',
+      canReactivate: false,
+    };
+    // Act
+    const card = toSavedCard(wire);
+    // Assert
+    expect(card).toEqual({
+      id: 'c1',
+      status: 'Invalid',
+      brand: 'visa',
+      last4: '0002',
+      expMonth: 12,
+      expYear: 2029,
+      invalidReason: 'issuer_declined',
+      canReactivate: false,
+    });
+  });
+
+  it('drops a blank reason and reads an unknown status as Unknown', () => {
+    // Arrange
+    const wire = { id: 'c2', status: 'Weird', invalidReason: '  ' };
+    // Act
+    const card = toSavedCard(wire);
+    // Assert
+    expect(card.status).toBe('Unknown');
+    expect(card.invalidReason).toBeNull();
+    expect(toCardStatus(undefined)).toBe('Unknown');
+  });
+});
+
+describe('toCardSetup', () => {
+  it('carries the setup_ref the consent must be tagged with', () => {
+    // Arrange
+    const wire = { setupId: 's1', customerId: 'cus_1', clientSecret: 'secret', currency: 'SGD', setupRef: 'ref-1' };
+    // Act
+    const setup = toCardSetup(wire);
+    // Assert
+    expect(setup).toEqual(wire);
+  });
+});

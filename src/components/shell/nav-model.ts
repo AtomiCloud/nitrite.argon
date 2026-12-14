@@ -1,4 +1,5 @@
 import type { ViewerState } from '@/lib/auth/viewer';
+import { walletVisible, type PaymentFeatures } from '@/features/cards/model';
 
 /**
  * Serializable nav for the header, the mobile tab bar and the account sheet.
@@ -10,6 +11,8 @@ import type { ViewerState } from '@/lib/auth/viewer';
  * admins see everyone's.
  */
 export interface NavLink {
+  /** stable id for the few links other shell parts look up (the balance chip finds the wallet link) */
+  id?: 'wallet';
   href: string;
   /** key under the `shell` or `account` catalog namespace */
   label: { ns: 'shell' | 'account'; key: string };
@@ -36,6 +39,7 @@ export type NavIcon =
   | 'analysis'
   | 'pnl'
   | 'wallets'
+  | 'paymentMethods'
   | 'users'
   | 'partners'
   | 'invoices';
@@ -52,7 +56,11 @@ export interface NavModel {
   owner: NavLink[];
 }
 
-export function navModel(viewer: ViewerState): NavModel {
+/**
+ * `features` are zinc's payment flags (GET Payment/features): a switched-off wallet feature leaves
+ * the nav, and the card page appears only when cards are on.
+ */
+export function navModel(viewer: ViewerState, features: PaymentFeatures): NavModel {
   if (viewer.status !== 'ready') {
     return {
       signedIn: viewer.status !== 'anonymous',
@@ -71,6 +79,7 @@ export function navModel(viewer: ViewerState): NavModel {
   const admin = roles.includes('admin');
   const owner = roles.includes('owner');
   const uid = viewer.user.principal.id ?? viewer.session.userId;
+  const showWallet = walletVisible(features);
   const mine = (path: string) => (admin ? path : `${path}?${new URLSearchParams({ userId: uid })}`);
 
   return {
@@ -78,16 +87,42 @@ export function navModel(viewer: ViewerState): NavModel {
     registered: true,
     name: viewer.user.principal.username ?? viewer.session.name,
     email: viewer.user.principal.email ?? viewer.session.email,
-    balance: viewer.user.wallet?.usable ?? 0,
+    balance: showWallet ? (viewer.user.wallet?.usable ?? 0) : null,
     primary: [
       { href: '/schedules', label: { ns: 'shell', key: 'book' }, icon: 'book', match: ['/bookings/purchase'] },
       { href: mine('/bookings'), label: { ns: 'shell', key: 'trips' }, icon: 'trips', exclude: ['/bookings/purchase'] },
-      { href: `/wallets/${viewer.user.wallet?.id ?? ''}`, label: { ns: 'shell', key: 'wallet' }, icon: 'wallet' },
+      ...(showWallet
+        ? [
+            {
+              id: 'wallet' as const,
+              href: `/wallets/${viewer.user.wallet?.id ?? ''}`,
+              label: { ns: 'shell' as const, key: 'wallet' },
+              icon: 'wallet' as const,
+            },
+          ]
+        : []),
     ],
     account: [
       { href: mine('/passengers'), label: { ns: 'account', key: 'passengers' }, icon: 'passengers' },
-      { href: mine('/withdrawals'), label: { ns: 'account', key: 'withdrawals' }, icon: 'withdrawals' },
+      ...(features.walletWithdrawal
+        ? [
+            {
+              href: mine('/withdrawals'),
+              label: { ns: 'account' as const, key: 'withdrawals' },
+              icon: 'withdrawals' as const,
+            },
+          ]
+        : []),
       { href: mine('/transactions'), label: { ns: 'account', key: 'transactions' }, icon: 'transactions' },
+      ...(features.card
+        ? [
+            {
+              href: '/payment-methods',
+              label: { ns: 'account' as const, key: 'paymentMethods' },
+              icon: 'paymentMethods' as const,
+            },
+          ]
+        : []),
       { href: '/profile', label: { ns: 'account', key: 'profile' }, icon: 'profile' },
     ],
     admin: admin

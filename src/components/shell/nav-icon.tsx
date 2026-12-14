@@ -1,5 +1,6 @@
 import {
   ArrowDownToLine,
+  CreditCard,
   BarChart3,
   Building2,
   CircleUserRound,
@@ -37,6 +38,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   analysis: LineChart,
   pnl: Landmark,
   wallets: Wallet2,
+  paymentMethods: CreditCard,
   users: Users,
   partners: Building2,
   invoices: FileText,

@@ -1,5 +1,8 @@
 import 'server-only';
 import { z } from 'zod';
+import type { AirwallexEnv } from './env.shared';
+
+export type { AirwallexEnv };
 
 /**
  * Server env, validated lazily (on first use) so `next build` works without
@@ -48,4 +51,34 @@ export function zincApiUrl(): string {
  */
 export function authMockEnabled(): boolean {
   return process.env.NODE_ENV !== 'production' && process.env.AUTH_MOCK === '1';
+}
+
+/**
+ * Airwallex environment the card/deposit elements talk to. `demo` is the
+ * sandbox, `prod` the live account, `fake` is the local fake Airwallex (zinc
+ * scripts/fake-airwallex) for tests and never loads the real SDK. Unset means
+ * `demo` (the sandbox), so a missing setting can never reach live money.
+ * `fake` is refused in production builds, so a production site never shows the test form.
+ */
+export function parseAirwallexEnv(
+  value: string | undefined,
+  nodeEnv: string | undefined = process.env.NODE_ENV,
+): AirwallexEnv {
+  const v = (value ?? '').trim().toLowerCase();
+  if (v === '') return 'demo';
+  if (v === 'demo' || v === 'prod') return v;
+  if (v === 'fake') {
+    if (nodeEnv === 'production') throw new Error('AIRWALLEX_ENV=fake is not allowed in a production build.');
+    return 'fake';
+  }
+  throw new Error(`Invalid AIRWALLEX_ENV "${value}". Use demo, prod or fake.`);
+}
+
+export function airwallexEnv(): AirwallexEnv {
+  return parseAirwallexEnv(process.env.AIRWALLEX_ENV);
+}
+
+/** Base URL of the local fake Airwallex (only used when AIRWALLEX_ENV=fake). */
+export function fakeAirwallexUrl(): string {
+  return (process.env.FAKE_AIRWALLEX_URL ?? 'http://localhost:9988').replace(/\/+$/, '');
 }

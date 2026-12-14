@@ -51,6 +51,9 @@ export default defineConfig({
         AUTH_MOCK_ROLES: roles,
         ZINC_API_URL: `http://localhost:${ZINC_PORT}`,
         APP_BASE_URL: `http://localhost:${APP_PORT}`,
+        // card page: the test form instead of the real Airwallex element; mock zinc stands in for the fake Airwallex
+        AIRWALLEX_ENV: 'fake',
+        FAKE_AIRWALLEX_URL: `http://localhost:${ZINC_PORT}`,
       },
       reuseExistingServer: false,
     },

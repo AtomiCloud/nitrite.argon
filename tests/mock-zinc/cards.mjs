@@ -1,0 +1,192 @@
+/**
+ * Card-on-file mock zinc routes (CARD-V1 section 2.3), auto-mounted by server.mjs: GET Payment/features,
+ * the Card endpoints, and a tiny stand-in for the fake Airwallex (`POST /_fake/cards`, same shape as
+ * zinc scripts/fake-airwallex) so argon's AIRWALLEX_ENV=fake page can be tested without that repo.
+ *
+ * Test hooks:
+ *  - GET  /__mock/cards         what the page did (features, card, calls)
+ *  - POST /__mock/cards/reset   { features?: {...}, card?: {...} | null, pollsBeforeActive?: n } back to the defaults
+ *  - POST /__mock/cards/decline simulate zinc's decline: the current card becomes Invalid
+ *
+ * A saved card is only activated by a consent that carries the setup's setup_ref, like real zinc.
+ */
+const DEFAULT_FEATURES = {
+  cardEnabled: true,
+  walletTopUp: true,
+  walletWithdrawal: true,
+  walletPurchase: true,
+  cardBookings: true,
+};
+
+const activeCard = (over = {}) => ({
+  id: 'card-0001',
+  status: 'Active',
+  brand: 'visa',
+  last4: '4242',
+  expMonth: 12,
+  expYear: 2031,
+  invalidReason: null,
+  canReactivate: true,
+  ...over,
+});
+
+export function makeRoutes({ json, problem, body }) {
+  let features = { ...DEFAULT_FEATURES };
+  let card = activeCard();
+  let setups = new Map();
+  let consents = new Map();
+  let calls = [];
+  let n = 0;
+  let pollsBeforeActive = 0;
+  let pollsLeft = 0;
+
+  const reset = (b = {}) => {
+    features = { ...DEFAULT_FEATURES, ...(b.features ?? {}) };
+    card = b.card === undefined ? activeCard() : b.card === null ? null : activeCard(b.card);
+    setups = new Map();
+    consents = new Map();
+    calls = [];
+    pollsBeforeActive = b.pollsBeforeActive ?? 0;
+    pollsLeft = 0;
+  };
+  const off = res => problem(res, 404, 'Feature disabled', 'card');
+  const log = (req, extra = {}) => calls.push({ method: req.method, path: req.url, ...extra });
+
+  return [
+    ['GET', /^\/__mock\/cards$/, res => json(res, 200, { features, card, calls })],
+    [
+      'POST',
+      /^\/__mock\/cards\/reset$/,
+      async (res, _p, _q, req) => {
+        reset((await body(req)) ?? {});
+        return json(res, 200, { features, card });
+      },
+    ],
+    [
+      'POST',
+      /^\/__mock\/cards\/decline$/,
+      res => {
+        if (card)
+          card = { ...card, status: 'Invalid', invalidReason: 'The issuer declined the card (issuer_declined).' };
+        return json(res, 200, { card });
+      },
+    ],
+    ['GET', /^\/api\/v1\/Payment\/features$/, res => json(res, 200, features)],
+
+    [
+      'GET',
+      /^\/api\/v1\/Card$/,
+      (res, _p, _q, req) => {
+        log(req);
+        if (!features.cardEnabled) return off(res);
+        if (!card) return problem(res, 404, 'No saved card', 'No saved card');
+        if (card.status === 'Pending' && pollsLeft > 0) {
+          pollsLeft -= 1;
+          if (pollsLeft === 0) card = { ...card, status: 'Active' };
+        }
+        return json(res, 200, card);
+      },
+    ],
+    [
+      'POST',
+      /^\/api\/v1\/Card\/setup$/,
+      (res, _p, _q, req) => {
+        log(req);
+        if (!features.cardEnabled) return off(res);
+        n += 1;
+        const setup = {
+          setupId: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+          customerId: 'cus_mock_0001',
+          clientSecret: `cs_mock_${n}`,
+          currency: 'SGD',
+          setupRef: `setup-ref-${n}`,
+        };
+        setups.set(setup.setupId, setup);
+        return json(res, 200, setup);
+      },
+    ],
+    [
+      'POST',
+      /^\/api\/v1\/Card\/setup\/([^/]+)\/complete$/,
+      async (res, [id], _q, req) => {
+        const b = await body(req);
+        log(req, { body: b });
+        if (!features.cardEnabled) return off(res);
+        const setup = setups.get(id);
+        const consent = consents.get(b?.consentId);
+        if (!setup) return problem(res, 404, 'Setup not found', id);
+        if (!consent || consent.metadata?.setup_ref !== setup.setupRef) {
+          return problem(res, 422, 'Consent does not match this setup', 'setup_ref mismatch');
+        }
+        setups.delete(id);
+        const c = consent.payment_method.card;
+        const pending = pollsBeforeActive > 0;
+        pollsLeft = pollsBeforeActive;
+        card = activeCard({
+          id: `card-${n}`,
+          status: pending ? 'Pending' : 'Active',
+          brand: c.brand,
+          last4: c.last4,
+          expMonth: Number(c.expiry_month),
+          expYear: Number(c.expiry_year),
+          canReactivate: true,
+        });
+        return json(res, 200, card);
+      },
+    ],
+    [
+      'DELETE',
+      /^\/api\/v1\/Card$/,
+      (res, _p, _q, req) => {
+        log(req);
+        if (!features.cardEnabled) return off(res);
+        if (!card) return problem(res, 404, 'No saved card', 'No saved card');
+        card = null;
+        return json(res, 200, {});
+      },
+    ],
+    [
+      'POST',
+      /^\/api\/v1\/Card\/reactivate$/,
+      (res, _p, _q, req) => {
+        log(req);
+        if (!features.cardEnabled) return off(res);
+        if (!card || card.status !== 'Invalid')
+          return problem(res, 409, 'Card is not declined', 'Nothing to reactivate');
+        if (!card.canReactivate) return problem(res, 409, 'Already used', 'Please add a new card');
+        card = { ...card, status: 'Active', invalidReason: null, canReactivate: false };
+        return json(res, 200, card);
+      },
+    ],
+
+    // the fake Airwallex "browser step": a VERIFIED consent for the customer, carrying the metadata
+    [
+      'POST',
+      /^\/_fake\/cards$/,
+      async (res, _p, _q, req) => {
+        const b = await body(req);
+        if (b?.customerId !== 'cus_mock_0001') return problem(res, 404, 'customer not found', String(b?.customerId));
+        const last4 = String(b.last4 ?? '4242');
+        n += 1;
+        const consent = {
+          id: `cst_mock_${n}`,
+          customer_id: b.customerId,
+          status: 'VERIFIED',
+          metadata: b.metadata ?? {},
+          payment_method: {
+            id: `mtd_mock_${n}`,
+            type: 'card',
+            card: {
+              brand: b.brand ?? 'visa',
+              last4,
+              expiry_month: '12',
+              expiry_year: String(new Date().getUTCFullYear() + 3),
+            },
+          },
+        };
+        consents.set(consent.id, consent);
+        return json(res, 201, consent);
+      },
+    ],
+  ];
+}

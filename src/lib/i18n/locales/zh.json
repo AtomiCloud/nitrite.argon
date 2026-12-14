@@ -27,7 +27,8 @@
     "analysis": "销售分析",
     "partners": "合作伙伴",
     "invoices": "账单",
-    "pnl": "损益"
+    "pnl": "损益",
+    "paymentMethods": "付款方式"
   },
   "theme": {
     "toggle": "切换主题"

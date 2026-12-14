@@ -13,6 +13,7 @@ import { PreferencesMenu } from './preferences-menu';
 /** Sticky top bar. Desktop: primary links + balance + account menu. Mobile: logo + balance + menu. */
 export async function SiteHeader({ nav }: { nav: NavModel }) {
   const [t, ta, locale] = await Promise.all([getTranslations('shell'), getTranslations('account'), getLocale()]);
+  const walletLink = nav.primary.find(l => l.id === 'wallet');
   const label = (l: NavModel['primary'][number]['label']) => (l.ns === 'shell' ? t(l.key) : ta(l.key));
 
   return (
@@ -34,9 +35,9 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
         ) : null}
 
         <div className="ml-auto flex items-center gap-2">
-          {nav.balance != null ? (
+          {nav.balance != null && walletLink ? (
             <Link
-              href={nav.primary[2]?.href ?? '/'}
+              href={walletLink.href}
               className="tabular bg-sun text-sun-foreground border-ink shadow-pop-sm hidden rounded-full border-2 px-3 py-1 text-sm font-bold transition-transform hover:-rotate-2 sm:inline-flex sm:items-center sm:gap-2"
             >
               <span className="font-semibold opacity-75">{t('balance')}</span>

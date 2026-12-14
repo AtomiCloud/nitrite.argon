@@ -27,7 +27,8 @@
     "analysis": "Analysis",
     "partners": "Partners",
     "invoices": "Invoices",
-    "pnl": "P&L"
+    "pnl": "P&L",
+    "paymentMethods": "Payment methods"
   },
   "theme": {
     "toggle": "Toggle theme"

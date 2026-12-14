@@ -1,0 +1,203 @@
+import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import { test } from './coverage';
+import { ZINC_URL } from './ports';
+
+/**
+ * Card page + payment flags (CARD-V1 6.1/6.2). Mock zinc (tests/mock-zinc/cards.mjs) holds the card and the
+ * flags; AIRWALLEX_ENV=fake shows the test form instead of the real Airwallex element.
+ * Screenshots: docs/screens/cards/.
+ */
+type CardState = {
+  features: Record<string, boolean>;
+  card: { status: string; last4: string } | null;
+  calls: { method: string; path: string; body?: { consentId?: string } }[];
+};
+
+const OFF = {
+  cardEnabled: false,
+  walletTopUp: false,
+  walletWithdrawal: false,
+  walletPurchase: false,
+  cardBookings: false,
+};
+
+async function reset(request: APIRequestContext, body: object = {}) {
+  await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: body });
+}
+const state = async (page: Page) => (await (await page.request.get(`${ZINC_URL}/__mock/cards`)).json()) as CardState;
+
+test.beforeEach(async ({ page, request }, info) => {
+  await reset(request);
+  await page.setViewportSize(
+    info.project.name === 'mobile' ? { width: 390, height: 844 } : { width: 1440, height: 1000 },
+  );
+});
+test.afterAll(async ({ request }) => reset(request));
+
+async function shot(page: Page, info: TestInfo, name: string) {
+  await mkdir('docs/screens/cards', { recursive: true });
+  await page.waitForTimeout(300);
+  await page.screenshot({
+    path: `docs/screens/cards/${name}-${info.project.name === 'mobile' ? 'phone' : 'desktop'}.png`,
+    fullPage: true,
+    animations: 'disabled',
+  });
+}
+
+/** The not-found page: the wallet routes stream behind a loading boundary, so the status is already 200. */
+async function expectGone(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.getByText('404', { exact: true }), path).toBeVisible();
+}
+
+async function noOverflow(page: Page) {
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  expect(wide).toBe(false);
+}
+
+test('shows the saved card, its status and the agreement', async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/payment-methods');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your card');
+  await expect(page.getByTestId('card-last4')).toHaveText('•••• 4242');
+  await expect(page.getByTestId('saved-card')).toContainText('Visa');
+  await expect(page.getByTestId('saved-card')).toContainText('Active');
+  await expect(page.getByTestId('saved-card')).toContainText('12/31');
+  await expect(page.getByTestId('card-agreement')).toContainText('only when our robot has a seat');
+  await expect(page.locator('body')).not.toContainText('MISSING_MESSAGE');
+  await noOverflow(page);
+  await shot(page, info, 'active');
+  expect(errors).toEqual([]);
+});
+
+test('adds a card through the 3DS consent flow (setup, setup_ref consent, complete)', async ({ page }, info) => {
+  await reset(page.request, { card: null });
+  await page.goto('/payment-methods');
+  await expect(page.getByTestId('no-card')).toBeVisible();
+  await shot(page, info, 'empty');
+  await page.getByRole('button', { name: 'Add a card' }).click();
+  await expect(page.getByTestId('fake-card-form')).toBeVisible();
+  await shot(page, info, 'add-form');
+  await page.getByLabel('Test card').selectOption('4242');
+  await page.getByTestId('save-card').click();
+  await expect(page.getByTestId('card-last4')).toHaveText('•••• 4242');
+  await expect(page.getByTestId('card-form')).toHaveCount(0);
+  const { calls } = await state(page);
+  expect(calls.map(c => `${c.method} ${c.path.replace(/[0-9a-f-]{36}/, ':id')}`)).toEqual([
+    'GET /api/v1/Card',
+    'POST /api/v1/Card/setup',
+    'POST /api/v1/Card/setup/:id/complete',
+  ]);
+  expect(calls[2].body?.consentId).toMatch(/^cst_mock_/);
+});
+
+test('waits for a card that is still confirming, then shows it Active', async ({ page }) => {
+  await reset(page.request, { card: null, pollsBeforeActive: 1 });
+  await page.goto('/payment-methods');
+  await page.getByRole('button', { name: 'Add a card' }).click();
+  await page.getByLabel('Test card').selectOption('0002');
+  await page.getByTestId('save-card').click();
+  await expect(page.getByTestId('card-last4')).toHaveText('•••• 0002', { timeout: 10_000 });
+  await expect(page.getByTestId('saved-card')).toContainText('Active');
+});
+
+test('replaces the card', async ({ page }) => {
+  await page.goto('/payment-methods');
+  await page.getByRole('button', { name: 'Replace card' }).click();
+  await page.getByLabel('Test card').selectOption('0341');
+  await page.getByLabel('Brand').selectOption('mastercard');
+  await page.getByTestId('save-card').click();
+  await expect(page.getByTestId('card-last4')).toHaveText('•••• 0341');
+  await expect(page.getByTestId('saved-card')).toContainText('Mastercard');
+});
+
+test('a declined card shows the worried seal and the reason, and "I have updated my card" works once', async ({
+  page,
+}, info) => {
+  await reset(page.request, {
+    card: { status: 'Invalid', last4: '0002', invalidReason: 'The issuer declined the card (issuer_declined).' },
+  });
+  await page.goto('/payment-methods');
+  const banner = page.getByTestId('card-invalid');
+  await expect(banner).toContainText('Your card was declined');
+  await expect(page.getByTestId('card-invalid-reason')).toContainText('issuer_declined');
+  await expect(page.getByTestId('saved-card')).toContainText('Declined');
+  await expect(banner.locator('[data-mood="worried"]')).toHaveCount(1);
+  await noOverflow(page);
+  await shot(page, info, 'declined');
+
+  await banner.getByRole('button', { name: 'I have updated my card' }).click();
+  await expect(banner).toHaveCount(0);
+  await expect(page.getByTestId('saved-card')).toContainText('Active');
+
+  // declined again: the one reactivation of this card is spent
+  await page.request.post(`${ZINC_URL}/__mock/cards/decline`);
+  await page.reload();
+  await expect(page.getByTestId('card-invalid')).toContainText('already used this once');
+  await expect(page.getByRole('button', { name: 'I have updated my card' })).toHaveCount(0);
+  await shot(page, info, 'declined-used-up');
+});
+
+test('removes the card after a confirmation', async ({ page }) => {
+  await page.goto('/payment-methods');
+  await page.getByRole('button', { name: 'Remove card' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Remove this card?');
+  await page.getByTestId('confirm-remove').click();
+  await expect(page.getByTestId('no-card')).toBeVisible();
+  expect((await state(page)).card).toBeNull();
+});
+
+test('the card page is a 404 while cards are switched off', async ({ page }) => {
+  await reset(page.request, { features: { cardEnabled: false } });
+  const res = await page.goto('/payment-methods');
+  expect(res?.status()).toBe(404);
+});
+
+test('wallet nav and pages disappear when the wallet flags are off', async ({ page }, info) => {
+  await page.goto('/profile');
+  const mobile = info.project.name === 'mobile';
+  const nav = mobile
+    ? page.getByRole('navigation', { name: 'Main navigation' }).last()
+    : page.getByRole('navigation', { name: 'Main navigation' }).first();
+  await expect(nav.getByRole('link', { name: 'Wallet' })).toBeVisible();
+
+  await reset(page.request, { features: OFF });
+  await page.goto('/profile');
+  await expect(page.getByRole('link', { name: 'Wallet' })).toHaveCount(0);
+  await expect(page.getByText('Balance', { exact: true })).toHaveCount(0);
+  await expect(page.locator('a[href^="/withdrawals"]')).toHaveCount(0);
+  await expect(page.locator('a[href="/payment-methods"]')).toHaveCount(0);
+  for (const path of [
+    '/wallets/w-0001',
+    '/wallets/deposit',
+    '/wallets/deposit/success',
+    '/withdrawals',
+    '/withdrawals/wd-pending',
+  ]) {
+    await expectGone(page, path);
+  }
+  await shot(page, info, 'wallet-hidden-404');
+});
+
+test('only the flags that are on stay: top-up off hides Add money, keeps Withdraw', async ({ page }) => {
+  await reset(page.request, { features: { walletTopUp: false } });
+  await page.goto('/wallets/w-0001');
+  await expect(page.getByRole('link', { name: 'Add money' })).toHaveCount(0);
+  await expect(page.locator('a[href="/withdrawals"]').first()).toBeVisible();
+  await expectGone(page, '/wallets/deposit');
+});
+
+test('Payment methods is reachable from the account menu', async ({ page }, info) => {
+  await page.goto('/profile');
+  await page
+    .getByRole('button', { name: /open menu|account/i })
+    .first()
+    .click();
+  const link = page.getByRole('link', { name: 'Payment methods' });
+  await expect(link).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/\/payment-methods$/);
+  await shot(page, info, 'via-menu');
+});
