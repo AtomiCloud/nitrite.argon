@@ -1,0 +1,389 @@
+/*
+ * Motion. Every animation in the app lives here (or is a Tailwind transition
+ * on hover/press). The full list with intent is in docs/DESIGN-REFS.md#motion.
+ *
+ * Rules:
+ *  - Everything is wrapped in `prefers-reduced-motion: no-preference`; with
+ *    reduce set, nothing moves (and the catch-all below kills any stragglers).
+ *  - Only transform / opacity are animated (compositor-only, no layout shift).
+ *  - Scroll reveals use CSS scroll-driven animations (no JS); browsers without
+ *    them simply show the content.
+ */
+
+/* Mascot eyelids: hidden by default; shut for sleepy. Colour = the art's head grey. */
+.mascot-lid {
+  background: #e0dfe4;
+  border-bottom: 3px solid #0b1a3a;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+.mascot[data-mood='sleepy'] .mascot-lid {
+  transform: scaleY(0.62);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ── Mascot (src/components/brand/mascot.tsx) ─────────────────────────── */
+  .mascot .mascot-body {
+    transform-origin: 50% 96%;
+    animation: mascot-breathe 3.6s ease-in-out infinite;
+  }
+  .mascot .mascot-lid {
+    transform-origin: 50% 0;
+    animation: mascot-blink 5.4s infinite;
+  }
+  .mascot[data-mood='wave'] .mascot-body {
+    animation: mascot-sway 3.2s ease-in-out infinite;
+  }
+  .mascot[data-mood='cheer'] .mascot-body {
+    animation: mascot-hop 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 0.2s 3 both;
+  }
+  .mascot[data-mood='cheer'] .mascot-spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spark 1.6s ease-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.22s);
+  }
+  .mascot[data-mood='worried'] .mascot-body {
+    animation: mascot-fret 2.6s ease-in-out infinite;
+  }
+  .mascot[data-mood='worried'] .mascot-drop {
+    animation: mascot-drop 2.6s ease-in infinite;
+  }
+  .mascot[data-mood='sleepy'] .mascot-lid {
+    animation: none;
+  }
+  .mascot[data-mood='sleepy'] .mascot-body {
+    animation: mascot-breathe 5s ease-in-out infinite;
+  }
+  .mascot[data-mood='sleepy'] .mascot-z {
+    animation: mascot-z 3.2s ease-out infinite;
+  }
+  .mascot[data-mood='sleepy'] .mascot-z + .mascot-z {
+    animation-delay: 1.2s;
+  }
+  /* step art floats gently once revealed */
+  .step-float {
+    animation: step-float 6s ease-in-out infinite;
+  }
+
+  /* ── Wavy section edges (src/components/brand/wave.tsx) ──────────────── */
+  .wave-drift {
+    animation: wave-drift 22s linear infinite;
+  }
+  .wave-drift[data-speed='slow'] {
+    animation-duration: 34s;
+  }
+  .wave-drift[data-reverse] {
+    animation-direction: reverse;
+  }
+
+  /* ── Live / status ─────────────────────────────────────────────────────── */
+  .live-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: currentColor;
+    animation: live-ring 1.8s ease-out infinite;
+  }
+  .stamp-in {
+    animation: stamp-in 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) 0.25s both;
+  }
+  .pop-in {
+    animation: pop-in 0.35s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+  .rise-in {
+    animation: rise-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+  .tick-up {
+    animation: tick-up 0.4s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  }
+  .wiggle-hover:hover {
+    animation: wiggle 0.5s ease-in-out;
+  }
+  .sticker-float {
+    animation: sticker-float 5s ease-in-out infinite;
+  }
+  .sticker-float[data-delay] {
+    animation-delay: -2.4s;
+  }
+  .train-run {
+    animation: train-run 3.2s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+  }
+
+  /* ── Page enter: the main column fades up on every navigation ─────────── */
+  .page-enter {
+    animation: rise-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* ── Scroll reveals (CSS scroll-driven; no JS) ────────────────────────── */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .reveal-left {
+      animation: reveal-left linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .reveal-right {
+      animation: reveal-right linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+/* With reduced motion set, kill everything (incl. library/radix motion). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes wave-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes live-ring {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.8) rotate(-24deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tick-up {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes sticker-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--tilt, -6deg));
+  }
+  50% {
+    transform: translateY(-6px) rotate(calc(var(--tilt, -6deg) + 2deg));
+  }
+}
+@keyframes train-run {
+  0% {
+    transform: translateX(-40%);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(40%);
+    opacity: 0;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes reveal-left {
+  from {
+    opacity: 0;
+    transform: translateX(-48px) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes reveal-right {
+  from {
+    opacity: 0;
+    transform: translateX(48px) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mascot-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.012, 0.985) translateY(1px);
+  }
+}
+/* eyelids are hidden (scaleY 0) except for a quick blink */
+@keyframes mascot-blink {
+  0%,
+  91%,
+  97%,
+  100% {
+    transform: scaleY(0);
+  }
+  94% {
+    transform: scaleY(1);
+  }
+}
+@keyframes mascot-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-4deg);
+  }
+  60% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes mascot-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  18% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  50% {
+    transform: translateY(-14%) scale(0.97, 1.04);
+  }
+  80% {
+    transform: translateY(0) scale(1.04, 0.96);
+  }
+}
+@keyframes mascot-fret {
+  0%,
+  100% {
+    transform: rotate(0deg) translateX(0);
+  }
+  20% {
+    transform: rotate(-2.5deg) translateX(-1%);
+  }
+  40% {
+    transform: rotate(2deg) translateX(1%);
+  }
+  60% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes mascot-drop {
+  0%,
+  35% {
+    opacity: 0;
+    transform: translateY(-20%);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+@keyframes mascot-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(40%, -120%) scale(1.15);
+  }
+}
+@keyframes spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.2) rotate(30deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(90deg);
+  }
+}
+@keyframes step-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}

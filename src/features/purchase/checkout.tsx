@@ -153,7 +153,7 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
   }
 
   const reviewButton = (
-    <Button size="lg" className="w-full md:w-full" onClick={review} data-testid="review">
+    <Button size="lg" variant="catch" className="w-full md:w-full" onClick={review} data-testid="review">
       {tf('review')}
     </Button>
   );
@@ -167,27 +167,27 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
         <ArrowLeft className="size-4" aria-hidden="true" />
         {tf('change')}
       </Link>
-      <h1 className="mt-1 mb-6 text-2xl font-semibold tracking-tight md:text-3xl">{tf('checkout')}</h1>
+      <h1 className="page-enter mt-1 mb-7 text-4xl leading-none font-extrabold md:text-6xl">{tf('checkout')}</h1>
 
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_22rem] md:items-start">
         <div className="flex min-w-0 flex-col gap-6">
           {/* trip */}
-          <section aria-labelledby={`${ids}-trip`} className="bg-card rounded-2xl border p-5 shadow-xs">
+          <section aria-labelledby={`${ids}-trip`} className="surface p-5">
             <h2 id={`${ids}-trip`} className="sr-only">
               {tf('yourTrip')}
             </h2>
             <div className="flex items-start gap-4">
-              <span className="bg-secondary text-primary flex size-11 shrink-0 items-center justify-center rounded-xl">
+              <span className="bg-primary text-primary-foreground flex size-12 shrink-0 -rotate-3 items-center justify-center rounded-xl shadow-[0_3px_0_0_var(--primary-deep)]">
                 <TrainFront className="size-5" aria-hidden="true" />
               </span>
               <div className="flex min-w-0 flex-col gap-1">
                 <p className="text-muted-foreground text-sm">
                   {f.calendarDate(travelDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                 </p>
-                <p className="tabular text-2xl font-semibold" data-testid="trip-time">
+                <p className="font-display tabular text-3xl leading-none font-extrabold md:text-4xl" data-testid="trip-time">
                   {f.clock(query.time, { hourCycle: 'h12' })}
                 </p>
-                <p className="font-medium" data-testid="trip-route">
+                <p className="font-display text-lg font-bold" data-testid="trip-route">
                   {from} <span aria-hidden="true">→</span>
                   <span className="sr-only">{tf('to')}</span> {to}
                 </p>
@@ -203,9 +203,9 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
           {/* passenger */}
           <section
             aria-labelledby={`${ids}-pax`}
-            className="bg-card flex flex-col gap-4 rounded-2xl border p-5 shadow-xs"
+            className="flex flex-col gap-4 surface p-5"
           >
-            <h2 id={`${ids}-pax`} className="text-lg font-semibold">
+            <h2 id={`${ids}-pax`} className="border-catch border-l-4 pl-3 text-xl font-extrabold">
               {t('passengerDetails')}
             </h2>
 
@@ -357,7 +357,7 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
           </section>
 
           {priorityOffered ? (
-            <section className="bg-card rounded-2xl border p-5 shadow-xs">
+            <section className="surface p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <span className="bg-warning-soft text-warning-soft-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
@@ -387,8 +387,8 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
 
         {/* summary column (sticky on desktop) */}
         <aside className="flex min-w-0 flex-col gap-4 md:sticky md:top-24">
-          <section aria-labelledby={`${ids}-sum`} className="bg-card rounded-2xl border p-5 shadow-xs">
-            <h2 id={`${ids}-sum`} className="mb-4 text-lg font-semibold">
+          <section aria-labelledby={`${ids}-sum`} className="surface p-5">
+            <h2 id={`${ids}-sum`} className="border-catch mb-4 border-l-4 pl-3 text-xl font-extrabold">
               {tf('priceSummary')}
             </h2>
             <PriceBreakdown price={cost} finalLabel={t('bookingCost')} />
@@ -398,7 +398,7 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
                   <dt className="text-muted-foreground">{t('priorityLine')}</dt>
                   <dd>{eligibility.free === true ? t('priorityFree') : `+${f.money(eligibility.fee ?? 0)}`}</dd>
                 </div>
-                <div className="flex justify-between text-base font-semibold">
+                <div className="font-display flex justify-between text-xl font-extrabold">
                   <dt>{t('totalWithPriority')}</dt>
                   <dd>{f.money(total)}</dd>
                 </div>
@@ -414,8 +414,10 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
           <div
             ref={walletRef}
             className={cn(
-              'flex flex-col gap-2 rounded-2xl border p-5 shadow-xs',
-              affordable ? 'bg-card' : 'border-destructive/40 bg-danger-soft text-danger-soft-foreground',
+              'flex flex-col gap-2 rounded-[1.25rem] p-5',
+              affordable
+                ? 'bg-sun/50 text-foreground dark:bg-sun/15'
+                : 'bg-danger-soft text-danger-soft-foreground ring-destructive/40 ring-2',
             )}
             data-testid="wallet-card"
           >
@@ -424,7 +426,7 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
                 <Wallet className="size-4" aria-hidden="true" />
                 {t('yourBalance')}
               </span>
-              <span className="tabular text-lg font-semibold">{f.money(wallet)}</span>
+              <span className="font-display tabular text-2xl font-extrabold">{f.money(wallet)}</span>
             </div>
             {affordable ? (
               <p className="text-muted-foreground text-sm">{tf('balanceAfter', { amount: f.money(wallet - total) })}</p>
@@ -451,11 +453,11 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
       </div>
 
       {/* mobile sticky total bar */}
-      <div className="pb-safe bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur md:hidden">
+      <div className="pb-safe bg-card/95 fixed inset-x-0 bottom-0 z-40 border-t-2 backdrop-blur-md md:hidden">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
           <div className="flex flex-col">
             <span className="text-muted-foreground text-xs">{tf('total')}</span>
-            <span className="tabular text-xl font-semibold" data-testid="sticky-total">
+            <span className="font-display tabular text-2xl font-extrabold" data-testid="sticky-total">
               {f.money(total)}
             </span>
           </div>
@@ -500,8 +502,10 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
 
 function chip(active: boolean) {
   return cn(
-    'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-    active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:bg-accent',
+    'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold transition-[transform,background-color] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+    active
+      ? 'border-ink bg-sun text-sun-foreground shadow-pop-sm -rotate-1'
+      : 'bg-card hover:bg-secondary hover:-translate-y-0.5',
   );
 }
 

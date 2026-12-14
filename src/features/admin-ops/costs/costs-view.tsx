@@ -222,7 +222,7 @@ export function CostsView({
           <h2 id="cost-history" className="text-lg font-semibold">
             {t('history.title')}
           </h2>
-          <ul className="bg-card divide-y rounded-2xl border" data-testid="cost-history">
+          <ul className="divide-y surface" data-testid="cost-history">
             {costs.map((c, i) => (
               <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <span className={cn('tabular font-medium', i === 0 && 'text-primary')}>{f.money(c.cost)}</span>

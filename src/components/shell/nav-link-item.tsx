@@ -28,11 +28,11 @@ export function NavLinkItem({
       className={cn(
         'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
         variant === 'top' &&
-          'text-muted-foreground hover:bg-accent hover:text-foreground aria-[current=page]:bg-secondary aria-[current=page]:text-foreground inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition-colors',
+          'text-foreground/70 hover:bg-secondary hover:text-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors',
         variant === 'tab' &&
-          'text-muted-foreground aria-[current=page]:text-primary flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors',
+          'group/tab text-muted-foreground aria-[current=page]:text-foreground flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition-colors aria-[current=page]:font-bold [&>svg]:h-7 [&>svg]:w-12 [&>svg]:rounded-full [&>svg]:px-3 [&>svg]:py-1 [&>svg]:transition-colors aria-[current=page]:[&>svg]:bg-primary aria-[current=page]:[&>svg]:text-primary-foreground',
         variant === 'list' &&
-          'hover:bg-accent aria-[current=page]:bg-secondary flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium',
+          'hover:bg-secondary aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-soft-foreground flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold',
         className,
       )}
     >

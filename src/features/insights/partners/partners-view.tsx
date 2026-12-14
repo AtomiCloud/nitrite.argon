@@ -237,7 +237,7 @@ export function PartnersView({
       />
       <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="grid gap-4">
-          <section className="bg-card rounded-2xl border p-4">
+          <section className="surface p-4">
             <h2 className="font-semibold">{t('list.title')}</h2>
             <p className="text-muted-foreground mt-1 text-xs">{t('list.description', { count: partners.length })}</p>
             <ul className="mt-4 space-y-2">
@@ -271,7 +271,7 @@ export function PartnersView({
             </ul>
             {!partners.length ? <p className="text-muted-foreground mt-4 text-sm">{t('list.empty')}</p> : null}
           </section>
-          <section className="bg-card rounded-2xl border p-4">
+          <section className="surface p-4">
             <h2 className="font-semibold">{t('tag.title')}</h2>
             <p className="text-muted-foreground mt-1 text-xs">{t('tag.description')}</p>
             <label className="mt-4 block">
@@ -315,7 +315,7 @@ export function PartnersView({
           </section>
         </aside>
         <section className="min-w-0 space-y-5" aria-busy={pending}>
-          <div className="bg-card flex flex-wrap items-start justify-between gap-4 rounded-2xl border p-4">
+          <div className="flex flex-wrap items-start justify-between gap-4 surface p-4">
             <div>
               <h2 className="text-lg font-semibold">{t('pnl.title')}</h2>
               <p className="text-muted-foreground mt-1 text-sm">
@@ -381,7 +381,7 @@ export function PartnersView({
               {rows
                 .filter(r => expanded.has(r.month))
                 .map(r => (
-                  <section key={r.month} className="bg-card rounded-2xl border p-4">
+                  <section key={r.month} className="surface p-4">
                     <h3 className="font-medium">
                       {month(r.month)} · {t('pnl.moneyMovement')}
                     </h3>

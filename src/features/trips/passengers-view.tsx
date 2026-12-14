@@ -133,7 +133,7 @@ export function PassengersView({
               return (
                 <li
                   key={p.id}
-                  className="bg-card flex items-center gap-3 rounded-2xl border p-3 pl-4 shadow-xs sm:p-4"
+                  className="flex items-center gap-3 surface p-3 pl-4 sm:p-4"
                   data-testid="passenger-card"
                 >
                   <span

@@ -55,7 +55,7 @@ export function DiscountCard({ discount: d }: { discount: DiscountPrincipalRes }
 
   return (
     <li
-      className="bg-card flex flex-col gap-4 rounded-2xl border p-4 shadow-xs"
+      className="flex flex-col gap-4 surface p-4"
       data-testid="discount-card"
       data-discount-name={name}
     >

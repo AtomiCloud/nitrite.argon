@@ -58,12 +58,12 @@ export function ProfileView({ data }: { data: ProfileData }) {
         </div>
       </header>
 
-      <section aria-labelledby="profile-notifications" className="bg-card rounded-2xl border shadow-xs">
+      <section aria-labelledby="profile-notifications" className="surface">
         <SectionTitle id="profile-notifications" icon={<BellRing className="size-4" />} title={tp('notifications')} />
         <EmailNotificationsRow userId={data.userId} initial={emailNotificationsOn(data.emailNotifications)} />
       </section>
 
-      <section aria-labelledby="profile-account" className="bg-card rounded-2xl border shadow-xs">
+      <section aria-labelledby="profile-account" className="surface">
         <SectionTitle id="profile-account" icon={<UserRound className="size-4" />} title={tp('account')} />
         <dl className="divide-y">
           <Field label={t('usernameTitle')} value={data.username} help={t('usernameImmutable')} mono />

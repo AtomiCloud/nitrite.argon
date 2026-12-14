@@ -34,19 +34,27 @@
       },
       "how": {
         "heading": "How it works",
-        "lead": "Three steps. No refreshing the KTMB site.",
+        "lead": "Five steps. Only the first one needs you.",
         "stepLabel": "Step {n}",
         "step1": {
           "title": "Pick your train",
           "body": "Choose Woodlands or JB, your date and the departure you want. Dates KTMB has not released yet can be pre-ordered."
         },
         "step2": {
-          "title": "We watch KTMB for you",
-          "body": "Your order joins the queue. When a seat for your train is released or refunded on the KTMB site, our system books it on your behalf."
+          "title": "Put your feet up",
+          "body": "Your order joins the queue for that train. No alarms, no refreshing the KTMB site at midnight."
         },
         "step3": {
-          "title": "Get your ticket",
-          "body": "You are emailed the moment it is secured. Check every ticket's status in Trips whenever you like."
+          "title": "We keep watch",
+          "body": "Our system keeps an eye on KTMB for seats on your train that are released or refunded."
+        },
+        "step4": {
+          "title": "Snatched!",
+          "body": "The moment a seat opens up, we book it on your behalf."
+        },
+        "step5": {
+          "title": "Ticket in your inbox",
+          "body": "We email you as soon as it is secured. Check every ticket’s status in Trips whenever you like."
         }
       },
       "benefits": {
@@ -62,6 +70,20 @@
           "title": "Pre-order any date",
           "body": "Order for dates KTMB has not opened yet, as far ahead as you like."
         }
+      },
+      "headlineRich": "KTMB tickets, <hl>snatched</hl> for you.",
+      "heroSticker": "Pre-orders open",
+      "whyHeading": "Hand us the queue. Keep your evening.",
+      "whyLead": "Built for the Woodlands ⇄ JB Sentral shuttle, and nothing else.",
+      "faqLead": "Still curious? These come up a lot.",
+      "finalHeading": "Your seat is out there.",
+      "facts": {
+        "heading": "The shuttle, in numbers",
+        "trainsLabel": "shuttles a day, both ways",
+        "rideValue": "~5 min",
+        "rideLabel": "across the Causeway",
+        "refreshValue": "0",
+        "refreshLabel": "times you refresh KTMB"
       }
     }
   }

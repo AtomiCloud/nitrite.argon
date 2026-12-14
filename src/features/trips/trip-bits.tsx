@@ -29,7 +29,6 @@ export function StatusPill({ status, className }: { status: string | null | unde
   const label = status ? (t.has(status as never) ? t(status as never) : status) : '—';
   return (
     <StatusBadge tone={statusTone(status)} className={className}>
-      <span className="size-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
       {label}
     </StatusBadge>
   );
@@ -41,7 +40,7 @@ export function PriorityBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'bg-catch text-catch-foreground inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
+        'bg-catch text-catch-foreground inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap',
         className,
       )}
     >

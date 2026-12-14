@@ -283,7 +283,7 @@ export function PnlView({
             {selected ? (
               <section
                 id="pnl-month-detail"
-                className="bg-card rounded-2xl border p-5"
+                className="surface p-5"
                 aria-label={month(selected.month)}
               >
                 <h2 className="mb-4 font-semibold">

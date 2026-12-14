@@ -140,7 +140,7 @@ export function ListFilters({
         })}
       </div>
 
-      <div className="bg-card flex flex-col gap-3 rounded-2xl border p-3 sm:p-4">
+      <div className="flex flex-col gap-3 surface p-3 sm:p-4">
         <Button
           type="button"
           variant="ghost"

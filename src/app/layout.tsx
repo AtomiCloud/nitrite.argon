@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { GeistMono } from 'geist/font/mono';
-import { GeistSans } from 'geist/font/sans';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Providers } from '@/components/shell/providers';
@@ -32,8 +31,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f9fc' },
-    { media: '(prefers-color-scheme: dark)', color: '#121826' },
+    { media: '(prefers-color-scheme: light)', color: '#fbf6ec' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e1a24' },
   ],
 };
 
@@ -42,7 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nav = navModel(viewer);
 
   return (
-    <html lang={locale} suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang={locale} suppressHydrationWarning className={GeistMono.variable} data-palette={brand.palette}>
       <body className="min-h-dvh font-sans">
         <NextIntlClientProvider>
           <Providers signedIn={viewer.status !== 'anonymous'}>

@@ -34,19 +34,27 @@
       },
       "how": {
         "heading": "Cara ia berfungsi",
-        "lead": "Tiga langkah. Tak perlu muat semula laman KTMB.",
+        "lead": "Lima langkah. Hanya langkah pertama perlukan anda.",
         "stepLabel": "Langkah {n}",
         "step1": {
           "title": "Pilih tren anda",
           "body": "Pilih Woodlands atau JB, tarikh dan waktu berlepas yang anda mahu. Tarikh yang belum dibuka KTMB boleh ditempah awal."
         },
         "step2": {
-          "title": "Kami pantau KTMB untuk anda",
-          "body": "Tempahan anda masuk ke dalam giliran. Apabila tempat untuk tren anda dilepaskan atau dikembalikan di laman KTMB, sistem kami menempahnya bagi pihak anda."
+          "title": "Rehat sahaja",
+          "body": "Tempahan anda masuk ke giliran untuk tren itu. Tak perlu jam loceng atau muat semula laman KTMB tengah malam."
         },
         "step3": {
-          "title": "Terima tiket anda",
-          "body": "Anda akan menerima e-mel sebaik sahaja tiket diperoleh. Semak status setiap tiket di Perjalanan pada bila-bila masa."
+          "title": "Kami berjaga",
+          "body": "Sistem kami memantau KTMB untuk tempat duduk tren anda yang dilepaskan atau dikembalikan."
+        },
+        "step4": {
+          "title": "Dapat!",
+          "body": "Sebaik sahaja ada tempat kosong, kami menempahnya bagi pihak anda."
+        },
+        "step5": {
+          "title": "Tiket dalam e-mel anda",
+          "body": "Kami e-mel anda sebaik sahaja tiket diperoleh. Semak status setiap tiket di Perjalanan pada bila-bila masa."
         }
       },
       "benefits": {
@@ -62,6 +70,20 @@
           "title": "Tempah awal untuk sebarang tarikh",
           "body": "Tempah untuk tarikh yang belum dibuka KTMB, sejauh mana yang anda mahu."
         }
+      },
+      "headlineRich": "Tiket KTMB, kami <hl>rebutkan</hl> untuk anda.",
+      "heroSticker": "Tempahan awal dibuka",
+      "whyHeading": "Serahkan giliran kepada kami. Nikmati malam anda.",
+      "whyLead": "Dibina khas untuk shuttle Woodlands ⇄ JB Sentral, itu sahaja.",
+      "faqLead": "Masih tertanya-tanya? Ini soalan yang kerap ditanya.",
+      "finalHeading": "Tempat duduk anda sedang menunggu.",
+      "facts": {
+        "heading": "Shuttle dalam angka",
+        "trainsLabel": "perjalanan sehari, dua hala",
+        "rideValue": "~5 min",
+        "rideLabel": "merentasi Tambak Johor",
+        "refreshValue": "0",
+        "refreshLabel": "kali anda perlu muat semula KTMB"
       }
     }
   }

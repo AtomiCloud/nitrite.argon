@@ -154,7 +154,7 @@ export function KtmbCheck({ booking }: { booking: BookingPrincipalRes }) {
   return (
     <section
       className={cn(
-        'bg-card flex flex-col gap-4 rounded-2xl border p-5 shadow-xs',
+        'flex flex-col gap-4 surface p-5',
         prominent && 'border-warning border-2',
       )}
       aria-labelledby="ktmb-check-title"

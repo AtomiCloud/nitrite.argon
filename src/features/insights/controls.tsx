@@ -43,7 +43,7 @@ export function RangeFields({
 }
 export function Kpi({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
   return (
-    <div className="bg-card min-w-0 rounded-2xl border p-4 shadow-xs sm:p-5">
+    <div className="min-w-0 surface p-4 sm:p-5">
       <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
       <dd className="mt-2 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{value}</dd>
     </div>

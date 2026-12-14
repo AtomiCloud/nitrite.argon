@@ -152,7 +152,7 @@ export function Filters({
       </div>
     ));
   return (
-    <div className="bg-card grid gap-3 rounded-2xl border p-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-3 surface p-4 sm:grid-cols-2 lg:grid-cols-4">
       {renderFields(collapseAdvanced ? fields.slice(0, 2) : fields)}
       {collapseAdvanced && fields.length > 2 && (
         <details className="sm:col-span-2 lg:col-span-4" open={fields.slice(2).some(f => !!sp.get(f.name))}>

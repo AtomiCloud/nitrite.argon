@@ -2,13 +2,15 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ChevronDown } from 'lucide-react';
+import { Mascot } from '@/components/brand/mascot';
 import { CtaLink } from '@/features/account/landing/cta-link';
 import { HeroSearch } from '@/features/account/landing/hero-search';
 import {
   Benefits,
+  Facts,
   FaqSection,
   FinalCta,
-  HeroTicket,
+  HeroArt,
   HowItWorks,
   Reviews,
 } from '@/features/account/landing/landing-sections';
@@ -39,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: own('ogDescription'),
       locale: OG_LOCALE[locale as keyof typeof OG_LOCALE] ?? 'en_SG',
     },
-    twitter: { card: 'summary', title: t('ogTitle'), description: own('ogDescription') },
+    twitter: { card: 'summary_large_image', title: t('ogTitle'), description: own('ogDescription') },
   };
 }
 
@@ -74,41 +76,46 @@ export default async function Home() {
 
   return (
     <>
-      <section aria-label={t('ariaLabel')} className="relative overflow-hidden bg-[image:var(--hero)] text-white">
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 size-full opacity-[0.04]"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <pattern id="rails" width="64" height="64" patternUnits="userSpaceOnUse">
-              <path d="M0 40h64M0 48h64" stroke="white" strokeWidth="1" />
-              <path d="M8 34v20M24 34v20M40 34v20M56 34v20" stroke="white" strokeWidth="2" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#rails)" />
-        </svg>
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:py-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-24">
-          <div className="flex flex-col gap-6">
-            <p className="text-sm font-medium tracking-wide text-white/80">{tl('eyebrow')}</p>
-            <h1 className="text-4xl font-semibold tracking-tight text-balance md:text-6xl">{tl('headline')}</h1>
-            <p className="max-w-xl text-lg text-pretty text-white/85">{t('subtitle')}</p>
-            <HeroSearch todayIso={todayIso} signedIn={signedIn} />
+      <section aria-label={t('ariaLabel')} className="relative overflow-x-clip">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pt-8 pb-6 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-20">
+          <div className="page-enter flex flex-col gap-6">
+            <p className="text-muted-foreground text-sm font-semibold">{tl('eyebrow')}</p>
+            <h1 className="text-[2.9rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[5.25rem]">
+              {tl.rich('headlineRich', {
+                hl: chunks => <span className="marker">{chunks}</span>,
+              })}
+            </h1>
+            <p className="text-muted-foreground max-w-lg text-lg text-pretty md:text-xl">{t('subtitle')}</p>
+            <div className="relative mt-10 sm:mt-0">
+              {/* phones: the seal peeks over the ticket so it is above the fold */}
+              <Mascot
+                mood="wave"
+                priority
+                className="absolute -top-[5.4rem] right-4 w-24 sm:hidden"
+                sizes="96px"
+              />
+              <div className="relative">
+                <HeroSearch todayIso={todayIso} signedIn={signedIn} />
+              </div>
+            </div>
             <a
               href="#how-it-works"
-              className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-md text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+              className="group text-foreground inline-flex min-h-11 w-fit items-center gap-2 rounded-md text-sm font-bold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               {t('seeHowItWorks')}
-              <ChevronDown className="size-4" aria-hidden="true" />
+              <span className="bg-secondary flex size-7 items-center justify-center rounded-full transition-transform group-hover:translate-y-0.5">
+                <ChevronDown className="size-4" aria-hidden="true" />
+              </span>
             </a>
           </div>
-          <div className="hidden lg:block">
-            <HeroTicket />
+          <div className="hidden px-12 pb-6 sm:block lg:px-0">
+            <HeroArt />
           </div>
         </div>
       </section>
 
       <HowItWorks />
+      <Facts />
       <Benefits />
       <Reviews />
       <FaqSection />
