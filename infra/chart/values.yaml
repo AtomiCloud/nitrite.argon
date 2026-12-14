@@ -87,6 +87,8 @@ tin:
     configMountPath: /app/config
 
   terminator:
+    # fence: the ticket terminator is an effect worker; never run it locally
+    enabled: false
     serviceTree:
       landscape: *landscape
     imagePullSecrets: []

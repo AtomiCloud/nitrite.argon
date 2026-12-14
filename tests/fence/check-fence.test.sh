@@ -64,6 +64,17 @@ fake_helm $'apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: lapras-tin
 # Act + Assert
 expect_render 'rendered buyer is rejected' 1 "'buyer' workload"
 
+# Arrange: a rendered ticket terminator
+fake_helm $'apiVersion: apps/v1\nkind: CronJob\nmetadata:\n  name: lapras-tin-terminator'
+# Act + Assert
+expect_render 'rendered terminator is rejected' 1 "'terminator' workload"
+
+# Arrange: terminator enabled in values (render never reached)
+printf 'tin:\n  terminator:\n    enabled: true\n' >"$tmp/chart/values.yaml"
+# Act + Assert
+expect_fail 'enabled terminator is rejected' 'tin.terminator.enabled is true'
+printf 'tin:\n  buyer:\n    enabled: false\n' >"$tmp/chart/values.yaml"
+
 # Arrange: only safe workloads
 fake_helm $'apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: lapras-tin-poller'
 # Act + Assert
@@ -71,7 +82,7 @@ expect_render 'safe manifest passes' 0 'fence ok'
 
 # Arrange: the real overlays; Act: read the flags straight from the repo
 for f in values.yaml values.lapras.yaml values.tauros.yaml; do
-  for w in buyer reserver loginer; do
+  for w in buyer reserver loginer terminator spawner recoverer withdrawer ktmbcostbackfill; do
     v="$(yq -r ".tin.${w}.enabled" "$root/infra/chart/$f")"
     # Assert
     if [ "$v" != false ]; then echo "FAIL: $f tin.$w.enabled=$v" >&2; fail=1; fi
