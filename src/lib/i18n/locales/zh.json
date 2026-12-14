@@ -279,7 +279,8 @@
           "leadMissing": "请选择提前时长，或关闭该条件",
           "effectiveMissing": "请选择开始日期，或关闭生效时段",
           "expiryMissing": "请选择结束日期，或关闭生效时段",
-          "windowOrder": "生效时段的开始必须早于结束"
+          "windowOrder": "生效时段的开始必须早于结束",
+          "timeInvalid": "请按 HH:mm 输入时间（00:00 至 23:59）"
         }
       },
       "preview": {

@@ -9,4 +9,4 @@ node tests/mock-zinc/server.mjs &
 mock_pid=$!
 trap 'kill "$mock_pid" 2>/dev/null || true' EXIT
 
-AUTH_MOCK=1 AUTH_MOCK_ROLES="$roles" ZINC_API_URL=http://localhost:9002 pnpm dev
+ERROR_PORTAL_URL=https://errors.atomi.cloud LANDSCAPE=lapras AUTH_MOCK=1 AUTH_MOCK_ROLES="$roles" ZINC_API_URL=http://localhost:9002 pnpm dev

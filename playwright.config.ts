@@ -44,6 +44,8 @@ export default defineConfig({
       timeout: 120_000,
       env: {
         AUTH_MOCK: '1',
+        ERROR_PORTAL_URL: 'https://errors.atomi.cloud',
+        LANDSCAPE: 'lapras',
         AUTH_MOCK_ROLES: roles,
         ZINC_API_URL: `http://localhost:${ZINC_PORT}`,
         APP_BASE_URL: `http://localhost:${APP_PORT}`,

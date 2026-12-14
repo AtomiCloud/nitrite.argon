@@ -43,7 +43,7 @@ describe('withdrawals server loading', () => {
   });
   it('propagates an API problem from a later chunk instead of showing a partial ledger', async () => {
     const error = {
-      type: 'https://nitrite.example/problems/validation',
+      type: 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/validation',
       title: 'Bad filter',
       status: 400,
       detail: 'Invalid amount',
@@ -51,7 +51,7 @@ describe('withdrawals server loading', () => {
     list.mockResolvedValueOnce(success(Array(100).fill({ id: 'x' }))).mockResolvedValueOnce({ ok: false, error });
     expect(await loadWithdrawals('sandbox', 'min=abc')).toMatchObject({
       ok: false,
-      problem: { kind: 'invalid', code: error.type, message: 'Invalid amount', status: 400 },
+      problem: { kind: 'invalid', code: 'validation', message: 'Invalid amount', status: 400 },
     });
     expect(list.mock.calls[0][1].Min).toBeNaN();
   });

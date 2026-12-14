@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { callApi, classifyStatus, isProblemDetails, parseProblemDetails, problemMessage } from './problem';
+import { callApi, classifyStatus, failureFromThrown, parseFailure, parseProblemType, problemMessage } from './problem';
 import type { HttpResponse } from './core/http-client';
 
 function response<T>(ok: boolean, data: T, error: unknown, status = ok ? 200 : 400): HttpResponse<T, unknown> {
   return { ok, data, error, status, statusText: ok ? 'OK' : 'Bad Request' } as unknown as HttpResponse<T, unknown>;
 }
 
-const valid = { type: 'https://e.example/x', title: 'Bad', status: 400, detail: 'nope', traceId: 't' };
+const base = 'https://errors.example/docs/lapras/nitrite/zinc/api/v1';
+const valid = { type: `${base}/booking_not_found`, title: 'Bad', status: 400, detail: 'nope', traceId: 't' };
 
 describe('callApi', () => {
   it('returns data on success', async () => {
@@ -18,7 +19,7 @@ describe('callApi', () => {
     expect(r).toEqual({ ok: true, data: { a: 1 } });
   });
 
-  it('passes zinc problem details through when the client throws the response', async () => {
+  it('classifies a zinc problem thrown with the response', async () => {
     // Arrange
     const call = async () => {
       throw response(false, null, valid);
@@ -30,12 +31,13 @@ describe('callApi', () => {
       ok: false,
       problem: {
         kind: 'invalid',
-        code: valid.type,
+        code: 'booking_not_found',
         status: 400,
         title: 'Bad',
         message: 'nope',
+        detail: 'nope',
         traceId: 't',
-        data: undefined,
+        payload: undefined,
       },
     });
   });
@@ -52,6 +54,7 @@ describe('callApi', () => {
     if (!r.ok) {
       expect(r.problem.status).toBe(502);
       expect(r.problem.message).toContain('Could not load');
+      expect(r.problem.code).toBe('local');
     }
   });
 
@@ -70,7 +73,7 @@ describe('callApi', () => {
     }
   });
 
-  it('wraps network errors as a local problem', async () => {
+  it('wraps network errors as a client failure', async () => {
     // Arrange
     const call = async () => {
       throw new TypeError('fetch failed');
@@ -80,30 +83,72 @@ describe('callApi', () => {
     // Assert
     expect(r.ok).toBe(false);
     if (!r.ok) {
-      expect(r.problem.code).toBe('local');
+      expect(r.problem).toMatchObject({ kind: 'client', code: 'local' });
       expect(problemMessage(r.problem)).toBe('Could not load (fetch failed)');
     }
   });
 });
 
-describe('parseProblemDetails', () => {
-  it('accepts a full problem and keeps unknown extension members', () => {
+describe('parseProblemType', () => {
+  it('reads the seven approved path segments and ignores the host', () => {
     // Arrange
-    const body = { ...valid, extra: 1 };
+    const type = 'https://other-host.example/docs/lapras/nitrite/zinc/api/v1/entity_not_found';
     // Act
-    const p = parseProblemDetails(body);
+    const id = parseProblemType(type);
     // Assert
-    expect(p).toMatchObject(valid);
-    expect(p).toHaveProperty('extra', 1);
+    expect(id).toEqual({
+      landscape: 'lapras',
+      platform: 'nitrite',
+      service: 'zinc',
+      module: 'api',
+      version: 'v1',
+      id: 'entity_not_found',
+    });
+  });
+
+  it.each([
+    ['short code', 'csrf'],
+    ['wrong segment count', 'https://e.example/docs/a/b/c/d/e'],
+    ['not under /docs', 'https://e.example/x/a/b/c/d/e/f'],
+    ['non-http scheme', 'ftp://e.example/docs/a/b/c/d/e/f'],
+  ])('rejects %s', (_n, type) => {
+    // Arrange: the table row
+    // Act
+    const id = parseProblemType(type);
+    // Assert
+    expect(id).toBeNull();
+  });
+});
+
+describe('parseFailure', () => {
+  it('marks a Problem with an unapproved type as unknown, keeping status and message', () => {
+    // Arrange
+    const body = { type: 'something-else', title: 'T', status: 418, detail: 'teapot' };
+    // Act
+    const f = parseFailure(body);
+    // Assert
+    expect(f).toMatchObject({ kind: 'unknown', code: 'unknown', status: 418, message: 'teapot' });
   });
 
   it('accepts null detail and trace id', () => {
     // Arrange
     const body = { ...valid, detail: null, traceId: null };
     // Act
-    const p = parseProblemDetails(body);
+    const f = parseFailure(body);
     // Assert
-    expect(p).not.toBeNull();
+    expect(f).not.toBeNull();
+    expect(f?.detail).toBeUndefined();
+  });
+
+  it('narrows the refundable-pool payload and drops a malformed one', () => {
+    // Arrange
+    const type = `${base}/insufficient_refundable_pool`;
+    // Act
+    const good = parseFailure({ type, title: 'T', status: 409, data: { required: 10, available: 4 } });
+    const bad = parseFailure({ type, title: 'T', status: 409, data: { required: 'ten' } });
+    // Assert
+    expect(good?.payload).toEqual({ type: 'refundablePool', required: 10, available: 4 });
+    expect(bad?.payload).toBeUndefined();
   });
 
   it.each([
@@ -120,21 +165,22 @@ describe('parseProblemDetails', () => {
   ])('rejects %s', (_name, body) => {
     // Arrange: the table row is the arrangement
     // Act
-    const p = parseProblemDetails(body);
+    const f = parseFailure(body);
     // Assert
-    expect(p).toBeNull();
+    expect(f).toBeNull();
   });
 });
 
-describe('isProblemDetails', () => {
-  it('needs a valid type, title and status', () => {
+describe('failureFromThrown', () => {
+  it('classifies a thrown response and a thrown error alike', () => {
     // Arrange
-    const ok = valid;
-    const bad = { title: 'b', status: 1 };
+    const thrown = response(false, null, { ...valid, status: 404 }, 404);
     // Act
-    const results = [isProblemDetails(ok), isProblemDetails(bad), isProblemDetails(null)];
+    const a = failureFromThrown(thrown, 'x');
+    const b = failureFromThrown(new Error('boom'), 'x');
     // Assert
-    expect(results).toEqual([true, false, false]);
+    expect(a.kind).toBe('notFound');
+    expect(b).toMatchObject({ kind: 'client', code: 'local' });
   });
 });
 
@@ -155,16 +201,5 @@ describe('classifyStatus', () => {
     const k = classifyStatus(status);
     // Assert
     expect(k).toBe(kind);
-  });
-
-  it('marks status-0 local failures as client', () => {
-    // Arrange
-    const call = async () => {
-      throw new TypeError('fetch failed');
-    };
-    // Act
-    const run = callApi(call, 'x');
-    // Assert
-    return expect(run).resolves.toMatchObject({ ok: false, problem: { kind: 'client', code: 'local' } });
   });
 });

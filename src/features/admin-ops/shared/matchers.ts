@@ -39,7 +39,8 @@ export type MatcherErrorKey =
   | 'leadMissing'
   | 'effectiveMissing'
   | 'expiryMissing'
-  | 'windowOrder';
+  | 'windowOrder'
+  | 'timeInvalid';
 
 export interface MatcherSeed {
   matchDate?: string | null;
@@ -62,13 +63,24 @@ export interface MatcherValues {
   expiresAt: string | null;
 }
 
-/** zinc dd-MM-yyyy -> PlainDate; undefined when empty or malformed. */
+/** zinc dd-MM-yyyy -> PlainDate; undefined when empty or malformed (exactly two-digit day/month, four-digit year, a real day). */
 export function fromZincDate(zinc: string | null | undefined): CalendarDate | undefined {
   if (zinc == null || zinc === '') return undefined;
-  const [d, m, y] = zinc.split('-').map(x => parseInt(x, 10));
-  if (!y || !m || !d) return undefined;
-  const date = new CalendarDate(y, m, d);
-  return date.day === d && date.month === m ? date : undefined; // rejects 31-02 etc.
+  const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(zinc);
+  if (!m) return undefined;
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (y < 1 || mo < 1 || mo > 12 || d < 1) return undefined;
+  const date = new CalendarDate(y, mo, d);
+  return date.day === d && date.month === mo ? date : undefined; // rejects 31-02 etc.
+}
+
+/** HH:mm or HH:mm:ss with real ranges; null when malformed. */
+export function parseClock(time: string | null | undefined): { h: number; m: number; s: number } | null {
+  if (time == null) return null;
+  const m = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(time);
+  if (!m) return null;
+  const [h, mi, s] = [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)];
+  return h < 24 && mi < 60 && s < 60 ? { h, m: mi, s } : null;
 }
 
 export function toZincDate(d: CalendarDate): string {
@@ -83,8 +95,9 @@ export const POLICY_TIME_ZONE = SINGAPORE_TIME_ZONE;
 
 /** PlainDate + HH:mm:ss in the policy zone -> UTC instant (ISO). */
 export function toIso(d: CalendarDate, time: string | undefined): string {
-  const [h, m] = (time ?? '00:00:00').split(':').map(x => parseInt(x, 10));
-  const wall = new CalendarDateTime(d.year, d.month, d.day, h || 0, m || 0, 0, 0);
+  const clock = time === undefined ? { h: 0, m: 0 } : parseClock(time);
+  if (clock === null) throw new RangeError(`Malformed time: '${time}'`);
+  const wall = new CalendarDateTime(d.year, d.month, d.day, clock.h, clock.m, 0, 0);
   return toZoned(wall, POLICY_TIME_ZONE).toDate().toISOString();
 }
 
@@ -126,7 +139,7 @@ export function seedMatchers(seed: MatcherSeed | null | undefined): MatcherDraft
   const eff = isoToParts(seed.effectiveAt);
   const exp = isoToParts(seed.expiresAt);
   return {
-    useDate: date != null,
+    useDate: date != null || !!seed.matchDate,
     date,
     useTime: !!seed.matchTime,
     time: seed.matchTime || undefined,
@@ -154,6 +167,11 @@ export function validateMatchers(m: MatcherDraft): MatcherErrorKey[] {
   if (m.useLead && m.lead == null) errs.push('leadMissing');
   if (m.useEffective && m.effectiveDate == null) errs.push('effectiveMissing');
   if (m.useExpiry && m.expiryDate == null) errs.push('expiryMissing');
+  const badClock = (on: boolean, t: string | undefined) => on && t !== undefined && parseClock(t) === null;
+  const badTime =
+    badClock(m.useTime, m.time) || badClock(m.useEffective, m.effectiveTime) || badClock(m.useExpiry, m.expiryTime);
+  if (badTime) errs.push('timeInvalid');
+  if (badTime) return errs; // never map a malformed time to an instant
   const eff = m.useEffective && m.effectiveDate != null ? toIso(m.effectiveDate, m.effectiveTime) : null;
   const exp = m.useExpiry && m.expiryDate != null ? toIso(m.expiryDate, m.expiryTime) : null;
   if (eff != null && exp != null && new Date(eff).getTime() >= new Date(exp).getTime()) errs.push('windowOrder');

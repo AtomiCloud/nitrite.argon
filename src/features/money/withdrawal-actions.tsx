@@ -102,15 +102,12 @@ export function WithdrawalActions({
     setBusy(false);
     if (!result.ok) {
       const p = result.problem;
-      const data = p.data as { required?: number; available?: number } | undefined;
-      if (
-        current === 'approve' &&
-        p.code.includes('insufficient_refundable_pool') &&
-        data?.required != null &&
-        data.available != null
-      )
+      if (current === 'approve' && p.payload?.type === 'refundablePool')
         setError(
-          t('withdrawals.approve.poolShrank', { required: money(data.required), available: money(data.available) }),
+          t('withdrawals.approve.poolShrank', {
+            required: money(p.payload.required),
+            available: money(p.payload.available),
+          }),
         );
       else setError(p.message);
       return;

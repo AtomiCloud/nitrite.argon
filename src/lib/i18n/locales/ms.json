@@ -279,7 +279,8 @@
           "leadMissing": "Pilih masa pendahuluan atau matikan syarat itu",
           "effectiveMissing": "Pilih tarikh mula atau matikan jadual",
           "expiryMissing": "Pilih tarikh tamat atau matikan jadual",
-          "windowOrder": "Jadual mesti bermula sebelum tamat"
+          "windowOrder": "Jadual mesti bermula sebelum tamat",
+          "timeInvalid": "Masukkan masa dalam format HH:mm (00:00 hingga 23:59)"
         }
       },
       "preview": {

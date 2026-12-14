@@ -4,6 +4,7 @@ import {
   buildMatchers,
   emptyMatchers,
   fromZincDate,
+  parseClock,
   isoToParts,
   seedMatchers,
   toIso,
@@ -144,5 +145,89 @@ describe('fromZincDate validity', () => {
     const d = fromZincDate(zinc);
     // Assert
     expect(d).toBeUndefined();
+  });
+});
+
+describe('malformed wire and draft values (ARGON-N02)', () => {
+  it.each([
+    '1-2-2027',
+    '01-02-27',
+    '01-02-2027-09',
+    '31-02-2027',
+    '00-01-2027',
+    '01-13-2027',
+    'aa-bb-cccc',
+    ' 01-02-2027',
+  ])('fromZincDate rejects %j', zinc => {
+    // Arrange: the table row
+    // Act
+    const d = fromZincDate(zinc);
+    // Assert
+    expect(d).toBeUndefined();
+  });
+
+  it('fromZincDate accepts a real date and a leap day', () => {
+    // Arrange
+    const real = '28-02-2027';
+    const leap = '29-02-2028';
+    // Act
+    const a = fromZincDate(real);
+    const b = fromZincDate(leap);
+    // Assert
+    expect(a?.toString()).toBe('2027-02-28');
+    expect(b?.toString()).toBe('2028-02-29');
+  });
+
+  it.each(['9:30', '09:30:', '24:00', '12:60', '12:30:60', 'noon', '09-30', '09:30:00:00'])(
+    'parseClock rejects %j',
+    time => {
+      // Arrange: the table row
+      // Act
+      const c = parseClock(time);
+      // Assert
+      expect(c).toBeNull();
+    },
+  );
+
+  it('parseClock accepts HH:mm and HH:mm:ss', () => {
+    // Arrange + Act
+    const a = parseClock('09:30');
+    const b = parseClock('23:59:59');
+    // Assert
+    expect(a).toEqual({ h: 9, m: 30, s: 0 });
+    expect(b).toEqual({ h: 23, m: 59, s: 59 });
+  });
+
+  it('toIso throws on a malformed time instead of defaulting to midnight', () => {
+    // Arrange
+    const day = new CalendarDate(2026, 6, 1);
+    // Act
+    const run = () => toIso(day, '25:99:xx');
+    // Assert
+    expect(run).toThrow(RangeError);
+  });
+
+  it('validateMatchers flags a malformed time and does not throw', () => {
+    // Arrange
+    const draft = {
+      ...emptyMatchers(),
+      useEffective: true,
+      effectiveDate: new CalendarDate(2026, 6, 1),
+      effectiveTime: '99:99:99',
+    };
+    // Act
+    const errs = validateMatchers(draft);
+    // Assert
+    expect(errs).toEqual(['timeInvalid']);
+  });
+
+  it('seeding a malformed date keeps the condition on so the admin must fix it', () => {
+    // Arrange
+    const seed = { matchDate: '31-02-2027' };
+    // Act
+    const draft = seedMatchers(seed);
+    // Assert
+    expect(draft.useDate).toBe(true);
+    expect(validateMatchers(draft)).toContain('dateMissing');
   });
 });

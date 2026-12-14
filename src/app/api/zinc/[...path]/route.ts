@@ -2,6 +2,7 @@ import { getAccessToken } from '@logto/next/server-actions';
 import { NextResponse, type NextRequest } from 'next/server';
 import { authMockEnabled, zincApiUrl } from '@/lib/env.server';
 import { apiResource, logtoConfig } from '@/lib/auth/logto';
+import { edgeProblem } from '@/lib/api/edge-problem';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,11 +35,11 @@ async function bearer(): Promise<string | null> {
 async function forward(request: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;
   if (request.method !== 'GET' && request.method !== 'HEAD' && !sameOrigin(request)) {
-    return NextResponse.json({ type: 'csrf', title: 'Forbidden', status: 403 }, { status: 403 });
+    return edgeProblem('csrf');
   }
   // Only zinc's versioned API is reachable through here.
   if (path[0] !== 'api' || !/^v\d+(\.\d+)?$/.test(path[1] ?? '')) {
-    return NextResponse.json({ type: 'not_found', title: 'Not Found', status: 404 }, { status: 404 });
+    return edgeProblem('not_found');
   }
 
   const target = `${zincApiUrl()}/${path.map(encodeURIComponent).join('/')}${request.nextUrl.search}`;
@@ -60,10 +61,7 @@ async function forward(request: NextRequest, ctx: { params: Promise<{ path: stri
       redirect: 'manual',
     });
   } catch {
-    return NextResponse.json(
-      { type: 'upstream_unreachable', title: 'Service unavailable', status: 502, detail: 'Could not reach the API' },
-      { status: 502 },
-    );
+    return edgeProblem('upstream_unreachable', 'Could not reach the API');
   }
 
   const out = new Headers();
