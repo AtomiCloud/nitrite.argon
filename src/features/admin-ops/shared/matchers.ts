@@ -1,3 +1,6 @@
+import { CalendarDateTime, fromDate, toZoned } from '@internationalized/date';
+import { SINGAPORE_TIME_ZONE } from '@/lib/time/singapore';
+
 /**
  * Slot matchers shared by discounts and cost policies: each condition is
  * optional (a switch), and a booking must match every enabled one. The draft
@@ -71,21 +74,28 @@ export function toZincDate(d: Date): string {
   return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
 }
 
-/** calendar day + HH:mm:ss in the admin's local timezone -> UTC instant (ISO). */
+/**
+ * Policy zone for discount/cost boundaries. The calendar day and HH:mm the admin
+ * picks are Singapore wall-clock, whatever zone their browser or the server is in.
+ */
+export const POLICY_TIME_ZONE = SINGAPORE_TIME_ZONE;
+
+/** calendar day (its Y-M-D fields) + HH:mm:ss in the policy zone -> UTC instant (ISO). */
 export function toIso(d: Date, time: string | undefined): string {
   const [h, m] = (time ?? '00:00:00').split(':').map(x => parseInt(x, 10));
-  const local = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h || 0, m || 0, 0, 0);
-  return local.toISOString();
+  const wall = new CalendarDateTime(d.getFullYear(), d.getMonth() + 1, d.getDate(), h || 0, m || 0, 0, 0);
+  return toZoned(wall, POLICY_TIME_ZONE).toDate().toISOString();
 }
 
-/** UTC instant -> local calendar day + HH:mm:00 (seconds dropped, as argon). */
+/** UTC instant -> policy-zone calendar day (as a floating local Date) + HH:mm:00 (seconds dropped, as argon). */
 export function isoToParts(iso: string | null | undefined): { date: Date; time: string } | undefined {
   if (iso == null || iso === '') return undefined;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return undefined;
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return { date: new Date(d.getFullYear(), d.getMonth(), d.getDate()), time: `${hh}:${mm}:00` };
+  const instant = new Date(iso);
+  if (Number.isNaN(instant.getTime())) return undefined;
+  const z = fromDate(instant, POLICY_TIME_ZONE);
+  const hh = String(z.hour).padStart(2, '0');
+  const mm = String(z.minute).padStart(2, '0');
+  return { date: new Date(z.year, z.month - 1, z.day), time: `${hh}:${mm}:00` };
 }
 
 export function emptyMatchers(): MatcherDraft {

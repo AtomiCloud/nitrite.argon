@@ -10,7 +10,7 @@ const fail = (status: number, detail: string) =>
     data: null,
     status,
     statusText: 'x',
-    error: { type: 't', title: 'Bad', status, detail },
+    error: { type: 'https://nitrite.example/problems/t', title: 'Bad', status, detail },
   });
 
 const quote = (q: string, final = 12) => ({ baseCost: final, subtotal: final, final, quote: q });

@@ -20,17 +20,18 @@ const schema = z.object({
 
 export type ServerEnv = z.infer<typeof schema>;
 
-let cached: ServerEnv | null = null;
-
-export function serverEnv(): ServerEnv {
-  if (cached) return cached;
-  const parsed = schema.safeParse(process.env);
+/** Parse the process env into an immutable settings object. Pure per call: no module-global cache. */
+export function parseServerEnv(source: Readonly<Record<string, string | undefined>>): Readonly<ServerEnv> {
+  const parsed = schema.safeParse(source);
   if (!parsed.success) {
     const fields = parsed.error.issues.map(i => `${i.path.join('.')}: ${i.message}`).join('; ');
     throw new Error(`Invalid server environment (${fields}). See .env.example.`);
   }
-  cached = parsed.data;
-  return cached;
+  return Object.freeze(parsed.data);
+}
+
+export function serverEnv(): Readonly<ServerEnv> {
+  return parseServerEnv(process.env);
 }
 
 /** zinc base URL; the only setting mock mode still needs. */
