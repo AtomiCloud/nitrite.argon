@@ -9,12 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { browserApi } from '@/lib/api/browser';
 import { callApi } from '@/lib/api/problem';
-import type {
-  FeeRes,
-  WithdrawalSettingsRes,
-  WalletPrincipalRes,
-  RefundablePoolRes,
-} from '@/lib/api/core/data-contracts';
+import type { FeeRes, WithdrawalSettingsRes, WalletPrincipalRes, RefundablePoolRes } from './model';
 import { calcFee, describeFee, isZeroFee } from './fee';
 import {
   DEFAULT_WITHDRAWAL_SETTINGS,

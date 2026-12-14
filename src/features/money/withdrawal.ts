@@ -8,7 +8,7 @@ import type {
   WithdrawalRefundRes,
   WithdrawalRes,
   WithdrawalSettingsRes,
-} from '@/lib/api/core/data-contracts';
+} from './model';
 
 /**
  * The two withdrawal rails zinc supports (zinc PR #36): "CardRefund" refunds

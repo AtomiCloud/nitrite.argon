@@ -1,8 +1,8 @@
 import 'server-only';
 import { getTranslations } from 'next-intl/server';
-import type { CostSummaryRes, PassengerPrincipalRes, PriorityEligibilityRes } from '@/lib/api/core/data-contracts';
-import { callApi, type Failure } from '@/lib/api/problem';
-import { zincApi } from '@/lib/api/server';
+import { zincPurchaseGateway, type PurchaseGateway } from './gateway';
+import type { CostSummaryRes, PassengerPrincipalRes, PriorityEligibilityRes } from './model';
+import type { Failure } from '@/lib/api/problem';
 import { indexSchedule, isAwaitingRelease } from '@/lib/release';
 import { filterTimesAtOrAfterBookingCutoff } from '@/lib/time/singapore';
 import { isDirection, parseQueryDate, type Direction } from '@/features/schedules/query';
@@ -36,6 +36,12 @@ export async function purchaseRedirect(
   raw: { date: string | null; time: string | null; direction: string | null },
   accessToken: string,
   now: Date = new Date(),
+  gateway: PurchaseGateway = zincPurchaseGateway(accessToken, {
+    passengers: 'passengers',
+    cost: 'cost',
+    priority: 'priority',
+    schedule: 'schedule',
+  }),
 ): Promise<string | null> {
   const back = (date: string | null, direction: string | null) => {
     const q = new URLSearchParams();
@@ -49,8 +55,8 @@ export async function purchaseRedirect(
   }
   if (!filterTimesAtOrAfterBookingCutoff(date, [time], now).includes(time)) return back(date, direction);
 
-  const timetable = await callApi(() => zincApi(accessToken).vTimingDetail(direction, '1'), 'timing');
-  const times = timetable.ok ? (timetable.data.principal?.timings ?? []) : [];
+  const timetable = await gateway.timetable(direction);
+  const times = timetable.ok ? timetable.data : [];
   if (times.length > 0 && !times.includes(time)) return back(date, direction);
   return null;
 }
@@ -60,20 +66,28 @@ export async function loadPurchase(
   accessToken: string,
   q: PurchaseQuery,
   opts: { isAdmin: boolean; ownUserId: string },
+  injected?: PurchaseGateway,
 ): Promise<PurchaseData> {
   const t = await getTranslations('errors.load');
-  const api = zincApi(accessToken);
-  const slot = { Date: q.date, Time: q.time, Direction: q.direction };
+  const gateway =
+    injected ??
+    zincPurchaseGateway(accessToken, {
+      passengers: t('passengers'),
+      cost: t('cost'),
+      priority: t('priority'),
+      schedule: t('schedule'),
+    });
+  const slot = { date: q.date, time: q.time, direction: q.direction };
 
   const [passengers, cost, eligibility, schedule] = await Promise.all([
     // admins see every saved passenger (argon), users their own
-    callApi(() => api.vPassengerDetail('1', { UserId: opts.isAdmin ? undefined : opts.ownUserId }), t('passengers')),
+    gateway.passengers(opts.isAdmin ? undefined : opts.ownUserId),
     // priced for THIS slot so the shown price is what zinc will charge
-    callApi(() => api.vCostSummaryDetail('1', slot), t('cost')),
+    gateway.quote(slot),
     // a bonus: on failure degrade to "not eligible", never block the purchase
-    callApi(() => api.vBookingPriorityEligibilityDetail('1', slot), t('priority')),
+    gateway.eligibility(slot),
     // pre-order notice only; quiet on failure
-    callApi(() => api.vScheduleRangeDetail(q.date, q.date, '1'), t('schedule')),
+    gateway.scheduleOn(q.date),
   ]);
   if (!passengers.ok) return { ok: false, problem: passengers.problem };
   if (!cost.ok) return { ok: false, problem: cost.problem };

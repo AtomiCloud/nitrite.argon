@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { browserApi } from '@/lib/api/browser';
-import type { BookingQueueRes } from '@/lib/api/core/data-contracts';
+import type { BookingQueueRes } from './model';
 import { callApi } from '@/lib/api/problem';
 import { queueView } from './queue';
 import type { Actor } from './types';

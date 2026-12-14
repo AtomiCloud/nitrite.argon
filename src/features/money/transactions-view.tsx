@@ -5,7 +5,7 @@ import { DataTable } from '@/components/data/data-table';
 import { EmptyState } from '@/components/data/empty-state';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Button } from '@/components/ui/button';
-import type { TransactionPrincipalRes, TransactionRes } from '@/lib/api/core/data-contracts';
+import type { TransactionPrincipalRes, TransactionRes } from './model';
 import { Filters, panel, useMoney } from './ui';
 
 export const TRANSACTION_TYPES = [

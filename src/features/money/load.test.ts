@@ -3,7 +3,7 @@ vi.mock('server-only', () => ({}));
 vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
 const { list, detail } = vi.hoisted(() => ({ list: vi.fn(), detail: vi.fn() }));
 vi.mock('@/lib/api/server', () => ({ zincApi: () => ({ vWithdrawalDetail: list, vWithdrawalDetail2: detail }) }));
-import { loadWithdrawals, loadWithdrawal } from './load';
+import { loadFees, loadWithdrawals, loadWithdrawal, loadWithdrawalsFrom } from './load';
 const success = (data: unknown) => ({ ok: true, data });
 describe('withdrawals server loading', () => {
   beforeEach(() => vi.resetAllMocks());
@@ -69,5 +69,30 @@ describe('withdrawals server loading', () => {
       ['wd', '1', { userId: 'me' }],
       ['wd', '1', { userId: undefined }],
     ]);
+  });
+});
+
+describe('money loaders with an injected gateway', () => {
+  const failure = { kind: 'unavailable' as const, code: 'x', status: 503, title: 'Down', message: 'Down' };
+
+  it('loads both fees and nulls the one that failed', async () => {
+    // Arrange
+    const fee = vi.fn(async (type: string) =>
+      type === 'Deposit' ? { ok: true as const, data: { percentage: 1 } } : { ok: false as const, problem: failure },
+    );
+    // Act
+    const r = await loadFees('t', { fee } as never);
+    // Assert
+    expect(r).toEqual({ deposit: { percentage: 1 }, withdrawal: null });
+  });
+
+  it('chunks withdrawals through the gateway with feature-cased filters', async () => {
+    // Arrange
+    const withdrawals = vi.fn(async () => ({ ok: true as const, data: [{ id: 'w' }] }));
+    // Act
+    const r = await loadWithdrawalsFrom({ withdrawals } as never, 'userId=me&min=2.5');
+    // Assert
+    expect(r).toEqual({ ok: true, data: [{ id: 'w' }] });
+    expect(withdrawals).toHaveBeenCalledWith(expect.objectContaining({ userId: 'me', min: 2.5, limit: 100, skip: 0 }));
   });
 });

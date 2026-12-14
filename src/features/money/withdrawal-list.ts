@@ -1,4 +1,4 @@
-import type { WithdrawalPrincipalRes } from '@/lib/api/core/data-contracts';
+import type { WithdrawalPrincipalRes } from './model';
 
 /**
  * Page size for the withdrawals list (admin + wallet owner views).

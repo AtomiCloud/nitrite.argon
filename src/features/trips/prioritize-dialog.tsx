@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import { useFormat } from '@/hooks/use-format';
 import { browserApi } from '@/lib/api/browser';
-import type { BookingPrincipalRes, PriorityEligibilityRes } from '@/lib/api/core/data-contracts';
+import type { BookingPrincipalRes, PriorityEligibilityRes } from './model';
 import { callApi, problemMessage } from '@/lib/api/problem';
 import { STICKY_FOOTER } from './trip-bits';
 import type { Actor } from './types';

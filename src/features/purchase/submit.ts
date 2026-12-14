@@ -1,5 +1,5 @@
 import type { Api } from '@/lib/api/core/Api';
-import type { CostSummaryRes } from '@/lib/api/core/data-contracts';
+import type { CostSummaryRes } from './model';
 import { priceQuote, samePriceQuote } from '@/lib/api/cost';
 import { callApi, type Failure } from '@/lib/api/problem';
 import { toZincDateString, type PassengerInput } from './schema';

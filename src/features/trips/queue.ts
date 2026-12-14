@@ -1,4 +1,4 @@
-import type { BookingQueueRes } from '@/lib/api/core/data-contracts';
+import type { BookingQueueRes } from './model';
 
 export type QueueView =
   | { kind: 'gone' }

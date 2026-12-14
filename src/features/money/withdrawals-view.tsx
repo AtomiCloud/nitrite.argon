@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { EmptyState } from '@/components/data/empty-state';
 import { StatusBadge } from '@/components/data/status-badge';
-import type { WithdrawalPrincipalRes, WithdrawalRes, WalletPrincipalRes } from '@/lib/api/core/data-contracts';
+import type { WithdrawalPrincipalRes, WithdrawalRes, WalletPrincipalRes } from './model';
 import { CreateWithdrawal } from './create-withdrawal';
 import { WithdrawalActions } from './withdrawal-actions';
 import {
