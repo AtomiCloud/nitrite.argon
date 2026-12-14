@@ -76,3 +76,26 @@ describe('requireFeature', () => {
     expect(fn).toBeTypeOf('function');
   });
 });
+
+describe('reactivation preview (ARGON-R9-02)', () => {
+  it('reads the card behind the token with a GET and maps it to the owned model', async () => {
+    // Arrange
+    const request = vi.fn(async (_: unknown) => ({
+      ok: true,
+      status: 200,
+      statusText: 'OK',
+      data: { brand: 'visa', last4: '4242', expMonth: 12, expYear: 2030, extra: 1 },
+      error: null,
+    }));
+    const g = zincCardGatewayFor({ request } as never, 'failed');
+    // Act
+    const r = await g.preview('tok-1');
+    // Assert
+    expect(r).toEqual({ ok: true, data: { brand: 'visa', last4: '4242', expMonth: 12, expYear: 2030 } });
+    expect(request.mock.calls[0][0]).toMatchObject({
+      path: '/api/v1/Card/reactivate/preview',
+      method: 'GET',
+      query: { token: 'tok-1' },
+    });
+  });
+});

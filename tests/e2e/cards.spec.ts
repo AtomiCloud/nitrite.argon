@@ -231,3 +231,47 @@ test('checkout still offers the wallet purchase while the flag is on', async ({ 
   await expect(page.getByTestId('wallet-purchase-off')).toHaveCount(0);
   await expect(page.getByTestId('review').filter({ visible: true })).toBeEnabled();
 });
+
+test.describe('decline email landing /card/updated (ARGON-R9-02)', () => {
+  const declined = { card: { status: 'Invalid', last4: '4242', canReactivate: true } };
+
+  test('opening the link only previews the card; nothing is reactivated until the button is pressed', async ({
+    page,
+  }) => {
+    await reset(page.request, declined);
+    const res = await page.goto('/card/updated?t=mock-email-token');
+    expect(res?.status()).toBe(200);
+    await expect(page.getByTestId('landing-card')).toContainText('4242');
+    const before = await state(page);
+    expect(before.card?.status).toBe('Invalid');
+    expect(before.calls.some(c => c.method === 'POST' && c.path.endsWith('/Card/reactivate'))).toBe(false);
+
+    await page.getByTestId('landing-confirm').click();
+    await expect(page.getByTestId('landing-done')).toBeVisible();
+    const after = await state(page);
+    expect(after.card?.status).toBe('Active');
+    const posts = after.calls.filter(c => c.method === 'POST' && c.path.endsWith('/Card/reactivate'));
+    expect(posts).toHaveLength(1);
+  });
+
+  test('a link without its code says so and offers no button', async ({ page }) => {
+    await reset(page.request, declined);
+    await page.goto('/card/updated');
+    await expect(page.getByTestId('landing-no-token')).toBeVisible();
+    await expect(page.getByTestId('landing-confirm')).toHaveCount(0);
+  });
+
+  test('a link zinc no longer accepts shows the problem, not a confirm button', async ({ page }) => {
+    await reset(page.request, declined);
+    await page.goto('/card/updated?t=stale');
+    await expect(page.getByRole('alert')).toContainText('not valid any more');
+    await expect(page.getByTestId('landing-confirm')).toHaveCount(0);
+    expect((await state(page)).card?.status).toBe('Invalid');
+  });
+
+  test('is a 404 while cards are switched off', async ({ page }) => {
+    await reset(page.request, { features: OFF });
+    const res = await page.goto('/card/updated?t=mock-email-token');
+    expect(res?.status()).toBe(404);
+  });
+});

@@ -93,3 +93,26 @@ describe('cardApi', () => {
     if (!r.ok) expect(r.problem.status).toBe(409);
   });
 });
+
+describe('reactivateWithToken (ARGON-R9-02)', () => {
+  it('submits the emailed token to Card/reactivate as an explicit POST', async () => {
+    // Arrange
+    const request = vi.fn(async (_: unknown) => ({
+      ok: true,
+      status: 200,
+      statusText: 'OK',
+      data: { id: 'c1', status: 'Active', last4: '4242' },
+      error: null,
+    }));
+    const api = cardApi({ request } as never);
+    // Act
+    const r = await api.reactivateWithToken('tok-1', 'failed');
+    // Assert
+    expect(r.ok && r.data.status).toBe('Active');
+    expect(request.mock.calls[0][0]).toMatchObject({
+      path: '/api/v1/Card/reactivate',
+      method: 'POST',
+      body: { token: 'tok-1' },
+    });
+  });
+});

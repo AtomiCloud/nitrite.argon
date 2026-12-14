@@ -14,6 +14,8 @@ export interface CardApi {
   complete(setupId: string, consentId: string, failure: string): Promise<ApiResult<SavedCard>>;
   remove(failure: string): Promise<ApiResult<null>>;
   reactivate(failure: string): Promise<ApiResult<SavedCard>>;
+  /** "I have updated my card" from the emailed link: anonymous, authorised by the one-time token. */
+  reactivateWithToken(token: string, failure: string): Promise<ApiResult<SavedCard>>;
 }
 
 export function cardApi(client: CardClient = browserApi()): CardApi {
@@ -53,6 +55,11 @@ export function cardApi(client: CardClient = browserApi()): CardApi {
       const r = await callApi(() => json<unknown>('/api/v1/Card', 'DELETE'), failure);
       return r.ok ? { ok: true, data: null } : r;
     },
+    reactivateWithToken: (token, failure) =>
+      mapped(
+        callApi(() => json<WireCard>('/api/v1/Card/reactivate', 'POST', { token }), failure),
+        toSavedCard,
+      ),
     reactivate: failure =>
       mapped(
         callApi(() => json<WireCard>('/api/v1/Card/reactivate', 'POST', {}), failure),
