@@ -86,10 +86,7 @@ function Card({
   testId?: string;
 }) {
   return (
-    <section
-      className={cn('flex flex-col gap-4 surface p-5', className)}
-      data-testid={testId}
-    >
+    <section className={cn('surface flex flex-col gap-4 p-5', className)} data-testid={testId}>
       {title ? <h2 className="text-lg font-extrabold">{title}</h2> : null}
       {children}
     </section>
@@ -189,8 +186,8 @@ export function BookingDetail({
                   ? f.calendarDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
                   : b.date}
               </span>
-              <span className="text-muted-foreground font-normal"> · </span>
-              <span className="text-catch-deep dark:text-catch whitespace-nowrap">
+              <span className="text-muted-foreground hidden font-normal sm:inline"> · </span>
+              <span className="text-catch-deep dark:text-catch block whitespace-nowrap sm:inline">
                 {b.time ? f.clock(b.time, { hourCycle: 'h12' }) : ''}
               </span>
             </p>
@@ -259,7 +256,7 @@ export function BookingDetail({
 
       {prominent ? ktmb : null}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className={cn('grid gap-4', b.status === 'Completed' && 'md:grid-cols-2')}>
         <Card title={td('passenger')} testId="passenger-card">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-0.5">

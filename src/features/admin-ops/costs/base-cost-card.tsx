@@ -43,7 +43,7 @@ export function BaseCostCard({ current }: { current: number | null }) {
     <Card data-testid="base-cost-card">
       <CardHeader className="gap-1">
         <CardTitle className="text-muted-foreground text-sm font-medium">{tx('baseCostTitle')}</CardTitle>
-        <p className="tabular text-3xl font-semibold tracking-tight" data-testid="current-cost">
+        <p className="font-display tabular text-3xl font-extrabold" data-testid="current-cost">
           {current == null ? tx('noBaseCost') : t('currentPrice', { price: f.money(current) })}
         </p>
       </CardHeader>

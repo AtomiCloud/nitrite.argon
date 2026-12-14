@@ -88,19 +88,14 @@ export default async function Home() {
             <p className="text-muted-foreground max-w-lg text-lg text-pretty md:text-xl">{t('subtitle')}</p>
             <div className="relative mt-10 sm:mt-0">
               {/* phones: the seal peeks over the ticket so it is above the fold */}
-              <Mascot
-                mood="wave"
-                priority
-                className="absolute -top-[5.4rem] right-4 w-24 sm:hidden"
-                sizes="96px"
-              />
+              <Mascot mood="wave" priority className="absolute -top-[5.4rem] right-4 w-24 sm:hidden" sizes="96px" />
               <div className="relative">
                 <HeroSearch todayIso={todayIso} signedIn={signedIn} />
               </div>
             </div>
             <a
               href="#how-it-works"
-              className="group text-foreground inline-flex min-h-11 w-fit items-center gap-2 rounded-md text-sm font-bold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="group text-foreground focus-visible:ring-ring inline-flex min-h-11 w-fit items-center gap-2 rounded-md text-sm font-bold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
             >
               {t('seeHowItWorks')}
               <span className="bg-secondary flex size-7 items-center justify-center rounded-full transition-transform group-hover:translate-y-0.5">

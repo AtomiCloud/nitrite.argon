@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { getViewer } from '@/lib/auth/viewer';
 import { RegisterForm } from '@/features/account/register/register-form';
+import { Mascot } from '@/components/brand/mascot';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('accountPages.register');
@@ -23,8 +24,9 @@ export default async function RegisterPage() {
   const identity = v.session.email ?? v.session.name;
 
   return (
-    <div className="bg-[radial-gradient(60rem_30rem_at_50%_-10%,var(--accent),transparent)] px-4 py-8 md:py-16">
-      <div className="bg-card mx-auto flex w-full max-w-md flex-col gap-6 rounded-3xl border p-6 shadow-sm md:p-8">
+    <div className="page-enter px-4 pt-24 pb-8 md:pt-32 md:pb-16">
+      <div className="bg-card border-ink shadow-pop-lg relative mx-auto flex w-full max-w-md flex-col gap-6 rounded-[1.75rem] border-2 p-6 md:p-8">
+        <Mascot mood="wave" priority className="absolute -top-[5.5rem] right-6 -z-10 w-28" sizes="112px" />
         <div className="flex flex-col gap-3">
           <h1 className="text-2xl font-extrabold md:text-3xl">{t('title')}</h1>
           <p className="text-muted-foreground text-sm leading-6">{ta('chooseUsername')}</p>

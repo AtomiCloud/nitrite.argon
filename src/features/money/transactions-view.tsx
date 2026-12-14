@@ -99,7 +99,7 @@ export function TransactionView({ transaction, admin }: { transaction: Transacti
               : r.transactionType}
           </StatusBadge>
         </div>
-        <p className="tabular mt-6 text-5xl font-semibold tracking-tighter">{money(r.amount)}</p>
+        <p className="font-display tabular mt-6 text-5xl font-extrabold tracking-tighter">{money(r.amount)}</p>
         <p className="text-muted-foreground mt-3 text-sm">{date(r.createdAt)}</p>
         <p className="mt-5 break-words whitespace-pre-wrap">{r.description}</p>
         <dl className="mt-6 grid grid-cols-2 gap-4 border-t pt-5">

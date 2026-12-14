@@ -68,13 +68,13 @@ function Payout({ w }: { w: WithdrawalPrincipalRes }) {
         <dd className="tabular">{money(withdrawalNet(w.record.amount, w.payout.fee)!)}</dd>
       </div>
       {w.payout.confirmationNumber && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex justify-between gap-2">
           <dt>{t('withdrawals.card.confirmationNo')}</dt>
-          <dd className="break-all">{w.payout.confirmationNumber ?? '—'}</dd>
+          <dd className="text-right break-all">{w.payout.confirmationNumber ?? '—'}</dd>
         </div>
       )}
       {w.payout.fee !== 0 && (
-        <div className="flex gap-2">
+        <div className="flex justify-between gap-2">
           <dt>{t('withdrawals.card.fee')}</dt>
           <dd className="tabular">{money(w.payout.fee)}</dd>
         </div>
@@ -211,7 +211,7 @@ export function WithdrawalsView({
       {!visible.length ? (
         <EmptyState title={t('withdrawals.list.notFound')} />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid items-start gap-4 md:grid-cols-2">
           {visible.map(w => (
             <li key={w.id} className={`${panel} flex flex-col gap-4`}>
               <div className="flex flex-wrap items-start justify-between gap-3">

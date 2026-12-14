@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * The SnatcherSeal mascot, from the owner's brand art (public/brand/, made
- * from snatcherseal/brand-assets by the export notes in docs/DESIGN-REFS.md).
+ * from the owner's original brand files by the export notes in docs/DESIGN-REFS.md).
  *
  * Moods drive CSS motion (src/app/motion.css; all off with reduced motion):
  *  idle    breathes + blinks            (hero, profile)
@@ -108,7 +108,15 @@ export function Mascot({
 }
 
 /** "How it works" step art (1–5), from the owner's step illustrations. */
-export function StepArt({ step, className, sizes = '(min-width: 768px) 480px, 90vw' }: { step: 1 | 2 | 3 | 4 | 5; className?: string; sizes?: string }) {
+export function StepArt({
+  step,
+  className,
+  sizes = '(min-width: 768px) 480px, 90vw',
+}: {
+  step: 1 | 2 | 3 | 4 | 5;
+  className?: string;
+  sizes?: string;
+}) {
   const dims = STEP_DIMS[step];
   return (
     <img

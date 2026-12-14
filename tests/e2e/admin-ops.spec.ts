@@ -88,8 +88,12 @@ test.describe('users', () => {
   test('detail: wipe needs the typed username + acknowledgement and explains conflicts', async ({ page }) => {
     // wallet not empty -> conflict toast, dialog stays open
     await page.goto('/users/u-0003-aaaa-bbbb-cccc');
-    await page.getByRole('button', { name: 'Wipe account' }).click();
     const dialog = page.getByRole('dialog');
+    // Retry: on the dev server the click only works once React has hydrated.
+    await expect(async () => {
+      if (!(await dialog.isVisible())) await page.getByRole('button', { name: 'Wipe account' }).click();
+      await expect(dialog).toBeVisible({ timeout: 800 });
+    }).toPass();
     const confirm = dialog.getByRole('button', { name: 'Wipe account' });
     await expect(confirm).toBeDisabled();
     await dialog.getByLabel(/Type the username/).fill('bob');

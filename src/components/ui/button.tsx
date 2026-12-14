@@ -9,7 +9,7 @@ import { Slot } from 'radix-ui';
  * (ghost/link) stay flat so dense admin rows don't shout.
  */
 const buttonVariants = cva(
-  "relative inline-flex shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-[transform,box-shadow,background-color,color] duration-150 outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-[transform,box-shadow,background-color,color] duration-150 outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-60 data-[variant=default]:disabled:bg-muted data-[variant=default]:disabled:text-muted-foreground data-[variant=catch]:disabled:bg-muted data-[variant=catch]:disabled:text-muted-foreground data-[variant=destructive]:disabled:bg-muted data-[variant=destructive]:disabled:text-muted-foreground disabled:shadow-none disabled:translate-y-0 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

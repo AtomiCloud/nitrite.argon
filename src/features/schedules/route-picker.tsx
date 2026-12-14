@@ -56,7 +56,7 @@ export function RoutePicker({
               {from}
             </div>
           </div>
-          <div className="px-3 py-2 sm:pl-6">
+          <div className="px-3 py-2 sm:pl-10">
             <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('to')}</div>
             <div className="font-display text-lg font-extrabold sm:text-xl" data-testid="route-to">
               {to}
@@ -103,7 +103,9 @@ export function RoutePicker({
                     : 'bg-block-foreground/8 text-block-foreground hover:bg-block-foreground/15 border-transparent hover:-translate-y-0.5',
                 )}
               >
-                <span className={cn('text-[11px] font-semibold whitespace-nowrap', selected ? 'opacity-80' : 'opacity-70')}>
+                <span
+                  className={cn('text-[11px] font-semibold whitespace-nowrap', selected ? 'opacity-80' : 'opacity-70')}
+                >
                   {top}
                 </span>
                 <span className="font-display tabular text-2xl leading-none font-extrabold">

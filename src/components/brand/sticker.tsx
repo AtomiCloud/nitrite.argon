@@ -43,6 +43,9 @@ export function Sticker({
 /** Small pulsing dot for "live" states (watching KTMB, live prices). */
 export function LiveDot({ className }: { className?: string }) {
   return (
-    <span aria-hidden="true" className={cn('live-dot relative inline-block size-2 rounded-full bg-current', className)} />
+    <span
+      aria-hidden="true"
+      className={cn('live-dot relative inline-block size-2 rounded-full bg-current', className)}
+    />
   );
 }

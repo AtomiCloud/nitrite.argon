@@ -37,7 +37,7 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
 
   return (
     <div className="page-enter mx-auto flex max-w-lg flex-col items-center gap-8 px-4 py-12 text-center md:py-20">
-      <div className="relative w-44 md:w-52">
+      <div className="relative w-44 md:w-52" data-big-seal>
         <Mascot mood="cheer" priority sizes="208px" />
         <span
           aria-hidden="true"
@@ -52,7 +52,7 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
         <PassengerEcho bookingId={one(sp.booking)} />
       </div>
 
-      <ol className="flex w-full flex-col gap-3 surface p-5 text-left">
+      <ol className="surface flex w-full flex-col gap-3 p-5 text-left">
         <li className="font-display text-lg font-extrabold">{tf('whatNext')}</li>
         {(['next1', 'next2', 'next3'] as const).map((k, i) => (
           <li key={k} className="flex items-start gap-3 text-sm">

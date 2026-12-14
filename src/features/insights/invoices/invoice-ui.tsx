@@ -115,4 +115,4 @@ export function Button({ className, ...props }: ComponentProps<typeof BaseButton
   return <BaseButton className={cn('min-h-11 min-w-11', className)} {...props} />;
 }
 
-export const selectClass = 'border-input bg-background h-11 w-full rounded-md border px-3 text-sm';
+export const selectClass = 'border-input bg-card h-11 w-full rounded-xl border-2 px-3 text-sm';

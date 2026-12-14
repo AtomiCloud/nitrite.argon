@@ -170,7 +170,13 @@ export function DepositView({
             {error}
           </p>
         )}
-        <Button variant="catch" size="lg" className="mt-6 w-full" disabled={!parsed.success || busy || !ready} onClick={submit}>
+        <Button
+          variant="catch"
+          size="lg"
+          className="mt-6 w-full"
+          disabled={!parsed.success || busy || !ready}
+          onClick={submit}
+        >
           {busy ? t('actions.processing') : t('money.continueCheckout')}
           <ArrowUpRight aria-hidden="true" />
         </Button>
@@ -191,7 +197,10 @@ export function DepositView({
         >
           <DialogTitle>{t('wallets.deposit.keypad.title')}</DialogTitle>
           <DialogDescription className="sr-only">{t('wallets.deposit.enterAmount')}</DialogDescription>
-          <output aria-live="polite" className="font-display tabular py-4 text-center text-6xl font-extrabold tracking-tighter">
+          <output
+            aria-live="polite"
+            className="font-display tabular py-4 text-center text-6xl font-extrabold tracking-tighter"
+          >
             {money(Number(buffer || '0') / 100)}
           </output>
           <div className="grid grid-cols-4 gap-2">
@@ -241,7 +250,7 @@ export function DepositResult({
   const router = useRouter();
   return (
     <PageContainer className="max-w-xl pb-24 md:pb-10">
-      <section className={`${panel} my-8 text-center`}>
+      <section className={`${panel} my-8 text-center`} data-big-seal>
         <Mascot
           mood={status === 'success' ? 'cheer' : status === 'failed' ? 'worried' : 'sleepy'}
           priority

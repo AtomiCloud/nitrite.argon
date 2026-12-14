@@ -7,7 +7,7 @@ export default async function NotFound() {
   const t = await getTranslations('system');
   return (
     <div className="page-enter mx-auto grid max-w-4xl items-center gap-8 px-4 py-16 md:grid-cols-[auto_1fr] md:gap-14 md:py-24">
-      <div className="relative mx-auto w-44 md:w-60">
+      <div className="relative mx-auto w-44 md:w-60" data-big-seal>
         <Mascot mood="worried" priority sizes="240px" />
       </div>
       <div className="flex flex-col items-center gap-4 text-center md:items-start md:text-left">

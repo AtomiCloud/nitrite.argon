@@ -116,11 +116,7 @@ export async function HowItWorks() {
           {steps.map(n => {
             const flip = n % 2 === 0;
             return (
-              <li
-                key={n}
-                className="grid items-center gap-6 md:grid-cols-2 md:gap-12"
-                data-testid={`how-step-${n}`}
-              >
+              <li key={n} className="grid items-center gap-6 md:grid-cols-2 md:gap-12" data-testid={`how-step-${n}`}>
                 <div className={cn('flex flex-col gap-3', flip ? 'reveal-right md:order-2' : 'reveal-left')}>
                   <span
                     className="font-display text-sun text-[5.5rem] leading-[0.8] font-extrabold tracking-tighter md:text-[8rem]"
@@ -197,21 +193,14 @@ export async function Benefits() {
     { title: catalog('instantUpdates.title'), body: catalog('instantUpdates.body') },
     // Owner-gated claims, see ./claims.ts (OFF by default)
     ...(landingClaims.moneyBack ? [{ title: catalog('moneyBack.title'), body: catalog('moneyBack.body') }] : []),
-    ...(landingClaims.successRate
-      ? [{ title: catalog('successRate.title'), body: catalog('successRate.body') }]
-      : []),
+    ...(landingClaims.successRate ? [{ title: catalog('successRate.title'), body: catalog('successRate.body') }] : []),
     ...(landingClaims.alwaysOn ? [{ title: catalog('available.title'), body: catalog('available.body') }] : []),
   ];
   return (
     <section aria-labelledby="why-title" className="px-4 py-16 md:py-24">
       <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
         <div className="flex flex-col gap-6 md:sticky md:top-28 md:self-start">
-          <SectionHeading
-            id="why-title"
-            eyebrow={catalog('heading')}
-            title={own('whyHeading')}
-            lead={own('whyLead')}
-          />
+          <SectionHeading id="why-title" eyebrow={catalog('heading')} title={own('whyHeading')} lead={own('whyLead')} />
           <Mascot mood="idle" className="hidden w-44 md:block" sizes="176px" />
         </div>
         <ol className="flex flex-col">
@@ -247,7 +236,7 @@ export async function Reviews() {
     <section aria-labelledby="reviews-title" className="px-4 py-16 md:py-24">
       <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-[0.7fr_1.3fr]">
         <SectionHeading id="reviews-title" title={t('heading')} />
-        <ul className="scrollbar-none -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">
+        <ul className="-mx-4 flex snap-x scrollbar-none gap-4 overflow-x-auto px-4 pb-2">
           {landingClaims.reviews.map((r, i) => (
             <li
               key={r.name}
@@ -276,7 +265,7 @@ export async function Reviews() {
 function Faq({ q, children, id }: { q: string; children: React.ReactNode; id?: string }) {
   return (
     <details id={id} className="group border-b-2 border-dashed">
-      <summary className="hover:text-primary flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-semibold transition-colors dark:hover:text-sky [&::-webkit-details-marker]:hidden">
+      <summary className="hover:text-primary dark:hover:text-sky flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-semibold transition-colors [&::-webkit-details-marker]:hidden">
         {q}
         <span className="bg-secondary group-open:bg-primary group-open:text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full transition-colors">
           <ChevronDown
@@ -466,6 +455,7 @@ export async function FinalCta({ href }: { href: string }) {
   return (
     <section
       aria-labelledby="cta-title"
+      data-big-seal
       className="bg-catch text-catch-foreground relative mt-16 -mb-16 md:mt-20 md:-mb-24"
     >
       <Wave fill="var(--catch)" />

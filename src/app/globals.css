@@ -220,3 +220,8 @@
     0 0 0 1px var(--border),
     0 3px 0 0 var(--border);
 }
+
+/* Pages that already show a big seal (data-big-seal) skip the footer's peeking seal. */
+body:has([data-big-seal]) .footer-seal {
+  display: none;
+}

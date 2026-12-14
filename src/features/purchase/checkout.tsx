@@ -184,7 +184,10 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
                 <p className="text-muted-foreground text-sm">
                   {f.calendarDate(travelDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                 </p>
-                <p className="font-display tabular text-3xl leading-none font-extrabold md:text-4xl" data-testid="trip-time">
+                <p
+                  className="font-display tabular text-3xl leading-none font-extrabold md:text-4xl"
+                  data-testid="trip-time"
+                >
                   {f.clock(query.time, { hourCycle: 'h12' })}
                 </p>
                 <p className="font-display text-lg font-bold" data-testid="trip-route">
@@ -201,10 +204,7 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
           </section>
 
           {/* passenger */}
-          <section
-            aria-labelledby={`${ids}-pax`}
-            className="flex flex-col gap-4 surface p-5"
-          >
+          <section aria-labelledby={`${ids}-pax`} className="surface flex flex-col gap-4 p-5">
             <h2 id={`${ids}-pax`} className="border-catch border-l-4 pl-3 text-xl font-extrabold">
               {t('passengerDetails')}
             </h2>

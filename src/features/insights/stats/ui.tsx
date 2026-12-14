@@ -44,7 +44,7 @@ export function Filter({
       {label}
       <select
         aria-label={label}
-        className="bg-background text-foreground focus-visible:outline-ring h-11 min-h-11 min-w-0 rounded-lg border px-3 text-sm shadow-xs"
+        className="bg-card text-foreground focus-visible:outline-ring h-11 min-h-11 min-w-0 rounded-xl border-2 px-3 text-sm"
         value={value}
         onChange={e => onChange(e.target.value)}
       >

@@ -62,7 +62,7 @@ export function FxSection({ result }: { result: ApiResult<KtmbFxRes> }) {
         <RetryProblem problem={result.problem} retry={() => router.refresh()} />
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-4 surface p-5">
+          <div className="surface flex flex-wrap items-center justify-between gap-4 p-5">
             <div>
               <p className="text-muted-foreground text-xs">{t('currentTitle')}</p>
               <p className="mt-2 text-xl font-semibold">

@@ -127,16 +127,28 @@ export function WalletView({ wallet, admin }: { wallet: WalletRes; admin: boolea
       <Balance wallet={wallet.principal} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Link
-          className={`${panel} hover:bg-accent font-medium`}
+          className="surface group font-display flex items-center justify-between px-5 py-4 text-lg font-extrabold transition-transform hover:-translate-y-0.5"
           href={`/transactions?userId=${wallet.principal.userId}`}
         >
-          {t('transactions.list.title')} →
+          {t('transactions.list.title')}
+          <span
+            aria-hidden="true"
+            className="text-catch-deep dark:text-catch transition-transform group-hover:translate-x-1"
+          >
+            →
+          </span>
         </Link>
         <Link
-          className={`${panel} hover:bg-accent font-medium`}
+          className="surface group font-display flex items-center justify-between px-5 py-4 text-lg font-extrabold transition-transform hover:-translate-y-0.5"
           href={`/withdrawals?userId=${wallet.principal.userId}`}
         >
-          {t('withdrawals.list.title')} →
+          {t('withdrawals.list.title')}
+          <span
+            aria-hidden="true"
+            className="text-catch-deep dark:text-catch transition-transform group-hover:translate-x-1"
+          >
+            →
+          </span>
         </Link>
       </div>
       {admin && (

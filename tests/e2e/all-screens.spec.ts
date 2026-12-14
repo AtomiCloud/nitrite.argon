@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
-import { sgtDate } from './helpers';
+import { loadLazy, sgtDate } from './helpers';
 
 /**
  * One phone + one desktop full-page screenshot of EVERY page, for the
@@ -78,6 +78,7 @@ test('screenshot every page', async ({ page }) => {
       // no horizontal page scroll at either size
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (overflow > 0) problems.push(`${s.name} ${path}: horizontal overflow ${overflow}px`);
+      await loadLazy(page);
       await page.waitForTimeout(400);
       await page.screenshot({ path: `docs/screens/all/${name}-${s.name}.png`, fullPage: true, animations: 'disabled' });
     }

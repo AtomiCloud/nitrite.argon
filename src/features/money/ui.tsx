@@ -25,7 +25,7 @@ export function BigMoney({ value, className }: { value: string; className?: stri
   return (
     <span className={className}>
       {value.slice(0, i)}
-      <span className="text-[0.5em] align-[0.62em] opacity-80">{value.slice(i)}</span>
+      <span className="align-[0.62em] text-[0.5em] opacity-80">{value.slice(i)}</span>
     </span>
   );
 }
@@ -36,7 +36,7 @@ export function Balance({ wallet, actions = true }: { wallet: WalletPrincipalRes
     <section className="bg-block text-block-foreground relative overflow-hidden rounded-[1.75rem] p-6 sm:p-8">
       <Mascot
         mood="idle"
-        className="pointer-events-none absolute -right-4 -bottom-10 w-32 opacity-95 sm:right-6 sm:-bottom-12 sm:w-44"
+        className="pointer-events-none absolute right-6 -bottom-12 hidden w-44 sm:block"
         sizes="176px"
       />
       <div className="relative">
@@ -150,7 +150,7 @@ export function Filters({
         {f.options ? (
           <select
             id={`filter-${f.name}`}
-            className="bg-background h-11 min-w-0 rounded-md border px-3 text-sm"
+            className="bg-card h-11 min-w-0 rounded-xl border-2 px-3 text-sm"
             value={draft[f.name] ?? sp.get(f.name) ?? ''}
             onChange={e => change(f.name, e.target.value, true)}
           >
@@ -178,7 +178,7 @@ export function Filters({
       </div>
     ));
   return (
-    <div className="grid gap-3 surface p-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="surface grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
       {renderFields(collapseAdvanced ? fields.slice(0, 2) : fields)}
       {collapseAdvanced && fields.length > 2 && (
         <details className="sm:col-span-2 lg:col-span-4" open={fields.slice(2).some(f => !!sp.get(f.name))}>

@@ -281,11 +281,7 @@ export function PnlView({
               </dl>
             </div>
             {selected ? (
-              <section
-                id="pnl-month-detail"
-                className="surface p-5"
-                aria-label={month(selected.month)}
-              >
+              <section id="pnl-month-detail" className="surface p-5" aria-label={month(selected.month)}>
                 <h2 className="mb-4 font-extrabold">
                   {month(selected.month)} · {t('earned.detailWdTitle')}
                 </h2>

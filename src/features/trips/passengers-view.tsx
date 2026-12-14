@@ -131,25 +131,24 @@ export function PassengersView({
               const owner = p.userId ?? actor.userId;
               const expiry = fromZincDateString(p.passportExpiry);
               return (
-                <li
-                  key={p.id}
-                  className="flex items-center gap-3 surface p-3 pl-4 sm:p-4"
-                  data-testid="passenger-card"
-                >
+                <li key={p.id} className="surface flex items-center gap-3 p-3 pl-4 sm:p-4" data-testid="passenger-card">
                   <span
-                    className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+                    className="bg-sun text-sun-foreground font-display flex size-12 shrink-0 -rotate-3 items-center justify-center rounded-full text-base font-extrabold"
                     aria-hidden="true"
                   >
                     {initials(name) || <UserRound className="size-5" />}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-col items-start gap-1">
                       {actor.isAdmin && p.userId ? (
-                        <Link href={`/users/${p.userId}`} className="font-semibold break-words hover:underline">
+                        <Link
+                          href={`/users/${p.userId}`}
+                          className="font-display text-lg font-extrabold break-words hover:underline"
+                        >
                           {name}
                         </Link>
                       ) : (
-                        <span className="font-semibold break-words">{name}</span>
+                        <span className="font-display text-lg font-extrabold break-words">{name}</span>
                       )}
                       <StatusBadge tone={p.gender === 'M' ? 'info' : 'warning'}>
                         {p.gender === 'M' ? tg('male') : p.gender === 'F' ? tg('female') : (p.gender ?? '')}

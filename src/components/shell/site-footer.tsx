@@ -14,7 +14,7 @@ export async function SiteFooter() {
       <div className="relative mx-auto grid max-w-6xl gap-8 px-4 pt-10 pb-10 md:grid-cols-[1fr_auto] md:pt-12">
         <Mascot
           mood="wave"
-          className="pointer-events-none absolute -top-24 right-6 hidden w-28 md:block lg:right-16"
+          className="footer-seal pointer-events-none absolute -top-24 right-6 hidden w-28 md:block lg:right-16"
           sizes="112px"
         />
         <div className="flex max-w-md flex-col gap-3">

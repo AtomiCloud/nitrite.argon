@@ -187,7 +187,7 @@ export function RegisterForm({ identity }: { identity: string | null }) {
         <Button
           type="submit"
           size="lg"
-          className="disabled:bg-muted disabled:text-muted-foreground h-12 w-full text-base disabled:opacity-100"
+          className="disabled:bg-muted disabled:text-muted-foreground h-12 w-full text-base disabled:opacity-100 disabled:shadow-none"
           disabled={!canSubmit || submitting}
         >
           {submitting ? <Loader2 className="animate-spin" /> : null}

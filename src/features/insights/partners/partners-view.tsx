@@ -315,7 +315,7 @@ export function PartnersView({
           </section>
         </aside>
         <section className="min-w-0 space-y-5" aria-busy={pending}>
-          <div className="flex flex-wrap items-start justify-between gap-4 surface p-4">
+          <div className="surface flex flex-wrap items-start justify-between gap-4 p-4">
             <div>
               <h2 className="text-lg font-extrabold">{t('pnl.title')}</h2>
               <p className="text-muted-foreground mt-1 text-sm">
@@ -326,7 +326,7 @@ export function PartnersView({
               <label className="grid min-w-0 flex-1 gap-1 text-sm">
                 {t('range.after')}
                 <input
-                  className="bg-background focus-visible:ring-ring h-11 min-w-0 rounded-lg border px-2 focus-visible:ring-2"
+                  className="bg-card focus-visible:ring-ring h-11 min-w-0 rounded-xl border-2 px-2 focus-visible:ring-2"
                   type="date"
                   max={dayIso(to)}
                   value={dayIso(from)}
@@ -341,7 +341,7 @@ export function PartnersView({
               <label className="grid min-w-0 flex-1 gap-1 text-sm">
                 {t('range.before')}
                 <input
-                  className="bg-background focus-visible:ring-ring h-11 min-w-0 rounded-lg border px-2 focus-visible:ring-2"
+                  className="bg-card focus-visible:ring-ring h-11 min-w-0 rounded-xl border-2 px-2 focus-visible:ring-2"
                   type="date"
                   min={dayIso(from)}
                   value={dayIso(to)}

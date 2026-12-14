@@ -54,11 +54,7 @@ export function DiscountCard({ discount: d }: { discount: DiscountPrincipalRes }
   }
 
   return (
-    <li
-      className="flex flex-col gap-4 surface p-4"
-      data-testid="discount-card"
-      data-discount-name={name}
-    >
+    <li className="surface flex flex-col gap-4 p-4" data-testid="discount-card" data-discount-name={name}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="text-base leading-tight font-extrabold break-words">{name}</h2>
