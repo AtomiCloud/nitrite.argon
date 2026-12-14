@@ -1,7 +1,7 @@
 import 'server-only';
 import { getTranslations } from 'next-intl/server';
 import { zincPurchaseGateway, type PurchaseGateway } from './gateway';
-import type { CostSummaryRes, PassengerPrincipalRes, PriorityEligibilityRes } from './model';
+import type { CostSummary, PassengerSummary, PriorityEligibility } from './model';
 import type { Failure } from '@/lib/api/problem';
 import { indexSchedule, isAwaitingRelease } from '@/lib/release';
 import { filterTimesAtOrAfterBookingCutoff } from '@/lib/time/singapore';
@@ -17,9 +17,9 @@ export interface PurchaseQuery {
 export type PurchaseData =
   | {
       ok: true;
-      passengers: PassengerPrincipalRes[];
-      cost: CostSummaryRes;
-      eligibility: PriorityEligibilityRes;
+      passengers: PassengerSummary[];
+      cost: CostSummary;
+      eligibility: PriorityEligibility;
       awaitingRelease: boolean;
     }
   | { ok: false; problem: Failure };
@@ -97,7 +97,9 @@ export async function loadPurchase(
     ok: true,
     passengers: passengers.data,
     cost: cost.data,
-    eligibility: eligibility.ok ? eligibility.data : { eligible: false, fee: 0 },
+    eligibility: eligibility.ok
+      ? eligibility.data
+      : { eligible: false, fee: 0, free: false, slotCap: null, slotsLeft: null },
     awaitingRelease: schedule.ok ? isAwaitingRelease(indexSchedule(schedule.data), q.date, q.time, q.direction) : false,
   };
 }

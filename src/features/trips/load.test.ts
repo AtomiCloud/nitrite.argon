@@ -26,7 +26,7 @@ function gateway(over: Partial<Gateway> = {}): Gateway {
     bookingList: async () => ok([{ id: 'b1', status: 'Completed' }] as never),
     timings: async () => ok(['08:00:00']),
     scheduleRange: async () => ok([]),
-    bookingDetail: async () => ok({ principal: { id: 'b1', status: 'Completed' } } as never),
+    bookingDetail: async () => ok({ booking: { id: 'b1', status: 'Completed' } } as never),
     passengers: async () => ok([{ id: 'p1' }] as never),
     ...over,
   };
@@ -66,7 +66,7 @@ describe('trips loaders with an injected gateway', () => {
 
   it('scopes a non-admin booking read to their own id and leaves admins unscoped', async () => {
     // Arrange
-    const bookingDetail = vi.fn(async () => ok({ principal: { id: 'b1', status: 'Completed' } } as never));
+    const bookingDetail = vi.fn(async () => ok({ booking: { id: 'b1', status: 'Completed' } } as never));
     const g = gateway({ bookingDetail });
     // Act
     await loadBookingDetail('t', 'b1', { isAdmin: false, userId: 'me' }, g);

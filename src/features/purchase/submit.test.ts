@@ -1,24 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { HttpResponse } from '@/lib/api/core/http-client';
-import { canAfford, submitPurchase, type PurchaseApi, type PurchaseRequest } from './submit';
+import type { PurchasePort } from './api';
+import type { CostSummary } from './model';
+import { canAfford, submitPurchase, type PurchaseRequest } from './submit';
 
-const ok = <T>(data: T) =>
-  Promise.resolve({ ok: true, data, error: null, status: 200 } as unknown as HttpResponse<T, unknown>);
-const fail = (status: number, detail: string) =>
-  Promise.reject({
-    ok: false,
-    data: null,
-    status,
-    statusText: 'x',
-    error: {
-      type: 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/purchase_failed',
-      title: 'Bad',
-      status,
-      detail,
-    },
+const ok = <T>(data: T) => Promise.resolve({ ok: true as const, data });
+const fail = (kind: 'invalid' | 'unavailable', message: string) =>
+  Promise.resolve({
+    ok: false as const,
+    problem: { kind, code: 'x', status: kind === 'invalid' ? 400 : 503, title: 'Bad', message },
   });
 
-const quote = (q: string, final = 12) => ({ baseCost: final, subtotal: final, final, quote: q });
+const quote = (q: string, final = 12): CostSummary => ({
+  baseCost: final,
+  policyLines: [],
+  subtotal: final,
+  discounts: [],
+  final,
+  quote: q,
+});
 
 const req: PurchaseRequest = {
   userId: 'u1',
@@ -32,87 +31,97 @@ const req: PurchaseRequest = {
 };
 const msgs = { purchaseError: 'pe', createPassengerError: 'ce', priorityError: 'pr' };
 
-function api(over: Partial<Record<keyof PurchaseApi, ReturnType<typeof vi.fn>>> = {}) {
+function port(over: Partial<{ [K in keyof PurchasePort]: ReturnType<typeof vi.fn> }> = {}) {
   return {
-    vCostSummaryDetail: vi.fn(() => ok(quote('12.00'))),
-    vPassengerCreate: vi.fn(() => ok({ id: 'p1' })),
-    vBookingPurchaseCreate: vi.fn(() => ok({ id: 'b1' })),
-    vBookingPrioritizeCreate: vi.fn(() => ok({ id: 'b1' })),
+    quote: vi.fn(() => ok(quote('12.00'))),
+    savePassenger: vi.fn(() => ok(null)),
+    purchase: vi.fn(() => ok({ bookingId: 'b1' })),
+    prioritize: vi.fn(() => ok(null)),
     ...over,
-  };
+  } as unknown as PurchasePort & { [K in keyof PurchasePort]: ReturnType<typeof vi.fn> };
 }
 
 describe('submitPurchase', () => {
   it('purchases with the confirmed quote and zinc date format', async () => {
     // Arrange
-    const a = api();
+    const p = port();
     // Act
-    const r = await submitPurchase(a as unknown as PurchaseApi, req, msgs);
+    const r = await submitPurchase(p, req, msgs);
     // Assert
     expect(r).toEqual({ kind: 'ok', bookingId: 'b1', priority: 'none' });
-    expect(a.vPassengerCreate).not.toHaveBeenCalled();
-    expect(a.vBookingPurchaseCreate).toHaveBeenCalledWith('u1', '1', {
-      date: '11-03-2027',
-      time: '08:30:00',
-      direction: 'WToJ',
-      expectedCost: '12.00',
-      passenger: { fullName: 'Tan', gender: 'M', passportNumber: 'K1', passportExpiry: '05-01-2030' },
-    });
+    expect(p.savePassenger).not.toHaveBeenCalled();
+    expect(p.quote).toHaveBeenCalledWith({ date: '11-03-2027', time: '08:30:00', direction: 'WToJ' }, 'pe');
+    expect(p.purchase).toHaveBeenCalledWith(
+      'u1',
+      {
+        date: '11-03-2027',
+        time: '08:30:00',
+        direction: 'WToJ',
+        expectedCost: '12.00',
+        passenger: { fullName: 'Tan', gender: 'M', passportNumber: 'K1', passportExpiry: '05-01-2030' },
+      },
+      'pe',
+    );
   });
 
   it('stops before any write when the price moved', async () => {
     // Arrange
-    const a = api({ vCostSummaryDetail: vi.fn(() => ok(quote('13.50', 13.5))) });
+    const p = port({ quote: vi.fn(() => ok(quote('13.50', 13.5))) });
     // Act
-    const r = await submitPurchase(a as unknown as PurchaseApi, req, msgs);
+    const r = await submitPurchase(p, req, msgs);
     // Assert
     expect(r.kind).toBe('price-changed');
-    expect(a.vPassengerCreate).not.toHaveBeenCalled();
-    expect(a.vBookingPurchaseCreate).not.toHaveBeenCalled();
+    expect(p.savePassenger).not.toHaveBeenCalled();
+    expect(p.purchase).not.toHaveBeenCalled();
   });
 
   it('reports a failed quote read without buying', async () => {
     // Arrange
-    const a = api({ vCostSummaryDetail: vi.fn(() => fail(503, 'down')) });
+    const p = port({ quote: vi.fn(() => fail('unavailable', 'down')) });
     // Act
-    const r = await submitPurchase(a as unknown as PurchaseApi, req, msgs);
+    const r = await submitPurchase(p, req, msgs);
     // Assert
     expect(r.kind).toBe('quote-failed');
-    expect(a.vBookingPurchaseCreate).not.toHaveBeenCalled();
+    expect(p.purchase).not.toHaveBeenCalled();
   });
 
   it('saves the passenger first when asked, and aborts if that fails', async () => {
     // Arrange
-    const a = api({ vPassengerCreate: vi.fn(() => fail(400, 'dup')) });
+    const p = port({ savePassenger: vi.fn(() => fail('invalid', 'dup')) });
     // Act
-    const r = await submitPurchase(a as unknown as PurchaseApi, { ...req, savePassenger: true }, msgs);
+    const r = await submitPurchase(p, { ...req, savePassenger: true }, msgs);
     // Assert
     expect(r.kind).toBe('passenger-failed');
-    expect(a.vBookingPurchaseCreate).not.toHaveBeenCalled();
+    expect(p.savePassenger).toHaveBeenCalledWith(
+      'u1',
+      { fullName: 'Tan', gender: 'M', passportNumber: 'K1', passportExpiry: '05-01-2030' },
+      'ce',
+    );
+    expect(p.purchase).not.toHaveBeenCalled();
   });
 
   it('surfaces zinc purchase errors', async () => {
     // Arrange
-    const a = api({ vBookingPurchaseCreate: vi.fn(() => fail(400, 'Insufficient balance')) });
+    const p = port({ purchase: vi.fn(() => fail('invalid', 'Insufficient balance')) });
     // Act
-    const r = await submitPurchase(a as unknown as PurchaseApi, req, msgs);
+    const r = await submitPurchase(p, req, msgs);
     // Assert
     expect(r).toMatchObject({ kind: 'purchase-failed', problem: { message: 'Insufficient balance', kind: 'invalid' } });
   });
 
   it('prioritizes after purchase and keeps the booking if that fails', async () => {
     // Arrange
-    const good = api();
+    const good = port();
     // Act
-    const prioritized = await submitPurchase(good as unknown as PurchaseApi, { ...req, priority: true }, msgs);
+    const prioritized = await submitPurchase(good, { ...req, priority: true }, msgs);
     // Assert
     expect(prioritized).toEqual({ kind: 'ok', bookingId: 'b1', priority: 'ok' });
-    expect(good.vBookingPrioritizeCreate).toHaveBeenCalledWith('b1', '1', { userId: 'u1' });
+    expect(good.prioritize).toHaveBeenCalledWith('u1', 'b1', 'pr');
 
     // Arrange
-    const bad = api({ vBookingPrioritizeCreate: vi.fn(() => fail(409, 'full')) });
+    const bad = port({ prioritize: vi.fn(() => fail('invalid', 'full')) });
     // Act
-    const kept = await submitPurchase(bad as unknown as PurchaseApi, { ...req, priority: true }, msgs);
+    const kept = await submitPurchase(bad, { ...req, priority: true }, msgs);
     // Assert
     expect(kept).toEqual({ kind: 'ok', bookingId: 'b1', priority: 'failed' });
   });

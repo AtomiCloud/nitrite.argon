@@ -9,13 +9,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import type { WalletPrincipalRes, WalletRes } from './model';
-import { browserApi } from '@/lib/api/browser';
-import { callApi } from '@/lib/api/problem';
+import type { TransferKind, WalletPrincipalRes, WalletRes } from './model';
+import { moneyApi } from './api';
 import { makeTransferSchema } from './schema';
 import { Balance, Filters, panel, useMoney } from './ui';
 
-function Transfer({ kind, userId }: { kind: 'adminIn' | 'adminOut' | 'promo'; userId: string }) {
+function Transfer({ kind, userId }: { kind: TransferKind; userId: string }) {
   const { t, money } = useMoney();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -50,16 +49,7 @@ function Transfer({ kind, userId }: { kind: 'adminIn' | 'adminOut' | 'promo'; us
             }
             setBusy(true);
             setError('');
-            const api = browserApi();
-            const result = await callApi(
-              () =>
-                kind === 'adminIn'
-                  ? api.vAdminInflowCreate(userId, '1.0', parsed.data)
-                  : kind === 'adminOut'
-                    ? api.vAdminOutflowCreate(userId, '1.0', parsed.data)
-                    : api.vAdminPromoCreate(userId, '1.0', parsed.data),
-              t(`wallets.${kind}.errorToast`),
-            );
+            const result = await moneyApi().transfer(kind, userId, parsed.data, t(`wallets.${kind}.errorToast`));
             setBusy(false);
             if (!result.ok) {
               setError(result.problem.message);

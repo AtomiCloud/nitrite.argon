@@ -8,8 +8,7 @@ import { Mascot } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import type { FeeRes, WalletPrincipalRes } from './model';
-import { browserApi } from '@/lib/api/browser';
-import { callApi } from '@/lib/api/problem';
+import { moneyApi } from './api';
 import { roundToEvenCents } from '@/lib/api/rounding';
 import { calcFee, describeFee, isZeroFee } from './fee';
 import { topUpSchema } from './schema';
@@ -66,10 +65,7 @@ export function DepositView({
     if (!parsed.success || busy || !ready) return;
     setBusy(true);
     setError('');
-    const r = await callApi(
-      () => browserApi().vPaymentCreate(wallet.id, '1.0', { amount: parsed.data.amount, currency: 'SGD' }, { userId }),
-      t('wallets.deposit.initError'),
-    );
+    const r = await moneyApi().startDeposit(wallet.id, userId, parsed.data.amount, t('wallets.deposit.initError'));
     if (!r.ok) {
       setError(r.problem.message);
       setBusy(false);

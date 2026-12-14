@@ -6,14 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import type { FeeRes, WithdrawalPrincipalRes } from './model';
-import { browserApi } from '@/lib/api/browser';
-import { callApi } from '@/lib/api/problem';
+import type { FeeRes, WithdrawalAction, WithdrawalPrincipalRes } from './model';
+import { moneyApi } from './api';
 import { calcFee } from './fee';
 import { completeManualI18nPrefix, isCardRefund, rmiActions, withdrawalNet } from './withdrawal';
 import { useMoney } from './ui';
 
-type Action = 'approve' | 'cancel' | 'reject' | 'completeManual' | 'reconcile' | 'forceComplete' | 'requeue';
+type Action = WithdrawalAction;
 export function WithdrawalActions({
   withdrawal: w,
   admin,
@@ -59,10 +58,7 @@ export function WithdrawalActions({
     setError('');
     if (a === 'completeManual' && w.payout?.fee == null) {
       setFeeLoading(true);
-      const result = await callApi(
-        () => browserApi().vFeeDetail('Withdrawal', '1.0'),
-        t('withdrawals.completeManual.feeLoadFailed'),
-      );
+      const result = await moneyApi().fee(t('withdrawals.completeManual.feeLoadFailed'));
       setFee(result.ok ? result.data : null);
       setFeeLoading(false);
     }
@@ -76,27 +72,11 @@ export function WithdrawalActions({
     if (action === 'completeManual' && (!file || net === null)) return;
     setBusy(true);
     setError('');
-    const api = browserApi();
     const current = action;
-    const result = await callApi(
-      () => {
-        switch (current) {
-          case 'approve':
-            return api.vWithdrawalApproveCreate(w.id, '1.0');
-          case 'cancel':
-            return api.vWithdrawalCancelCreate(w.id, cancelUserId, '1.0', { note });
-          case 'reject':
-            return api.vWithdrawalRejectCreate(w.id, '1.0', { note });
-          case 'completeManual':
-            return api.vWithdrawalCompleteCreate(w.id, '1.0', { file: file! });
-          case 'reconcile':
-            return api.vWithdrawalReconcileCreate(w.id, '1.0');
-          case 'forceComplete':
-            return api.vWithdrawalCompletePayoutCreate(w.id, '1.0');
-          case 'requeue':
-            return api.vWithdrawalRequeueCreate(w.id, '1.0');
-        }
-      },
+    const result = await moneyApi().actOnWithdrawal(
+      current,
+      w.id,
+      { cancelUserId, note, file },
       t(`${current === 'completeManual' ? 'withdrawals.completeManual' : prefix}.failed`),
     );
     setBusy(false);

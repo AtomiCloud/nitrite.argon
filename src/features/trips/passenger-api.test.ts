@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { passengerApi } from './passenger-api';
+import { passengerApi, toPassengerRequest, toSavedPassenger } from './passenger-api';
 
 const fields = { fullName: 'Tan', gender: 'M', passportNumber: 'K1', passportExpiry: '05-01-2030' };
 const ok = (data: unknown) => Promise.resolve({ ok: true, data, status: 200 });
@@ -45,5 +45,28 @@ describe('passengerApi', () => {
     // Assert
     expect(r).toEqual({ ok: true, data: null });
     expect(client.vPassengerDelete).toHaveBeenCalledWith('p', '1.0', { userId: 'u1' });
+  });
+});
+
+describe('passenger mappers', () => {
+  it('toPassengerRequest copies exactly the four form fields', () => {
+    // Arrange
+    const input = { ...fields, stray: 'x' };
+    // Act
+    const r = toPassengerRequest(input);
+    // Assert
+    expect(r).toEqual(fields);
+  });
+
+  it('toSavedPassenger defaults a missing name to an empty string', () => {
+    // Arrange
+    const named = { id: 'p', fullName: 'Tan' };
+    const unnamed = { id: 'p' };
+    // Act
+    const a = toSavedPassenger(named);
+    const b = toSavedPassenger(unnamed);
+    // Assert
+    expect(a).toEqual({ fullName: 'Tan' });
+    expect(b).toEqual({ fullName: '' });
   });
 });

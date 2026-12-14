@@ -15,9 +15,9 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useFormat } from '@/hooks/use-format';
-import { browserApi } from '@/lib/api/browser';
-import type { BookingPrincipalRes, PriorityEligibilityRes } from './model';
-import { callApi, problemMessage } from '@/lib/api/problem';
+import type { Booking, PriorityEligibility } from './model';
+import { problemMessage } from '@/lib/api/problem';
+import { bookingApi } from './api';
 import { STICKY_FOOTER } from './trip-bits';
 import type { Actor } from './types';
 
@@ -32,14 +32,14 @@ export function PrioritizeDialog({
   actor,
   triggerClassName,
 }: {
-  booking: BookingPrincipalRes;
+  booking: Booking;
   actor: Actor;
   triggerClassName?: string;
 }) {
   const t = useTranslations('bookingActions.priority');
   const f = useFormat();
   const router = useRouter();
-  const [eligibility, setEligibility] = useState<PriorityEligibilityRes | null>(null);
+  const [eligibility, setEligibility] = useState<PriorityEligibility | null>(null);
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -51,11 +51,8 @@ export function PrioritizeDialog({
     if (!candidate) return;
     let live = true;
     (async () => {
-      const api = browserApi();
-      // booking-scoped (zinc PR #42): hour policies evaluated against THIS timeslot + slotCap/slotsLeft;
-      // degrades to the generic endpoint on an older zinc without the route
-      let r = await callApi(() => api.vBookingPriorityEligibilityDetail2(booking.id, '1', scope), t('error'));
-      if (!r.ok) r = await callApi(() => api.vBookingPriorityEligibilityDetail('1'), t('error'));
+      // booking-scoped first, degrading to the generic endpoint on an older zinc (see bookingApi)
+      const r = await bookingApi().priorityEligibility(booking.id, scope, t('error'));
       if (!live) return;
       if (r.ok) setEligibility(r.data);
       else console.error(r.problem);
@@ -80,7 +77,7 @@ export function PrioritizeDialog({
 
   async function prioritize() {
     setSubmitting(true);
-    const r = await callApi(() => browserApi().vBookingPrioritizeCreate(booking.id, '1', scope), t('error'));
+    const r = await bookingApi().prioritize(booking.id, scope, t('error'));
     setSubmitting(false);
     if (!r.ok) {
       console.error(r.problem);

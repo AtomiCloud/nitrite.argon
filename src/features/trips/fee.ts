@@ -1,7 +1,7 @@
-import type { FeeRes } from './model';
+import type { Fee } from './model';
 import { roundToEvenCents } from '@/lib/api/rounding';
 
-type FeeShape = Pick<FeeRes, 'percentage' | 'flatAmount' | 'cap'>;
+type FeeShape = Pick<Fee, 'percentage' | 'flatAmount' | 'cap'>;
 
 /** Minimal shape of a next-intl translator for the `fees.display` namespace. */
 type Translate = (

@@ -7,8 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
-import { browserApi } from '@/lib/api/browser';
-import { callApi } from '@/lib/api/problem';
+import { moneyApi } from './api';
 import type { FeeRes, WithdrawalSettingsRes, WalletPrincipalRes, RefundablePoolRes } from './model';
 import { calcFee, describeFee, isZeroFee } from './fee';
 import {
@@ -64,11 +63,11 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
   async function load() {
     if (loaded) return;
     setLoading(true);
-    const api = browserApi();
+    const api = moneyApi();
     const [f, p, s] = await Promise.all([
-      callApi(() => api.vFeeDetail('Withdrawal', '1.0'), t('withdrawals.create.feeLoadFailed')),
-      callApi(() => api.vWithdrawalRefundableDetail(userId, '1.0'), t('withdrawals.create.poolLoadFailed')),
-      callApi(() => api.vWithdrawalSettingsCurrentDetail('1.0'), t('withdrawals.create.settingsLoadFailed')),
+      api.fee(t('withdrawals.create.feeLoadFailed')),
+      api.refundablePool(userId, t('withdrawals.create.poolLoadFailed')),
+      api.withdrawalSettings(t('withdrawals.create.settingsLoadFailed')),
     ]);
     setFee(f.ok ? f.data : null);
     setPool(p.ok ? p.data : null);
@@ -90,8 +89,9 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
   async function submit() {
     if (!valid.success || !allowed || busy) return;
     setBusy(true);
-    const r = await callApi(
-      () => browserApi().vWithdrawalCreate(userId, '1.0', toCreateWithdrawalReq(selected, valid.data)),
+    const r = await moneyApi().createWithdrawal(
+      userId,
+      toCreateWithdrawalReq(selected, valid.data),
       t('withdrawals.create.failed'),
     );
     setBusy(false);

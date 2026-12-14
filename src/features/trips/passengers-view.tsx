@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/data/empty-state';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Input } from '@/components/ui/input';
 import { useFormat } from '@/hooks/use-format';
-import type { PassengerPrincipalRes } from './model';
+import type { Passenger } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
 import { DeletePassengerDialog } from './delete-passenger-dialog';
 import { PassengerFormDialog } from './passenger-form-dialog';
@@ -76,7 +76,7 @@ export function PassengersView({
   filters,
   actor,
 }: {
-  passengers: PassengerPrincipalRes[];
+  passengers: Passenger[];
   filters: { userId: string; search: string };
   actor: Actor;
 }) {

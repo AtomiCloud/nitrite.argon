@@ -3,7 +3,8 @@ import type { Api } from '@/lib/api/core/Api';
 import { callApi, type ApiResult } from '@/lib/api/problem';
 import { zincApi } from '@/lib/api/server';
 import type { DaySchedule } from '@/features/schedules/model';
-import type { CostSummaryRes, PassengerPrincipalRes, PriorityEligibilityRes } from './model';
+import { toCostSummary, toPassengerSummary, toPriorityEligibility } from './mappers';
+import type { CostSummary, PassengerSummary, PriorityEligibility } from './model';
 
 export interface PurchaseSlot {
   date: string;
@@ -14,9 +15,9 @@ export interface PurchaseSlot {
 /** What the purchase page loader needs from zinc; implemented by the adapter below, faked in tests. */
 export interface PurchaseGateway {
   timetable(direction: 'WToJ' | 'JToW'): Promise<ApiResult<string[]>>;
-  passengers(userId: string | undefined): Promise<ApiResult<PassengerPrincipalRes[]>>;
-  quote(slot: PurchaseSlot): Promise<ApiResult<CostSummaryRes>>;
-  eligibility(slot: PurchaseSlot): Promise<ApiResult<PriorityEligibilityRes>>;
+  passengers(userId: string | undefined): Promise<ApiResult<PassengerSummary[]>>;
+  quote(slot: PurchaseSlot): Promise<ApiResult<CostSummary>>;
+  eligibility(slot: PurchaseSlot): Promise<ApiResult<PriorityEligibility>>;
   scheduleOn(date: string): Promise<ApiResult<DaySchedule[]>>;
 }
 
@@ -34,9 +35,18 @@ export function zincPurchaseGatewayFor(api: Api<unknown>, m: PurchaseMessages): 
       const r = await callApi(() => api.vTimingDetail(direction, '1'), 'timing');
       return r.ok ? { ok: true, data: r.data.principal?.timings ?? [] } : r;
     },
-    passengers: userId => callApi(() => api.vPassengerDetail('1', { UserId: userId }), m.passengers),
-    quote: s => callApi(() => api.vCostSummaryDetail('1', slotQuery(s)), m.cost),
-    eligibility: s => callApi(() => api.vBookingPriorityEligibilityDetail('1', slotQuery(s)), m.priority),
+    async passengers(userId) {
+      const r = await callApi(() => api.vPassengerDetail('1', { UserId: userId }), m.passengers);
+      return r.ok ? { ok: true, data: r.data.map(toPassengerSummary) } : r;
+    },
+    async quote(s) {
+      const r = await callApi(() => api.vCostSummaryDetail('1', slotQuery(s)), m.cost);
+      return r.ok ? { ok: true, data: toCostSummary(r.data) } : r;
+    },
+    async eligibility(s) {
+      const r = await callApi(() => api.vBookingPriorityEligibilityDetail('1', slotQuery(s)), m.priority);
+      return r.ok ? { ok: true, data: toPriorityEligibility(r.data) } : r;
+    },
     scheduleOn: date => callApi(() => api.vScheduleRangeDetail(date, date, '1'), m.schedule),
   };
 }

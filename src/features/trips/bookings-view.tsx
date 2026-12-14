@@ -6,14 +6,12 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { EmptyState } from '@/components/data/empty-state';
 import { Button } from '@/components/ui/button';
-import { browserApi } from '@/lib/api/browser';
-import { callApi } from '@/lib/api/problem';
 import { BookingCard } from './booking-card';
+import { bookingApi } from './api';
 import { ListFilters } from './list-filters';
 import {
   EMPTY_FILTERS,
   bookingsHref,
-  countRequest,
   countSignature,
   totalPages as pagesFor,
   withFilter,
@@ -63,14 +61,11 @@ export function BookingsView({
     latest.current = sig;
     let live = true;
     (async () => {
-      const r = await callApi(
-        () => browserApi().vBookingSearchCountDetail('1', countRequest(filters)),
-        t('countLoadError'),
-      );
+      const r = await bookingApi().searchCount(filters, t('countLoadError'));
       if (!live || latest.current !== sig) return;
       if (!r.ok) console.error(r.problem);
       // a failed count degrades to Prev/Next pagination
-      setCount({ sig, total: r.ok ? r.data.total : null });
+      setCount({ sig, total: r.ok ? r.data : null });
     })();
     return () => {
       live = false;

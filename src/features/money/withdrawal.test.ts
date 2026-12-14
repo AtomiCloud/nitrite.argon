@@ -20,7 +20,7 @@ import {
   withdrawalNet,
   type WithdrawalMethod,
 } from './withdrawal';
-import type { WithdrawalRefundRes } from '@/lib/api/core/data-contracts';
+import type { WithdrawalRefundRes } from './model';
 
 // Importing the schema factory pulls in `@/lib/i18n`, which registers the
 // en/zh/ms catalogs and runs svelte-i18n `init` at module load. Warm all three

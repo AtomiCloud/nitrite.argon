@@ -15,9 +15,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { browserApi } from '@/lib/api/browser';
-import type { BookingPrincipalRes } from './model';
-import { callApi, problemMessage } from '@/lib/api/problem';
+import type { Booking } from './model';
+import { problemMessage } from '@/lib/api/problem';
+import { bookingApi } from './api';
 import { NameChip, NameConfirm } from './name-confirm';
 import { STICKY_FOOTER } from './trip-bits';
 import { ownerScope, type Actor } from './types';
@@ -32,7 +32,7 @@ export function CancelDialog({
   actor,
   triggerClassName,
 }: {
-  booking: BookingPrincipalRes;
+  booking: Booking;
   actor: Actor;
   triggerClassName?: string;
 }) {
@@ -63,7 +63,7 @@ export function CancelDialog({
   async function cancel() {
     if (!valid || submitting) return;
     setSubmitting(true);
-    const r = await callApi(() => browserApi().vBookingCancelCreate(booking.id, '1.0', ownerScope(actor)), t('error'));
+    const r = await bookingApi().cancel(booking.id, ownerScope(actor), t('error'));
     setSubmitting(false);
     if (!r.ok) {
       console.error(r.problem);

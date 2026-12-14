@@ -16,9 +16,9 @@ import {
 } from '@/components/ui/dialog';
 import { useFormat } from '@/hooks/use-format';
 import { track } from '@/lib/analytics';
-import { browserApi } from '@/lib/api/browser';
 import { problemMessage } from '@/lib/api/problem';
 import type { PassengerInput } from './schema';
+import { purchaseApi, type PurchasePort } from './api';
 import { submitPurchase } from './submit';
 
 export function ConfirmDialog({
@@ -34,6 +34,7 @@ export function ConfirmDialog({
   priorityFee,
   onPriceChanged,
   onDone,
+  port,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -47,6 +48,8 @@ export function ConfirmDialog({
   priorityFee: number;
   onPriceChanged: () => void;
   onDone: (bookingId: string, priority: 'none' | 'ok' | 'failed') => void;
+  /** injectable for tests; defaults to the browser adapter */
+  port?: PurchasePort;
 }) {
   const t = useTranslations('bookingActions.purchase');
   const tp = useTranslations('bookingActions.priority');
@@ -62,7 +65,7 @@ export function ConfirmDialog({
     setSubmitting(true);
     track('Buy');
     const r = await submitPurchase(
-      browserApi(),
+      port ?? purchaseApi(),
       {
         ...query,
         passenger: confirming.passenger,
