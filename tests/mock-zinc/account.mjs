@@ -3,7 +3,7 @@
  * the base routes: username availability, user create, booking-email opt-out.
  * Test hooks: GET /__mock/account returns what the pages did.
  */
-const TAKEN = new Set(['traveller', 'admin', 'owner', 'snatcherseal', 'taken-name']);
+const TAKEN = new Set(['traveller', 'admin', 'owner', 'nitrite', 'taken-name']);
 
 export function makeRoutes({ json, problem, body, USER_ID }) {
   const state = { created: [], emailNotifications: true, emailNotificationCalls: 0 };

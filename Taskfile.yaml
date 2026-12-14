@@ -60,7 +60,7 @@ tasks:
   docker:
     desc: Build the container image locally
     cmds:
-      - docker build -t snatcherseal-argon:local .
+      - docker build -t nitrite-argon:local .
   sdk-gen:
     desc: Regenerate the zinc client from Swagger (keeps HAND-ADDED fields? no; re-apply them, see docs/NEXTJS-PLAN.md)
     env:

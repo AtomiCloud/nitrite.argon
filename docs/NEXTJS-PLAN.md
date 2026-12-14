@@ -32,8 +32,8 @@ Remaining pages are split into 5 page groups (below) for parallel implementers.
 ### Auth contract (from the zinc Logto worker)
 
 - `LOGTO_ENDPOINT` (local `http://localhost:3001`, issuer `$LOGTO_ENDPOINT/oidc`), `LOGTO_APP_ID`, `LOGTO_APP_SECRET`
-  (local values in `snatcherseal/zinc/infra/local/logto/.env` after its seed; never commit), `LOGTO_API_RESOURCE`
-  (`https://api.snatcherseal.local`, tenant default so tokens are JWTs), `LOGTO_COOKIE_SECRET` (32+ chars), `APP_BASE_URL`.
+  (local values in `nitrite/zinc/infra/local/logto/.env` after its seed; never commit), `LOGTO_API_RESOURCE`
+  (`https://api.nitrite.local`, tenant default so tokens are JWTs), `LOGTO_COOKIE_SECRET` (32+ chars), `APP_BASE_URL`.
 - Scopes: `openid profile email offline_access`. zinc needs no API scopes (`LOGTO_API_SCOPES` stays empty).
 - Redirect URI `$APP_BASE_URL/callback`, post sign-out URI `$APP_BASE_URL`. Dev server runs on **:3000**.
 - User sync (argon `+layout.server.ts`): if zinc's copy drifts (id/email/roles) → `PUT User/{id}` with the bearer = current
@@ -201,7 +201,7 @@ Results for this scaffold are in the PR description.
 
 - Logto sign-in experience branding (logo/colours) is configured in Logto, not here.
 - `infra/chart` still pulls `nitroso.*` dependency charts for the old k3d flow (`task cluster`); repoint when the
-  snatcherseal charts are published.
+  nitrite charts are published.
 - Regenerate `src/lib/api/core` from the fork's zinc once its OpenAPI includes the HAND-ADDED fields.
 - Analytics: provide a Fathom site id (or none).
 - `.github/workflows` still describe the SvelteKit pipeline; Actions are disabled on the fork. Rewrite when CI is turned on.
