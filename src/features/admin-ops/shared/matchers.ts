@@ -1,5 +1,5 @@
-import { CalendarDateTime, fromDate, toZoned } from '@internationalized/date';
-import { SINGAPORE_TIME_ZONE } from '@/lib/time/singapore';
+import { CalendarDate, CalendarDateTime, fromDate, toZoned } from '@internationalized/date';
+import { SINGAPORE_TIME_ZONE, toZincDate as calendarToZincDate } from '@/lib/time/singapore';
 
 /**
  * Slot matchers shared by discounts and cost policies: each condition is
@@ -13,8 +13,8 @@ import { SINGAPORE_TIME_ZONE } from '@/lib/time/singapore';
  */
 export interface MatcherDraft {
   useDate: boolean;
-  /** local-midnight Date of the chosen calendar day */
-  date: Date | undefined;
+  /** the chosen calendar day (PlainDate, no zone) */
+  date: CalendarDate | undefined;
   useTime: boolean;
   time: string | undefined;
   useDay: boolean;
@@ -24,10 +24,10 @@ export interface MatcherDraft {
   useLead: boolean;
   lead: string | undefined;
   useEffective: boolean;
-  effectiveDate: Date | undefined;
+  effectiveDate: CalendarDate | undefined;
   effectiveTime: string | undefined;
   useExpiry: boolean;
-  expiryDate: Date | undefined;
+  expiryDate: CalendarDate | undefined;
   expiryTime: string | undefined;
 }
 
@@ -62,16 +62,17 @@ export interface MatcherValues {
   expiresAt: string | null;
 }
 
-/** zinc dd-MM-yyyy -> local-midnight Date; undefined when empty or malformed. */
-export function fromZincDate(zinc: string | null | undefined): Date | undefined {
+/** zinc dd-MM-yyyy -> PlainDate; undefined when empty or malformed. */
+export function fromZincDate(zinc: string | null | undefined): CalendarDate | undefined {
   if (zinc == null || zinc === '') return undefined;
   const [d, m, y] = zinc.split('-').map(x => parseInt(x, 10));
   if (!y || !m || !d) return undefined;
-  return new Date(y, m - 1, d);
+  const date = new CalendarDate(y, m, d);
+  return date.day === d && date.month === m ? date : undefined; // rejects 31-02 etc.
 }
 
-export function toZincDate(d: Date): string {
-  return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+export function toZincDate(d: CalendarDate): string {
+  return calendarToZincDate(d);
 }
 
 /**
@@ -80,22 +81,22 @@ export function toZincDate(d: Date): string {
  */
 export const POLICY_TIME_ZONE = SINGAPORE_TIME_ZONE;
 
-/** calendar day (its Y-M-D fields) + HH:mm:ss in the policy zone -> UTC instant (ISO). */
-export function toIso(d: Date, time: string | undefined): string {
+/** PlainDate + HH:mm:ss in the policy zone -> UTC instant (ISO). */
+export function toIso(d: CalendarDate, time: string | undefined): string {
   const [h, m] = (time ?? '00:00:00').split(':').map(x => parseInt(x, 10));
-  const wall = new CalendarDateTime(d.getFullYear(), d.getMonth() + 1, d.getDate(), h || 0, m || 0, 0, 0);
+  const wall = new CalendarDateTime(d.year, d.month, d.day, h || 0, m || 0, 0, 0);
   return toZoned(wall, POLICY_TIME_ZONE).toDate().toISOString();
 }
 
-/** UTC instant -> policy-zone calendar day (as a floating local Date) + HH:mm:00 (seconds dropped, as argon). */
-export function isoToParts(iso: string | null | undefined): { date: Date; time: string } | undefined {
+/** UTC instant -> policy-zone PlainDate + HH:mm:00 (seconds dropped, as argon). */
+export function isoToParts(iso: string | null | undefined): { date: CalendarDate; time: string } | undefined {
   if (iso == null || iso === '') return undefined;
   const instant = new Date(iso);
   if (Number.isNaN(instant.getTime())) return undefined;
   const z = fromDate(instant, POLICY_TIME_ZONE);
   const hh = String(z.hour).padStart(2, '0');
   const mm = String(z.minute).padStart(2, '0');
-  return { date: new Date(z.year, z.month - 1, z.day), time: `${hh}:${mm}:00` };
+  return { date: new CalendarDate(z.year, z.month, z.day), time: `${hh}:${mm}:00` };
 }
 
 export function emptyMatchers(): MatcherDraft {

@@ -105,14 +105,14 @@ export function WithdrawalActions({
       const data = p.data as { required?: number; available?: number } | undefined;
       if (
         current === 'approve' &&
-        p.type.includes('insufficient_refundable_pool') &&
+        p.code.includes('insufficient_refundable_pool') &&
         data?.required != null &&
         data.available != null
       )
         setError(
           t('withdrawals.approve.poolShrank', { required: money(data.required), available: money(data.available) }),
         );
-      else setError(p.detail ?? p.title);
+      else setError(p.message);
       return;
     }
     toast.success(

@@ -1,3 +1,4 @@
+import { calendarDateForDisplay } from '@/lib/time/singapore';
 import type {
   CreateDiscountReq,
   DiscountPrincipalRes,
@@ -104,7 +105,7 @@ export interface ChipFormatters {
 export function matcherChips(r: DiscountRecordRes, x: ChipFormatters): string[] {
   const chips: string[] = [];
   const date = fromZincDate(r.matchDate);
-  if (r.matchDate && date) chips.push(x.calendarDate(date));
+  if (r.matchDate && date) chips.push(x.calendarDate(calendarDateForDisplay(date)));
   if (r.matchTime) chips.push(x.clock(r.matchTime));
   if (r.matchDayOfWeek) chips.push(x.day(r.matchDayOfWeek.toLowerCase()));
   if (r.matchDirection) chips.push(x.direction(r.matchDirection));

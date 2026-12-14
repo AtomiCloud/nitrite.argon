@@ -71,7 +71,7 @@ export function DepositView({
       t('wallets.deposit.initError'),
     );
     if (!r.ok) {
-      setError(r.problem.detail ?? r.problem.title);
+      setError(r.problem.message);
       setBusy(false);
       return;
     }

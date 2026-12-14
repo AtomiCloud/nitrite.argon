@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { callApi, isProblemDetails, parseProblemDetails, problemMessage } from './problem';
+import { callApi, classifyStatus, isProblemDetails, parseProblemDetails, problemMessage } from './problem';
 import type { HttpResponse } from './core/http-client';
 
 function response<T>(ok: boolean, data: T, error: unknown, status = ok ? 200 : 400): HttpResponse<T, unknown> {
@@ -26,7 +26,18 @@ describe('callApi', () => {
     // Act
     const r = await callApi(call, 'fallback');
     // Assert
-    expect(r).toEqual({ ok: false, problem: valid });
+    expect(r).toEqual({
+      ok: false,
+      problem: {
+        kind: 'invalid',
+        code: valid.type,
+        status: 400,
+        title: 'Bad',
+        message: 'nope',
+        traceId: 't',
+        data: undefined,
+      },
+    });
   });
 
   it('wraps a non-problem error body with the fallback message and status', async () => {
@@ -40,7 +51,7 @@ describe('callApi', () => {
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.problem.status).toBe(502);
-      expect(r.problem.detail).toContain('Could not load');
+      expect(r.problem.message).toContain('Could not load');
     }
   });
 
@@ -54,7 +65,7 @@ describe('callApi', () => {
     // Assert
     expect(r.ok).toBe(false);
     if (!r.ok) {
-      expect(r.problem.type).toBe('local');
+      expect(r.problem.code).toBe('local');
       expect(r.problem.status).toBe(500);
     }
   });
@@ -69,7 +80,7 @@ describe('callApi', () => {
     // Assert
     expect(r.ok).toBe(false);
     if (!r.ok) {
-      expect(r.problem.type).toBe('local');
+      expect(r.problem.code).toBe('local');
       expect(problemMessage(r.problem)).toBe('Could not load (fetch failed)');
     }
   });
@@ -124,5 +135,36 @@ describe('isProblemDetails', () => {
     const results = [isProblemDetails(ok), isProblemDetails(bad), isProblemDetails(null)];
     // Assert
     expect(results).toEqual([true, false, false]);
+  });
+});
+
+describe('classifyStatus', () => {
+  it.each([
+    [401, 'unauthenticated'],
+    [403, 'forbidden'],
+    [404, 'notFound'],
+    [409, 'conflict'],
+    [400, 'invalid'],
+    [422, 'invalid'],
+    [503, 'unavailable'],
+    [500, 'server'],
+    [418, 'client'],
+  ])('maps %i to %s', (status, kind) => {
+    // Arrange: the table row
+    // Act
+    const k = classifyStatus(status);
+    // Assert
+    expect(k).toBe(kind);
+  });
+
+  it('marks status-0 local failures as client', () => {
+    // Arrange
+    const call = async () => {
+      throw new TypeError('fetch failed');
+    };
+    // Act
+    const run = callApi(call, 'x');
+    // Assert
+    return expect(run).resolves.toMatchObject({ ok: false, problem: { kind: 'client', code: 'local' } });
   });
 });

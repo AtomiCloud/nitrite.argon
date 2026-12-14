@@ -1,7 +1,7 @@
 import type { Api } from '@/lib/api/core/Api';
 import type { CostSummaryRes } from '@/lib/api/core/data-contracts';
 import { priceQuote, samePriceQuote } from '@/lib/api/cost';
-import { callApi, type ProblemDetails } from '@/lib/api/problem';
+import { callApi, type Failure } from '@/lib/api/problem';
 import { toZincDateString, type PassengerInput } from './schema';
 
 export type PurchaseApi = Pick<
@@ -28,10 +28,10 @@ export interface PurchaseMessages {
 }
 
 export type PurchaseOutcome =
-  | { kind: 'quote-failed'; problem: ProblemDetails }
+  | { kind: 'quote-failed'; problem: Failure }
   | { kind: 'price-changed'; latest: CostSummaryRes }
-  | { kind: 'passenger-failed'; problem: ProblemDetails }
-  | { kind: 'purchase-failed'; problem: ProblemDetails }
+  | { kind: 'passenger-failed'; problem: Failure }
+  | { kind: 'purchase-failed'; problem: Failure }
   | { kind: 'ok'; bookingId: string; priority: 'none' | 'ok' | 'failed' };
 
 /**

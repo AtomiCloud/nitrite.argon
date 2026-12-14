@@ -1,7 +1,7 @@
 import 'server-only';
 import { getTranslations } from 'next-intl/server';
 import type { CostPolicyPrincipalRes, CostPrincipalRes, PrioritySettingsRes } from '@/lib/api/core/data-contracts';
-import { callApi, type ProblemDetails } from '@/lib/api/problem';
+import { callApi, type Failure } from '@/lib/api/problem';
 import { zincApi } from '@/lib/api/server';
 
 export type CostsData =
@@ -13,7 +13,7 @@ export type CostsData =
       timesJToW: string[];
       timesWToJ: string[];
     }
-  | { ok: false; problem: ProblemDetails };
+  | { ok: false; problem: Failure };
 
 /** Port of argon routes/costs/+page.ts: five zinc reads in parallel, first failure wins. */
 export async function loadCosts(accessToken: string): Promise<CostsData> {

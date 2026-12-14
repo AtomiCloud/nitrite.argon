@@ -77,7 +77,7 @@ describe('submitPurchase', () => {
   it('surfaces zinc purchase errors', async () => {
     const a = api({ vBookingPurchaseCreate: vi.fn(() => fail(400, 'Insufficient balance')) });
     const r = await submitPurchase(a as unknown as PurchaseApi, req, msgs);
-    expect(r).toMatchObject({ kind: 'purchase-failed', problem: { detail: 'Insufficient balance' } });
+    expect(r).toMatchObject({ kind: 'purchase-failed', problem: { message: 'Insufficient balance', kind: 'invalid' } });
   });
 
   it('prioritizes after purchase and keeps the booking if that fails', async () => {

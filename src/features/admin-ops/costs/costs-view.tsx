@@ -1,4 +1,5 @@
 'use client';
+import { calendarDateForDisplay } from '@/lib/time/singapore';
 import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -73,7 +74,7 @@ export function CostsView({
   function matchesText(p: CostPolicyPrincipalRes): string {
     const parts: string[] = [];
     const date = fromZincDate(p.matchDate);
-    if (date) parts.push(f.calendarDate(date));
+    if (date) parts.push(f.calendarDate(calendarDateForDisplay(date)));
     if (p.matchTime) parts.push(f.clock(p.matchTime));
     if (p.matchDayOfWeek) parts.push(tDay(p.matchDayOfWeek.toLowerCase()));
     if (p.matchDirection) parts.push(tDir(p.matchDirection === 'WToJ' ? 'woodlandsToJb' : 'jbToWoodlands'));

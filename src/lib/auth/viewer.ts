@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import type { UserRes } from '@/lib/api/core/data-contracts';
-import { callApi, type ProblemDetails } from '@/lib/api/problem';
+import { callApi, type Failure } from '@/lib/api/problem';
 import { zincApi } from '@/lib/api/server';
 import { getSession, type Session } from './session';
 import { isAdmin, isOwner, sameRoles } from './roles';
@@ -11,7 +11,7 @@ import { syncBody } from './sync';
 export type ViewerState =
   | { status: 'anonymous' }
   | { status: 'unregistered'; session: Session }
-  | { status: 'error'; session: Session; problem: ProblemDetails }
+  | { status: 'error'; session: Session; problem: Failure }
   | { status: 'ready'; session: Session; user: UserRes };
 
 /** What a page needs about the signed-in, registered user. */
@@ -76,7 +76,7 @@ export async function requireViewer(returnTo?: string): Promise<Viewer> {
     case 'unregistered':
       redirect('/register');
     case 'error':
-      throw new Error(v.problem.detail ?? v.problem.title);
+      throw new Error(v.problem.message);
     case 'ready':
       return {
         session: v.session,

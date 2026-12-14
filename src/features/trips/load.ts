@@ -1,7 +1,7 @@
 import 'server-only';
 import { getTranslations } from 'next-intl/server';
 import type { BookingPrincipalRes, BookingRes, PassengerPrincipalRes } from '@/lib/api/core/data-contracts';
-import { callApi, type ProblemDetails } from '@/lib/api/problem';
+import { callApi, type Failure } from '@/lib/api/problem';
 import { zincApi } from '@/lib/api/server';
 import { dateSpan, indexSchedule, shouldLabelBooking, type ScheduleByDate } from '@/lib/release';
 import { PAGE_SIZE, listRequest, type BookingFilters } from './list-query';
@@ -19,7 +19,7 @@ export type BookingListData =
       /** server clock at load (ms): the terminate cutoff is judged against it */
       loadedAt: number;
     }
-  | { ok: false; problem: ProblemDetails };
+  | { ok: false; problem: Failure };
 
 /**
  * One schedule-range call covering min..max date of the Pending bookings
@@ -62,8 +62,7 @@ export async function loadBookingList(accessToken: string, f: BookingFilters): P
 }
 
 export type BookingDetailData =
-  | { ok: true; booking: BookingRes; awaitingRelease: boolean; loadedAt: number }
-  | { ok: false; problem: ProblemDetails };
+  { ok: true; booking: BookingRes; awaitingRelease: boolean; loadedAt: number } | { ok: false; problem: Failure };
 
 /**
  * argon routes/bookings/[booking_id]/+page.ts. Non-admins scope the read to
@@ -92,8 +91,7 @@ export async function loadBookingDetail(
   return { ok: true, booking: r.data, awaitingRelease, loadedAt: Date.now() };
 }
 
-export type PassengerListData =
-  { ok: true; passengers: PassengerPrincipalRes[] } | { ok: false; problem: ProblemDetails };
+export type PassengerListData = { ok: true; passengers: PassengerPrincipalRes[] } | { ok: false; problem: Failure };
 
 /** argon routes/passengers/+page.ts */
 export async function loadPassengers(

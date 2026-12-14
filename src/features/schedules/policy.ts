@@ -1,4 +1,4 @@
-import type { CostSlotSummaryRes, SchedulePrincipalRes } from '@/lib/api/core/data-contracts';
+import type { DaySchedule, QueueCount, SlotPrice } from './model';
 import { detailSchedule, isAwaitingRelease, isDirectionAwaitingRelease } from '@/lib/release';
 import { filterTimesAtOrAfterBookingCutoff } from '@/lib/time/singapore';
 import type { Direction } from './query';
@@ -13,12 +13,10 @@ export interface Slot {
   time: string;
   count: SlotCount;
   /** Exact per-slot price for this user; null when batch pricing missed it. */
-  price: CostSlotSummaryRes | null;
+  price: SlotPrice | null;
   /** KTMB has not released this time yet (pre-order: still bookable). */
   awaitingRelease: boolean;
 }
-
-type SlotCountRow = NonNullable<Parameters<typeof toSlotCount>[0]> & { time?: string | null };
 
 /** Max times per batch pricing call (argon: slice(0, 100)). */
 export const BATCH_LIMIT = 100;
@@ -32,7 +30,7 @@ export interface BookableTimes {
 export function planBookableTimes(input: {
   date: string;
   direction: Direction;
-  schedule: SchedulePrincipalRes;
+  schedule: DaySchedule;
   timetable: string[];
   now: Date;
 }): BookableTimes {
@@ -60,15 +58,15 @@ export function timesToPrice(times: string[]): string[] {
 }
 
 /** `slotPricingFailed` when any priced time is missing from the batch answer. */
-export function pricingMissed(priced: string[], returned: CostSlotSummaryRes[]): boolean {
+export function pricingMissed(priced: string[], returned: SlotPrice[]): boolean {
   const have = new Set(returned.map(x => x.time).filter((x): x is string => x != null));
   return priced.some(x => !have.has(x));
 }
 
 export function buildSlots(
   times: string[],
-  counts: SlotCountRow[],
-  prices: CostSlotSummaryRes[] | null,
+  counts: QueueCount[],
+  prices: SlotPrice[] | null,
   release: ReleaseInfo,
 ): Slot[] {
   const priceByTime = new Map((prices ?? []).map(p => [p.time ?? '', p]));
