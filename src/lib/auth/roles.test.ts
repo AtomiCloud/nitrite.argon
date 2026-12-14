@@ -3,30 +3,60 @@ import { isAdmin, isOwner, rolesFromClaims, sameRoles } from './roles';
 
 describe('rolesFromClaims', () => {
   it('prefers the first claims object that carries roles', () => {
-    expect(rolesFromClaims({ roles: ['admin'] }, { roles: ['owner'] })).toEqual(['admin']);
+    // Arrange: inputs are inline
+    // Act
+    const roles = rolesFromClaims({ roles: ['admin'] }, { roles: ['owner'] });
+    // Assert
+    expect(roles).toEqual(['admin']);
   });
   it('falls back to later claims when the access token has none', () => {
-    expect(rolesFromClaims({ sub: 'u' }, { roles: ['owner'] })).toEqual(['owner']);
+    // Arrange: inputs are inline
+    // Act
+    const roles = rolesFromClaims({ sub: 'u' }, { roles: ['owner'] });
+    // Assert
+    expect(roles).toEqual(['owner']);
   });
   it('accepts a space or comma separated string', () => {
-    expect(rolesFromClaims({ roles: 'admin owner' })).toEqual(['admin', 'owner']);
-    expect(rolesFromClaims({ roles: 'admin,owner' })).toEqual(['admin', 'owner']);
+    // Arrange: inputs are inline
+    // Act
+    const spaceSeparated = rolesFromClaims({ roles: 'admin owner' });
+    const commaSeparated = rolesFromClaims({ roles: 'admin,owner' });
+    // Assert
+    expect(spaceSeparated).toEqual(['admin', 'owner']);
+    expect(commaSeparated).toEqual(['admin', 'owner']);
   });
   it('drops non-string entries and returns [] when nothing is present', () => {
-    expect(rolesFromClaims({ roles: ['admin', 1, null] })).toEqual(['admin']);
-    expect(rolesFromClaims(null, undefined, {})).toEqual([]);
+    // Arrange: inputs are inline
+    // Act
+    const stringsOnly = rolesFromClaims({ roles: ['admin', 1, null] });
+    const none = rolesFromClaims(null, undefined, {});
+    // Assert
+    expect(stringsOnly).toEqual(['admin']);
+    expect(none).toEqual([]);
   });
 });
 
 describe('role helpers', () => {
   it('detects admin and owner', () => {
-    expect(isAdmin(['admin'])).toBe(true);
-    expect(isOwner(['admin'])).toBe(false);
-    expect(isOwner(['owner'])).toBe(true);
+    // Arrange: inputs are inline
+    // Act
+    const adminIsAdmin = isAdmin(['admin']);
+    const adminIsOwner = isOwner(['admin']);
+    const ownerIsOwner = isOwner(['owner']);
+    // Assert
+    expect(adminIsAdmin).toBe(true);
+    expect(adminIsOwner).toBe(false);
+    expect(ownerIsOwner).toBe(true);
   });
   it('compares role sets regardless of order', () => {
-    expect(sameRoles(['a', 'b'], ['b', 'a'])).toBe(true);
-    expect(sameRoles(['a'], ['a', 'b'])).toBe(false);
-    expect(sameRoles([], [])).toBe(true);
+    // Arrange: inputs are inline
+    // Act
+    const reordered = sameRoles(['a', 'b'], ['b', 'a']);
+    const different = sameRoles(['a'], ['a', 'b']);
+    const bothEmpty = sameRoles([], []);
+    // Assert
+    expect(reordered).toBe(true);
+    expect(different).toBe(false);
+    expect(bothEmpty).toBe(true);
   });
 });

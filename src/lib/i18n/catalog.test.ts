@@ -32,18 +32,30 @@ describe('i18n catalogs', () => {
     ['zh', merged.zh],
     ['ms', merged.ms],
   ])('%s has exactly the en key set', (_name, catalog) => {
+    // Arrange: the table row is the arrangement
+    // Act
     const keys = flatten(catalog);
+    // Assert
     expect(keys.filter(k => !enKeys.includes(k))).toEqual([]);
     expect(enKeys.filter(k => !keys.includes(k))).toEqual([]);
   });
 
   it('never hardcodes the old brand name', () => {
-    for (const catalog of Object.values(merged)) {
-      expect(JSON.stringify(catalog)).not.toMatch(/BunnyBooker|Nitroso/);
+    // Arrange
+    const catalogs = Object.values(merged);
+    // Act
+    const serialized = catalogs.map(catalog => JSON.stringify(catalog));
+    // Assert
+    for (const json of serialized) {
+      expect(json).not.toMatch(/BunnyBooker|Nitroso/);
     }
   });
 
   it('rejects a group namespace that clashes with another', () => {
-    expect(() => mergeCatalogs({ a: {} }, [{ b: {} }, { a: {} }])).toThrow(/defined twice/);
+    // Arrange: inputs are inline
+    // Act
+    const merge = () => mergeCatalogs({ a: {} }, [{ b: {} }, { a: {} }]);
+    // Assert
+    expect(merge).toThrow(/defined twice/);
   });
 });

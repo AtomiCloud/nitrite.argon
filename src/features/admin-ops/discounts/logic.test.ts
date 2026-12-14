@@ -31,30 +31,50 @@ const base: DiscountPrincipalRes = {
 
 describe('filters', () => {
   it('sends Disabled only when the filter is non-empty', () => {
-    expect(toApiQuery(parseFilters({}))).toEqual({ Search: '', DiscountType: '', MatchMode: '' });
-    expect(toApiQuery(parseFilters({ disabled: 'true' })).Disabled).toBe(true);
-    expect(toApiQuery(parseFilters({ disabled: 'false' })).Disabled).toBe(false);
+    // Arrange: inputs are inline
+    // Act
+    const noFilter = toApiQuery(parseFilters({}));
+    const disabledFilter = toApiQuery(parseFilters({ disabled: 'true' }));
+    const enabledFilter = toApiQuery(parseFilters({ disabled: 'false' }));
+    // Assert
+    expect(noFilter).toEqual({ Search: '', DiscountType: '', MatchMode: '' });
+    expect(disabledFilter.Disabled).toBe(true);
+    expect(enabledFilter.Disabled).toBe(false);
   });
   it('builds a URL with only non-empty filters', () => {
-    expect(discountsHref(parseFilters({}))).toBe('/discounts');
-    expect(discountsHref(parseFilters({ search: 'a b', matchMode: 'All' }))).toBe(
-      '/discounts?matchMode=All&search=a+b',
-    );
+    // Arrange: inputs are inline
+    // Act
+    const unfiltered = discountsHref(parseFilters({}));
+    const filtered = discountsHref(parseFilters({ search: 'a b', matchMode: 'All' }));
+    // Assert
+    expect(unfiltered).toBe('/discounts');
+    expect(filtered).toBe('/discounts?matchMode=All&search=a+b');
   });
   it('reverses without mutating', () => {
+    // Arrange
     const a = [1, 2, 3];
-    expect(newestFirst(a)).toEqual([3, 2, 1]);
+    // Act
+    const reversed = newestFirst(a);
+    // Assert
+    expect(reversed).toEqual([3, 2, 1]);
     expect(a).toEqual([1, 2, 3]);
   });
 });
 
 describe('display', () => {
   it('shows percentages with at most one decimal and flat as money', () => {
-    expect(displayDiscount({ type: 'Percentage', amount: 0.125 }, fmt)).toBe('12.5%');
-    expect(displayDiscount({ type: 'Percentage', amount: 0.1 }, fmt)).toBe('10%');
-    expect(displayDiscount({ type: 'Flat', amount: 3 }, fmt)).toBe('S$3.00');
+    // Arrange: inputs are inline
+    // Act
+    const fractionalPercent = displayDiscount({ type: 'Percentage', amount: 0.125 }, fmt);
+    const wholePercent = displayDiscount({ type: 'Percentage', amount: 0.1 }, fmt);
+    const flat = displayDiscount({ type: 'Flat', amount: 3 }, fmt);
+    // Assert
+    expect(fractionalPercent).toBe('12.5%');
+    expect(wholePercent).toBe('10%');
+    expect(flat).toBe('S$3.00');
   });
   it('lists matcher chips and a from/until window', () => {
+    // Arrange
     const x = {
       calendarDate: (d: Date) => `D${d.getDate()}`,
       clock: (s: string) => `T${s}`,
@@ -65,77 +85,122 @@ describe('display', () => {
       fromDate: (s: string) => `from ${s}`,
       untilDate: (s: string) => `until ${s}`,
     };
-    expect(matcherChips({ amount: 1 }, x)).toEqual([]);
-    expect(
-      matcherChips(
-        {
-          amount: 1,
-          matchDate: '05-01-2026',
-          matchTime: '09:30:00',
-          matchDayOfWeek: 'Monday',
-          matchDirection: 'WToJ',
-          leadTimeAtLeastHours: 24,
-          effectiveAt: 'a',
-          expiresAt: 'b',
-        },
-        x,
-      ),
-    ).toEqual(['D5', 'T09:30:00', 'monday', 'WToJ', '>=24h', 'DTa → DTb']);
-    expect(matcherChips({ amount: 1, effectiveAt: 'a' }, x)).toEqual(['from DTa']);
-    expect(matcherChips({ amount: 1, expiresAt: 'b' }, x)).toEqual(['until DTb']);
+    // Act
+    const bare = matcherChips({ amount: 1 }, x);
+    const full = matcherChips(
+      {
+        amount: 1,
+        matchDate: '05-01-2026',
+        matchTime: '09:30:00',
+        matchDayOfWeek: 'Monday',
+        matchDirection: 'WToJ',
+        leadTimeAtLeastHours: 24,
+        effectiveAt: 'a',
+        expiresAt: 'b',
+      },
+      x,
+    );
+    const from = matcherChips({ amount: 1, effectiveAt: 'a' }, x);
+    const until = matcherChips({ amount: 1, expiresAt: 'b' }, x);
+    // Assert
+    expect(bare).toEqual([]);
+    expect(full).toEqual(['D5', 'T09:30:00', 'monday', 'WToJ', '>=24h', 'DTa → DTb']);
+    expect(from).toEqual(['from DTa']);
+    expect(until).toEqual(['until DTb']);
   });
 });
 
 describe('form', () => {
   it('validates like argon zod', () => {
+    // Arrange
     const ok = { ...emptyDraft(), name: 'x', description: 'yy', amount: '10' };
-    expect(isValid(validateDraft(ok))).toBe(true);
+    // Act
+    const valid = isValid(validateDraft(ok));
     const bad = validateDraft({ ...emptyDraft(), amount: 'abc', matches: [{ matchType: '', value: '' }] });
+    const tooBigPercent = validateDraft({ ...ok, amount: '101' }).amount;
+    const tooBigFlat = validateDraft({ ...ok, type: 'Flat', amount: '101' }).amount;
+    const negativeAmount = validateDraft({ ...ok, amount: '-1' }).amount;
+    const tooLongName = validateDraft({ ...ok, name: 'n'.repeat(257) }).name;
+    // Assert
+    expect(valid).toBe(true);
     expect(bad.name).toBe('nameRequired');
     expect(bad.description).toBe('descriptionMin');
     expect(bad.amount).toBe('amountInvalid');
     expect(bad.matches[0]).toEqual({ matchType: 'matchTypeMissing', value: 'matchValueRequired' });
-    expect(validateDraft({ ...ok, amount: '101' }).amount).toBe('percentRange');
-    expect(validateDraft({ ...ok, type: 'Flat', amount: '101' }).amount).toBeUndefined();
-    expect(validateDraft({ ...ok, amount: '-1' }).amount).toBe('amountInvalid');
-    expect(validateDraft({ ...ok, name: 'n'.repeat(257) }).name).toBe('nameTooLong');
+    expect(tooBigPercent).toBe('percentRange');
+    expect(tooBigFlat).toBeUndefined();
+    expect(negativeAmount).toBe('amountInvalid');
+    expect(tooLongName).toBe('nameTooLong');
   });
   it('blocks submit when a slot matcher is on without a value', () => {
+    // Arrange
     const d = emptyDraft();
     d.name = 'x';
     d.description = 'yy';
     d.matchers.useLead = true;
-    expect(isValid(validateDraft(d))).toBe(false);
+    // Act
+    const valid = isValid(validateDraft(d));
+    // Assert
+    expect(valid).toBe(false);
   });
   it('divides percent by 100 on submit and multiplies when seeding', () => {
-    expect(seedDraft(base).amount).toBe('7');
+    // Arrange
     const d = { ...seedDraft(base), amount: '12.5' };
-    expect(buildUpdateReq(base, d).record.amount).toBe(0.125);
-    expect(buildCreateReq({ ...emptyDraft(), amount: '7' }).record.amount).toBe(0.07);
-    expect(buildCreateReq({ ...emptyDraft(), type: 'Flat', amount: '3' }).record.amount).toBe(3);
+    // Act
+    const seededAmount = seedDraft(base).amount;
+    const updatedAmount = buildUpdateReq(base, d).record.amount;
+    const createdPercentAmount = buildCreateReq({ ...emptyDraft(), amount: '7' }).record.amount;
+    const createdFlatAmount = buildCreateReq({ ...emptyDraft(), type: 'Flat', amount: '3' }).record.amount;
+    // Assert
+    expect(seededAmount).toBe('7');
+    expect(updatedAmount).toBe(0.125);
+    expect(createdPercentAmount).toBe(0.07);
+    expect(createdFlatAmount).toBe(3);
   });
   it('maps the lead matcher onto leadTimeAtLeastHours and keeps the rest of the record', () => {
+    // Arrange
     const d = seedDraft(base);
-    expect(d.matchers.lead).toBe('24');
+    // Act
     const req = buildUpdateReq(base, { ...d, name: 'New' });
+    // Assert
+    expect(d.matchers.lead).toBe('24');
     expect(req.record.leadTimeAtLeastHours).toBe(24);
     expect(req.record.name).toBe('New');
     expect(req.target).toEqual({ matchMode: 'Any', matches: [{ matchType: 'Role', value: 'staff' }] });
     expect(req.status).toEqual({ disabled: false });
+
+    // Arrange
     d.matchers.useLead = false;
-    expect(buildUpdateReq(base, d).record.leadTimeAtLeastHours).toBeNull();
+    // Act
+    const withoutLead = buildUpdateReq(base, d);
+    // Assert
+    expect(withoutLead.record.leadTimeAtLeastHours).toBeNull();
   });
   it('creates for everyone by default', () => {
-    expect(buildCreateReq(emptyDraft()).target).toEqual({ matchMode: 'None', matches: [] });
+    // Arrange: inputs are inline
+    // Act
+    const req = buildCreateReq(emptyDraft());
+    // Assert
+    expect(req.target).toEqual({ matchMode: 'None', matches: [] });
   });
   it('toggle sends the whole record and target with only disabled flipped', () => {
+    // Arrange: the shared discount `base`; the already-disabled copy is built inline
+    // Act
     const req = buildToggleReq(base, false);
+    const enabled = buildToggleReq({ ...base, status: { disabled: true } }, true);
+    // Assert
     expect(req).toEqual({ record: base.record, target: base.target, status: { disabled: true } });
-    expect(buildToggleReq({ ...base, status: { disabled: true } }, true).status.disabled).toBe(false);
+    expect(enabled.status.disabled).toBe(false);
   });
   it('delete needs the exact name', () => {
-    expect(canDelete('Early', 'Early')).toBe(true);
-    expect(canDelete('early', 'Early')).toBe(false);
-    expect(canDelete('', 'Early')).toBe(false);
+    // Arrange: inputs are inline
+    // Act
+    const exact = canDelete('Early', 'Early');
+    const wrongCase = canDelete('early', 'Early');
+    const empty = canDelete('', 'Early');
+    // Assert
+    expect(exact).toBe(true);
+    expect(wrongCase).toBe(false);
+    expect(empty).toBe(false);
   });
 });

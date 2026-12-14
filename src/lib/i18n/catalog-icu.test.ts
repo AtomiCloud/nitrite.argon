@@ -18,11 +18,18 @@ describe.each([
   ['zh', zh],
 ])('%s catalog', (_, catalog) => {
   it('never escapes a placeholder with an ASCII apostrophe', () => {
+    // Arrange: the table row (the whole catalog) is the arrangement
+    // Act
     const bad = leaves(catalog).filter(([, msg]) => /(^|[^'])'\{/.test(msg));
+    // Assert
     expect(bad).toEqual([]);
   });
 
   it('does not mention Descope (auth is Logto)', () => {
-    expect(leaves(catalog).filter(([, msg]) => /descope/i.test(msg))).toEqual([]);
+    // Arrange: the table row (the whole catalog) is the arrangement
+    // Act
+    const mentions = leaves(catalog).filter(([, msg]) => /descope/i.test(msg));
+    // Assert
+    expect(mentions).toEqual([]);
   });
 });

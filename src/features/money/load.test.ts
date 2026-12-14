@@ -8,13 +8,16 @@ const success = (data: unknown) => ({ ok: true, data });
 describe('withdrawals server loading', () => {
   beforeEach(() => vi.resetAllMocks());
   it('fetches 100-row chunks and stops at a short page, using all applied filters', async () => {
+    // Arrange
     list
       .mockResolvedValueOnce(success(Array.from({ length: 100 }, (_, id) => ({ id }))))
       .mockResolvedValueOnce(success([{ id: 100 }]));
+    // Act
     const r = await loadWithdrawals(
       'sandbox',
       'id=wd&userId=me&completerId=staff&min=1.5&max=20&status=Pending&after=01-12-2026&before=31-12-2026',
     );
+    // Assert
     expect(r.ok && r.data.length).toBe(101);
     expect(list).toHaveBeenCalledTimes(2);
     expect(list.mock.calls[0]).toEqual([
@@ -35,13 +38,18 @@ describe('withdrawals server loading', () => {
     expect(list.mock.calls[1][1].Skip).toBe(100);
   });
   it('bounds a full history to 5000 rows and 50 requests', async () => {
+    // Arrange
     list.mockResolvedValue(success(Array.from({ length: 100 }, (_, id) => ({ id }))));
+    // Act
     const r = await loadWithdrawals('sandbox', '');
+    // Assert
     expect(r.ok && r.data.length).toBe(5000);
     expect(list).toHaveBeenCalledTimes(50);
-    expect(list.mock.calls.at(-1)?.[1].Skip).toBe(4900);
+    const lastSkip = list.mock.calls.at(-1)?.[1].Skip;
+    expect(lastSkip).toBe(4900);
   });
   it('propagates an API problem from a later chunk instead of showing a partial ledger', async () => {
+    // Arrange
     const error = {
       type: 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/validation',
       title: 'Bad filter',
@@ -49,22 +57,31 @@ describe('withdrawals server loading', () => {
       detail: 'Invalid amount',
     };
     list.mockResolvedValueOnce(success(Array(100).fill({ id: 'x' }))).mockResolvedValueOnce({ ok: false, error });
-    expect(await loadWithdrawals('sandbox', 'min=abc')).toMatchObject({
+    // Act
+    const r = await loadWithdrawals('sandbox', 'min=abc');
+    // Assert
+    expect(r).toMatchObject({
       ok: false,
       problem: { kind: 'invalid', code: 'validation', message: 'Invalid amount', status: 400 },
     });
     expect(list.mock.calls[0][1].Min).toBeNaN();
   });
   it('ignores client search/page and omits blank applied filters', async () => {
+    // Arrange
     list.mockResolvedValue(success([]));
+    // Act
     await loadWithdrawals('sandbox', 'search=unmatched&page=9&userId=%20');
+    // Assert
     expect(list.mock.calls[0][1]).toMatchObject({ UserId: undefined, Limit: 100, Skip: 0 });
     expect(list.mock.calls[0][1]).not.toHaveProperty('Search');
   });
   it('passes an ownership scope to detail and leaves administrators unscoped', async () => {
+    // Arrange
     detail.mockResolvedValue(success({ id: 'wd' }));
+    // Act
     await loadWithdrawal('sandbox', 'wd', 'me');
     await loadWithdrawal('sandbox', 'wd');
+    // Assert
     expect(detail.mock.calls).toEqual([
       ['wd', '1', { userId: 'me' }],
       ['wd', '1', { userId: undefined }],

@@ -36,50 +36,90 @@ function row(over: Partial<UserPartnerPnlRowRes>): UserPartnerPnlRowRes {
 
 describe('monthSortKey', () => {
   it('turns MM-yyyy into a sortable yyyyMM key', () => {
-    expect(monthSortKey('07-2026')).toBe('202607');
-    expect(monthSortKey('12-2025')).toBe('202512');
-    expect(monthSortKey('01-2026') > monthSortKey('12-2025')).toBe(true);
+    // Arrange: inputs are inline
+    // Act
+    const july = monthSortKey('07-2026');
+    const december = monthSortKey('12-2025');
+    const januarySortsAfterDecember = monthSortKey('01-2026') > monthSortKey('12-2025');
+    // Assert
+    expect(july).toBe('202607');
+    expect(december).toBe('202512');
+    expect(januarySortsAfterDecember).toBe(true);
   });
 
   it('returns "" for malformed months', () => {
-    expect(monthSortKey('2026-07')).toBe('');
-    expect(monthSortKey('')).toBe('');
-    expect(monthSortKey('garbage')).toBe('');
+    // Arrange: inputs are inline
+    // Act
+    const isoLike = monthSortKey('2026-07');
+    const empty = monthSortKey('');
+    const garbage = monthSortKey('garbage');
+    // Assert
+    expect(isoLike).toBe('');
+    expect(empty).toBe('');
+    expect(garbage).toBe('');
   });
 
   it('rejects out-of-range months (defensive: 13-2026 must not produce a sort key)', () => {
+    // Arrange
     // structurally matches the regex but is semantically wrong — would
     // otherwise produce a nonsense key and let partnerPnlZeroFill's cursor
     // math loop forever on the from-key comparison
-    expect(monthSortKey('13-2026')).toBe('');
-    expect(monthSortKey('00-2026')).toBe('');
-    expect(monthSortKey('99-2026')).toBe('');
+    // Act
+    const month13 = monthSortKey('13-2026');
+    const month00 = monthSortKey('00-2026');
+    const month99 = monthSortKey('99-2026');
+    // Assert
+    expect(month13).toBe('');
+    expect(month00).toBe('');
+    expect(month99).toBe('');
   });
 });
 
 describe('partner arbitrage helpers', () => {
   it('names the public ticket and boost list prices as S$10', () => {
+    // Arrange: nothing to set up
+    // Act: the list prices are plain module constants — there is nothing to invoke
+    // Assert
     expect(LIST_TICKET_PRICE).toBe(10);
     expect(LIST_BOOST_PRICE).toBe(10);
   });
 
   it('computes average ticket price paid and guards divide-by-zero', () => {
-    expect(partnerAverageTicketPaid(4, 100)).toBe(25);
-    expect(partnerAverageTicketPaid(0, 100)).toBe(0);
-    expect(partnerAverageTicketPaid(0, 0)).toBe(0);
+    // Arrange: inputs are inline
+    // Act
+    const average = partnerAverageTicketPaid(4, 100);
+    const noTickets = partnerAverageTicketPaid(0, 100);
+    const nothing = partnerAverageTicketPaid(0, 0);
+    // Assert
+    expect(average).toBe(25);
+    expect(noTickets).toBe(0);
+    expect(nothing).toBe(0);
   });
 
   it('computes ticket margin at list without clamping and guards zero tickets', () => {
-    expect(partnerTicketMarginAtList(4, 24)).toBe(16);
-    expect(partnerTicketMarginAtList(4, 48)).toBe(-8);
-    expect(partnerTicketMarginAtList(0, 0)).toBe(0);
+    // Arrange: inputs are inline
+    // Act
+    const belowList = partnerTicketMarginAtList(4, 24);
+    const aboveList = partnerTicketMarginAtList(4, 48);
+    const noTickets = partnerTicketMarginAtList(0, 0);
+    // Assert
+    expect(belowList).toBe(16);
+    expect(aboveList).toBe(-8);
+    expect(noTickets).toBe(0);
   });
 
   it('values consumed boosts at list and exposes the gap versus paid', () => {
-    expect(partnerBoostListValue(4)).toBe(40);
-    expect(partnerBoostListGap(4, 0)).toBe(40);
-    expect(partnerBoostListGap(4, 15)).toBe(25);
-    expect(partnerBoostListGap(4, 45)).toBe(-5);
+    // Arrange: inputs are inline
+    // Act
+    const listValue = partnerBoostListValue(4);
+    const freeBoosts = partnerBoostListGap(4, 0);
+    const belowList = partnerBoostListGap(4, 15);
+    const aboveList = partnerBoostListGap(4, 45);
+    // Assert
+    expect(listValue).toBe(40);
+    expect(freeBoosts).toBe(40);
+    expect(belowList).toBe(25);
+    expect(aboveList).toBe(-5);
   });
 });
 
@@ -93,40 +133,71 @@ describe('partner settlement helpers', () => {
   });
 
   it('combines ticket and boost payments and computes street value from named list prices', () => {
-    expect(partnerPaidTotal(settlement)).toBe(52);
-    expect(partnerStreetValue(settlement)).toBe(80);
+    // Arrange: `settlement` is the shared row above
+    // Act
+    const paidTotal = partnerPaidTotal(settlement);
+    const streetValue = partnerStreetValue(settlement);
+    // Assert
+    expect(paidTotal).toBe(52);
+    expect(streetValue).toBe(80);
   });
 
   it('computes what we earned, their estimated profit, and the 50/50 top-up', () => {
-    expect(partnerWeEarned(settlement)).toBe(22);
-    expect(partnerTheyProfitEst(settlement)).toBe(28);
-    expect(partnerTopUpOwed(settlement)).toBe(3);
+    // Arrange: `settlement` is the shared row above
+    // Act
+    const weEarned = partnerWeEarned(settlement);
+    const theyProfitEst = partnerTheyProfitEst(settlement);
+    const topUpOwed = partnerTopUpOwed(settlement);
+    // Assert
+    expect(weEarned).toBe(22);
+    expect(theyProfitEst).toBe(28);
+    expect(topUpOwed).toBe(3);
   });
 
   it('floors the top-up at zero when we are already at or above our half', () => {
+    // Arrange
     const weAreAhead = row({ bookings: 10, collected: 90, ktmbCost: 10 });
-    expect(partnerWeEarned(weAreAhead)).toBe(80);
-    expect(partnerTheyProfitEst(weAreAhead)).toBe(10);
-    expect(partnerTopUpOwed(weAreAhead)).toBe(0);
+    // Act
+    const weEarned = partnerWeEarned(weAreAhead);
+    const theyProfitEst = partnerTheyProfitEst(weAreAhead);
+    const topUpOwed = partnerTopUpOwed(weAreAhead);
+    // Assert
+    expect(weEarned).toBe(80);
+    expect(theyProfitEst).toBe(10);
+    expect(topUpOwed).toBe(0);
   });
 
   it('does not clamp their estimated profit when they paid above street value', () => {
+    // Arrange
     const aboveList = row({ bookings: 1, collected: 12 });
-    expect(partnerStreetValue(aboveList)).toBe(10);
-    expect(partnerTheyProfitEst(aboveList)).toBe(-2);
-    expect(partnerTopUpOwed(aboveList)).toBe(0);
+    // Act
+    const streetValue = partnerStreetValue(aboveList);
+    const theyProfitEst = partnerTheyProfitEst(aboveList);
+    const topUpOwed = partnerTopUpOwed(aboveList);
+    // Assert
+    expect(streetValue).toBe(10);
+    expect(theyProfitEst).toBe(-2);
+    expect(topUpOwed).toBe(0);
   });
 
   it('keeps an exactly balanced settlement at zero', () => {
+    // Arrange
     const balanced = row({ bookings: 10, collected: 80, ktmbCost: 60 });
-    expect(partnerWeEarned(balanced)).toBe(20);
-    expect(partnerTheyProfitEst(balanced)).toBe(20);
-    expect(partnerTopUpOwed(balanced)).toBe(0);
+    // Act
+    const weEarned = partnerWeEarned(balanced);
+    const theyProfitEst = partnerTheyProfitEst(balanced);
+    const topUpOwed = partnerTopUpOwed(balanced);
+    // Assert
+    expect(weEarned).toBe(20);
+    expect(theyProfitEst).toBe(20);
+    expect(topUpOwed).toBe(0);
   });
 });
 
 describe('toPartnerPnlRow', () => {
   it('shapes zinc payload into the UI row with settlement values derived', () => {
+    // Arrange: inputs are inline
+    // Act
     const r = toPartnerPnlRow(
       row({
         month: '07-2026',
@@ -138,6 +209,7 @@ describe('toPartnerPnlRow', () => {
         withdrawalFeeIncome: 10,
       }),
     );
+    // Assert
     expect(r.month).toBe('07-2026');
     expect(r.bookings).toBe(12);
     expect(r.averageTicketPaid).toBeCloseTo(1000 / 12, 5);
@@ -162,7 +234,9 @@ describe('toPartnerPnlRow', () => {
   });
 
   it('keeps FREE boost consumption and passenger signals visible', () => {
+    // Arrange
     // Four consumed FREE boosts have a zero paid amount but S$40 list value.
+    // Act
     const r = toPartnerPnlRow(
       row({
         month: '08-2026',
@@ -172,6 +246,7 @@ describe('toPartnerPnlRow', () => {
         distinctPassengers: 5,
       }),
     );
+    // Assert
     expect(r.boostCount).toBe(4);
     expect(r.boostAmount).toBe(0);
     expect(r.boostListValue).toBe(40);
@@ -185,9 +260,12 @@ describe('toPartnerPnlRow', () => {
 
 describe('partnerPnlZeroFill', () => {
   it('inserts an all-zeros row for every calendar month in the range', () => {
+    // Arrange
     // zinc only returns months with activity; the page reads better as
     // a continuous series, so the renderer wants one row per month.
+    // Act
     const rows = partnerPnlZeroFill([row({ month: '02-2026', collected: 100 })], '01-2026', '04-2026');
+    // Assert
     expect(rows.map(r => r.month)).toEqual(['01-2026', '02-2026', '03-2026', '04-2026']);
     expect(rows[0].collected).toBe(0);
     expect(rows[1].collected).toBe(100);
@@ -200,43 +278,58 @@ describe('partnerPnlZeroFill', () => {
   });
 
   it('keeps the payload verbatim when its months already cover the range', () => {
+    // Arrange: inputs are inline
+    // Act
     const rows = partnerPnlZeroFill([row({ month: '03-2026' }), row({ month: '01-2026' })], '01-2026', '03-2026');
+    // Assert
     expect(rows.map(r => r.month)).toEqual(['01-2026', '02-2026', '03-2026']);
     expect(rows[1].collected).toBe(0);
   });
 
   it('handles year boundaries correctly', () => {
+    // Arrange: inputs are inline
+    // Act
     const rows = partnerPnlZeroFill([row({ month: '01-2027', collected: 50 })], '11-2026', '02-2027');
+    // Assert
     expect(rows.map(r => r.month)).toEqual(['11-2026', '12-2026', '01-2027', '02-2027']);
     expect(rows[2].collected).toBe(50);
   });
 
   it('falls back to a pass-through ascending sort when bounds are malformed', () => {
+    // Arrange
     // defensive: a malformed URL or an empty range should still yield a
     // usable table from whatever zinc returned
+    // Act
     const rows = partnerPnlZeroFill([row({ month: '04-2026' }), row({ month: '02-2026' })], '', '');
+    // Assert
     expect(rows.map(r => r.month)).toEqual(['02-2026', '04-2026']);
   });
 
   it('fallback sort orders correctly across year boundaries', () => {
+    // Arrange
     // localeCompare on "MM-yyyy" happens to give the right order for
     // 12-2025 < 01-2026 (12 < 01 in the first two chars, "12-2025" < "01-2026"
     // is true lexicographically), but it's accidental and brittle — the
     // sort must use the numeric yyyyMM key, which is the only correct way
+    // Act
     const rows = partnerPnlZeroFill(
       [row({ month: '01-2026' }), row({ month: '11-2025' }), row({ month: '02-2026' })],
       '',
       '',
     );
+    // Assert
     expect(rows.map(r => r.month)).toEqual(['11-2025', '01-2026', '02-2026']);
   });
 
   it('zero-fills boost and passenger signals together with the rest', () => {
+    // Arrange: inputs are inline
+    // Act
     const rows = partnerPnlZeroFill(
       [row({ month: '07-2026', bookings: 10, boostCount: 4, boostAmount: 0, distinctPassengers: 7 })],
       '06-2026',
       '08-2026',
     );
+    // Assert
     expect(rows.map(r => ({ m: r.month, b: r.boostCount, list: r.boostListValue, p: r.distinctPassengers }))).toEqual([
       { m: '06-2026', b: 0, list: 0, p: 0 },
       { m: '07-2026', b: 4, list: 40, p: 7 },
@@ -247,6 +340,8 @@ describe('partnerPnlZeroFill', () => {
 
 describe('partnerPnlTotals', () => {
   it('sums every column across the rows', () => {
+    // Arrange: inputs are inline
+    // Act
     const total = partnerPnlTotals([
       toPartnerPnlRow(
         row({
@@ -277,6 +372,7 @@ describe('partnerPnlTotals', () => {
         }),
       ),
     ]);
+    // Assert
     expect(total.bookings).toBe(8);
     expect(total.averageTicketPaid).toBe(175);
     expect(total.ticketMarginAtList).toBe(-1320);
@@ -298,7 +394,11 @@ describe('partnerPnlTotals', () => {
   });
 
   it('returns zeros for empty input', () => {
-    expect(partnerPnlTotals([])).toEqual({
+    // Arrange: inputs are inline
+    // Act
+    const total = partnerPnlTotals([]);
+    // Assert
+    expect(total).toEqual({
       month: '',
       bookings: 0,
       averageTicketPaid: 0,
@@ -322,17 +422,18 @@ describe('partnerPnlTotals', () => {
   });
 
   it('re-derives the range top-up instead of summing monthly floors', () => {
+    // Arrange
     const rows = [
       toPartnerPnlRow(row({ month: '01-2026', bookings: 10, collected: 60, ktmbCost: 60 })),
       toPartnerPnlRow(row({ month: '02-2026', bookings: 10, collected: 100, ktmbCost: 60 })),
     ];
-
+    // Act
+    const total = partnerPnlTotals(rows);
+    // Assert
     // January says they are S$20 ahead; February puts us S$40 ahead. Across
     // the selected range both sides earned S$40, so no settlement is owed.
     expect(rows.map(r => r.topUpOwed)).toEqual([20, 0]);
     expect(rows.reduce((sum, r) => sum + r.topUpOwed, 0)).toBe(20);
-
-    const total = partnerPnlTotals(rows);
     expect(total.weEarned).toBe(40);
     expect(total.theyProfitEst).toBe(40);
     expect(total.topUpOwed).toBe(0);

@@ -38,6 +38,7 @@ const ctx = {
 
 describe('predictOdds fallback chain', () => {
   it('level 0: exact (day, time, direction, demand, lead) cell', () => {
+    // Arrange
     const rows = [
       row({ completed: 20, refunded: 5, cancelled: 15, total: 40 }),
       // decoys that must NOT contaminate the exact cell
@@ -47,7 +48,9 @@ describe('predictOdds fallback chain', () => {
       row({ direction: 'JToW', completed: 0, refunded: 50, total: 50 }),
       row({ time: '17:30:00', completed: 0, refunded: 50, total: 50 }),
     ];
+    // Act
     const p = predictOdds(rows, ctx);
+    // Assert
     expect(p).toEqual({
       rate: 80,
       num: 20,
@@ -59,7 +62,10 @@ describe('predictOdds fallback chain', () => {
   });
 
   it('cancellations do not enter the refund-only denominator, but do count as samples', () => {
+    // Arrange: inputs are inline
+    // Act
     const p = predictOdds([row({ completed: 3, refunded: 1, cancelled: 96, total: 100 })], ctx);
+    // Assert
     expect(p?.rate).toBe(75);
     expect(p?.den).toBe(4);
     expect(p?.samples).toBe(100);
@@ -67,6 +73,7 @@ describe('predictOdds fallback chain', () => {
   });
 
   it('level 1: drops the lead match when the exact cell is empty', () => {
+    // Arrange
     const rows = [
       // same day + demand, different lead buckets
       row({ bucket: '2w', completed: 6, refunded: 2, total: 10 }),
@@ -74,7 +81,9 @@ describe('predictOdds fallback chain', () => {
       // decoy: matching lead but wrong demand must not resolve first
       row({ demandBucket: '30+', completed: 0, refunded: 50, total: 50 }),
     ];
+    // Act
     const p = predictOdds(rows, ctx);
+    // Assert
     expect(p).toEqual({
       rate: (8 / 12) * 100,
       num: 8,
@@ -86,13 +95,16 @@ describe('predictOdds fallback chain', () => {
   });
 
   it('level 2: drops demand, keeping (day, time, direction, lead)', () => {
+    // Arrange
     const rows = [
       // same day + lead, different demand
       row({ demandBucket: '30+', completed: 9, refunded: 1, total: 12 }),
       // decoy: same day but neither demand nor lead — level 3 only
       row({ demandBucket: '0-5', bucket: '6m+', completed: 0, refunded: 50, total: 50 }),
     ];
+    // Act
     const p = predictOdds(rows, ctx);
+    // Assert
     expect(p).toEqual({
       rate: 90,
       num: 9,
@@ -104,11 +116,14 @@ describe('predictOdds fallback chain', () => {
   });
 
   it('level 3: day only (neither demand nor lead has history)', () => {
+    // Arrange
     const rows = [
       row({ demandBucket: '30+', bucket: '6m+', completed: 4, refunded: 4, total: 20 }),
       row({ dayOfWeek: 'Friday', completed: 0, refunded: 50, total: 50 }),
     ];
+    // Act
     const p = predictOdds(rows, ctx);
+    // Assert
     expect(p).toEqual({
       rate: 50,
       num: 4,
@@ -120,6 +135,7 @@ describe('predictOdds fallback chain', () => {
   });
 
   it('level 4: drops the day too, keeping (time, direction)', () => {
+    // Arrange
     const rows = [
       row({
         dayOfWeek: 'Friday',
@@ -132,7 +148,9 @@ describe('predictOdds fallback chain', () => {
       row({ time: '17:30:00', completed: 0, refunded: 50, total: 50 }),
       row({ direction: 'JToW', completed: 0, refunded: 50, total: 50 }),
     ];
+    // Act
     const p = predictOdds(rows, ctx);
+    // Assert
     expect(p).toEqual({
       rate: 90,
       num: 9,
@@ -144,29 +162,40 @@ describe('predictOdds fallback chain', () => {
   });
 
   it('a level resolves only when its cell has resolved bookings', () => {
+    // Arrange
     const rows = [
       // exact cell exists but nothing resolved → keep falling back; its
       // unresolved bookings still count as samples at the level that resolves
       row({ completed: 0, refunded: 0, cancelled: 4, total: 4 }),
       row({ bucket: '2w', completed: 5, refunded: 5, total: 10 }),
     ];
+    // Act
     const p = predictOdds(rows, ctx);
+    // Assert
     expect(p?.level).toBe(1);
     expect(p?.rate).toBe(50);
     expect(p?.samples).toBe(14);
   });
 
   it('null when even (time, direction) has no resolved bookings', () => {
+    // Arrange
     const rows = [
       row({ time: '17:30:00', completed: 10, refunded: 0 }),
       row({ direction: 'JToW', completed: 10, refunded: 0 }),
       row({ completed: 0, refunded: 0, cancelled: 3, total: 3 }),
     ];
-    expect(predictOdds(rows, ctx)).toBeNull();
+    // Act
+    const p = predictOdds(rows, ctx);
+    // Assert
+    expect(p).toBeNull();
   });
 
   it('null on no data at all', () => {
-    expect(predictOdds([], ctx)).toBeNull();
+    // Arrange: inputs are inline
+    // Act
+    const p = predictOdds([], ctx);
+    // Assert
+    expect(p).toBeNull();
   });
 });
 
@@ -181,108 +210,201 @@ describe('oddsConfidence = min(dimension score, sample score)', () => {
   }
 
   it('exposes the named thresholds', () => {
-    expect(SAMPLE_HIGH_MIN).toBe(50);
-    expect(SAMPLE_MEDIUM_MIN).toBe(15);
+    // Arrange: nothing to set up — the thresholds are exported constants
+    // Act
+    const high = SAMPLE_HIGH_MIN;
+    const medium = SAMPLE_MEDIUM_MIN;
+    // Assert
+    expect(high).toBe(50);
+    expect(medium).toBe(15);
   });
 
   // dims 3 (levels 0–1: day + demand matched; lead optional) × each sample score
   it('dims 3 + samples 3 → high (levels 0-1, den >= 50)', () => {
-    expect(oddsConfidence(p(0, 50))).toBe('high');
-    expect(oddsConfidence(p(0, 60))).toBe('high');
-    expect(oddsConfidence(p(0, 1000))).toBe('high');
+    // Arrange: inputs are inline — each case is p(level, den)
+    // Act
+    const l0Den50 = oddsConfidence(p(0, 50));
+    const l0Den60 = oddsConfidence(p(0, 60));
+    const l0Den1000 = oddsConfidence(p(0, 1000));
     // L1 (day + demand matched, lead not) earns full dims score too — demand
     // is the dominant signal and prod L0 cells almost never reach 50 resolved
-    expect(oddsConfidence(p(1, 50))).toBe('high');
-    expect(oddsConfidence(p(1, 200))).toBe('high');
+    const l1Den50 = oddsConfidence(p(1, 50));
+    const l1Den200 = oddsConfidence(p(1, 200));
+    // Assert
+    expect(l0Den50).toBe('high');
+    expect(l0Den60).toBe('high');
+    expect(l0Den1000).toBe('high');
+    expect(l1Den50).toBe('high');
+    expect(l1Den200).toBe('high');
   });
 
   it('dims 3 + samples 2 → medium (levels 0-1, 15 <= den < 50)', () => {
-    expect(oddsConfidence(p(0, 15))).toBe('medium');
-    expect(oddsConfidence(p(0, 30))).toBe('medium');
-    expect(oddsConfidence(p(0, 49))).toBe('medium');
-    expect(oddsConfidence(p(1, 15))).toBe('medium');
-    expect(oddsConfidence(p(1, 49))).toBe('medium');
+    // Arrange: inputs are inline — each case is p(level, den)
+    // Act
+    const l0Den15 = oddsConfidence(p(0, 15));
+    const l0Den30 = oddsConfidence(p(0, 30));
+    const l0Den49 = oddsConfidence(p(0, 49));
+    const l1Den15 = oddsConfidence(p(1, 15));
+    const l1Den49 = oddsConfidence(p(1, 49));
+    // Assert
+    expect(l0Den15).toBe('medium');
+    expect(l0Den30).toBe('medium');
+    expect(l0Den49).toBe('medium');
+    expect(l1Den15).toBe('medium');
+    expect(l1Den49).toBe('medium');
   });
 
   it('dims 3 + samples 1 → low (levels 0-1, den < 15 — sample size caps a full match)', () => {
-    expect(oddsConfidence(p(0, 14))).toBe('low');
-    expect(oddsConfidence(p(0, 8))).toBe('low');
-    expect(oddsConfidence(p(0, 1))).toBe('low');
-    expect(oddsConfidence(p(1, 14))).toBe('low');
+    // Arrange: inputs are inline — each case is p(level, den)
+    // Act
+    const l0Den14 = oddsConfidence(p(0, 14));
+    const l0Den8 = oddsConfidence(p(0, 8));
+    const l0Den1 = oddsConfidence(p(0, 1));
+    const l1Den14 = oddsConfidence(p(1, 14));
+    // Assert
+    expect(l0Den14).toBe('low');
+    expect(l0Den8).toBe('low');
+    expect(l0Den1).toBe('low');
+    expect(l1Den14).toBe('low');
   });
 
   // dims 2 (level 2: day + lead, demand unmatched) × each sample score
   it('dims 2 + samples 3 → medium (dims cap, level 2 with den >= 50)', () => {
-    expect(oddsConfidence(p(2, 50))).toBe('medium');
-    expect(oddsConfidence(p(2, 500))).toBe('medium');
+    // Arrange: inputs are inline — each case is p(level, den)
+    // Act
+    const l2Den50 = oddsConfidence(p(2, 50));
+    const l2Den500 = oddsConfidence(p(2, 500));
+    // Assert
+    expect(l2Den50).toBe('medium');
+    expect(l2Den500).toBe('medium');
   });
 
   it('dims 2 + samples 2 → medium (level 2, 15 <= den < 50)', () => {
-    expect(oddsConfidence(p(2, 15))).toBe('medium');
-    expect(oddsConfidence(p(2, 49))).toBe('medium');
+    // Arrange: inputs are inline — each case is p(level, den)
+    // Act
+    const l2Den15 = oddsConfidence(p(2, 15));
+    const l2Den49 = oddsConfidence(p(2, 49));
+    // Assert
+    expect(l2Den15).toBe('medium');
+    expect(l2Den49).toBe('medium');
   });
 
   it('dims 2 + samples 1 → low (level 2, den < 15)', () => {
-    expect(oddsConfidence(p(2, 14))).toBe('low');
-    expect(oddsConfidence(p(2, 3))).toBe('low');
+    // Arrange: inputs are inline — each case is p(level, den)
+    // Act
+    const l2Den14 = oddsConfidence(p(2, 14));
+    const l2Den3 = oddsConfidence(p(2, 3));
+    // Assert
+    expect(l2Den14).toBe('low');
+    expect(l2Den3).toBe('low');
   });
 
   // dims 1 (levels 3–4) × each sample score
   it('dims 1 → low regardless of sample score (levels 3-4)', () => {
-    expect(oddsConfidence(p(3, 500))).toBe('low'); // samples 3
-    expect(oddsConfidence(p(3, 20))).toBe('low'); // samples 2
-    expect(oddsConfidence(p(3, 5))).toBe('low'); // samples 1
-    expect(oddsConfidence(p(4, 500))).toBe('low');
-    expect(oddsConfidence(p(4, 20))).toBe('low');
-    expect(oddsConfidence(p(4, 5))).toBe('low');
+    // Arrange: inputs are inline — each case is p(level, den)
+    // Act
+    const l3Den500 = oddsConfidence(p(3, 500)); // samples 3
+    const l3Den20 = oddsConfidence(p(3, 20)); // samples 2
+    const l3Den5 = oddsConfidence(p(3, 5)); // samples 1
+    const l4Den500 = oddsConfidence(p(4, 500));
+    const l4Den20 = oddsConfidence(p(4, 20));
+    const l4Den5 = oddsConfidence(p(4, 5));
+    // Assert
+    expect(l3Den500).toBe('low');
+    expect(l3Den20).toBe('low');
+    expect(l3Den5).toBe('low');
+    expect(l4Den500).toBe('low');
+    expect(l4Den20).toBe('low');
+    expect(l4Den5).toBe('low');
   });
 
   // both boundaries at the levels where each matters
   it('boundary 14/15: low → medium at levels 0-1', () => {
-    expect(oddsConfidence(p(0, 14))).toBe('low');
-    expect(oddsConfidence(p(0, 15))).toBe('medium');
-    expect(oddsConfidence(p(1, 14))).toBe('low');
-    expect(oddsConfidence(p(1, 15))).toBe('medium');
+    // Arrange: inputs are inline — each case is p(level, den)
+    // Act
+    const l0Den14 = oddsConfidence(p(0, 14));
+    const l0Den15 = oddsConfidence(p(0, 15));
+    const l1Den14 = oddsConfidence(p(1, 14));
+    const l1Den15 = oddsConfidence(p(1, 15));
+    // Assert
+    expect(l0Den14).toBe('low');
+    expect(l0Den15).toBe('medium');
+    expect(l1Den14).toBe('low');
+    expect(l1Den15).toBe('medium');
   });
 
   it('boundary 49/50: medium → high at levels 0-1', () => {
-    expect(oddsConfidence(p(0, 49))).toBe('medium');
-    expect(oddsConfidence(p(0, 50))).toBe('high');
-    expect(oddsConfidence(p(1, 49))).toBe('medium');
-    expect(oddsConfidence(p(1, 50))).toBe('high');
+    // Arrange: inputs are inline — each case is p(level, den)
+    // Act
+    const l0Den49 = oddsConfidence(p(0, 49));
+    const l0Den50 = oddsConfidence(p(0, 50));
+    const l1Den49 = oddsConfidence(p(1, 49));
+    const l1Den50 = oddsConfidence(p(1, 50));
+    // Assert
+    expect(l0Den49).toBe('medium');
+    expect(l0Den50).toBe('high');
+    expect(l1Den49).toBe('medium');
+    expect(l1Den50).toBe('high');
   });
 
   it('end-to-end: predictOdds + oddsConfidence on an exact 50-sample cell', () => {
+    // Arrange: inputs are inline
+    // Act
     const pred = predictOdds([row({ completed: 40, refunded: 10, total: 50 })], ctx);
+    const confidence = oddsConfidence(pred!);
+    // Assert
     expect(pred).not.toBeNull();
-    expect(oddsConfidence(pred!)).toBe('high');
+    expect(confidence).toBe('high');
   });
 
   it('end-to-end: an exact cell with only 8 resolved bookings is low', () => {
+    // Arrange: inputs are inline
+    // Act
     const pred = predictOdds([row({ completed: 6, refunded: 2, total: 8 })], ctx);
+    const confidence = oddsConfidence(pred!);
+    // Assert
     expect(pred?.level).toBe(0);
-    expect(oddsConfidence(pred!)).toBe('low');
+    expect(confidence).toBe('low');
   });
 
   it('end-to-end: a level-1 cell (day + demand, lead unmatched) with 50 resolved is high', () => {
+    // Arrange: inputs are inline
+    // Act
     const pred = predictOdds([row({ bucket: '2w', completed: 40, refunded: 10, total: 50 })], ctx);
+    const confidence = oddsConfidence(pred!);
+    // Assert
     expect(pred?.level).toBe(1);
     expect(pred?.matched).toEqual({ day: true, demand: true, lead: false });
-    expect(oddsConfidence(pred!)).toBe('high');
+    expect(confidence).toBe('high');
   });
 });
 
 describe('oddsClass thresholds', () => {
   it('green at or above 70', () => {
-    expect(oddsClass(70)).toBe('bg-green-500');
-    expect(oddsClass(100)).toBe('bg-green-500');
+    // Arrange: inputs are inline
+    // Act
+    const at70 = oddsClass(70);
+    const above70 = oddsClass(100);
+    // Assert
+    expect(at70).toBe('bg-green-500');
+    expect(above70).toBe('bg-green-500');
   });
   it('amber between 40 and 70', () => {
-    expect(oddsClass(40)).toBe('bg-amber-500');
-    expect(oddsClass(69.9)).toBe('bg-amber-500');
+    // Arrange: inputs are inline
+    // Act
+    const at40 = oddsClass(40);
+    const justBelow70 = oddsClass(69.9);
+    // Assert
+    expect(at40).toBe('bg-amber-500');
+    expect(justBelow70).toBe('bg-amber-500');
   });
   it('red below 40', () => {
-    expect(oddsClass(39.9)).toBe('bg-red-500');
-    expect(oddsClass(0)).toBe('bg-red-500');
+    // Arrange: inputs are inline
+    // Act
+    const justBelow40 = oddsClass(39.9);
+    const at0 = oddsClass(0);
+    // Assert
+    expect(justBelow40).toBe('bg-red-500');
+    expect(at0).toBe('bg-red-500');
   });
 });

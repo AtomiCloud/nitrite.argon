@@ -21,31 +21,56 @@ const base: CostPolicyPrincipalRes = {
 
 describe('amountError', () => {
   it('rejects empty, non positive and > 2dp', () => {
-    expect(amountError('', 'flat')).toBe('amountInvalid');
-    expect(amountError('0', 'flat')).toBe('amountInvalid');
-    expect(amountError('1.234', 'flat')).toBe('amountInvalid');
+    // Arrange: inputs are inline
+    // Act
+    const empty = amountError('', 'flat');
+    const zero = amountError('0', 'flat');
+    const threeDecimals = amountError('1.234', 'flat');
+    // Assert
+    expect(empty).toBe('amountInvalid');
+    expect(zero).toBe('amountInvalid');
+    expect(threeDecimals).toBe('amountInvalid');
   });
   it('caps percent at 100', () => {
-    expect(amountError('100', 'percent')).toBeNull();
-    expect(amountError('100.5', 'percent')).toBe('percentRange');
-    expect(amountError('150', 'flat')).toBeNull();
+    // Arrange: inputs are inline
+    // Act
+    const fullPercent = amountError('100', 'percent');
+    const overPercent = amountError('100.5', 'percent');
+    const largeFlat = amountError('150', 'flat');
+    // Assert
+    expect(fullPercent).toBeNull();
+    expect(overPercent).toBe('percentRange');
+    expect(largeFlat).toBeNull();
   });
 });
 
 describe('policy draft', () => {
   it('seeds a discount and maps lead to leadTimeUnderHours', () => {
+    // Arrange: `base` is the shared policy fixture above
+    // Act
     const d = seedPolicy(base);
+    // Assert
     expect(d.sign).toBe('-');
     expect(d.amount).toBe('2.5');
+    // Act
     const req = buildPolicyReq(d);
+    // Assert
     expect(req).toMatchObject({ amount: -2.5, leadTimeUnderHours: 12, matchDayOfWeek: 'Friday', isPercentage: false });
   });
   it('validates name and amount', () => {
+    // Arrange
     const d = { ...seedPolicy(null), matchers: emptyMatchers() };
-    expect(validatePolicy(d).errors).toEqual(['nameRequired', 'amountInvalid']);
+    // Act
+    const result = validatePolicy(d);
+    // Assert
+    expect(result.errors).toEqual(['nameRequired', 'amountInvalid']);
   });
   it('toggle sends the full body', () => {
-    expect(policyToReq(base, false)).toEqual({
+    // Arrange: inputs are inline
+    // Act
+    const req = policyToReq(base, false);
+    // Assert
+    expect(req).toEqual({
       name: 'Late',
       enabled: false,
       matchDate: null,

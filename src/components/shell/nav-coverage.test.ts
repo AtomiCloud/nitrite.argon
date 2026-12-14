@@ -51,27 +51,48 @@ describe('navigation covers every page', () => {
   const staticPages = pages(appDir).filter(r => !r.includes('['));
 
   it('finds the pages', () => {
+    // Arrange: the app/ directory is scanned at the top of this block (staticPages)
+    // Act
+    // that scan is the act; it has already run, so there is nothing further to invoke
+    // Assert
     expect(staticPages.length).toBeGreaterThanOrEqual(25);
   });
 
   it.each(staticPages)('%s is in the nav, the footer or has a documented entry point', route => {
+    // Arrange: the table row is the arrangement
     const wallet = route === '/wallets/w-1';
-    expect(wallet || linked.has(route) || route in REACHED_FROM_ELSEWHERE).toBe(true);
+    // Act
+    const inNavOrFooter = linked.has(route);
+    const documented = route in REACHED_FROM_ELSEWHERE;
+    // Assert
+    expect(wallet || inNavOrFooter || documented).toBe(true);
   });
 
   it('the wallet link resolves to the wallet detail route', () => {
-    expect(nav.primary.some(l => l.href === '/wallets/w-1')).toBe(true);
+    // Arrange: the nav model is built once at the top of this block
+    // Act
+    const hasWalletLink = nav.primary.some(l => l.href === '/wallets/w-1');
+    // Assert
+    expect(hasWalletLink).toBe(true);
   });
 
   it('exceptions are real pages (no stale entries)', () => {
-    for (const r of Object.keys(REACHED_FROM_ELSEWHERE)) expect(staticPages).toContain(r);
+    // Arrange
+    const exceptions = Object.keys(REACHED_FROM_ELSEWHERE);
+    // Act
+    // the page scan is the act; it has already run at the top of this block, so there is nothing further to invoke
+    // Assert
+    for (const r of exceptions) expect(staticPages).toContain(r);
   });
 
   it('every nav label exists in the catalog', async () => {
+    // Arrange: the nav model is built once at the top of this block
+    // Act
     const en = (await import('@/lib/i18n/locales/en.json')).default as unknown as Record<
       string,
       Record<string, unknown>
     >;
+    // Assert
     for (const l of [...nav.primary, ...nav.account, ...nav.admin, ...nav.owner]) {
       expect(en[l.label.ns]?.[l.label.key], `${l.label.ns}.${l.label.key}`).toBeTypeOf('string');
     }

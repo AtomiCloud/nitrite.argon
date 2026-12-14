@@ -15,17 +15,28 @@ describe.each(Object.keys(LEGAL_DOCS) as LegalDocName[])('legal/%s', doc => {
   const keys = keysOf(LEGAL_DOCS[doc]);
 
   it('uses each catalog key at most once', () => {
-    expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([]);
+    // Arrange: `keys` is this document's clause list, built once for the block
+    // Act
+    const duplicates = keys.filter((k, i) => keys.indexOf(k) !== i);
+    // Assert
+    expect(duplicates).toEqual([]);
   });
 
   it.each(Object.keys(catalogs))('every key exists in %s', locale => {
-    expect(keys.filter(k => typeof catalogs[locale][doc][k] !== 'string')).toEqual([]);
+    // Arrange: the table row is the arrangement
+    // Act
+    const notStrings = keys.filter(k => typeof catalogs[locale][doc][k] !== 'string');
+    // Assert
+    expect(notStrings).toEqual([]);
   });
 
   it('renders every clause the catalog has (no copy left behind)', () => {
+    // Arrange
     // title/dates are rendered by the page shell, not as clauses
     const shell = new Set(['heading', 'effectiveDate', 'lastUpdated']);
+    // Act
     const left = Object.keys(catalogs.en[doc]).filter(k => !shell.has(k) && !keys.includes(k));
+    // Assert
     expect(left).toEqual([]);
   });
 });
