@@ -203,3 +203,49 @@ describe('classifyStatus', () => {
     expect(k).toBe(kind);
   });
 });
+
+describe('known problem identities', () => {
+  const type = (path: string) => `https://errors.example/docs/lapras/${path}`;
+
+  it.each([
+    ['another platform', 'other/zinc/api/v1/booking_not_found'],
+    ['another service', 'nitrite/tin/api/v1/booking_not_found'],
+    ['another module', 'nitrite/zinc/admin/v1/booking_not_found'],
+    ['another version', 'nitrite/zinc/api/v2/booking_not_found'],
+    ['an uppercase segment', 'nitrite/zinc/api/v1/Booking_Not_Found'],
+  ])('keeps %s in the unknown path', (_n, path) => {
+    // Arrange
+    const body = { type: type(path), title: 'T', status: 409, data: { required: 1, available: 0 } };
+    // Act
+    const f = parseFailure(body);
+    // Assert
+    expect(f).toMatchObject({ kind: 'unknown', code: 'unknown' });
+    expect(f?.payload).toBeUndefined();
+  });
+
+  it('narrows a payload only for zinc api v1, never for an unrelated service with the same id', () => {
+    // Arrange
+    const data = { required: 10, available: 4 };
+    const zinc = { type: type('nitrite/zinc/api/v1/insufficient_refundable_pool'), title: 'T', status: 409, data };
+    const argon = { type: type('nitrite/argon/proxy/v1/insufficient_refundable_pool'), title: 'T', status: 409, data };
+    // Act
+    const a = parseFailure(zinc);
+    const b = parseFailure(argon);
+    // Assert
+    expect(a?.payload).toEqual({ type: 'refundablePool', required: 10, available: 4 });
+    expect(b?.kind).toBe('conflict');
+    expect(b?.payload).toBeUndefined();
+  });
+
+  it.each([
+    'https://e.example/docs/lapras/nitrite/zinc/api/v1/x?a=1',
+    'https://e.example/docs/lapras/nitrite/zinc/api/v1/x#f',
+    'https://u:p@e.example/docs/lapras/nitrite/zinc/api/v1/x',
+  ])('rejects %s as an identity', t => {
+    // Arrange: the table row
+    // Act
+    const id = parseProblemType(t);
+    // Assert
+    expect(id).toBeNull();
+  });
+});

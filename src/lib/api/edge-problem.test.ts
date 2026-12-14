@@ -23,6 +23,10 @@ describe('parsePortalSettings', () => {
     ['a path on the portal', { ERROR_PORTAL_URL: 'https://errors.example/docs', LANDSCAPE: 'lapras' }],
     ['a query on the portal', { ERROR_PORTAL_URL: 'https://errors.example/?a=1', LANDSCAPE: 'lapras' }],
     ['an ftp portal', { ERROR_PORTAL_URL: 'ftp://errors.example', LANDSCAPE: 'lapras' }],
+    ['plain http outside a local landscape', { ERROR_PORTAL_URL: 'http://errors.example', LANDSCAPE: 'zapdos' }],
+    ['credentials in the origin', { ERROR_PORTAL_URL: 'https://user:pw@errors.example', LANDSCAPE: 'lapras' }],
+    ['an uppercase host', { ERROR_PORTAL_URL: 'https://Errors.Example', LANDSCAPE: 'lapras' }],
+    ['an explicit default port', { ERROR_PORTAL_URL: 'https://errors.example:443', LANDSCAPE: 'lapras' }],
     ['an uppercase landscape', { ERROR_PORTAL_URL: 'https://errors.example', LANDSCAPE: 'Lapras' }],
   ])('refuses %s, naming the field and not the value', (_n, env) => {
     // Arrange: the table row
@@ -58,5 +62,25 @@ describe('edgeProblem', () => {
     const body = await res.json();
     // Assert
     expect(body).not.toHaveProperty('detail');
+  });
+});
+
+describe('parsePortalSettings (transport and canonical origin)', () => {
+  it('allows plain http only in a local landscape', () => {
+    // Arrange
+    const env = { ERROR_PORTAL_URL: 'http://localhost:4000', LANDSCAPE: 'lapras' };
+    // Act
+    const s = parsePortalSettings(env);
+    // Assert
+    expect(s.origin).toBe('http://localhost:4000');
+  });
+
+  it('keeps a non-default port and one trailing slash canonical', () => {
+    // Arrange
+    const env = { ERROR_PORTAL_URL: 'https://errors.example:8443/', LANDSCAPE: 'tauros' };
+    // Act
+    const s = parsePortalSettings(env);
+    // Assert
+    expect(s.origin).toBe('https://errors.example:8443');
   });
 });
