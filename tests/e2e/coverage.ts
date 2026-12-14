@@ -1,26 +1,35 @@
 import { test as base } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { CoverageReport, type CoverageReportOptions } from 'monocart-coverage-reports';
 
 /**
- * The e2e tier's own coverage output: raw Chromium V8 JS coverage, one JSON
- * file per test under reports/e2e/. It is never merged with reports/unit.
- * Opt in with PW_COVERAGE=1 (scripts/ci/e2e.sh does); a no-op otherwise.
+ * The e2e tier's own coverage, as LCOV at reports/e2e/lcov.info (never merged
+ * with reports/unit). Chromium V8 coverage of the app's client chunks is
+ * collected per test through the normal `pnpm test:e2e` / `task test:e2e`
+ * entry points and written once by tests/e2e/global-teardown.ts. Files are the
+ * served Next chunks (hashed names under Turbopack), not src/ files: the dev
+ * server's source maps cannot be mapped back reliably.
+ * Opt out with PW_COVERAGE=0.
  */
-const enabled = process.env.PW_COVERAGE === '1';
-const outDir = join(process.cwd(), 'reports', 'e2e');
+export const coverageEnabled = process.env.PW_COVERAGE !== '0';
+
+export const coverageOptions: CoverageReportOptions = {
+  name: 'argon e2e coverage',
+  outputDir: 'reports/e2e',
+  reports: ['lcovonly', 'text-summary'],
+  entryFilter: entry => entry.url.includes('/_next/static/chunks/'),
+  // Drop the host:port prefix so the same chunk has one name on every run.
+  sourcePath: filePath => filePath.replace(/^localhost-\d+\//, ''),
+};
 
 export const test = base.extend<{ v8Coverage: void }>({
   v8Coverage: [
-    async ({ page, browserName }, use, testInfo) => {
-      const active = enabled && browserName === 'chromium';
+    async ({ page, browserName }, use) => {
+      const active = coverageEnabled && browserName === 'chromium';
       if (active) await page.coverage.startJSCoverage({ resetOnNavigation: false });
       await use();
       if (!active) return;
       const entries = await page.coverage.stopJSCoverage();
-      mkdirSync(outDir, { recursive: true });
-      const name = `${testInfo.project.name}-${testInfo.testId}`.replace(/[^a-zA-Z0-9_-]/g, '_');
-      writeFileSync(join(outDir, `${name}.json`), JSON.stringify({ test: testInfo.titlePath, entries }));
+      await new CoverageReport(coverageOptions).add(entries);
     },
     { auto: true },
   ],

@@ -1,13 +1,16 @@
 # Testing
 
-| Tier  | Tool                              | Command           | Coverage output                  |
-| ----- | --------------------------------- | ----------------- | -------------------------------- |
-| unit  | Vitest (`src/**/*.test.ts`)       | `task test`       | `reports/unit` (`task ci`)       |
-| e2e   | Playwright, mock zinc + fake auth | `task ci:e2e`     | `reports/e2e` (raw V8 JSON/test) |
-| fence | bash, local chart safety fence    | `task test:fence` | pass/fail                        |
+| Tier  | Tool                              | Command           | Coverage output            |
+| ----- | --------------------------------- | ----------------- | -------------------------- |
+| unit  | Vitest (`src/**/*.test.ts`)       | `task test`       | `reports/unit` (`task ci`) |
+| e2e   | Playwright, mock zinc + fake auth | `task ci:e2e`     | `reports/e2e/lcov.info`    |
+| fence | bash, local chart safety fence    | `task test:fence` | pass/fail                  |
 
 Each tier writes its own coverage under `reports/<tier>/` and the files are never merged. E2E coverage is Chromium V8
-coverage collected by `tests/e2e/coverage.ts` when `PW_COVERAGE=1` (set by `scripts/ci/e2e.sh`).
+coverage of the served app chunks, collected by `tests/e2e/coverage.ts` and written as LCOV by
+`tests/e2e/global-teardown.ts` on every `pnpm test:e2e` / `task test:e2e` run (`PW_COVERAGE=0` opts out). Files are the served Next
+chunks (hashed names under Turbopack), not `src/` files, because the dev server's source maps cannot be mapped back
+reliably.
 
 All unit and shell tests carry Arrange / Act / Assert markers.
 

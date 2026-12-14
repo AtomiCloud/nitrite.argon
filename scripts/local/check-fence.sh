@@ -6,7 +6,7 @@ set -euo pipefail
 
 chart="${1:-./infra/chart}"
 landscape="${2:-lapras}"
-workers=(buyer reserver loginer spawner recoverer withdrawer ktmbcostbackfill)
+workers=(buyer reserver loginer spawner recoverer withdrawer terminator ktmbcostbackfill)
 bad=0
 
 for w in "${workers[@]}"; do

@@ -90,6 +90,8 @@ tin:
       repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin
 
   terminator:
+    # fence: the ticket terminator is an effect worker; never run it locally
+    enabled: false
     serviceTree:
       landscape: *landscape
     fullnameOverride: 'tin-terminator'
