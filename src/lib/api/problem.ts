@@ -26,8 +26,38 @@ export interface ProblemDetails {
   data?: unknown;
 }
 
+/** What a feature may know about a failed call. The wire Problem never leaves this adapter. */
+export type FailureKind =
+  'unauthenticated' | 'forbidden' | 'notFound' | 'conflict' | 'invalid' | 'unavailable' | 'server' | 'client';
+
+export interface Failure {
+  kind: FailureKind;
+  /** Problem type code from zinc (or this app's proxy), for narrow feature-level matching; 'local' for client failures. */
+  code: string;
+  status: number;
+  title: string;
+  /** Ready-to-show line: zinc's detail (English), else its title; client failures carry the translated fallback. */
+  message: string;
+  /** Opaque support id; 'local' for client failures. */
+  traceId?: string | null;
+  /** Opaque extension payload; only narrow it with a feature-owned guard (e.g. wipeConflictReason). */
+  data?: unknown;
+}
+
+export function classifyStatus(status: number, local = false): FailureKind {
+  if (local && status === 0) return 'client';
+  if (status === 401) return 'unauthenticated';
+  if (status === 403) return 'forbidden';
+  if (status === 404) return 'notFound';
+  if (status === 409) return 'conflict';
+  if (status === 400 || status === 422) return 'invalid';
+  if (status === 502 || status === 503 || status === 504) return 'unavailable';
+  if (status >= 500) return 'server';
+  return 'client';
+}
+
 /** Plain, serializable result: safe to pass from a server component to a client one. */
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; problem: ProblemDetails };
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; problem: Failure };
 
 /** Validate an untrusted body at the HTTP boundary: every field's type, not just its presence. */
 export function parseProblemDetails(value: unknown): ProblemDetails | null {
@@ -43,20 +73,33 @@ function isHttpResponse(value: unknown): value is HttpResponse<unknown, unknown>
   return typeof value === 'object' && value !== null && 'ok' in value && 'error' in value && 'data' in value;
 }
 
-export function localProblem(detail: string, error?: unknown, status = 0): ProblemDetails {
+function toFailure(p: ProblemDetails): Failure {
+  return {
+    kind: classifyStatus(p.status),
+    code: p.type,
+    status: p.status,
+    title: p.title,
+    message: p.detail || p.title || p.type,
+    traceId: p.traceId,
+    data: p.data,
+  };
+}
+
+export function localProblem(detail: string, error?: unknown, status = 0): Failure {
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : undefined;
   return {
-    type: 'local',
-    title: 'Client Error',
-    detail: message ? `${detail} (${message})` : detail,
+    kind: classifyStatus(status, true),
+    code: 'local',
     status,
+    title: 'Client Error',
+    message: message ? `${detail} (${message})` : detail,
     traceId: 'local',
   };
 }
 
-async function fromResponse(r: HttpResponse<unknown, unknown>, fallback: string): Promise<ProblemDetails> {
+async function fromResponse(r: HttpResponse<unknown, unknown>, fallback: string): Promise<Failure> {
   const problem = parseProblemDetails(r.error);
-  if (problem) return problem;
+  if (problem) return toFailure(problem);
   return localProblem(fallback, typeof r.error === 'string' ? r.error : r.statusText, r.status);
 }
 
@@ -76,7 +119,7 @@ export async function callApi<T>(f: () => Promise<HttpResponse<T, unknown>>, fal
   }
 }
 
-/** The user-facing line for a problem: zinc's detail, else its title. */
-export function problemMessage(p: ProblemDetails): string {
-  return p.detail || p.title || p.type;
+/** The user-facing line for a failure. */
+export function problemMessage(p: Pick<Failure, 'message'>): string {
+  return p.message;
 }

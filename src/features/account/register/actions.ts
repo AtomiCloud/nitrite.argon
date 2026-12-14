@@ -1,6 +1,6 @@
 'use server';
 import { getTranslations } from 'next-intl/server';
-import { callApi, type ProblemDetails } from '@/lib/api/problem';
+import { callApi, type Failure } from '@/lib/api/problem';
 import { zincApi } from '@/lib/api/server';
 import { getSession } from '@/lib/auth/session';
 import { syncBody } from '@/lib/auth/sync';
@@ -11,7 +11,7 @@ export type CreateAccountResult =
   /** The Logto session is stale: the page sends the user through sign-in again. */
   | { ok: false; reason: 'unauthorized' }
   | { ok: false; reason: 'invalid' }
-  | { ok: false; reason: 'problem'; problem: ProblemDetails };
+  | { ok: false; reason: 'problem'; problem: Failure };
 
 /**
  * POST User. Runs on the server so it follows the same token rules as the

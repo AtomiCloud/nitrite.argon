@@ -62,7 +62,7 @@ function Transfer({ kind, userId }: { kind: 'adminIn' | 'adminOut' | 'promo'; us
             );
             setBusy(false);
             if (!result.ok) {
-              setError(result.problem.detail ?? result.problem.title);
+              setError(result.problem.message);
               return;
             }
             toast.success(t(`wallets.${kind}.successToast`, { amount: money(parsed.data.amount) }));

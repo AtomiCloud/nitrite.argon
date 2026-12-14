@@ -5,12 +5,12 @@ import { Input } from '@/components/ui/input';
 import { DataTable } from '@/components/data/data-table';
 import { EmptyState } from '@/components/data/empty-state';
 import { Button } from '@/components/ui/button';
-import { problemMessage, type ProblemDetails } from '@/lib/api/problem';
+import { problemMessage, type Failure } from '@/lib/api/problem';
 import { barClass, rateClass, rateText, DIR_TINT, type StatRow } from './stats';
 import { fromIso, isoDate } from './query';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 
-export function RetryProblem({ problem, retry }: { problem: ProblemDetails; retry: () => void }) {
+export function RetryProblem({ problem, retry }: { problem: Failure; retry: () => void }) {
   const t = useTranslations('actions');
   return (
     <div

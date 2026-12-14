@@ -49,7 +49,10 @@ describe('withdrawals server loading', () => {
       detail: 'Invalid amount',
     };
     list.mockResolvedValueOnce(success(Array(100).fill({ id: 'x' }))).mockResolvedValueOnce({ ok: false, error });
-    expect(await loadWithdrawals('sandbox', 'min=abc')).toEqual({ ok: false, problem: error });
+    expect(await loadWithdrawals('sandbox', 'min=abc')).toMatchObject({
+      ok: false,
+      problem: { kind: 'invalid', code: error.type, message: 'Invalid amount', status: 400 },
+    });
     expect(list.mock.calls[0][1].Min).toBeNaN();
   });
   it('ignores client search/page and omits blank applied filters', async () => {

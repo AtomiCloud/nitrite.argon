@@ -101,7 +101,7 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
     );
     setBusy(false);
     if (!r.ok) {
-      setError(r.problem.detail ?? r.problem.title);
+      setError(r.problem.message);
       return;
     }
     toast.success(t('withdrawals.create.success', { amount: money(valid.data.amount) }));

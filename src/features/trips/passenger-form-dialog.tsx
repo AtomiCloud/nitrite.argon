@@ -21,9 +21,9 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useFormat } from '@/hooks/use-format';
-import { browserApi } from '@/lib/api/browser';
 import type { PassengerPrincipalRes } from '@/lib/api/core/data-contracts';
-import { callApi, problemMessage } from '@/lib/api/problem';
+import { problemMessage } from '@/lib/api/problem';
+import { passengerApi } from './passenger-api';
 import {
   fromZincDateString,
   minPassportExpiry,
@@ -155,10 +155,9 @@ export function PassengerFormDialog({
       passportExpiry: toZincDateString(validation.value.passportExpiry),
     };
     setSubmitting(true);
-    const api = browserApi();
     const r = edit
-      ? await callApi(() => api.vPassengerUpdate(passenger.id, '1.0', body, { userId }), t('update.errorToast'))
-      : await callApi(() => api.vPassengerCreate(userId, '1.0', body), t('create.errorToast'));
+      ? await passengerApi().update(passenger.id, userId, body, t('update.errorToast'))
+      : await passengerApi().create(userId, body, t('create.errorToast'));
     setSubmitting(false);
     if (!r.ok) {
       console.error(r.problem);
@@ -166,9 +165,7 @@ export function PassengerFormDialog({
       return;
     }
     toast.info(
-      edit
-        ? t('update.successToast', { name: r.data.fullName ?? '' })
-        : t('create.successToast', { name: r.data.fullName ?? '' }),
+      edit ? t('update.successToast', { name: r.data.fullName }) : t('create.successToast', { name: r.data.fullName }),
     );
     setOpen(false);
     router.refresh();

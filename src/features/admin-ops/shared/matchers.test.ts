@@ -1,3 +1,4 @@
+import { CalendarDate } from '@internationalized/date';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   buildMatchers,
@@ -25,8 +26,8 @@ describe('slot matchers', () => {
   });
 
   it('formats dates as dd-MM-yyyy and parses them back', () => {
-    expect(toZincDate(new Date(2026, 0, 5))).toBe('05-01-2026');
-    expect(fromZincDate('05-01-2026')).toEqual(new Date(2026, 0, 5));
+    expect(toZincDate(new CalendarDate(2026, 1, 5))).toBe('05-01-2026');
+    expect(fromZincDate('05-01-2026')).toEqual(new CalendarDate(2026, 1, 5));
     expect(fromZincDate('')).toBeUndefined();
     expect(fromZincDate('garbage')).toBeUndefined();
   });
@@ -58,9 +59,9 @@ describe('slot matchers', () => {
       ...emptyMatchers(),
       useEffective: true,
       useExpiry: true,
-      effectiveDate: new Date(2026, 5, 1),
+      effectiveDate: new CalendarDate(2026, 6, 1),
       effectiveTime: '10:00:00',
-      expiryDate: new Date(2026, 5, 1),
+      expiryDate: new CalendarDate(2026, 6, 1),
       expiryTime: '10:00:00',
     };
     expect(validateMatchers(base)).toEqual(['windowOrder']);
@@ -68,7 +69,7 @@ describe('slot matchers', () => {
   });
 
   it('round trips a seed through the draft', () => {
-    const effectiveAt = toIso(new Date(2026, 5, 1), '08:30:00');
+    const effectiveAt = toIso(new CalendarDate(2026, 6, 1), '08:30:00');
     const draft = seedMatchers({
       matchDate: '02-06-2026',
       matchTime: '07:00:00',
@@ -113,7 +114,7 @@ describe('policy zone (Asia/Singapore), independent of the runtime zone', () => 
     tz => {
       // Arrange
       process.env.TZ = tz;
-      const day = new Date(2026, 5, 1); // the calendar widget's floating local-midnight Date
+      const day = new CalendarDate(2026, 6, 1); // a PlainDate: no zone, so no runtime-zone drift
       // Act
       const iso = toIso(day, '08:30:00');
       // Assert
@@ -130,7 +131,18 @@ describe('policy zone (Asia/Singapore), independent of the runtime zone', () => 
       const parts = isoToParts('2026-06-01T16:30:00.000Z');
       // Assert
       expect(parts?.time).toBe('00:30:00');
-      expect([parts?.date.getFullYear(), parts?.date.getMonth(), parts?.date.getDate()]).toEqual([2026, 5, 2]);
+      expect(parts?.date.toString()).toBe('2026-06-02');
     },
   );
+});
+
+describe('fromZincDate validity', () => {
+  it('rejects a day that does not exist', () => {
+    // Arrange
+    const zinc = '31-02-2027';
+    // Act
+    const d = fromZincDate(zinc);
+    // Assert
+    expect(d).toBeUndefined();
+  });
 });

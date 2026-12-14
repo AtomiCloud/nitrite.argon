@@ -15,9 +15,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { browserApi } from '@/lib/api/browser';
 import type { PassengerPrincipalRes } from '@/lib/api/core/data-contracts';
-import { callApi, problemMessage } from '@/lib/api/problem';
+import { problemMessage } from '@/lib/api/problem';
+import { passengerApi } from './passenger-api';
 import { NameChip, NameConfirm } from './name-confirm';
 import { STICKY_FOOTER } from './trip-bits';
 
@@ -35,10 +35,7 @@ export function DeletePassengerDialog({ passenger, userId }: { passenger: Passen
   async function remove() {
     if (!valid || submitting) return;
     setSubmitting(true);
-    const r = await callApi(
-      () => browserApi().vPassengerDelete(passenger.id, '1.0', { userId }),
-      t('delete.errorToast'),
-    );
+    const r = await passengerApi().remove(passenger.id, userId, t('delete.errorToast'));
     setSubmitting(false);
     if (!r.ok) {
       console.error(r.problem);

@@ -5,10 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { Button } from '@/components/ui/button';
-import { problemMessage, type ProblemDetails } from '@/lib/api/problem';
+import { problemMessage, type Failure } from '@/lib/api/problem';
 
 /** Full-width failure state for a page whose data did not load. */
-export function ProblemState({ problem }: { problem: ProblemDetails }) {
+export function ProblemState({ problem }: { problem: Failure }) {
   const t = useTranslations('system');
   const ta = useTranslations('actions');
   const router = useRouter();

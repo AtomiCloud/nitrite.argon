@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RegisterPage() {
   const v = await getViewer();
   if (v.status === 'anonymous' || v.status === 'ready') redirect('/');
-  if (v.status === 'error') throw new Error(v.problem.detail ?? v.problem.title);
+  if (v.status === 'error') throw new Error(v.problem.message);
 
   const [t, ta] = await Promise.all([getTranslations('accountPages.register'), getTranslations('auth')]);
   const identity = v.session.email ?? v.session.name;

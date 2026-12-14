@@ -1,7 +1,7 @@
 import 'server-only';
 import { getTranslations } from 'next-intl/server';
 import type { CostSummaryRes, PassengerPrincipalRes, PriorityEligibilityRes } from '@/lib/api/core/data-contracts';
-import { callApi, type ProblemDetails } from '@/lib/api/problem';
+import { callApi, type Failure } from '@/lib/api/problem';
 import { zincApi } from '@/lib/api/server';
 import { indexSchedule, isAwaitingRelease } from '@/lib/release';
 import { filterTimesAtOrAfterBookingCutoff } from '@/lib/time/singapore';
@@ -22,7 +22,7 @@ export type PurchaseData =
       eligibility: PriorityEligibilityRes;
       awaitingRelease: boolean;
     }
-  | { ok: false; problem: ProblemDetails };
+  | { ok: false; problem: Failure };
 
 const TIME = /^\d{2}:\d{2}(:\d{2})?$/;
 
