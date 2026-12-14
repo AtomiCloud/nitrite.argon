@@ -11,6 +11,7 @@ const roles = process.env.AUTH_MOCK_ROLES ?? '';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  globalSetup: './tests/e2e/global-setup.ts',
   globalTeardown: './tests/e2e/global-teardown.ts',
   fullyParallel: false,
   workers: 1,

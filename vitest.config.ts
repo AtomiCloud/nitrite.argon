@@ -6,7 +6,7 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   test: {
-    include: ['src/**/*.test.ts', 'tests/mock-zinc/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'tests/mock-zinc/**/*.test.ts', 'tests/support/**/*.test.ts'],
     environment: 'node',
     coverage: {
       provider: 'v8',
