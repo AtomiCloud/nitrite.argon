@@ -86,7 +86,8 @@ test('adds a card through the 3DS consent flow (setup, setup_ref consent, comple
   await expect(page.getByTestId('card-last4')).toHaveText('•••• 4242');
   await expect(page.getByTestId('card-form')).toHaveCount(0);
   const { calls } = await state(page);
-  expect(calls.map(c => `${c.method} ${c.path.replace(/[0-9a-f-]{36}/, ':id')}`)).toEqual([
+  // router.refresh() after the save may add one trailing GET Card; the save sequence itself is the first three
+  expect(calls.slice(0, 3).map(c => `${c.method} ${c.path.replace(/[0-9a-f-]{36}/, ':id')}`)).toEqual([
     'GET /api/v1/Card',
     'POST /api/v1/Card/setup',
     'POST /api/v1/Card/setup/:id/complete',
