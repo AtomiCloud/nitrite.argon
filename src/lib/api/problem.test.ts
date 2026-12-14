@@ -388,3 +388,36 @@ describe('authority forms (ARGON-R6-01)', () => {
     expect(id).toBeNull();
   });
 });
+
+describe('card_problem decoding (ARGON-R9-01)', () => {
+  const type = 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/card_problem';
+
+  it('reads zinc’s pending-consent 409 as a typed card refusal', () => {
+    // Arrange
+    const body = {
+      type,
+      title: 'Card Problem',
+      status: 409,
+      data: { detail: 'The card is not verified yet', kind: 'Conflict', code: 'consent_not_verified' },
+    };
+    // Act
+    const f = parseFailure(body);
+    // Assert
+    expect(f).toMatchObject({
+      kind: 'conflict',
+      code: 'card_problem',
+      status: 409,
+      payload: { type: 'cardRefusal', refusal: 'Conflict', code: 'consent_not_verified' },
+    });
+  });
+
+  it('keeps the Problem known but untyped when its data is malformed', () => {
+    // Arrange
+    const body = { type, title: 'Card Problem', status: 409, data: { kind: 1 } };
+    // Act
+    const f = parseFailure(body);
+    // Assert
+    expect(f).toMatchObject({ kind: 'conflict', code: 'card_problem' });
+    expect(f?.payload).toBeUndefined();
+  });
+});

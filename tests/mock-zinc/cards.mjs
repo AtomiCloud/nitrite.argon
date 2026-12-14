@@ -5,7 +5,7 @@
  *
  * Test hooks:
  *  - GET  /__mock/cards         what the page did (features, card, calls)
- *  - POST /__mock/cards/reset   { features?: {...}, card?: {...} | null, pollsBeforeActive?: n } back to the defaults
+ *  - POST /__mock/cards/reset   { features?: {...}, card?: {...} | null, pollsBeforeActive?: n, verifyBeforeActive?: n } back to the defaults
  *  - POST /__mock/cards/decline simulate zinc's decline: the current card becomes Invalid
  *
  * A saved card is only activated by a consent that carries the setup's setup_ref, like real zinc.
@@ -39,6 +39,8 @@ export function makeRoutes({ json, problem, body }) {
   let n = 0;
   let pollsBeforeActive = 0;
   let pollsLeft = 0;
+  let verifyLeft = 0;
+  let verifyBeforeActive = 0;
 
   const reset = (b = {}) => {
     features = { ...DEFAULT_FEATURES, ...(b.features ?? {}) };
@@ -47,8 +49,20 @@ export function makeRoutes({ json, problem, body }) {
     consents = new Map();
     calls = [];
     pollsBeforeActive = b.pollsBeforeActive ?? 0;
+    verifyBeforeActive = b.verifyBeforeActive ?? 0;
     pollsLeft = 0;
+    verifyLeft = 0;
   };
+  // zinc's real card refusal: Problem card_problem v1, data { detail, kind, code }, status from the kind
+  const cardProblem = (res, status, kind, code, detail) =>
+    json(res, status, {
+      type: `https://mock.zinc/docs/lapras/nitrite/zinc/api/v1/card_problem`,
+      title: 'Card Problem',
+      status,
+      detail,
+      traceId: 'mock-trace',
+      data: { detail, kind, code },
+    });
   const off = res => problem(res, 404, 'Feature disabled', 'card');
   const log = (req, extra = {}) => calls.push({ method: req.method, path: req.url, ...extra });
 
@@ -117,6 +131,11 @@ export function makeRoutes({ json, problem, body }) {
         if (!setup) return problem(res, 404, 'Setup not found', id);
         if (!consent || consent.metadata?.setup_ref !== setup.setupRef) {
           return problem(res, 422, 'Consent does not match this setup', 'setup_ref mismatch');
+        }
+        // consent recorded but 3DS not finished: zinc answers 409 consent_not_verified and the setup stays pending
+        if (verifyLeft < verifyBeforeActive) {
+          verifyLeft += 1;
+          return cardProblem(res, 409, 'Conflict', 'consent_not_verified', 'The card is not verified yet');
         }
         setups.delete(id);
         const c = consent.payment_method.card;
