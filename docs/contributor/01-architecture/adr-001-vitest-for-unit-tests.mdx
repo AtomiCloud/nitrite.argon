@@ -1,0 +1,25 @@
+---
+title: 'ADR-001: Vitest for unit tests'
+description: 'Why the unit suite uses Vitest instead of bun:test with should'
+date: 2026-12-14
+status: draft
+tags: [testing]
+---
+
+# ADR-001: Vitest for unit tests
+
+**Status:** proposed. Needs explicit owner acceptance; until then the generic standard (`bun:test` + `should`) is not met.
+
+## Context
+
+The generic TypeScript standard prescribes `bun:test` with `should`. Argon is a Next.js app on pnpm/Node 22, with the
+`@/` alias, `server-only` stubs and `.mjs` mock-server tests already running on Vitest (870+ tests).
+
+## Decision requested
+
+Keep Vitest for the unit tier and Playwright for browser tests. Porting 70 files to `bun:test` would add a second
+runtime to a Node-only app and change no behaviour.
+
+## Consequences
+
+Assertions use Vitest's `expect`. Every case keeps Arrange / Act / Assert markers.

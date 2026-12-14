@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './coverage';
 import { mkdir } from 'node:fs/promises';
 import { loadLazy, sgtDate } from './helpers';
 

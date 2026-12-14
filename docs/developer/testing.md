@@ -1,18 +1,22 @@
 # Testing
 
-| Tier | Tool                              | Command         | Output                     |
-| ---- | --------------------------------- | --------------- | -------------------------- |
-| unit | Vitest (`src/**/*.test.ts`)       | `task test`     | `reports/unit` (`task ci`) |
-| e2e  | Playwright, mock zinc + fake auth | `task test:e2e` | no coverage (see below)    |
+| Tier  | Tool                              | Command           | Coverage output                  |
+| ----- | --------------------------------- | ----------------- | -------------------------------- |
+| unit  | Vitest (`src/**/*.test.ts`)       | `task test`       | `reports/unit` (`task ci`)       |
+| e2e   | Playwright, mock zinc + fake auth | `task ci:e2e`     | `reports/e2e` (raw V8 JSON/test) |
+| fence | bash, local chart safety fence    | `task test:fence` | pass/fail                        |
 
-Each tier writes its own coverage file under `reports/<tier>/` and the files are never merged.
+Each tier writes its own coverage under `reports/<tier>/` and the files are never merged. E2E coverage is Chromium V8
+coverage collected by `tests/e2e/coverage.ts` when `PW_COVERAGE=1` (set by `scripts/ci/e2e.sh`).
 
-## Scoped exceptions to the generic standard
+All unit and shell tests carry Arrange / Act / Assert markers.
 
-- **Vitest, not `bun:test` + `should`.** This is a Next.js app built with pnpm and Vite-style `@/` aliasing; the
-  `@/*` path alias, `server-only` stubs and the mock-zinc `.mjs` tests all run on Vitest without extra config.
-  The generic TypeScript standard targets Bun services. Pure unit tests still use Arrange / Act / Assert markers.
-- **No E2E coverage file.** The browser suite drives `next dev` (not an instrumented build), so there is no honest
-  coverage number to write. If an instrumented build is added, write it to `reports/e2e/`, separate from unit.
-- **No full-system SIT yet.** The mock suite does not attest a real Zinc + Logto composition. A local SIT tier needs
-  the disposable Zinc and Logto compose from the zinc repo and a stub payment provider; tracked as follow-up.
+## Scoped exception, awaiting owner acceptance
+
+The generic TypeScript standard prescribes `bun:test` + `should`. This repo uses Vitest; see
+[ADR-001](../contributor/01-architecture/adr-001-vitest-for-unit-tests.mdx). It is **proposed, not accepted**.
+
+## No full-system SIT yet
+
+The mock suite does not attest a real Zinc + Logto composition. That needs a composed, credential-free Zinc and Logto
+profile from the service owners (blocked outside this repo).

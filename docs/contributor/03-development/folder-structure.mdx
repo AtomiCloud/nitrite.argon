@@ -1,0 +1,22 @@
+---
+title: 'Folder structure'
+description: 'What lives where in the argon repo'
+date: 2026-12-14
+status: stable
+tags: [development]
+---
+
+# Folder structure
+
+| Path              | Contents                                                             |
+| ----------------- | -------------------------------------------------------------------- |
+| `src/app`         | App Router routes and route handlers (`/api/zinc` proxy, health).    |
+| `src/features`    | One folder per bounded context; see [module map](../02-modules.mdx). |
+| `src/lib`         | Cross-cutting code: auth, API adapter, env, time, i18n.              |
+| `src/components`  | Shared UI (shadcn primitives, shell, problem state).                 |
+| `tests/e2e`       | Playwright suites against the mock zinc and fake auth.               |
+| `tests/mock-zinc` | Deterministic mock zinc used by e2e and `task dev:mock`.             |
+| `tests/fence`     | Shell tests for the local chart safety fence.                        |
+| `infra/chart`     | Local dependency chart (k3d only).                                   |
+| `scripts`         | `ci/` gates, `local/` developer scripts.                             |
+| `docs`            | Contributor docs (here), developer standards notes, design refs.     |

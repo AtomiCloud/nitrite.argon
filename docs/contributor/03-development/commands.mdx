@@ -1,0 +1,22 @@
+---
+title: 'Commands'
+description: 'Taskfile and script entry points'
+date: 2026-12-14
+status: stable
+tags: [development]
+---
+
+# Commands
+
+| Command                  | What it does                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `task setup`             | Install deps, create `.env.local` (never overwrites).                          |
+| `task dev:mock -- admin` | Dev server on the mock zinc with a fake signed-in user.                        |
+| `task dev`               | Dev server against real zinc + Logto from `.env.local`.                        |
+| `task cluster`           | k3d dependency cluster; runs the effect-worker fence first.                    |
+| `task check`             | Typecheck, lint, unit tests.                                                   |
+| `task ci`                | Local CI gate: typecheck, lint, unit coverage, production build.               |
+| `task ci:e2e`            | Local CI gate: Playwright against the mock zinc, V8 coverage to `reports/e2e`. |
+| `task test:fence`        | Chart fence tests.                                                             |
+
+GitHub Actions are disabled; `.github/workflows/ci.yaml` mirrors `task ci` and `task ci:e2e` and is dormant.

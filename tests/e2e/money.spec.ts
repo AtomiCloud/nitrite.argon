@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './coverage';
 import { mkdir } from 'node:fs/promises';
 import { ZINC_URL } from './ports';
 

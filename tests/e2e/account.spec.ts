@@ -1,4 +1,5 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Page, type TestInfo } from '@playwright/test';
+import { test } from './coverage';
 import { sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 

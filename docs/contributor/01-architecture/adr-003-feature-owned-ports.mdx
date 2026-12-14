@@ -1,0 +1,12 @@
+---
+title: 'ADR-003: Feature-owned ports and models'
+description: 'Features depend on their own models; adapters map from generated contracts'
+date: 2026-12-14
+status: stable
+tags: [architecture]
+---
+
+# ADR-003: Feature-owned ports and models
+
+Each feature declares the models and port it needs; a gateway maps from the generated zinc client
+(`schedules/gateway.ts`, `trips/passenger-api.ts`). Tests inject fakes instead of mocking the SDK.
