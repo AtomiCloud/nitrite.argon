@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { priceQuote, samePriceQuote } from './cost';
+import { priceQuote, samePriceQuote } from './quote';
 
 describe('live price quote comparison', () => {
   it('accepts the exact same server quote', () => {
@@ -45,8 +45,8 @@ describe('price quote rollout', () => {
   it('keeps working against Zinc versions without a quote token', () => {
     // Arrange: inputs are inline
     // Act
-    const number = priceQuote({ final: 15, quote: undefined });
-    const notANumber = priceQuote({ final: Number.NaN, quote: undefined });
+    const number = priceQuote({ final: 15, quote: null });
+    const notANumber = priceQuote({ final: Number.NaN, quote: null });
     // Assert
     expect(number).toBe('15');
     expect(notANumber).toBe('');

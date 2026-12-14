@@ -65,7 +65,7 @@ describe('withdrawals server loading', () => {
   it('propagates an API problem from a later chunk instead of showing a partial ledger', async () => {
     // Arrange
     const error = {
-      type: 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/validation',
+      type: 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/validation_error',
       title: 'Bad filter',
       status: 400,
       detail: 'Invalid amount',
@@ -78,7 +78,7 @@ describe('withdrawals server loading', () => {
     // Assert
     expect(r).toMatchObject({
       ok: false,
-      problem: { kind: 'invalid', code: 'validation', message: 'Invalid amount', status: 400 },
+      problem: { kind: 'invalid', code: 'validation_error', message: 'Invalid amount', status: 400 },
     });
     expect(list.mock.calls[0][1].Min).toBeNaN();
   });

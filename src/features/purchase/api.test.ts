@@ -9,7 +9,7 @@ const bad = () =>
     status: 409,
     statusText: 'x',
     error: {
-      type: 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/purchase_failed',
+      type: 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/invalid_booking_operation',
       title: 'Bad',
       status: 409,
       detail: 'Sold out',

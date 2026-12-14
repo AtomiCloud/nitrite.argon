@@ -10,7 +10,7 @@ const bad = () =>
     status: 409,
     statusText: 'x',
     error: {
-      type: 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/passenger_conflict',
+      type: 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/entity_conflict',
       title: 'Dup',
       status: 409,
       detail: 'Already saved',

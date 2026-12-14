@@ -10,7 +10,7 @@ const fail = (status: number) =>
     status,
     statusText: 'x',
     error: {
-      type: 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/not_found',
+      type: 'https://errors.example/docs/lapras/nitrite/zinc/api/v1/entity_not_found',
       title: 'Nope',
       status,
       detail: 'Gone',

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DECLARED_PROBLEMS } from './problem-ids';
 import { callApi, classifyStatus, failureFromThrown, parseFailure, parseProblemType, problemMessage } from './problem';
 import type { HttpResponse } from './core/http-client';
 
@@ -7,7 +8,7 @@ function response<T>(ok: boolean, data: T, error: unknown, status = ok ? 200 : 4
 }
 
 const base = 'https://errors.example/docs/lapras/nitrite/zinc/api/v1';
-const valid = { type: `${base}/booking_not_found`, title: 'Bad', status: 400, detail: 'nope', traceId: 't' };
+const valid = { type: `${base}/entity_not_found`, title: 'Bad', status: 400, detail: 'nope', traceId: 't' };
 
 describe('callApi', () => {
   it('returns data on success', async () => {
@@ -31,7 +32,7 @@ describe('callApi', () => {
       ok: false,
       problem: {
         kind: 'invalid',
-        code: 'booking_not_found',
+        code: 'entity_not_found',
         status: 400,
         title: 'Bad',
         message: 'nope',
@@ -208,10 +209,10 @@ describe('known problem identities', () => {
   const type = (path: string) => `https://errors.example/docs/lapras/${path}`;
 
   it.each([
-    ['another platform', 'other/zinc/api/v1/booking_not_found'],
-    ['another service', 'nitrite/tin/api/v1/booking_not_found'],
-    ['another module', 'nitrite/zinc/admin/v1/booking_not_found'],
-    ['another version', 'nitrite/zinc/api/v2/booking_not_found'],
+    ['another platform', 'other/zinc/api/v1/entity_not_found'],
+    ['another service', 'nitrite/tin/api/v1/entity_not_found'],
+    ['another module', 'nitrite/zinc/admin/v1/entity_not_found'],
+    ['another version', 'nitrite/zinc/api/v2/entity_not_found'],
     ['an uppercase segment', 'nitrite/zinc/api/v1/Booking_Not_Found'],
   ])('keeps %s in the unknown path', (_n, path) => {
     // Arrange
@@ -223,11 +224,11 @@ describe('known problem identities', () => {
     expect(f?.payload).toBeUndefined();
   });
 
-  it('narrows a payload only for zinc api v1, never for an unrelated service with the same id', () => {
+  it('narrows a payload only for zinc api v1, never for a declared id of another service', () => {
     // Arrange
     const data = { required: 10, available: 4 };
     const zinc = { type: type('nitrite/zinc/api/v1/insufficient_refundable_pool'), title: 'T', status: 409, data };
-    const argon = { type: type('nitrite/argon/proxy/v1/insufficient_refundable_pool'), title: 'T', status: 409, data };
+    const argon = { type: type('nitrite/argon/proxy/v1/csrf'), title: 'T', status: 409, data };
     // Act
     const a = parseFailure(zinc);
     const b = parseFailure(argon);
@@ -247,5 +248,47 @@ describe('known problem identities', () => {
     const id = parseProblemType(t);
     // Assert
     expect(id).toBeNull();
+  });
+});
+
+describe('exact declared identities (ARGON-01)', () => {
+  const zinc = (path: string) => `https://errors.example/docs/lapras/nitrite/zinc/api/v1${path}`;
+  const body = (type: string) => ({ type, title: 'T', status: 409 });
+
+  it.each([
+    ['an undeclared id under a known module', zinc('/not_a_declared_problem')],
+    ['a collapsed empty segment', 'https://errors.example/docs//lapras/nitrite/zinc/api/v1/entity_not_found'],
+    ['an empty segment before the id', zinc('//entity_not_found')],
+    ['a trailing slash', zinc('/entity_not_found/')],
+    ['an extra trailing segment', zinc('/entity_not_found/extra')],
+    ['a missing docs prefix', 'https://errors.example/x/lapras/nitrite/zinc/api/v1/entity_not_found'],
+  ])('keeps %s in the unknown path', (_n, type) => {
+    // Arrange
+    const b = body(type);
+    // Act
+    const f = parseFailure(b);
+    // Assert
+    expect(f).toMatchObject({ kind: 'unknown', code: 'unknown' });
+  });
+
+  it('classifies a declared id exactly, whatever the host and landscape', () => {
+    // Arrange
+    const a = body('https://one.example/docs/lapras/nitrite/zinc/api/v1/entity_not_found');
+    const b = body('http://two.example:8080/docs/tauros/nitrite/zinc/api/v1/entity_not_found');
+    // Act
+    const fa = parseFailure(a);
+    const fb = parseFailure(b);
+    // Assert
+    expect(fa).toMatchObject({ kind: 'conflict', code: 'entity_not_found' });
+    expect(fb).toMatchObject({ kind: 'conflict', code: 'entity_not_found' });
+  });
+
+  it('knows every declared argon proxy id', () => {
+    // Arrange
+    const ids = DECLARED_PROBLEMS['nitrite/argon/proxy/v1'];
+    // Act
+    const kinds = ids.map(id => parseFailure(body(`https://e.example/docs/lapras/nitrite/argon/proxy/v1/${id}`))?.kind);
+    // Assert
+    expect(kinds.every(k => k !== 'unknown')).toBe(true);
   });
 });
