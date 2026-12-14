@@ -27,49 +27,71 @@ const valid = {
 
 describe('validatePassenger', () => {
   it('accepts argon-valid input', () => {
-    expect(validatePassenger(valid, travel, m)).toEqual({ ok: true, value: valid });
+    // Arrange: `valid`, `travel` and `m` are the shared fixtures above
+    // Act
+    const r = validatePassenger(valid, travel, m);
+    // Assert
+    expect(r).toEqual({ ok: true, value: valid });
   });
   it('enforces the name charset', () => {
+    // Arrange: inputs are inline
+    // Act
     const r = validatePassenger({ ...valid, fullName: 'Tan 陈' }, travel, m);
+    // Assert
     expect(r).toEqual({ ok: false, errors: { fullName: 'nameRegex' } });
   });
   it('requires a name', () => {
+    // Arrange: inputs are inline
+    // Act
     const r = validatePassenger({ ...valid, fullName: '' }, travel, m);
+    // Assert
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors.fullName).toBe('nameMin');
   });
   it('limits passport numbers to 1-20 alphanumerics', () => {
-    expect(validatePassenger({ ...valid, passportNumber: 'K123-45' }, travel, m)).toEqual({
-      ok: false,
-      errors: { passportNumber: 'ppRegex' },
-    });
-    expect(validatePassenger({ ...valid, passportNumber: 'A'.repeat(21) }, travel, m)).toEqual({
-      ok: false,
-      errors: { passportNumber: 'ppMax' },
-    });
+    // Arrange: inputs are inline
+    // Act
+    const withSymbol = validatePassenger({ ...valid, passportNumber: 'K123-45' }, travel, m);
+    const tooLong = validatePassenger({ ...valid, passportNumber: 'A'.repeat(21) }, travel, m);
+    // Assert
+    expect(withSymbol).toEqual({ ok: false, errors: { passportNumber: 'ppRegex' } });
+    expect(tooLong).toEqual({ ok: false, errors: { passportNumber: 'ppMax' } });
   });
   it('needs gender M or F', () => {
-    expect(validatePassenger({ ...valid, gender: '' }, travel, m)).toEqual({ ok: false, errors: { gender: 'gender' } });
+    // Arrange: inputs are inline
+    // Act
+    const r = validatePassenger({ ...valid, gender: '' }, travel, m);
+    // Assert
+    expect(r).toEqual({ ok: false, errors: { gender: 'gender' } });
   });
   it('needs the passport valid 6 months after travel (boundary inclusive)', () => {
-    expect(validatePassenger({ ...valid, passportExpiry: new Date(2027, 8, 9) }, travel, m)).toEqual({
-      ok: false,
-      errors: { passportExpiry: 'expiryMin' },
-    });
-    expect(validatePassenger({ ...valid, passportExpiry: minPassportExpiry(travel) }, travel, m).ok).toBe(true);
+    // Arrange: inputs are inline
+    // Act
+    const dayShort = validatePassenger({ ...valid, passportExpiry: new Date(2027, 8, 9) }, travel, m);
+    const atBoundary = validatePassenger({ ...valid, passportExpiry: minPassportExpiry(travel) }, travel, m);
+    // Assert
+    expect(dayShort).toEqual({ ok: false, errors: { passportExpiry: 'expiryMin' } });
+    expect(atBoundary.ok).toBe(true);
   });
   it('treats a missing expiry as the expiry error', () => {
-    expect(validatePassenger({ ...valid, passportExpiry: null }, travel, m)).toEqual({
-      ok: false,
-      errors: { passportExpiry: 'expiryMin' },
-    });
+    // Arrange: inputs are inline
+    // Act
+    const r = validatePassenger({ ...valid, passportExpiry: null }, travel, m);
+    // Assert
+    expect(r).toEqual({ ok: false, errors: { passportExpiry: 'expiryMin' } });
   });
 });
 
 describe('zinc date strings', () => {
   it('round-trips dd-MM-yyyy', () => {
-    expect(toZincDateString(new Date(2030, 0, 5))).toBe('05-01-2030');
-    expect(fromZincDateString('05-01-2030')?.getTime()).toBe(new Date(2030, 0, 5).getTime());
-    expect(fromZincDateString('')).toBeNull();
+    // Arrange: inputs are inline
+    // Act
+    const wire = toZincDateString(new Date(2030, 0, 5));
+    const parsed = fromZincDateString('05-01-2030');
+    const fromBlank = fromZincDateString('');
+    // Assert
+    expect(wire).toBe('05-01-2030');
+    expect(parsed?.getTime()).toBe(new Date(2030, 0, 5).getTime());
+    expect(fromBlank).toBeNull();
   });
 });

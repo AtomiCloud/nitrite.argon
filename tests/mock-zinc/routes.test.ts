@@ -48,11 +48,17 @@ async function load() {
 
 describe('mock zinc plugins', () => {
   it('only duplicate a route when both read one shared store', async () => {
+    // Arrange: the plugins in this directory are the input
+    // Act
     const dups = [...(await load())].filter(([, files]) => files.length > 1).map(([k]) => k);
-    expect(dups.filter(k => !SHARED_STORE_DUPLICATES.has(k))).toEqual([]);
+    const unlisted = dups.filter(k => !SHARED_STORE_DUPLICATES.has(k));
+    // Assert
+    expect(unlisted).toEqual([]);
   });
 
   it("never lets a wildcard route in a later-mounted plugin shadow another plugin's literal route", async () => {
+    // Arrange: the plugins in this directory are the input
+    // Act
     const order = await mountOrder();
     const shadowed: string[] = [];
     for (const r of order) {
@@ -64,24 +70,33 @@ describe('mock zinc plugins', () => {
         shadowed.push(`${r.method} ${path} (${r.file}) is answered by ${first.re.source} (${first.file})`);
       }
     }
+    // Assert
     expect(shadowed).toEqual([]);
   });
 
   it('keeps the withdrawal-settings store shared between money and fees', async () => {
+    // Arrange
     const { withdrawalSettings, resetWithdrawalSettings } = await import('./_shared.mjs');
+    // Act
     resetWithdrawalSettings({ sweepEnabled: true });
-    expect(withdrawalSettings.sweepEnabled).toBe(true);
+    const enabled = withdrawalSettings.sweepEnabled;
+    // Assert
+    expect(enabled).toBe(true);
+    // Act
     resetWithdrawalSettings();
-    expect(withdrawalSettings.sweepEnabled).toBe(false);
+    const reset = withdrawalSettings.sweepEnabled;
+    // Assert
+    expect(reset).toBe(false);
   });
 
   it('serves the group C directory and group D partners from the same users', async () => {
+    // Arrange
     const { users, resetUsers } = await import('./_shared.mjs');
+    // Act
     resetUsers();
+    const partners = users.filter(u => u.extraRoles.includes('partner')).map(u => u.username);
+    // Assert
     expect(users).toHaveLength(8);
-    expect(users.filter(u => u.extraRoles.includes('partner')).map(u => u.username)).toEqual([
-      'staff-siti',
-      'northstar',
-    ]);
+    expect(partners).toEqual(['staff-siti', 'northstar']);
   });
 });

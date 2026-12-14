@@ -3,11 +3,20 @@ import { shortenId } from './ids';
 
 describe('shortenId', () => {
   it('leaves short ids alone', () => {
-    expect(shortenId('abc')).toBe('abc');
-    expect(shortenId('a'.repeat(15))).toBe('a'.repeat(15));
+    // Arrange: inputs are inline
+    // Act
+    const threeChars = shortenId('abc');
+    const fifteenChars = shortenId('a'.repeat(15));
+    // Assert
+    expect(threeChars).toBe('abc');
+    expect(fifteenChars).toBe('a'.repeat(15));
   });
 
   it('keeps head and tail of long ids', () => {
-    expect(shortenId('0123456789abcdefghijklmnop')).toBe('0123456789…mnop');
+    // Arrange: inputs are inline
+    // Act
+    const shortened = shortenId('0123456789abcdefghijklmnop');
+    // Assert
+    expect(shortened).toBe('0123456789…mnop');
   });
 });

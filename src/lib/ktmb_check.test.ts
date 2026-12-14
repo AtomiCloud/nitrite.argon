@@ -30,61 +30,104 @@ function check(over: Partial<BookingKtmbCheckRes> = {}): BookingKtmbCheckRes {
 
 describe('deriveKtmbCheckView', () => {
   it('null check means never checked', () => {
-    expect(deriveKtmbCheckView(null, NOW)).toEqual({ kind: 'none' });
+    // Arrange: inputs are inline
+    // Act
+    const v = deriveKtmbCheckView(null, NOW);
+    // Assert
+    expect(v).toEqual({ kind: 'none' });
   });
 
   it('Found + no claimant is an unclaimed ticket', () => {
-    const v = deriveKtmbCheckView(
-      check({ status: 'Found', ktmbBookingNo: 'KB1', ktmbTicketNo: 'T1', checkedAt: ago(1000) }),
-      NOW,
-    );
+    // Arrange
+    const found = check({ status: 'Found', ktmbBookingNo: 'KB1', ktmbTicketNo: 'T1', checkedAt: ago(1000) });
+    // Act
+    const v = deriveKtmbCheckView(found, NOW);
+    // Assert
     expect(v).toEqual({ kind: 'found', ktmbBookingNo: 'KB1', ktmbTicketNo: 'T1', claim: { kind: 'unclaimed' } });
   });
 
   it('Found with a failed claim lookup is unknown, never unclaimed', () => {
-    const v = deriveKtmbCheckView(check({ status: 'Found', ktmbBookingNo: 'KB1', error: 'search 502' }), NOW);
+    // Arrange
+    const failedLookup = check({ status: 'Found', ktmbBookingNo: 'KB1', error: 'search 502' });
+    // Act
+    const v = deriveKtmbCheckView(failedLookup, NOW);
+    // Assert
     expect(v).toMatchObject({ kind: 'found', claim: { kind: 'unknown', error: 'search 502' } });
   });
 
   it('Found claimed by this booking', () => {
-    const v = deriveKtmbCheckView(check({ status: 'Found', claimedByBookingId: 'b1', claimedBySelf: true }), NOW);
+    // Arrange
+    const claimedBySelf = check({ status: 'Found', claimedByBookingId: 'b1', claimedBySelf: true });
+    // Act
+    const v = deriveKtmbCheckView(claimedBySelf, NOW);
+    // Assert
     expect(v).toMatchObject({ kind: 'found', claim: { kind: 'self' } });
   });
 
   it('Found claimed by another booking carries its id', () => {
-    const v = deriveKtmbCheckView(check({ status: 'Found', claimedByBookingId: 'b2', claimedBySelf: false }), NOW);
+    // Arrange
+    const claimedByOther = check({ status: 'Found', claimedByBookingId: 'b2', claimedBySelf: false });
+    // Act
+    const v = deriveKtmbCheckView(claimedByOther, NOW);
+    // Assert
     expect(v).toMatchObject({ kind: 'found', claim: { kind: 'other', bookingId: 'b2' } });
   });
 
   it('NotFound', () => {
-    expect(deriveKtmbCheckView(check({ status: 'NotFound' }), NOW)).toEqual({ kind: 'notFound' });
+    // Arrange
+    const notFound = check({ status: 'NotFound' });
+    // Act
+    const v = deriveKtmbCheckView(notFound, NOW);
+    // Assert
+    expect(v).toEqual({ kind: 'notFound' });
   });
 
   it('Departed', () => {
-    expect(deriveKtmbCheckView(check({ status: 'Departed' }), NOW)).toEqual({ kind: 'departed' });
+    // Arrange
+    const departed = check({ status: 'Departed' });
+    // Act
+    const v = deriveKtmbCheckView(departed, NOW);
+    // Assert
+    expect(v).toEqual({ kind: 'departed' });
   });
 
   it('Error carries the error text', () => {
-    expect(deriveKtmbCheckView(check({ status: 'Error', error: 'boom' }), NOW)).toEqual({
+    // Arrange
+    const withText = check({ status: 'Error', error: 'boom' });
+    const withoutText = check({ status: 'Error', error: null });
+    // Act
+    const v = deriveKtmbCheckView(withText, NOW);
+    const nullError = deriveKtmbCheckView(withoutText, NOW);
+    // Assert
+    expect(v).toEqual({
       kind: 'error',
       error: 'boom',
     });
-    expect(deriveKtmbCheckView(check({ status: 'Error', error: null }), NOW)).toEqual({
+    expect(nullError).toEqual({
       kind: 'error',
       error: null,
     });
   });
 
   it('Pending inside the window is not timed out', () => {
-    expect(deriveKtmbCheckView(check({ requestedAt: ago(10_000) }), NOW)).toMatchObject({
+    // Arrange
+    const pending = check({ requestedAt: ago(10_000) });
+    // Act
+    const v = deriveKtmbCheckView(pending, NOW);
+    // Assert
+    expect(v).toMatchObject({
       kind: 'pending',
       timedOut: false,
     });
   });
 
   it('Pending past the timeout is timed out', () => {
+    // Arrange
     const requestedAt = ago(KTMB_CHECK_POLL_TIMEOUT_MS);
-    expect(deriveKtmbCheckView(check({ requestedAt }), NOW)).toEqual({
+    // Act
+    const v = deriveKtmbCheckView(check({ requestedAt }), NOW);
+    // Assert
+    expect(v).toEqual({
       kind: 'pending',
       requestedAt,
       timedOut: true,
@@ -94,40 +137,79 @@ describe('deriveKtmbCheckView', () => {
 
 describe('shouldPoll', () => {
   it('polls a fresh Pending check', () => {
-    expect(shouldPoll(check(), NOW)).toBe(true);
+    // Arrange
+    const pending = check();
+    // Act
+    const polls = shouldPoll(pending, NOW);
+    // Assert
+    expect(polls).toBe(true);
   });
 
   it('stops once Pending is older than the timeout', () => {
-    expect(shouldPoll(check({ requestedAt: ago(KTMB_CHECK_POLL_TIMEOUT_MS - 1) }), NOW)).toBe(true);
-    expect(shouldPoll(check({ requestedAt: ago(KTMB_CHECK_POLL_TIMEOUT_MS) }), NOW)).toBe(false);
+    // Arrange
+    const justInside = check({ requestedAt: ago(KTMB_CHECK_POLL_TIMEOUT_MS - 1) });
+    const atTimeout = check({ requestedAt: ago(KTMB_CHECK_POLL_TIMEOUT_MS) });
+    // Act
+    const pollsJustInside = shouldPoll(justInside, NOW);
+    const pollsAtTimeout = shouldPoll(atTimeout, NOW);
+    // Assert
+    expect(pollsJustInside).toBe(true);
+    expect(pollsAtTimeout).toBe(false);
   });
 
   it('never polls a settled or missing check', () => {
-    expect(shouldPoll(null, NOW)).toBe(false);
-    for (const status of ['Found', 'NotFound', 'Departed', 'Error']) {
-      expect(shouldPoll(check({ status }), NOW)).toBe(false);
-    }
+    // Arrange
+    const settled = ['Found', 'NotFound', 'Departed', 'Error'];
+    // Act
+    const pollsMissing = shouldPoll(null, NOW);
+    const pollsSettled = settled.map(status => shouldPoll(check({ status }), NOW));
+    // Assert
+    expect(pollsMissing).toBe(false);
+    for (const polls of pollsSettled) expect(polls).toBe(false);
   });
 });
 
 describe('relativeAge', () => {
   it('buckets by unit', () => {
-    expect(relativeAge(ago(30_000), NOW)).toEqual({ unit: 'justNow', value: 0 });
-    expect(relativeAge(ago(5 * 60_000), NOW)).toEqual({ unit: 'minutes', value: 5 });
-    expect(relativeAge(ago(3 * 3_600_000), NOW)).toEqual({ unit: 'hours', value: 3 });
-    expect(relativeAge(ago(50 * 3_600_000), NOW)).toEqual({ unit: 'days', value: 2 });
+    // Arrange
+    const thirtySecondsAgo = ago(30_000);
+    const fiveMinutesAgo = ago(5 * 60_000);
+    const threeHoursAgo = ago(3 * 3_600_000);
+    const fiftyHoursAgo = ago(50 * 3_600_000);
+    // Act
+    const justNow = relativeAge(thirtySecondsAgo, NOW);
+    const minutes = relativeAge(fiveMinutesAgo, NOW);
+    const hours = relativeAge(threeHoursAgo, NOW);
+    const days = relativeAge(fiftyHoursAgo, NOW);
+    // Assert
+    expect(justNow).toEqual({ unit: 'justNow', value: 0 });
+    expect(minutes).toEqual({ unit: 'minutes', value: 5 });
+    expect(hours).toEqual({ unit: 'hours', value: 3 });
+    expect(days).toEqual({ unit: 'days', value: 2 });
   });
 
   it('clamps future timestamps (clock skew) to just now', () => {
-    expect(relativeAge(new Date(NOW + 60_000).toISOString(), NOW)).toEqual({ unit: 'justNow', value: 0 });
+    // Arrange
+    const aMinuteAhead = new Date(NOW + 60_000).toISOString();
+    // Act
+    const age = relativeAge(aMinuteAhead, NOW);
+    // Assert
+    expect(age).toEqual({ unit: 'justNow', value: 0 });
   });
 });
 
 describe('isKtmbCheckProminent', () => {
   it('is prominent only for Recovering and Duplicate', () => {
-    expect(isKtmbCheckProminent('Recovering')).toBe(true);
-    expect(isKtmbCheckProminent('Duplicate')).toBe(true);
-    expect(isKtmbCheckProminent('Completed')).toBe(false);
-    expect(isKtmbCheckProminent(null)).toBe(false);
+    // Arrange: inputs are inline
+    // Act
+    const recovering = isKtmbCheckProminent('Recovering');
+    const duplicate = isKtmbCheckProminent('Duplicate');
+    const completed = isKtmbCheckProminent('Completed');
+    const missing = isKtmbCheckProminent(null);
+    // Assert
+    expect(recovering).toBe(true);
+    expect(duplicate).toBe(true);
+    expect(completed).toBe(false);
+    expect(missing).toBe(false);
   });
 });

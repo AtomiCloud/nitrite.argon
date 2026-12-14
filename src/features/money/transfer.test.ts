@@ -29,23 +29,36 @@ function issueFor(locale: 'en' | 'zh' | 'ms', field: 'amount' | 'desc', value: u
 // `.ts` schema factory those components consume produces localized copy.
 describe('makeTransferSchema — localized validation messages (AC5)', () => {
   it('renders the amount error per-locale, never English under zh/ms', () => {
+    // Arrange
     const tooLow = { amount: 0, desc: 'a valid description' };
-    expect(issueFor('en', 'amount', tooLow)).toBe('Amount must be greater than 0');
-    expect(issueFor('zh', 'amount', tooLow)).toBe('金额必须大于 0');
-    expect(issueFor('ms', 'amount', tooLow)).toBe('Jumlah mestilah lebih daripada 0');
+    // Act
+    const enMessage = issueFor('en', 'amount', tooLow);
+    const zhMessage = issueFor('zh', 'amount', tooLow);
+    const msMessage = issueFor('ms', 'amount', tooLow);
+    const distinctRenderings = new Set(['en', 'zh', 'ms'].map(l => issueFor(l as 'en', 'amount', tooLow))).size;
+    // Assert
+    expect(enMessage).toBe('Amount must be greater than 0');
+    expect(zhMessage).toBe('金额必须大于 0');
+    expect(msMessage).toBe('Jumlah mestilah lebih daripada 0');
 
     // The English source literal must not leak into the translated locales.
-    expect(issueFor('zh', 'amount', tooLow)).not.toContain('Amount must be');
-    expect(issueFor('ms', 'amount', tooLow)).not.toContain('Amount must be');
+    expect(zhMessage).not.toContain('Amount must be');
+    expect(msMessage).not.toContain('Amount must be');
 
     // All three renderings are genuinely distinct — proof the copy is localized.
-    expect(new Set(['en', 'zh', 'ms'].map(l => issueFor(l as 'en', 'amount', tooLow))).size).toBe(3);
+    expect(distinctRenderings).toBe(3);
   });
 
   it('localizes the description-length error too', () => {
+    // Arrange
     const tooShort = { amount: 5, desc: 'x' };
-    expect(issueFor('en', 'desc', tooShort)).toBe('Description must be at least 2 characters long');
-    expect(issueFor('zh', 'desc', tooShort)).toBe('描述至少需要 2 个字符');
-    expect(issueFor('ms', 'desc', tooShort)).toBe('Penerangan mestilah sekurang-kurangnya 2 aksara');
+    // Act
+    const enMessage = issueFor('en', 'desc', tooShort);
+    const zhMessage = issueFor('zh', 'desc', tooShort);
+    const msMessage = issueFor('ms', 'desc', tooShort);
+    // Assert
+    expect(enMessage).toBe('Description must be at least 2 characters long');
+    expect(zhMessage).toBe('描述至少需要 2 个字符');
+    expect(msMessage).toBe('Penerangan mestilah sekurang-kurangnya 2 aksara');
   });
 });

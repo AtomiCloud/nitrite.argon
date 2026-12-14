@@ -4,6 +4,7 @@ import { manualInputsFromDraft, type ManualDraft } from './manual-draft';
 
 describe('manual invoice draft request boundary', () => {
   it('serializes signed decimal strings as numbers across every manual figure', () => {
+    // Arrange
     const draft: ManualDraft = {
       ...emptyManualInputs(),
       netTransfers: '-55.25',
@@ -14,7 +15,10 @@ describe('manual invoice draft request boundary', () => {
       surchargeCoverage: { withBreakdown: '9', total: '10' },
       surchargeLines: { jbw: [{ name: 'Discount', kind: 'discount', count: '2', delta: '-1.25' }] },
     };
-    expect(manualInputsFromDraft(draft)).toEqual({
+    // Act
+    const inputs = manualInputsFromDraft(draft);
+    // Assert
+    expect(inputs).toEqual({
       netTransfers: -55.25,
       priorityKept: { amount: 0.5, count: 2 },
       promotional: { amount: 3.25, count: 1 },
@@ -29,13 +33,16 @@ describe('manual invoice draft request boundary', () => {
   });
 
   it('keeps partially typed values finite on the wire without mutating editor state', () => {
+    // Arrange
     const draft: ManualDraft = {
       ...emptyManualInputs(),
       netTransfers: '-',
       priorityKept: { amount: '.', count: '' },
       surchargeLines: { jbw: [{ name: 'In progress', kind: 'policy', count: '', delta: '-.' }] },
     };
+    // Act
     const inputs = manualInputsFromDraft(draft);
+    // Assert
     expect(inputs.netTransfers).toBe(0);
     expect(inputs.priorityKept).toEqual({ amount: 0, count: 0 });
     expect(inputs.surchargeLines.jbw[0]).toMatchObject({ count: 0, delta: 0 });

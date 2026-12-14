@@ -4,6 +4,7 @@ import { buildPolicies, emptyPolicyDraft, parsePolicies, policyDraftValid } from
 
 describe('unified priority policy drafts', () => {
   it('round-trips wire -> draft -> wire', () => {
+    // Arrange
     const wire: PriorityPolicyRes[] = [
       {
         name: 'vip anytime',
@@ -30,11 +31,14 @@ describe('unified priority policy drafts', () => {
         slotCap: null,
       },
     ];
+    // Act
     const built = buildPolicies(parsePolicies(wire));
+    // Assert
     expect(built).toEqual(wire);
   });
 
   it('deny rules drop fee and cap on build', () => {
+    // Arrange
     const d = {
       ...emptyPolicyDraft(),
       name: 'x',
@@ -43,34 +47,56 @@ describe('unified priority policy drafts', () => {
       feeValue: '25',
       slotCap: '5',
     };
+    // Act
     const built = buildPolicies([d])[0];
+    // Assert
     expect(built.feeKind).toBe('Flat');
     expect(built.feeValue).toBe(0);
     expect(built.slotCap).toBeNull();
   });
 
   it('validates like zinc: name, window pairing, hour bounds, fee ranges, cap', () => {
+    // Arrange
     const ok = { ...emptyPolicyDraft(), name: 'ok' };
-    expect(policyDraftValid(ok)).toBe(true);
-    expect(policyDraftValid({ ...ok, name: '' })).toBe(false);
-    expect(policyDraftValid({ ...ok, winStart: '14:00:00' })).toBe(false);
-    expect(policyDraftValid({ ...ok, winStart: '14:00:00', winEnd: '16:00:00' })).toBe(true);
-    expect(policyDraftValid({ ...ok, minHours: '-1' })).toBe(false);
-    expect(policyDraftValid({ ...ok, minHours: '48', maxHours: '24' })).toBe(false);
-    expect(policyDraftValid({ ...ok, minHours: '24', maxHours: '48' })).toBe(true);
-    expect(policyDraftValid({ ...ok, feeValue: 'abc' })).toBe(false);
-    expect(policyDraftValid({ ...ok, feeValue: '10001' })).toBe(false);
-    expect(policyDraftValid({ ...ok, feeKind: 'Percent', feeValue: '101' })).toBe(false);
-    expect(policyDraftValid({ ...ok, feeKind: 'Percent', feeValue: '15' })).toBe(true);
-    expect(policyDraftValid({ ...ok, slotCap: '0' })).toBe(false);
-    expect(policyDraftValid({ ...ok, slotCap: '3' })).toBe(true);
+    // Act
+    const named = policyDraftValid(ok);
+    const unnamed = policyDraftValid({ ...ok, name: '' });
+    const windowStartOnly = policyDraftValid({ ...ok, winStart: '14:00:00' });
+    const windowPair = policyDraftValid({ ...ok, winStart: '14:00:00', winEnd: '16:00:00' });
+    const negativeMinHours = policyDraftValid({ ...ok, minHours: '-1' });
+    const invertedHours = policyDraftValid({ ...ok, minHours: '48', maxHours: '24' });
+    const orderedHours = policyDraftValid({ ...ok, minHours: '24', maxHours: '48' });
+    const nonNumericFee = policyDraftValid({ ...ok, feeValue: 'abc' });
+    const oversizedFee = policyDraftValid({ ...ok, feeValue: '10001' });
+    const percentOverHundred = policyDraftValid({ ...ok, feeKind: 'Percent', feeValue: '101' });
+    const percentInRange = policyDraftValid({ ...ok, feeKind: 'Percent', feeValue: '15' });
+    const zeroSlotCap = policyDraftValid({ ...ok, slotCap: '0' });
+    const positiveSlotCap = policyDraftValid({ ...ok, slotCap: '3' });
+    const denyRuleWithBadFeeAndCap = policyDraftValid({ ...ok, allow: false, feeValue: 'abc', slotCap: '0' });
+    // Assert
+    expect(named).toBe(true);
+    expect(unnamed).toBe(false);
+    expect(windowStartOnly).toBe(false);
+    expect(windowPair).toBe(true);
+    expect(negativeMinHours).toBe(false);
+    expect(invertedHours).toBe(false);
+    expect(orderedHours).toBe(true);
+    expect(nonNumericFee).toBe(false);
+    expect(oversizedFee).toBe(false);
+    expect(percentOverHundred).toBe(false);
+    expect(percentInRange).toBe(true);
+    expect(zeroSlotCap).toBe(false);
+    expect(positiveSlotCap).toBe(true);
     // deny rules skip fee/cap validation entirely
-    expect(policyDraftValid({ ...ok, allow: false, feeValue: 'abc', slotCap: '0' })).toBe(true);
+    expect(denyRuleWithBadFeeAndCap).toBe(true);
   });
 
   it('parses missing fields defensively', () => {
+    // Arrange: inputs are inline
+    // Act
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const drafts = parsePolicies([{ name: 'x' } as any]);
+    // Assert
     expect(drafts[0]).toEqual({
       name: 'x',
       allow: false,

@@ -24,20 +24,37 @@ function row(over: Partial<BookingStatRes>): BookingStatRes {
 
 describe('deliveryMeetsCutoff', () => {
   it('passes buckets at or above the cutoff', () => {
-    expect(deliveryMeetsCutoff('2h', '2h')).toBe(true);
-    expect(deliveryMeetsCutoff('12h', '2h')).toBe(true);
-    expect(deliveryMeetsCutoff('48h+', '2h')).toBe(true);
+    // Arrange: inputs are inline
+    // Act
+    const atCutoffMeets = deliveryMeetsCutoff('2h', '2h');
+    const aboveCutoffMeets = deliveryMeetsCutoff('12h', '2h');
+    const openEndedMeets = deliveryMeetsCutoff('48h+', '2h');
+    // Assert
+    expect(atCutoffMeets).toBe(true);
+    expect(aboveCutoffMeets).toBe(true);
+    expect(openEndedMeets).toBe(true);
   });
 
   it('fails buckets below the cutoff', () => {
-    expect(deliveryMeetsCutoff('1h', '2h')).toBe(false);
-    expect(deliveryMeetsCutoff('6h', '12h')).toBe(false);
+    // Arrange: inputs are inline
+    // Act
+    const oneHourUnder2hMeets = deliveryMeetsCutoff('1h', '2h');
+    const sixHoursUnder12hMeets = deliveryMeetsCutoff('6h', '12h');
+    // Assert
+    expect(oneHourUnder2hMeets).toBe(false);
+    expect(sixHoursUnder12hMeets).toBe(false);
   });
 
   it('fails null/unknown delivery buckets (unverifiable = not timely)', () => {
-    expect(deliveryMeetsCutoff(null, '2h')).toBe(false);
-    expect(deliveryMeetsCutoff(undefined, '2h')).toBe(false);
-    expect(deliveryMeetsCutoff('garbage', '2h')).toBe(false);
+    // Arrange: inputs are inline
+    // Act
+    const nullBucketMeets = deliveryMeetsCutoff(null, '2h');
+    const undefinedBucketMeets = deliveryMeetsCutoff(undefined, '2h');
+    const unknownBucketMeets = deliveryMeetsCutoff('garbage', '2h');
+    // Assert
+    expect(nullBucketMeets).toBe(false);
+    expect(undefinedBucketMeets).toBe(false);
+    expect(unknownBucketMeets).toBe(false);
   });
 });
 
@@ -49,13 +66,18 @@ describe('aggregate + rateOf without a delivery cutoff', () => {
   ];
 
   it('keeps timely === completed so the rate is the classic definition', () => {
+    // Arrange: the rows fixture `rs` is shared at describe scope
+    // Act
     const a = aggregate(rs);
+    const refundRate = rateOf(a, 'refund');
+    const refundCancelRate = rateOf(a, 'refundCancel');
+    // Assert
     expect(a.completed).toBe(9);
     expect(a.timely).toBe(9);
     // refund only: 9 / (9 + 6)
-    expect(rateOf(a, 'refund')).toBeCloseTo(60);
+    expect(refundRate).toBeCloseTo(60);
     // refund + cancel: 9 / (9 + 6 + 2)
-    expect(rateOf(a, 'refundCancel')).toBeCloseTo((9 / 17) * 100);
+    expect(refundCancelRate).toBeCloseTo((9 / 17) * 100);
   });
 });
 
@@ -70,52 +92,77 @@ describe('aggregate + rateOf with a delivery cutoff', () => {
   ];
 
   it('shrinks the numerator to timely completions, denominator unchanged', () => {
+    // Arrange: the rows fixture `rs` is shared at describe scope
+    // Act
     const a = aggregate(rs, '2h');
+    const failed = failedOf(a, 'refund');
+    const refundRate = rateOf(a, 'refund');
+    const refundCancelRate = rateOf(a, 'refundCancel');
+    // Assert
     expect(a.completed).toBe(11);
     expect(a.timely).toBe(6);
-    expect(failedOf(a, 'refund')).toBe(4);
+    expect(failed).toBe(4);
     // numerator = 6 timely; denominator = completed(11) + refunded(4) = 15
-    expect(rateOf(a, 'refund')).toBeCloseTo(40);
+    expect(refundRate).toBeCloseTo(40);
     // refund + cancel denominator: 11 + 4 + 2 = 17
-    expect(rateOf(a, 'refundCancel')).toBeCloseTo((6 / 17) * 100);
+    expect(refundCancelRate).toBeCloseTo((6 / 17) * 100);
   });
 
   it('a stricter cutoff can only lower the rate', () => {
+    // Arrange: the rows fixture `rs` is shared at describe scope
+    // Act
     const loose = rateOf(aggregate(rs, '2h'), 'refund') ?? 0;
     const strict = rateOf(aggregate(rs, '24h'), 'refund') ?? 0;
+    // Assert
     expect(strict).toBeLessThanOrEqual(loose);
   });
 
   it('cutoff at the tightest offered bucket (2h) still fails 1h deliveries', () => {
+    // Arrange: inputs are inline
+    // Act
     const a = aggregate([row({ deliveryBucket: '1h', total: 2, completed: 2 })], '2h');
+    const rate = rateOf(a, 'refund');
+    // Assert
     expect(a.timely).toBe(0);
-    expect(rateOf(a, 'refund')).toBe(0);
+    expect(rate).toBe(0);
   });
 
   it('rate can hit 0% while completions exist (all late)', () => {
+    // Arrange: inputs are inline
+    // Act
     const a = aggregate([row({ deliveryBucket: '1h', total: 3, completed: 2, refunded: 1 })], '48h+');
-    expect(rateOf(a, 'refund')).toBe(0);
+    const rate = rateOf(a, 'refund');
+    // Assert
+    expect(rate).toBe(0);
   });
 
   it('null rate only when nothing resolved', () => {
+    // Arrange: inputs are inline
+    // Act
     const a = aggregate([row({ total: 5, completed: 0, refunded: 0, cancelled: 3 })], '2h');
-    expect(rateOf(a, 'refund')).toBeNull();
-    expect(rateOf(a, 'refundCancel')).toBe(0);
+    const refundRate = rateOf(a, 'refund');
+    const refundCancelRate = rateOf(a, 'refundCancel');
+    // Assert
+    expect(refundRate).toBeNull();
+    expect(refundCancelRate).toBe(0);
   });
 });
 
 describe('toStatRow with a delivery cutoff', () => {
   it('surfaces timely as num and the unchanged denominator as den', () => {
+    // Arrange
     const rs = [
       row({ deliveryBucket: '24h', total: 8, completed: 5, refunded: 2, cancelled: 1 }),
       row({ deliveryBucket: '1h', total: 4, completed: 2, refunded: 1, cancelled: 0 }),
     ];
+    // Act
     const r = toStatRow('k', 'label', '', rs, 'refund', '12h');
+    // without a cutoff the same slice reads 70%
+    const r0 = toStatRow('k', 'label', '', rs, 'refund');
+    // Assert
     expect(r.num).toBe(5);
     expect(r.den).toBe(10); // completed 7 + refunded 3
     expect(r.rate).toBeCloseTo(50);
-    // without a cutoff the same slice reads 70%
-    const r0 = toStatRow('k', 'label', '', rs, 'refund');
     expect(r0.num).toBe(7);
     expect(r0.rate).toBeCloseTo(70);
   });
@@ -123,26 +170,50 @@ describe('toStatRow with a delivery cutoff', () => {
 
 describe('shared bucket ladders (zinc twins)', () => {
   it('lead bucket boundaries are inclusive on the tight side', () => {
-    expect(leadBucketOf(6)).toBe('6h');
-    expect(leadBucketOf(6.01)).toBe('12h');
-    expect(leadBucketOf(0)).toBe('6h');
-    expect(leadBucketOf(-1)).toBe('6h'); // past departure → tightest bucket
-    expect(leadBucketOf(24)).toBe('24h');
-    expect(leadBucketOf(24 * 7)).toBe('1w');
-    expect(leadBucketOf(24 * 200)).toBe('6m+');
+    // Arrange: inputs are inline (lead hours before departure)
+    // Act
+    const at6h = leadBucketOf(6);
+    const justPast6h = leadBucketOf(6.01);
+    const atDeparture = leadBucketOf(0);
+    const pastDeparture = leadBucketOf(-1);
+    const at24h = leadBucketOf(24);
+    const oneWeekOut = leadBucketOf(24 * 7);
+    const farOut = leadBucketOf(24 * 200);
+    // Assert
+    expect(at6h).toBe('6h');
+    expect(justPast6h).toBe('12h');
+    expect(atDeparture).toBe('6h');
+    expect(pastDeparture).toBe('6h'); // past departure → tightest bucket
+    expect(at24h).toBe('24h');
+    expect(oneWeekOut).toBe('1w');
+    expect(farOut).toBe('6m+');
   });
 
   it('demand bucket boundaries match zinc', () => {
-    expect(demandBucketOf(0)).toBe('0-5');
-    expect(demandBucketOf(5)).toBe('0-5');
-    expect(demandBucketOf(6)).toBe('5-10');
-    expect(demandBucketOf(20)).toBe('10-20');
-    expect(demandBucketOf(30)).toBe('20-30');
-    expect(demandBucketOf(31)).toBe('30+');
+    // Arrange: inputs are inline
+    // Act
+    const zero = demandBucketOf(0);
+    const five = demandBucketOf(5);
+    const six = demandBucketOf(6);
+    const twenty = demandBucketOf(20);
+    const thirty = demandBucketOf(30);
+    const thirtyOne = demandBucketOf(31);
+    // Assert
+    expect(zero).toBe('0-5');
+    expect(five).toBe('0-5');
+    expect(six).toBe('5-10');
+    expect(twenty).toBe('10-20');
+    expect(thirty).toBe('20-30');
+    expect(thirtyOne).toBe('30+');
   });
 
   it('delivery ladder order is shortest first', () => {
-    expect(DELIVERY_BUCKETS[0]).toBe('1h');
-    expect(DELIVERY_BUCKETS.at(-1)).toBe('48h+');
+    // Arrange: inputs are inline
+    // Act
+    const first = DELIVERY_BUCKETS[0];
+    const last = DELIVERY_BUCKETS.at(-1);
+    // Assert
+    expect(first).toBe('1h');
+    expect(last).toBe('48h+');
   });
 });
