@@ -85,22 +85,29 @@ const SEGMENT = '[a-z][a-z0-9_-]*';
  * canonicalisation. `new URL` silently rewrites dot segments, `..`, backslashes,
  * tabs/newlines and percent-escapes, which would let a noncanonical type claim a
  * declared identity; so the original text must already be exactly
- * `http(s)://host[:port]/docs/{landscape}/{platform}/{service}/{module}/{version}/{id}`
+ * `http(s)://authority/docs/{landscape}/{platform}/{service}/{module}/{version}/{id}`
  * with no userinfo, query, fragment, whitespace, control characters or backslash.
+ * The authority is not matched by a hand-written host grammar (that rejected
+ * bracketed IPv6 such as [::1]:3000); the URL constructor validates it instead,
+ * and the identity always comes from the literal path fields.
  */
+const AUTHORITY = String.raw`[^/\\?#@\s\x00-\x1f]+`;
 const RAW_TYPE = new RegExp(
-  `^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?/docs/(${SEGMENT})/(${SEGMENT})/(${SEGMENT})/(${SEGMENT})/(${SEGMENT})/(${SEGMENT})$`,
+  `^https?://${AUTHORITY}/docs/(${SEGMENT})/(${SEGMENT})/(${SEGMENT})/(${SEGMENT})/(${SEGMENT})/(${SEGMENT})$`,
 );
 
 export function parseProblemType(type: string): ProblemIdentity | null {
   const m = RAW_TYPE.exec(type);
   if (!m) return null;
-  // The text is already canonical; the constructor must agree that it is a valid URL.
+  // The literal path is already the identity; the constructor validates the authority
+  // (scheme, host, port, IPv6 brackets) and must agree on the path.
+  let url: URL;
   try {
-    new URL(type);
+    url = new URL(type);
   } catch {
     return null;
   }
+  if (url.host === '' || url.username !== '' || url.password !== '') return null;
   const [, landscape, platform, service, module, version, id] = m;
   return { landscape, platform, service, module, version, id };
 }

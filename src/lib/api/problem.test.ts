@@ -345,3 +345,46 @@ describe('raw (pre-canonicalisation) identity (ARGON-01)', () => {
     expect(pathname).toBe('/docs/lapras/nitrite/zinc/api/v1/entity_not_found');
   });
 });
+
+describe('authority forms (ARGON-R6-01)', () => {
+  const path = 'docs/lapras/nitrite/zinc/api/v1/entity_not_found';
+
+  it.each([
+    ['a bracketed IPv6 loopback with a port', `http://[::1]:3000/${path}`],
+    ['a bracketed IPv6 loopback without a port', `http://[::1]/${path}`],
+    ['an IPv4 host with a port', `http://127.0.0.1:3000/${path}`],
+    ['a named host', `https://errors.example/${path}`],
+  ])('classifies a declared Problem on %s', (_n, type) => {
+    // Arrange
+    const body = { type, title: 'T', status: 404 };
+    // Act
+    const f = parseFailure(body);
+    // Assert
+    expect(f).toMatchObject({ kind: 'notFound', code: 'entity_not_found' });
+  });
+
+  it('classifies a Problem emitted by the edge on its own canonical IPv6 loopback origin', () => {
+    // Arrange
+    const origin = new URL('http://[::1]:3000').origin;
+    const type = `${origin}/${path}`;
+    // Act
+    const identity = parseProblemType(type);
+    // Assert
+    expect(origin).toBe('http://[::1]:3000');
+    expect(identity).toMatchObject({ service: 'zinc', id: 'entity_not_found' });
+  });
+
+  it.each([
+    ['an unclosed bracket', `http://[::1/${path}`],
+    ['userinfo', `http://u:p@[::1]:3000/${path}`],
+    ['an empty host', `http:///${path}`],
+    ['an out-of-range port', `http://[::1]:99999/${path}`],
+  ])('still rejects %s', (_n, type) => {
+    // Arrange
+    const t = type;
+    // Act
+    const id = parseProblemType(t);
+    // Assert
+    expect(id).toBeNull();
+  });
+});
