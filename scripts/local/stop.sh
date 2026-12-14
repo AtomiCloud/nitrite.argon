@@ -2,7 +2,7 @@
 
 file="$1"
 
-set -eou pipefail
+set -euo pipefail
 
 [ "$file" = '' ] && file="./config/dev.yaml"
 

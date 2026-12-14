@@ -8,5 +8,13 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts', 'tests/mock-zinc/**/*.test.ts'],
     environment: 'node',
+    coverage: {
+      provider: 'v8',
+      // one coverage file per test tier: unit lives in reports/unit
+      reportsDirectory: 'reports/unit',
+      reporter: ['text-summary', 'lcov'],
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.test.ts', 'src/lib/api/core/**'],
+    },
   },
 });

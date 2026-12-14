@@ -2,7 +2,8 @@
 
 version="$1"
 
-set -eouf pipefail
+set -euo pipefail
+set -f
 
 if [ -z "$version" ]; then
   echo "Usage: $0 <version>"

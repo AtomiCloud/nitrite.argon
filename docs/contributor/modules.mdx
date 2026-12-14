@@ -1,0 +1,22 @@
+---
+title: Module map
+---
+
+# Module map
+
+| Path                         | Role                                                      |
+| ---------------------------- | --------------------------------------------------------- |
+| `src/app`                    | Routes (App Router). Pages are thin: guard, load, render. |
+| `src/features/schedules`     | Timetable, queue counts, per-slot price.                  |
+| `src/features/purchase`      | Passenger form, quote, confirm.                           |
+| `src/features/trips`         | Booking list/detail, passengers, KTMB check.              |
+| `src/features/money`         | Wallets, deposits, withdrawals, transactions.             |
+| `src/features/pricing`       | Price breakdown display.                                  |
+| `src/features/account`       | Registration and profile.                                 |
+| `src/features/admin-ops`     | Admin: costs, fees, discounts, users, partners.           |
+| `src/features/insights`      | Stats, P&L, analysis.                                     |
+| `src/lib/auth`               | Session, viewer, role guards, user sync.                  |
+| `src/lib/api`                | Generated zinc client, `callApi`, server/browser clients. |
+| `src/lib/time`, `release.ts` | SGT cutoff and KTMB release rules (pure).                 |
+| `tests/mock-zinc`            | Deterministic mock zinc for E2E and `task dev:mock`.      |
+| `infra/chart`                | Local dependency chart (zinc, tin, helium) for k3d only.  |

@@ -1,0 +1,23 @@
+---
+title: Architecture
+---
+
+# Architecture
+
+```mermaid
+flowchart LR
+  Browser -->|same-origin| Proxy["/api/zinc proxy (adds bearer)"]
+  Browser --> RSC["Server components"]
+  RSC -->|"zincApi(token)"| Zinc
+  Proxy --> Zinc
+  RSC --> Logto[(Logto OIDC)]
+```
+
+- **Auth:** `@logto/next` with an encrypted cookie session. The access token (audience = zinc API resource) is read
+  server-side only; browser mutations go through `/api/zinc/[...path]`, which forwards only `/api/v{n}/…`.
+- **Pages** call a `require*` guard themselves (`requireViewer`, `requireAdmin`, `requireOwner`); layouts are not a gate.
+- **Data:** server components call `src/features/<x>/load.ts`, which returns a plain `ApiResult`. Mutations use the
+  generated client in `src/lib/api/core` through `browserApi()`.
+- **Errors:** zinc returns RFC 7807 problems; `callApi()` wraps them (and network failures) into `ApiResult`.
+- **Config:** server env is validated by Zod in `src/lib/env.server.ts`; nothing is baked into the image.
+- **Money:** deposits use Airwallex hosted checkout (sandbox only here); balances and fees come from zinc.
