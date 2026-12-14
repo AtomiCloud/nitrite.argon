@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { HttpResponse } from '@/lib/api/core/http-client';
+import { DECLARED_PROBLEMS } from './problem-ids';
 
 /**
  * The API edge. Only this module knows what a wire Problem is (RFC 9457 body
@@ -85,8 +86,10 @@ export function parseProblemType(type: string): ProblemIdentity | null {
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
   if (url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '') return null;
-  const seg = url.pathname.split('/').filter(Boolean);
-  if (seg.length !== 7 || seg[0] !== 'docs') return null;
+  // Exact path: no collapsed or empty segments, no trailing slash, no extra parts.
+  if (!url.pathname.startsWith('/docs/')) return null;
+  const seg = url.pathname.split('/').slice(1);
+  if (seg.length !== 7 || seg.some(s => s === '')) return null;
   const [, landscape, platform, service, module, version, id] = seg;
   if (![landscape, platform, service, module, version, id].every(s => SEGMENT.test(s))) return null;
   return { landscape, platform, service, module, version, id };
@@ -96,14 +99,14 @@ export function parseProblemType(type: string): ProblemIdentity | null {
 const SEGMENT = /^[a-z][a-z0-9_-]*$/;
 
 /**
- * The Problem modules argon knows how to read. An identity outside this list
- * (another platform, service, module or version, or a malformed one) stays in
- * the explicit unknown path: it is shown, never classified or narrowed.
+ * A Problem is known only when its exact module (platform/service/module/version)
+ * AND its id are declared in problem-ids.ts. Anything else (another platform,
+ * service, module or version, an undeclared id, or a malformed identity) stays
+ * in the explicit unknown path: it is shown, never classified or narrowed.
  */
-const KNOWN_MODULES: readonly string[] = ['nitrite/zinc/api/v1', 'nitrite/argon/proxy/v1'];
-
 export function isKnownProblem(identity: ProblemIdentity): boolean {
-  return KNOWN_MODULES.includes(`${identity.platform}/${identity.service}/${identity.module}/${identity.version}`);
+  const declared = DECLARED_PROBLEMS[`${identity.platform}/${identity.service}/${identity.module}/${identity.version}`];
+  return declared !== undefined && declared.includes(identity.id);
 }
 
 export function classifyStatus(status: number, local = false): FailureKind {

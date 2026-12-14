@@ -187,3 +187,18 @@ describe('zincTripsGatewayFor', () => {
     expect(r).toMatchObject({ ok: false, problem: { message: expect.stringContaining('b') } });
   });
 });
+
+describe('scheduleRange mapping (ARGON-02)', () => {
+  it('returns the schedules-owned model, not the generated rows', async () => {
+    // Arrange
+    const row = { date: '10-03-2027', confirmed: true, jToWExcluded: ['09:00:00'], wToJExcluded: null, leaked: 'x' };
+    const api = { vScheduleRangeDetail: () => ok([row]) };
+    // Act
+    const r = await zincTripsGatewayFor(api as never, messages).scheduleRange('10-03-2027', '10-03-2027');
+    // Assert
+    expect(r).toEqual({
+      ok: true,
+      data: [{ date: '10-03-2027', confirmed: true, jToWExcluded: ['09:00:00'], wToJExcluded: null }],
+    });
+  });
+});

@@ -9,6 +9,7 @@ import type {
 } from '@/lib/api/core/data-contracts';
 import { callApi, type ApiResult } from '@/lib/api/problem';
 import { zincApi } from '@/lib/api/server';
+import { toDaySchedule } from '@/features/schedules/mappers';
 import type { DaySchedule } from '@/features/schedules/model';
 import { PAGE_SIZE, type BookingFilters } from './list-query';
 import type { Booking, BookingWithUser, BookingPassenger, BookingUser, Passenger } from './model';
@@ -104,7 +105,8 @@ export function zincTripsGatewayFor(api: Api<unknown>, m: TripsMessages): TripsG
       map(await callApi(() => api.vBookingDetail('1', toBookingListQuery(f)), m.bookings), rows => rows.map(toBooking)),
     timings: async direction =>
       map(await callApi(() => api.vTimingDetail(direction, '1'), m.timing), t => t.principal.timings ?? []),
-    scheduleRange: (from, to) => callApi(() => api.vScheduleRangeDetail(from, to, '1'), m.schedule),
+    scheduleRange: async (from, to) =>
+      map(await callApi(() => api.vScheduleRangeDetail(from, to, '1'), m.schedule), rows => rows.map(toDaySchedule)),
     bookingDetail: async (id, scope) =>
       map(await callApi(() => api.vBookingDetail2(id, '1', scope), m.booking), toBookingWithUser),
     passengers: async f =>

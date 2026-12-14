@@ -2,6 +2,7 @@ import 'server-only';
 import type { Api } from '@/lib/api/core/Api';
 import { callApi, type ApiResult } from '@/lib/api/problem';
 import { zincApi } from '@/lib/api/server';
+import { toDaySchedule } from '@/features/schedules/mappers';
 import type { DaySchedule } from '@/features/schedules/model';
 import { toCostSummary, toPassengerSummary, toPriorityEligibility } from './mappers';
 import type { CostSummary, PassengerSummary, PriorityEligibility } from './model';
@@ -47,7 +48,10 @@ export function zincPurchaseGatewayFor(api: Api<unknown>, m: PurchaseMessages): 
       const r = await callApi(() => api.vBookingPriorityEligibilityDetail('1', slotQuery(s)), m.priority);
       return r.ok ? { ok: true, data: toPriorityEligibility(r.data) } : r;
     },
-    scheduleOn: date => callApi(() => api.vScheduleRangeDetail(date, date, '1'), m.schedule),
+    scheduleOn: async date => {
+      const r = await callApi(() => api.vScheduleRangeDetail(date, date, '1'), m.schedule);
+      return r.ok ? { ok: true, data: r.data.map(toDaySchedule) } : r;
+    },
   };
 }
 

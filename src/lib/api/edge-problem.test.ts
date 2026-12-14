@@ -84,3 +84,15 @@ describe('parsePortalSettings (transport and canonical origin)', () => {
     expect(s.origin).toBe('https://errors.example:8443');
   });
 });
+
+describe('edge problem catalogue', () => {
+  it('declares exactly the proxy ids that problem-ids.ts lets the client recognise', async () => {
+    // Arrange
+    const { DECLARED_PROBLEMS } = await import('./problem-ids');
+    // Act
+    const emitted = Object.keys(EDGE_PROBLEMS).sort();
+    const declared = [...DECLARED_PROBLEMS['nitrite/argon/proxy/v1']].sort();
+    // Assert
+    expect(emitted).toEqual(declared);
+  });
+});

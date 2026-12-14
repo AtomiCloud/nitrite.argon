@@ -26,7 +26,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useFormat } from '@/hooks/use-format';
 import { track } from '@/lib/analytics';
 import type { CostSummary, PassengerSummary, PriorityEligibility } from './model';
-import { priceQuote } from '@/lib/api/cost';
+import { priceQuote } from './quote';
 import { brand } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 import { PriceBreakdown } from '@/features/pricing/price-breakdown';

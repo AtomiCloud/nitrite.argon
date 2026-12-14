@@ -1,6 +1,6 @@
 import type { PurchasePort } from './api';
 import type { CostSummary } from './model';
-import { priceQuote, samePriceQuote } from '@/lib/api/cost';
+import { priceQuote, samePriceQuote } from './quote';
 import type { Failure } from '@/lib/api/problem';
 import { toZincDateString, type PassengerInput } from './schema';
 
