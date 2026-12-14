@@ -77,26 +77,33 @@ export interface ProblemIdentity {
   id: string;
 }
 
+/** One path segment of an approved identity: lowercase letters, digits, dash, underscore. */
+const SEGMENT = '[a-z][a-z0-9_-]*';
+
+/**
+ * The approved identity, matched against the RAW string before any URL
+ * canonicalisation. `new URL` silently rewrites dot segments, `..`, backslashes,
+ * tabs/newlines and percent-escapes, which would let a noncanonical type claim a
+ * declared identity; so the original text must already be exactly
+ * `http(s)://host[:port]/docs/{landscape}/{platform}/{service}/{module}/{version}/{id}`
+ * with no userinfo, query, fragment, whitespace, control characters or backslash.
+ */
+const RAW_TYPE = new RegExp(
+  `^https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?/docs/(${SEGMENT})/(${SEGMENT})/(${SEGMENT})/(${SEGMENT})/(${SEGMENT})/(${SEGMENT})$`,
+);
+
 export function parseProblemType(type: string): ProblemIdentity | null {
-  let url: URL;
+  const m = RAW_TYPE.exec(type);
+  if (!m) return null;
+  // The text is already canonical; the constructor must agree that it is a valid URL.
   try {
-    url = new URL(type);
+    new URL(type);
   } catch {
     return null;
   }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-  if (url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '') return null;
-  // Exact path: no collapsed or empty segments, no trailing slash, no extra parts.
-  if (!url.pathname.startsWith('/docs/')) return null;
-  const seg = url.pathname.split('/').slice(1);
-  if (seg.length !== 7 || seg.some(s => s === '')) return null;
-  const [, landscape, platform, service, module, version, id] = seg;
-  if (![landscape, platform, service, module, version, id].every(s => SEGMENT.test(s))) return null;
+  const [, landscape, platform, service, module, version, id] = m;
   return { landscape, platform, service, module, version, id };
 }
-
-/** One path segment of an approved identity: lowercase letters, digits, dash, underscore. */
-const SEGMENT = /^[a-z][a-z0-9_-]*$/;
 
 /**
  * A Problem is known only when its exact module (platform/service/module/version)
