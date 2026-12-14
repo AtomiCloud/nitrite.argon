@@ -9,7 +9,7 @@ zinc:
 
   api:
     image:
-      repository: ghcr.io/atomicloud/nitroso.zinc/api
+      repository: ghcr.io/atomicloud/nitrite.zinc/api
     enabled: true
     serviceTree:
       landscape: *landscape
@@ -22,7 +22,7 @@ zinc:
       enabled: true
       className: traefik
       hosts:
-        - host: api.zinc.nitroso.lapras.lvh.me
+        - host: api.zinc.nitrite.lapras.lvh.me
           paths:
             - path: /
               pathType: ImplementationSpecific
@@ -48,7 +48,7 @@ helium:
     enable: false
   scheduler:
     image:
-      repository: ghcr.io/atomicloud/nitroso.helium/nitroso-helium
+      repository: ghcr.io/atomicloud/nitrite.helium/nitrite-helium
   appSettings:
     cache:
       live:
@@ -68,7 +68,7 @@ tin:
       landscape: *landscape
 
     image:
-      repository: ghcr.io/atomicloud/nitroso.tin/nitroso-tin
+      repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin
 
     fullnameOverride: 'tin-buyer'
 
@@ -77,7 +77,7 @@ tin:
       landscape: *landscape
     fullnameOverride: 'tin-cdc'
     image:
-      repository: ghcr.io/atomicloud/nitroso.tin/nitroso-tin
+      repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin
 
   poller:
     serviceTree:
@@ -85,28 +85,28 @@ tin:
 
     fullnameOverride: 'tin-poller'
     image:
-      repository: ghcr.io/atomicloud/nitroso.tin/nitroso-tin
+      repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin
 
   terminator:
     serviceTree:
       landscape: *landscape
     fullnameOverride: 'tin-terminator'
     image:
-      repository: ghcr.io/atomicloud/nitroso.tin/nitroso-tin
+      repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin
 
   enricher:
     serviceTree:
       landscape: *landscape
     fullnameOverride: 'tin-enricher'
     image:
-      repository: ghcr.io/atomicloud/nitroso.tin/nitroso-tin
+      repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin
 
   reserver:
     serviceTree:
       landscape: *landscape
     fullnameOverride: 'tin-reserver'
     image:
-      repository: ghcr.io/atomicloud/nitroso.tin/nitroso-tin
+      repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin
 
   zinc:
     enable: false

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-SnatcherSeal web app (repo name `argon`): Next.js 16 App Router + TypeScript strict, Tailwind v4 + shadcn/ui,
+SnatcherSeal web app (platform code `nitrite`, repo name `argon`): Next.js 16 App Router + TypeScript strict, Tailwind v4 + shadcn/ui,
 self-hosted Logto auth, zinc API. Rebuilt from SvelteKit; the plan, page groups and design direction are in
 `docs/NEXTJS-PLAN.md`, and the full behaviour contract of the old app is `docs/ARGON-INVENTORY.md`.
 

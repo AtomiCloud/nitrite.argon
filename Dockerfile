@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # SnatcherSeal web (argon, Next.js standalone) for k8s/EKS.
-# Build: docker build -t snatcherseal-argon .   Run: docker run -p 3000:3000 --env-file .env.local snatcherseal-argon
+# Build: docker build -t nitrite-argon .   Run: docker run -p 3000:3000 --env-file .env.local nitrite-argon
 # All settings are runtime env vars (see .env.example); nothing secret is baked in.
 
 ARG NODE_VERSION=22-alpine

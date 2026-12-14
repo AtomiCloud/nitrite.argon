@@ -7,7 +7,7 @@ zinc:
   api:
     enabled: true
     image:
-      repository: ghcr.io/atomicloud/nitroso.zinc/api-arm
+      repository: ghcr.io/atomicloud/nitrite.zinc/api-arm
     serviceTree:
       landscape: *landscape
 
@@ -17,7 +17,7 @@ zinc:
       enabled: true
       className: traefik
       hosts:
-        - host: api.zinc.nitroso.tauros.lvh.me
+        - host: api.zinc.nitrite.tauros.lvh.me
           paths:
             - path: /
               pathType: ImplementationSpecific
@@ -59,7 +59,7 @@ tin:
     fullnameOverride: 'tin-buyer'
 
     image:
-      repository: ghcr.io/atomicloud/nitroso.tin/nitroso-tin-arm
+      repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin-arm
 
   cdc:
     serviceTree:
@@ -67,7 +67,7 @@ tin:
     fullnameOverride: 'tin-cdc'
 
     image:
-      repository: ghcr.io/atomicloud/nitroso.tin/nitroso-tin-arm
+      repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin-arm
 
   poller:
     serviceTree:
@@ -76,7 +76,7 @@ tin:
     fullnameOverride: 'tin-poller'
 
     image:
-      repository: ghcr.io/atomicloud/nitroso.tin/nitroso-tin-arm
+      repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin-arm
 
   enricher:
     serviceTree:
@@ -84,7 +84,7 @@ tin:
     fullnameOverride: 'tin-enricher'
 
     image:
-      repository: ghcr.io/atomicloud/nitroso.tin/nitroso-tin-arm
+      repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin-arm
 
   reserver:
     serviceTree:
@@ -92,14 +92,14 @@ tin:
     fullnameOverride: 'tin-reserver'
 
     image:
-      repository: ghcr.io/atomicloud/nitroso.tin/nitroso-tin-arm
+      repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin-arm
 
   terminator:
     serviceTree:
       landscape: *landscape
     fullnameOverride: 'tin-terminator'
     image:
-      repository: ghcr.io/atomicloud/nitroso.tin/nitroso-tin
+      repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin
 
   zinc:
     enable: false
