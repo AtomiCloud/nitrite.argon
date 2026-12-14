@@ -61,7 +61,7 @@ export function DiscountCard({ discount: d }: { discount: DiscountPrincipalRes }
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-base leading-tight font-semibold break-words">{name}</h2>
+          <h2 className="text-base leading-tight font-extrabold break-words">{name}</h2>
           <p className="text-muted-foreground text-sm break-words">{d.record.description}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
@@ -73,7 +73,7 @@ export function DiscountCard({ discount: d }: { discount: DiscountPrincipalRes }
       <p className="tabular text-lg font-semibold">{t('providesDiscount', { amount: displayDiscount(d.record, f) })}</p>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{to('appliesTo')}</h3>
+        <h3 className="text-muted-foreground text-xs font-bold tracking-wide uppercase">{to('appliesTo')}</h3>
         {matches.length === 0 ? (
           <p className="text-sm">{ts(`discountMode.${d.target.matchMode ?? 'None'}`)}</p>
         ) : (

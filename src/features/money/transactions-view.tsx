@@ -92,7 +92,7 @@ export function TransactionView({ transaction, admin }: { transaction: Transacti
       <PageHeader title={t('transactions.detail.title')} description={r.id} />
       <section className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold">{r.name}</h2>
+          <h2 className="text-xl font-extrabold">{r.name}</h2>
           <StatusBadge tone="info">
             {r.transactionType && t.has(`status.transactionType.${r.transactionType}`)
               ? t(`status.transactionType.${r.transactionType}`)
@@ -114,7 +114,7 @@ export function TransactionView({ transaction, admin }: { transaction: Transacti
         </dl>
       </section>
       <section className={panel}>
-        <h2 className="font-semibold">{t('transactions.card.related')}</h2>
+        <h2 className="font-extrabold">{t('transactions.card.related')}</h2>
         <div className="mt-4 flex gap-3">
           <Button asChild variant="outline">
             <Link href={`/wallets/${transaction.wallet.id}`}>{t('transactions.card.walletLink')}</Link>

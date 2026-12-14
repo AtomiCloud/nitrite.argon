@@ -87,7 +87,7 @@ export function Section({
   return (
     <section className="min-w-0 space-y-4">
       <div>
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        <h2 className="text-lg font-extrabold">{title}</h2>
         {description && <p className="text-muted-foreground mt-1 max-w-4xl text-sm">{description}</p>}
       </div>
       {children}

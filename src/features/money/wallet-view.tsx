@@ -141,7 +141,7 @@ export function WalletView({ wallet, admin }: { wallet: WalletRes; admin: boolea
       </div>
       {admin && (
         <section className={panel}>
-          <h2 className="mb-4 font-semibold">{t('wallets.card.account')}</h2>
+          <h2 className="mb-4 font-extrabold">{t('wallets.card.account')}</h2>
           <Link className="text-sm break-all underline" href={`/users/${wallet.user.id}`}>
             {wallet.user.id}
           </Link>

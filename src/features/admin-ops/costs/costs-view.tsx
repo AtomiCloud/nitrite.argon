@@ -219,7 +219,7 @@ export function CostsView({
 
       {costs.length > 0 ? (
         <section className="flex flex-col gap-3" aria-labelledby="cost-history">
-          <h2 id="cost-history" className="text-lg font-semibold">
+          <h2 id="cost-history" className="text-lg font-extrabold">
             {t('history.title')}
           </h2>
           <ul className="divide-y surface" data-testid="cost-history">

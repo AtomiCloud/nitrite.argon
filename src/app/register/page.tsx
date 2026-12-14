@@ -26,7 +26,7 @@ export default async function RegisterPage() {
     <div className="bg-[radial-gradient(60rem_30rem_at_50%_-10%,var(--accent),transparent)] px-4 py-8 md:py-16">
       <div className="bg-card mx-auto flex w-full max-w-md flex-col gap-6 rounded-3xl border p-6 shadow-sm md:p-8">
         <div className="flex flex-col gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{t('title')}</h1>
+          <h1 className="text-2xl font-extrabold md:text-3xl">{t('title')}</h1>
           <p className="text-muted-foreground text-sm leading-6">{ta('chooseUsername')}</p>
         </div>
         <RegisterForm identity={identity} />

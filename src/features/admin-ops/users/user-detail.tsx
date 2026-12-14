@@ -68,7 +68,7 @@ export function UserDetail({ user }: { user: UserRes }) {
       <header className="flex items-center gap-4">
         <UserAvatar name={p.username} className="size-14 text-xl" />
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="truncate text-2xl font-semibold tracking-tight md:text-3xl" data-testid="user-name">
+          <h1 className="truncate text-2xl font-extrabold md:text-3xl" data-testid="user-name">
             {p.username}
           </h1>
           <p className="text-muted-foreground font-mono text-xs break-all">{userId}</p>
@@ -347,7 +347,7 @@ function DangerZone({ user }: { user: UserRes }) {
       <CardContent className="flex flex-col gap-6">
         <div className="grid gap-6 md:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <h3 className="text-destructive font-medium">{tw('deletesHeading')}</h3>
+            <h3 className="text-destructive font-bold">{tw('deletesHeading')}</h3>
             <ul className="text-muted-foreground flex list-disc flex-col gap-1 pl-5 text-sm">
               <li>{tw('deletesPassengers')}</li>
               <li>{tw('deletesTickets')}</li>
@@ -355,7 +355,7 @@ function DangerZone({ user }: { user: UserRes }) {
             </ul>
           </div>
           <div className="flex flex-col gap-2">
-            <h3 className="font-medium">{tw('keptHeading')}</h3>
+            <h3 className="font-bold">{tw('keptHeading')}</h3>
             <p className="text-muted-foreground text-sm">{tw('keptBody')}</p>
           </div>
         </div>

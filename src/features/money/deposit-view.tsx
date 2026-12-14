@@ -2,8 +2,9 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, Check, CircleX, ShieldCheck, X } from 'lucide-react';
+import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
+import { Mascot } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import type { FeeRes, WalletPrincipalRes } from '@/lib/api/core/data-contracts';
@@ -104,7 +105,7 @@ export function DepositView({
       <section className={`${panel} text-center`}>
         <p className="text-muted-foreground text-sm">{t('wallets.deposit.prompt')}</p>
         <button
-          className="focus-visible:ring-ring tabular my-8 min-h-20 w-full rounded-xl text-6xl font-semibold tracking-tighter focus-visible:ring-2 focus-visible:outline-none"
+          className="focus-visible:ring-ring font-display tabular my-8 min-h-20 w-full rounded-xl text-7xl font-extrabold tracking-tighter focus-visible:ring-2 focus-visible:outline-none"
           aria-label={t('wallets.deposit.amountLabel')}
           onClick={() => {
             setBuffer(String(Math.round(n * 100)));
@@ -169,7 +170,7 @@ export function DepositView({
             {error}
           </p>
         )}
-        <Button className="mt-6 h-12 w-full" disabled={!parsed.success || busy || !ready} onClick={submit}>
+        <Button variant="catch" size="lg" className="mt-6 w-full" disabled={!parsed.success || busy || !ready} onClick={submit}>
           {busy ? t('actions.processing') : t('money.continueCheckout')}
           <ArrowUpRight aria-hidden="true" />
         </Button>
@@ -190,7 +191,7 @@ export function DepositView({
         >
           <DialogTitle>{t('wallets.deposit.keypad.title')}</DialogTitle>
           <DialogDescription className="sr-only">{t('wallets.deposit.enterAmount')}</DialogDescription>
-          <output aria-live="polite" className="tabular py-4 text-center text-5xl font-semibold tracking-tighter">
+          <output aria-live="polite" className="font-display tabular py-4 text-center text-6xl font-extrabold tracking-tighter">
             {money(Number(buffer || '0') / 100)}
           </output>
           <div className="grid grid-cols-4 gap-2">
@@ -237,17 +238,17 @@ export function DepositResult({
   wallet: WalletPrincipalRes;
 }) {
   const { t, money } = useMoney();
-  const Icon = status === 'success' ? Check : status === 'cancel' ? X : CircleX;
   const router = useRouter();
   return (
     <PageContainer className="max-w-xl pb-24 md:pb-10">
       <section className={`${panel} my-8 text-center`}>
-        <span
-          className={`mx-auto flex size-20 items-center justify-center rounded-full ${status === 'success' ? 'bg-success-soft text-success-soft-foreground' : status === 'failed' ? 'bg-danger-soft text-danger-soft-foreground' : 'bg-muted text-muted-foreground'}`}
-        >
-          <Icon className="size-9" aria-hidden="true" />
-        </span>
-        <h1 className="mt-6 text-3xl font-semibold tracking-tight">{t(`wallets.deposit.${status}.title`)}</h1>
+        <Mascot
+          mood={status === 'success' ? 'cheer' : status === 'failed' ? 'worried' : 'sleepy'}
+          priority
+          className="mx-auto w-36 sm:w-44"
+          sizes="176px"
+        />
+        <h1 className="mt-6 text-4xl leading-none font-extrabold">{t(`wallets.deposit.${status}.title`)}</h1>
         <p className="text-muted-foreground mt-3">
           {t(status === 'success' ? 'money.depositReturned' : `wallets.deposit.${status}.message`)}
         </p>
@@ -261,7 +262,7 @@ export function DepositResult({
             {t('money.refreshBalance')}
           </Button>
         )}
-        <Button asChild className="mt-8 h-12 w-full">
+        <Button asChild size="lg" variant={status === 'failed' ? 'catch' : 'default'} className="mt-8 w-full">
           <Link href={status === 'failed' ? '/wallets/deposit' : `/wallets/${wallet.id}`}>
             {t(status === 'failed' ? 'wallets.deposit.failed.tryAgain' : 'wallets.deposit.viewWallet')}
           </Link>

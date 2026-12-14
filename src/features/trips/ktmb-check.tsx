@@ -162,7 +162,7 @@ export function KtmbCheck({ booking }: { booking: BookingPrincipalRes }) {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id="ktmb-check-title" className="flex items-center gap-2 text-base font-semibold">
+          <h2 id="ktmb-check-title" className="flex items-center gap-2 text-base font-extrabold">
             <SearchCheck className="size-5" aria-hidden="true" />
             {t('title')}
           </h2>

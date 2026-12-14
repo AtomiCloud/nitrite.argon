@@ -20,7 +20,7 @@ export async function LegalPage({ doc, updated }: { doc: LegalDocName; updated?:
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-14">
       <header className="mb-8 flex max-w-3xl flex-col gap-3 md:mb-12">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance md:text-5xl">{tt('heading')}</h1>
+        <h1 className="text-3xl font-extrabold text-balance md:text-5xl">{tt('heading')}</h1>
         {updated && updated.length > 0 ? (
           <p className="text-muted-foreground text-sm">{updated.map(k => tt(k)).join(' · ')}</p>
         ) : null}
@@ -29,7 +29,7 @@ export async function LegalPage({ doc, updated }: { doc: LegalDocName; updated?:
       <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-14">
         <aside className="lg:order-first">
           <nav aria-label={tl('onThisPage')} className="lg:sticky lg:top-24">
-            <details className="bg-card rounded-xl border lg:hidden">
+            <details className="surface lg:hidden">
               <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 text-sm font-medium">
                 <ListTree className="size-4" aria-hidden="true" />
                 {tl('onThisPage')}
@@ -78,7 +78,7 @@ function SectionView({ section, tt, tbd }: { section: Section; tt: T; tbd: strin
   return (
     <section id={section.id} aria-labelledby={section.heading ? headingId : undefined} className="scroll-mt-24">
       {section.heading ? (
-        <h2 id={headingId} className="mb-3 text-xl font-semibold tracking-tight md:text-2xl">
+        <h2 id={headingId} className="mb-3 text-xl font-extrabold md:text-2xl">
           {tt(section.heading)}
         </h2>
       ) : null}
@@ -99,7 +99,7 @@ function BlockView({ block: b, tt, tbd }: { block: Block; tt: T; tbd: string }) 
     case 'p':
       return <p>{tt(b.k)}</p>;
     case 'h3':
-      return <h3 className="mt-3 text-lg font-semibold">{tt(b.k)}</h3>;
+      return <h3 className="mt-3 text-lg font-bold">{tt(b.k)}</h3>;
     case 'ul':
       return (
         <ul className="marker:text-muted-foreground ml-5 flex list-disc flex-col gap-2">
@@ -141,7 +141,7 @@ function BlockView({ block: b, tt, tbd }: { block: Block; tt: T; tbd: string }) 
       );
     case 'contact':
       return (
-        <address className="bg-card flex flex-col gap-1 rounded-xl border p-4 text-sm not-italic">
+        <address className="surface flex flex-col gap-1 p-5 text-sm not-italic">
           <span className="font-semibold">{tt('dpoTitle')}</span>
           <Row label={tt('dpoNameLabel')} value={dpoContact.name} tbd={tbd} />
           <Row label={tt('dpoAddressLabel')} value={dpoContact.address} tbd={tbd} />
