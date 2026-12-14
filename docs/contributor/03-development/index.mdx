@@ -19,3 +19,15 @@ tags: [argon]
 
 GitHub Actions are disabled; the workflow in `.github/workflows` is dormant. Run the gates locally and paste the
 results into the PR.
+
+## Required runtime settings
+
+Besides the Logto and zinc variables in `.env.example`, the server refuses to start in production without:
+
+| Variable           | Meaning                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `ERROR_PORTAL_URL` | Public origin of the error portal (canonical `scheme://host[:port]`, https outside local). |
+| `LANDSCAPE`        | Landscape name used in the Problem addresses argon emits.                                  |
+
+`scripts/local/run.sh` and `dev.sh` read the portal from `config/dev.yaml` (`errorPortal.url`) and export both.
+Deployers must bind them from the landscape config; there is no default host.

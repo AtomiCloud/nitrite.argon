@@ -23,28 +23,45 @@ export const EDGE_PROBLEMS = {
 
 export type EdgeProblemId = keyof typeof EDGE_PROBLEMS;
 
-const portalSchema = z.object({
-  ERROR_PORTAL_URL: z.url().refine(u => {
-    const url = new URL(u);
-    return (
-      (url.protocol === 'https:' || url.protocol === 'http:') &&
-      (url.pathname === '/' || url.pathname === '') &&
-      url.search === '' &&
-      url.hash === ''
-    );
-  }, 'ERROR_PORTAL_URL must be an origin: scheme + host (+ port), no path, query or fragment'),
-  LANDSCAPE: z
-    .string()
-    .min(1)
-    .regex(/^[a-z0-9-]+$/, 'LANDSCAPE must be lowercase letters, digits or dashes'),
-});
+/** Landscapes that run on a developer machine; only these may use a plain-http portal. */
+export const LOCAL_LANDSCAPES: readonly string[] = ['lapras'];
+
+const portalSchema = z
+  .object({
+    ERROR_PORTAL_URL: z.string().min(1),
+    LANDSCAPE: z
+      .string()
+      .min(1)
+      .regex(/^[a-z0-9-]+$/, 'LANDSCAPE must be lowercase letters, digits or dashes'),
+  })
+  .superRefine((env, ctx) => {
+    const bad = (message: string) => ctx.addIssue({ code: 'custom', path: ['ERROR_PORTAL_URL'], message });
+    let url: URL;
+    try {
+      url = new URL(env.ERROR_PORTAL_URL);
+    } catch {
+      return bad('ERROR_PORTAL_URL must be an absolute URL');
+    }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return bad('ERROR_PORTAL_URL must be http(s)');
+    if (url.protocol === 'http:' && !LOCAL_LANDSCAPES.includes(env.LANDSCAPE)) {
+      return bad('ERROR_PORTAL_URL must be https outside a local landscape');
+    }
+    if (url.username !== '' || url.password !== '') return bad('ERROR_PORTAL_URL must not carry credentials');
+    if (url.search !== '' || url.hash !== '' || (url.pathname !== '/' && url.pathname !== '')) {
+      return bad('ERROR_PORTAL_URL must be an origin: scheme + host (+ port), no path, query or fragment');
+    }
+    // Canonical origin only: lowercase host, no default port, optional single trailing slash.
+    if (env.ERROR_PORTAL_URL.replace(/\/$/, '') !== url.origin) {
+      return bad('ERROR_PORTAL_URL must be the canonical origin (lowercase host, no default port)');
+    }
+  });
 
 export interface PortalSettings {
   origin: string;
   landscape: string;
 }
 
-/** Parse the portal settings; throws with field names (never values) when missing or invalid. */
+/** Parse the portal settings; throws with field names (never the supplied values) when missing or invalid. */
 export function parsePortalSettings(source: Readonly<Record<string, string | undefined>>): PortalSettings {
   const parsed = portalSchema.safeParse(source);
   if (!parsed.success) {

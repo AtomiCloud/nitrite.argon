@@ -57,6 +57,10 @@ tasks:
     desc: Local CI gate for the mock-backed Playwright suite
     cmds:
       - ./scripts/ci/e2e.sh
+  test:local:
+    desc: Check the local startup scripts bind the error portal settings
+    cmds:
+      - ./tests/local/run-env.test.sh
   test:e2e:
     desc: Playwright e2e + screenshots (mock zinc, fake auth). Set PW_CHROMIUM_PATH on Nix hosts.
     cmds:

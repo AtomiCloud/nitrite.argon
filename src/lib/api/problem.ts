@@ -84,10 +84,26 @@ export function parseProblemType(type: string): ProblemIdentity | null {
     return null;
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+  if (url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '') return null;
   const seg = url.pathname.split('/').filter(Boolean);
   if (seg.length !== 7 || seg[0] !== 'docs') return null;
   const [, landscape, platform, service, module, version, id] = seg;
+  if (![landscape, platform, service, module, version, id].every(s => SEGMENT.test(s))) return null;
   return { landscape, platform, service, module, version, id };
+}
+
+/** One path segment of an approved identity: lowercase letters, digits, dash, underscore. */
+const SEGMENT = /^[a-z][a-z0-9_-]*$/;
+
+/**
+ * The Problem modules argon knows how to read. An identity outside this list
+ * (another platform, service, module or version, or a malformed one) stays in
+ * the explicit unknown path: it is shown, never classified or narrowed.
+ */
+const KNOWN_MODULES: readonly string[] = ['nitrite/zinc/api/v1', 'nitrite/argon/proxy/v1'];
+
+export function isKnownProblem(identity: ProblemIdentity): boolean {
+  return KNOWN_MODULES.includes(`${identity.platform}/${identity.service}/${identity.module}/${identity.version}`);
 }
 
 export function classifyStatus(status: number, local = false): FailureKind {
@@ -105,7 +121,10 @@ export function classifyStatus(status: number, local = false): FailureKind {
 const poolSchema = z.object({ required: z.number(), available: z.number() });
 const wipeSchema = z.object({ reason: z.enum(['wallet_not_empty', 'withdrawal_in_flight', 'already_wiped']) });
 
-function narrow(id: string, data: unknown): FailurePayload | undefined {
+function narrow(identity: ProblemIdentity, data: unknown): FailurePayload | undefined {
+  // Typed payloads exist only for zinc's api/v1 Problems.
+  if (identity.service !== 'zinc') return undefined;
+  const id = identity.id;
   if (id === 'insufficient_refundable_pool') {
     const p = poolSchema.safeParse(data);
     return p.success ? { type: 'refundablePool', ...p.data } : undefined;
@@ -118,7 +137,8 @@ function narrow(id: string, data: unknown): FailurePayload | undefined {
 }
 
 function toFailure(p: Problem): Failure {
-  const identity = parseProblemType(p.type);
+  const parsed = parseProblemType(p.type);
+  const identity = parsed !== null && isKnownProblem(parsed) ? parsed : null;
   return {
     kind: identity ? classifyStatus(p.status) : 'unknown',
     code: identity?.id ?? 'unknown',
@@ -127,7 +147,7 @@ function toFailure(p: Problem): Failure {
     message: p.detail || p.title || p.type,
     traceId: p.traceId,
     detail: p.detail ? p.detail : undefined,
-    payload: identity ? narrow(identity.id, p.data) : undefined,
+    payload: identity ? narrow(identity, p.data) : undefined,
   };
 }
 

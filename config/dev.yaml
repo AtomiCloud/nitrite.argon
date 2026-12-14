@@ -10,3 +10,8 @@ fast: false
 
 # whether to start local cluster. If false, will connect to current context
 startCluster: true
+
+# error portal public origin used for Problem type addresses argon emits
+# (ERROR_PORTAL_URL); the landscape above is LANDSCAPE. No default host.
+errorPortal:
+  url: https://errors.atomi.cloud
