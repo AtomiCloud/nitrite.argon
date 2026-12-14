@@ -1,3 +1,4 @@
+import { canPayFromWallet } from '@/features/purchase/wallet-policy';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -49,6 +50,7 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
           awaitingRelease={data.awaitingRelease}
           wallet={viewer.user.wallet?.usable ?? 0}
           canDeposit={features.walletTopUp}
+          walletPurchase={canPayFromWallet(features, viewer.isAdmin)}
         />
       ) : (
         <ProblemState problem={data.problem} />

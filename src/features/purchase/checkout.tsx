@@ -52,6 +52,8 @@ export interface CheckoutProps {
   wallet: number;
   /** zinc Payment/features walletTopUp: with top-up off there is no "Deposit now" */
   canDeposit?: boolean;
+  /** false when zinc has the wallet purchase off for this customer: nothing to confirm, say so instead */
+  walletPurchase?: boolean;
 }
 
 const EMPTY: PassengerDraft = { fullName: '', gender: '', passportNumber: '', passportExpiry: null };
@@ -72,6 +74,7 @@ export function Checkout({
   awaitingRelease,
   wallet,
   canDeposit = true,
+  walletPurchase = true,
 }: CheckoutProps) {
   const t = useTranslations('bookings.purchase');
   const tf = useTranslations('flow');
@@ -147,6 +150,7 @@ export function Checkout({
 
   function review() {
     track('Trigger Buy');
+    if (!walletPurchase) return;
     if (!validation.ok) {
       setTouched({ fullName: true, gender: true, passportNumber: true, passportExpiry: true });
       const first = FIELDS.find(k => errors[k]);
@@ -163,7 +167,14 @@ export function Checkout({
   }
 
   const reviewButton = (
-    <Button size="lg" variant="catch" className="w-full md:w-full" onClick={review} data-testid="review">
+    <Button
+      size="lg"
+      variant="catch"
+      className="w-full md:w-full"
+      onClick={review}
+      data-testid="review"
+      disabled={!walletPurchase}
+    >
       {tf('review')}
     </Button>
   );
@@ -420,6 +431,16 @@ export function Checkout({
               </p>
             ) : null}
           </section>
+
+          {walletPurchase ? null : (
+            <p
+              className="bg-danger-soft text-danger-soft-foreground rounded-[1.25rem] p-5 text-sm font-medium"
+              role="alert"
+              data-testid="wallet-purchase-off"
+            >
+              {t('walletPurchaseOff')}
+            </p>
+          )}
 
           <div
             ref={walletRef}

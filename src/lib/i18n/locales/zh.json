@@ -594,6 +594,7 @@
       "priorityFree": "免费",
       "totalWithPriority": "含优先总计",
       "insufficientBalance": "余额不足",
+      "walletPurchaseOff": "钱包购票暂时关闭，请稍后再试。",
       "yourBalance": "您的余额",
       "depositNow": "立即充值",
       "fullNameMin": "全名长度至少为 1 个字符",

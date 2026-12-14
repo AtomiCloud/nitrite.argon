@@ -594,6 +594,7 @@
       "priorityFree": "Free",
       "totalWithPriority": "Total with priority",
       "insufficientBalance": "Insufficient balance",
+      "walletPurchaseOff": "Buying with your wallet is switched off right now. Please try again later.",
       "yourBalance": "Your Balance",
       "depositNow": "Deposit Now",
       "fullNameMin": "Full name must be at least 1 character long",
