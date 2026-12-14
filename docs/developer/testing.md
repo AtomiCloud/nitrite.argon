@@ -8,7 +8,7 @@
 
 Each tier writes its own coverage under `reports/<tier>/` and the files are never merged. E2E coverage is Chromium V8
 coverage of the served app chunks, collected by `tests/e2e/coverage.ts` and written as LCOV by
-`tests/e2e/global-teardown.ts` on every `pnpm test:e2e` / `task test:e2e` run (`PW_COVERAGE=0` opts out). Files are the served Next
+`tests/e2e/global-teardown.ts` on every `pnpm test:e2e` / `task test:e2e` run (`PW_COVERAGE=0` opts out). Each run accumulates in its own directory (`reports/e2e/.runs/<pid>-<time>`) and only the finished report is published to `reports/e2e/lcov.info`, so an interrupted or overlapping run cannot contaminate another. Files are the served Next
 chunks (hashed names under Turbopack), not `src/` files, because the dev server's source maps cannot be mapped back
 reliably.
 
