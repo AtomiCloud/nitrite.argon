@@ -1,5 +1,12 @@
 import type { ApiResult } from '@/lib/api/problem';
-import { NO_FEATURES, type CardSetup, type CardStatus, type PaymentFeatures, type SavedCard } from './model';
+import {
+  NO_FEATURES,
+  type ReactivationPreview,
+  type CardSetup,
+  type CardStatus,
+  type PaymentFeatures,
+  type SavedCard,
+} from './model';
 
 /** zinc wire shapes (CardController / PaymentFeaturesRes), read defensively: only these adapters see them. */
 export type WireCard = {
@@ -71,4 +78,16 @@ export { NO_FEATURES };
 export async function mapped<A, B>(result: Promise<ApiResult<A>>, f: (a: A) => B): Promise<ApiResult<B>> {
   const r = await result;
   return r.ok ? { ok: true, data: f(r.data) } : r;
+}
+
+/** zinc's CardTokenPreviewRes (GET Card/reactivate/preview). */
+export type WirePreview = {
+  brand?: string | null;
+  last4?: string | null;
+  expMonth?: number | null;
+  expYear?: number | null;
+};
+
+export function toReactivationPreview(r: WirePreview): ReactivationPreview {
+  return { brand: r.brand ?? null, last4: r.last4 ?? null, expMonth: r.expMonth ?? null, expYear: r.expYear ?? null };
 }

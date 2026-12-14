@@ -4,8 +4,17 @@ import { notFound } from 'next/navigation';
 import type { Api } from '@/lib/api/core/Api';
 import { callApi, type ApiResult } from '@/lib/api/problem';
 import { zincApi } from '@/lib/api/server';
-import { mapped, NO_FEATURES, toPaymentFeatures, toSavedCard, type WireCard, type WireFeatures } from './mappers';
-import type { PaymentFeatures, SavedCard } from './model';
+import {
+  mapped,
+  NO_FEATURES,
+  toPaymentFeatures,
+  toReactivationPreview,
+  toSavedCard,
+  type WireCard,
+  type WireFeatures,
+  type WirePreview,
+} from './mappers';
+import type { PaymentFeatures, ReactivationPreview, SavedCard } from './model';
 
 /**
  * Server-side card reads. zinc's Card and Payment/features routes are not in the generated client yet,
@@ -17,6 +26,8 @@ export interface CardGateway {
   features(): Promise<PaymentFeatures>;
   /** The current card; `null` when the user has none (zinc answers 404). */
   current(): Promise<ApiResult<SavedCard | null>>;
+  /** Read-only look at the card behind an emailed reactivation token. Changes nothing. */
+  preview(token: string): Promise<ApiResult<ReactivationPreview>>;
 }
 
 export function zincCardGatewayFor(client: CardServerClient, failure: string): CardGateway {
@@ -29,6 +40,20 @@ export function zincCardGatewayFor(client: CardServerClient, failure: string): C
       // zinc unreachable or unhappy: show nothing payment-related rather than a half-working wallet
       return r.ok ? toPaymentFeatures(r.data) : NO_FEATURES;
     },
+    preview: token =>
+      mapped(
+        callApi(
+          () =>
+            client.request<WirePreview>({
+              path: '/api/v1/Card/reactivate/preview',
+              method: 'GET',
+              query: { token },
+              format: 'json',
+            }),
+          failure,
+        ),
+        toReactivationPreview,
+      ),
     async current() {
       const r = await mapped(
         callApi(

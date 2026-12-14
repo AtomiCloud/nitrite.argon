@@ -50,3 +50,11 @@ export interface CardSetup {
 export function walletVisible(f: PaymentFeatures): boolean {
   return f.walletTopUp || f.walletWithdrawal || f.walletPurchase;
 }
+
+/** What the email's reactivation link shows before the customer confirms: the card, read-only. */
+export interface ReactivationPreview {
+  brand: string | null;
+  last4: string | null;
+  expMonth: number | null;
+  expYear: number | null;
+}

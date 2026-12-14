@@ -47,6 +47,7 @@ const REACHED_FROM_ELSEWHERE: Record<string, string> = {
   '/wallets/deposit/success': 'payment gateway return URL',
   '/wallets/deposit/cancel': 'payment gateway return URL',
   '/wallets/deposit/failed': 'payment gateway return URL',
+  '/card/updated': 'declined-card email button (zinc emails /card/updated?t=<token>)',
 };
 
 describe('navigation covers every page', () => {

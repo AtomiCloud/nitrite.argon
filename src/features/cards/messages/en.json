@@ -69,6 +69,15 @@
       "cancel": "Keep card",
       "done": "Card removed."
     },
+    "landing": {
+      "pageTitle": "Confirm your updated card",
+      "title": "Have you updated your card?",
+      "description": "You opened this from our email about a declined card.",
+      "confirmBody": "Check the card below. When you press the button we try it again for your waiting bookings. Nothing is charged now.",
+      "noToken": "This link is missing its code. Open the button in our email again, or manage your card yourself.",
+      "manage": "Manage my card",
+      "errors": { "preview": "We couldn’t check this link." }
+    },
     "errors": {
       "load": "We couldn’t load your card.",
       "setup": "We couldn’t start card setup. Try again.",

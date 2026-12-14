@@ -30,6 +30,9 @@ const activeCard = (over = {}) => ({
   ...over,
 });
 
+/** The reactivation token the mock "emails" (cards/updated?t=...). */
+export const EMAIL_TOKEN = 'mock-email-token';
+
 export function makeRoutes({ json, problem, body }) {
   let features = { ...DEFAULT_FEATURES };
   let card = activeCard();
@@ -165,11 +168,27 @@ export function makeRoutes({ json, problem, body }) {
       },
     ],
     [
-      'POST',
-      /^\/api\/v1\/Card\/reactivate$/,
+      'GET',
+      /^\/api\/v1\/Card\/reactivate\/preview$/,
       (res, _p, _q, req) => {
         log(req);
         if (!features.cardEnabled) return off(res);
+        const token = new URL(req.url, 'http://x').searchParams.get('token');
+        if (token !== EMAIL_TOKEN) return problem(res, 409, 'Token invalid', 'This link is not valid any more');
+        // read-only: a GET never changes the card
+        return json(res, 200, { brand: 'visa', last4: card?.last4 ?? '4242', expMonth: 12, expYear: 2030 });
+      },
+    ],
+    [
+      'POST',
+      /^\/api\/v1\/Card\/reactivate$/,
+      async (res, _p, _q, req) => {
+        const b = await body(req);
+        log(req, { body: b });
+        if (!features.cardEnabled) return off(res);
+        if (b?.token !== undefined) {
+          if (b.token !== EMAIL_TOKEN) return problem(res, 409, 'Token invalid', 'This link is not valid any more');
+        }
         if (!card || card.status !== 'Invalid')
           return problem(res, 409, 'Card is not declined', 'Nothing to reactivate');
         if (!card.canReactivate) return problem(res, 409, 'Already used', 'Please add a new card');

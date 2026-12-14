@@ -69,6 +69,15 @@
       "cancel": "Simpan kad",
       "done": "Kad dibuang."
     },
+    "landing": {
+      "pageTitle": "Sahkan kad anda yang dikemas kini",
+      "title": "Sudah kemas kini kad anda?",
+      "description": "Anda membuka ini daripada e-mel kami tentang kad yang ditolak.",
+      "confirmBody": "Semak kad di bawah. Apabila anda menekan butang, kami cuba semula untuk tempahan anda yang menunggu. Tiada caj sekarang.",
+      "noToken": "Pautan ini tiada kod. Buka butang dalam e-mel kami sekali lagi, atau urus kad anda sendiri.",
+      "manage": "Urus kad saya",
+      "errors": { "preview": "Kami tidak dapat menyemak pautan ini." }
+    },
     "errors": {
       "load": "Kami tidak dapat memuatkan kad anda.",
       "setup": "Kami tidak dapat memulakan penyediaan kad. Cuba lagi.",
