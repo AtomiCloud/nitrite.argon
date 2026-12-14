@@ -1,6 +1,7 @@
 import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
+import { sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -215,4 +216,18 @@ test('Payment methods is reachable from the account menu', async ({ page }, info
   await link.click();
   await expect(page).toHaveURL(/\/payment-methods$/);
   await shot(page, info, 'via-menu');
+});
+
+test('checkout does not offer a wallet purchase while zinc has it switched off (ARGON-R9-03)', async ({ page }) => {
+  await reset(page.request, { features: { walletPurchase: false } });
+  await page.goto(`/bookings/purchase?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
+  await expect(page.getByTestId('wallet-purchase-off')).toBeVisible();
+  await expect(page.getByTestId('review').filter({ visible: true })).toBeDisabled();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('checkout still offers the wallet purchase while the flag is on', async ({ page }) => {
+  await page.goto(`/bookings/purchase?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
+  await expect(page.getByTestId('wallet-purchase-off')).toHaveCount(0);
+  await expect(page.getByTestId('review').filter({ visible: true })).toBeEnabled();
 });
