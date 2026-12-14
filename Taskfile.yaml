@@ -16,13 +16,9 @@ tasks:
     cmds:
       - pnpm dev
   dev:mock:
-    desc: Dev server against the mock zinc with a fake signed-in user (no Logto, no zinc)
+    desc: 'Dev server against the mock zinc with a fake signed-in user. Pass roles: task dev:mock -- admin,owner'
     cmds:
-      - >-
-        sh -c 'node tests/mock-zinc/server.mjs & trap "kill $!" EXIT;
-        AUTH_MOCK=1 AUTH_MOCK_ROLES={{.ROLES}} ZINC_API_URL=http://localhost:9002 pnpm dev'
-    vars:
-      ROLES: '{{.ROLES | default ""}}'
+      - ./scripts/local/dev-mock.sh "{{.CLI_ARGS}}"
   cluster:
     desc: Start the k3d dependency cluster (legacy helm flow) then the dev server
     cmds:
@@ -53,6 +49,14 @@ tasks:
     desc: Check the local chart never enables ticket/payment effect workers
     cmds:
       - ./tests/fence/check-fence.test.sh
+  ci:
+    desc: Local CI gate (typecheck, lint, unit coverage, production build); Actions stay disabled
+    cmds:
+      - ./scripts/ci/build.sh
+  ci:e2e:
+    desc: Local CI gate for the mock-backed Playwright suite
+    cmds:
+      - ./scripts/ci/e2e.sh
   test:e2e:
     desc: Playwright e2e + screenshots (mock zinc, fake auth). Set PW_CHROMIUM_PATH on Nix hosts.
     cmds:

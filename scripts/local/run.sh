@@ -5,7 +5,7 @@ file="$1"
 # shellcheck disable=SC2124
 dev=${@:2}
 
-set -eou pipefail
+set -euo pipefail
 
 [ "$file" = '' ] && file="./config/dev.yaml"
 

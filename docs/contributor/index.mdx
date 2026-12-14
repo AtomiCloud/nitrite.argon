@@ -1,0 +1,22 @@
+---
+title: Contributor guide
+---
+
+# SnatcherSeal web (argon) contributor guide
+
+Argon is the Next.js site for SnatcherSeal. It talks to **zinc** (the .NET API) with a Logto bearer token and never
+holds provider secrets in the browser. Platform code is `nitrite`; the user-facing brand is "SnatcherSeal".
+
+- [Architecture](./architecture.mdx)
+- [Module map](./modules.mdx)
+- [Development](./development.mdx)
+- Ubiquitous language: [`docs/developer/ul`](../developer/ul/index.md)
+- Testing: [`docs/developer/testing.md`](../developer/testing.md)
+- Commit rules: [`docs/developer/CommitConventions.md`](../developer/CommitConventions.md)
+- Port plan and parity (history): [`NEXTJS-PLAN.md`](../NEXTJS-PLAN.md), [`PARITY.md`](../PARITY.md)
+
+## Hard safety rules
+
+- Never buy or reserve real KTMB tickets; never use the shared KTMB account from this repo.
+- Never move real money: Airwallex stays in sandbox or mock.
+- The local dependency chart keeps the buyer, reserver and loginer off; `scripts/local/check-fence.sh` enforces it.

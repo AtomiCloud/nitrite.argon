@@ -1,0 +1,17 @@
+---
+title: Development
+---
+
+# Development
+
+| Goal                          | Command                                               |
+| ----------------------------- | ----------------------------------------------------- |
+| Install deps and `.env.local` | `task setup`                                          |
+| Dev server, no backends       | `task dev:mock -- admin,owner` (mock zinc, fake auth) |
+| Dev server with zinc + Logto  | `task dev` (reads `.env.local`)                       |
+| Local k3d dependency cluster  | `task cluster` (runs the effect-worker fence first)   |
+| Typecheck, lint, unit         | `task check`                                          |
+| Full local CI gate            | `task ci` and `task ci:e2e`                           |
+
+GitHub Actions are disabled; the workflow in `.github/workflows` is dormant. Run the gates locally and paste the
+results into the PR.

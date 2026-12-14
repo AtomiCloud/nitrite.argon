@@ -2,7 +2,7 @@
 
 dev_config="$1"
 
-set -eou pipefail
+set -euo pipefail
 
 [ "$dev_config" = '' ] && dev_config="./config/dev.yaml"
 

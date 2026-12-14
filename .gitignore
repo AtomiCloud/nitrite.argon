@@ -707,3 +707,6 @@ next-env.d.ts
 /blob-report
 /playwright/.cache
 bun.lockb
+
+# per-tier test coverage output
+/reports

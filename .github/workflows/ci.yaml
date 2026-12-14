@@ -18,3 +18,15 @@ jobs:
       # Action
       - name: Run pre-commit
         run: nix develop .#ci -c ./scripts/ci/pre-commit.sh
+
+  # Dormant while GitHub Actions are disabled on this repo; run locally with
+  # `task ci`. Never publishes anything.
+  build:
+    name: Typecheck, lint, unit and production build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: AtomiCloud/actions.setup-nix@v1.2.1
+        with:
+          namespacelabs: 'false'
+      - name: Run local CI gate
+        run: nix develop .#ci -c ./scripts/ci/build.sh
