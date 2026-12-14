@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Fail closed: the local dependency chart must never run ticket/payment effect
+# workers (buyer, reserver, loginer, ...). The KTMB account is shared with live
+# production, so these stay off in every local landscape.
+set -euo pipefail
+
+chart="${1:-./infra/chart}"
+landscape="${2:-lapras}"
+workers=(buyer reserver loginer spawner recoverer withdrawer ktmbcostbackfill)
+bad=0
+
+for w in "${workers[@]}"; do
+  for f in values.yaml "values.${landscape}.yaml"; do
+    [ -f "$chart/$f" ] || continue
+    v="$(yq -r ".tin.${w}.enabled // \"unset\"" "$chart/$f")"
+    if [ "$v" = 'true' ]; then
+      echo "FENCE: tin.${w}.enabled is true in $chart/$f" >&2
+      bad=1
+    fi
+  done
+done
+
+# Rendered manifest must contain no effect-worker workload. Needs the chart
+# dependencies (helm dependency build); without them we cannot verify, so fail.
+if ! rendered="$(helm template fence-check "$chart" --values "$chart/values.yaml" --values "$chart/values.${landscape}.yaml" 2>&1)"; then
+  echo "FENCE: cannot render $chart (run 'helm dependency build $chart' first):" >&2
+  echo "$rendered" | tail -n 5 >&2
+  exit 1
+fi
+for w in "${workers[@]}"; do
+  if echo "$rendered" | yq -r 'select(.kind == "Deployment" or .kind == "StatefulSet" or .kind == "CronJob" or .kind == "Job") | .metadata.name' - 2>/dev/null | grep -Eiq "(^|-)${w}($|-)"; then
+    echo "FENCE: rendered manifest still contains a '${w}' workload" >&2
+    bad=1
+  fi
+done
+
+[ "$bad" = 0 ] || exit 1
+echo "fence ok: no ticket/payment effect workers in $landscape"

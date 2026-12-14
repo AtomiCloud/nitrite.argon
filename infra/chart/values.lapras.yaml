@@ -64,6 +64,8 @@ tin:
     enable: true
 
   buyer:
+    # fence: never run ticket effects locally (shared live KTMB account)
+    enabled: false
     serviceTree:
       landscape: *landscape
 
@@ -102,6 +104,8 @@ tin:
       repository: ghcr.io/atomicloud/nitrite.tin/nitrite-tin
 
   reserver:
+    # fence: never run ticket effects locally (shared live KTMB account)
+    enabled: false
     serviceTree:
       landscape: *landscape
     fullnameOverride: 'tin-reserver'
@@ -122,3 +126,15 @@ tin:
       atomi.cloud/landscape: *landscape
     podAnnotations:
       atomi.cloud/landscape: *landscape
+
+  # fence: effect workers stay off in every local landscape
+  loginer:
+    enabled: false
+  spawner:
+    enabled: false
+  recoverer:
+    enabled: false
+  withdrawer:
+    enabled: false
+  ktmbcostbackfill:
+    enabled: false

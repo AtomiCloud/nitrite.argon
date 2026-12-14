@@ -50,6 +50,9 @@ if [ "$fast" = 'false' ]; then
   trap clean_helm EXIT
 fi
 
+echo "🔒 Verifying ticket/payment effect workers are fenced off..."
+./scripts/local/check-fence.sh ./infra/chart "$landscape"
+
 echo "🔧 Installing Dependency Chart..."
 helm upgrade --install --kube-context "k3d-$landscape" -n "$platform" --atomic "$release" ./infra/chart --values ./infra/chart/values.yaml --values "./infra/chart/values.${landscape}.yaml"
 echo "✅ Dependency Chart installed"
