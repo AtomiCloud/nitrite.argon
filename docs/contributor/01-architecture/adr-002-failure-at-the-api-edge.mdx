@@ -1,0 +1,12 @@
+---
+title: 'ADR-002: Failures, not Problems, past the API adapter'
+description: 'Only the data layer sees wire Problems'
+date: 2026-12-14
+status: stable
+tags: [errors]
+---
+
+# ADR-002: Failures, not Problems, past the API adapter
+
+Rule: owner ruling A306 (problem at the API edge). `callApi` parses upstream Problems with a schema and returns a
+classified `Failure` (`kind`, `code`, `message`, trace id). Features and components never read wire fields.

@@ -1,5 +1,9 @@
 ---
 title: Architecture
+description: 'Architecture for the argon web app'
+date: 2026-12-14
+status: stable
+tags: [argon]
 ---
 
 # Architecture
@@ -21,3 +25,9 @@ flowchart LR
 - **Errors:** zinc returns RFC 7807 problems; `callApi()` wraps them (and network failures) into `ApiResult`.
 - **Config:** server env is validated by Zod in `src/lib/env.server.ts`; nothing is baked into the image.
 - **Money:** deposits use Airwallex hosted checkout (sandbox only here); balances and fees come from zinc.
+
+## Decisions
+
+- [ADR-001: Vitest for unit tests](./adr-001-vitest-for-unit-tests.mdx)
+- [ADR-002: Failures, not Problems, past the API adapter](./adr-002-failure-at-the-api-edge.mdx)
+- [ADR-003: Feature-owned ports and models](./adr-003-feature-owned-ports.mdx)

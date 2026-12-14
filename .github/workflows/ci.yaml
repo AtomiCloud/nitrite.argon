@@ -30,3 +30,15 @@ jobs:
           namespacelabs: 'false'
       - name: Run local CI gate
         run: nix develop .#ci -c ./scripts/ci/build.sh
+
+  # Dormant while GitHub Actions are disabled; run locally with `task ci:e2e`.
+  e2e:
+    name: Mock-backed browser suite
+    runs-on: ubuntu-22.04
+    needs: build
+    steps:
+      - uses: AtomiCloud/actions.setup-nix@v1.2.1
+        with:
+          namespacelabs: 'false'
+      - name: Run local e2e gate
+        run: nix develop .#ci -c ./scripts/ci/e2e.sh

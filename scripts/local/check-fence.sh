@@ -22,13 +22,24 @@ done
 
 # Rendered manifest must contain no effect-worker workload. Needs the chart
 # dependencies (helm dependency build); without them we cannot verify, so fail.
-if ! rendered="$(helm template fence-check "$chart" --values "$chart/values.yaml" --values "$chart/values.${landscape}.yaml" 2>&1)"; then
+# Every parser failure is fatal: an unreadable manifest is never "no workloads".
+helm_bin="${FENCE_HELM:-helm}"
+if ! rendered="$("$helm_bin" template fence-check "$chart" --values "$chart/values.yaml" --values "$chart/values.${landscape}.yaml" 2>&1)"; then
   echo "FENCE: cannot render $chart (run 'helm dependency build $chart' first):" >&2
   echo "$rendered" | tail -n 5 >&2
   exit 1
 fi
+if ! workloads="$(printf '%s\n' "$rendered" | yq -r 'select(.kind == "Deployment" or .kind == "StatefulSet" or .kind == "CronJob" or .kind == "Job" or .kind == "DaemonSet") | .kind + "/" + .metadata.name' - 2>&1)"; then
+  echo "FENCE: cannot parse the rendered manifest as YAML:" >&2
+  echo "$workloads" | tail -n 5 >&2
+  exit 1
+fi
+if [ -z "$workloads" ]; then
+  echo "FENCE: the rendered manifest has no workloads at all; refusing to treat that as safe" >&2
+  exit 1
+fi
 for w in "${workers[@]}"; do
-  if echo "$rendered" | yq -r 'select(.kind == "Deployment" or .kind == "StatefulSet" or .kind == "CronJob" or .kind == "Job") | .metadata.name' - 2>/dev/null | grep -Eiq "(^|-)${w}($|-)"; then
+  if grep -Eiq "(^|[/-])${w}($|-)" <<<"$workloads"; then
     echo "FENCE: rendered manifest still contains a '${w}' workload" >&2
     bad=1
   fi

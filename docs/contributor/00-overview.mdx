@@ -1,5 +1,9 @@
 ---
-title: Contributor guide
+title: 'Contributor guide'
+description: 'Entry point: what argon is, hard safety rules and where everything lives'
+date: 2026-12-14
+status: stable
+tags: [overview]
 ---
 
 # SnatcherSeal web (argon) contributor guide
@@ -7,9 +11,9 @@ title: Contributor guide
 Argon is the Next.js site for SnatcherSeal. It talks to **zinc** (the .NET API) with a Logto bearer token and never
 holds provider secrets in the browser. Platform code is `nitrite`; the user-facing brand is "SnatcherSeal".
 
-- [Architecture](./architecture.mdx)
-- [Module map](./modules.mdx)
-- [Development](./development.mdx)
+- [Architecture](./01-architecture/index.mdx)
+- [Module map](./02-modules.mdx)
+- [Development](./03-development/index.mdx)
 - Ubiquitous language: [`docs/developer/ul`](../developer/ul/index.md)
 - Testing: [`docs/developer/testing.md`](../developer/testing.md)
 - Commit rules: [`docs/developer/CommitConventions.md`](../developer/CommitConventions.md)
@@ -20,3 +24,10 @@ holds provider secrets in the browser. Platform code is `nitrite`; the user-faci
 - Never buy or reserve real KTMB tickets; never use the shared KTMB account from this repo.
 - Never move real money: Airwallex stays in sandbox or mock.
 - The local dependency chart keeps the buyer, reserver and loginer off; `scripts/local/check-fence.sh` enforces it.
+
+## Module docs
+
+Each bounded context has its own folder with an overview, features and surfaces:
+[schedules](./schedules/overview.mdx), [purchase](./purchase/overview.mdx), [trips](./trips/overview.mdx),
+[money](./money/overview.mdx), [account](./account/overview.mdx), [admin-ops](./admin-ops/overview.mdx),
+[insights](./insights/overview.mdx).

@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './coverage';
 
 const roles = (process.env.AUTH_MOCK_ROLES ?? '').split(',');
 const admin = roles.includes('admin');
