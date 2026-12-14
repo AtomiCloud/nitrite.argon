@@ -49,6 +49,10 @@ tasks:
     desc: Unit tests
     cmds:
       - pnpm test:unit
+  test:fence:
+    desc: Check the local chart never enables ticket/payment effect workers
+    cmds:
+      - ./tests/fence/check-fence.test.sh
   test:e2e:
     desc: Playwright e2e + screenshots (mock zinc, fake auth). Set PW_CHROMIUM_PATH on Nix hosts.
     cmds:
