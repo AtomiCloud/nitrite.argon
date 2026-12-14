@@ -30,5 +30,12 @@ export const DECLARED_PROBLEMS: Readonly<Record<string, readonly string[]>> = {
     'unknown_file_type',
     'validation_error',
   ],
-  'nitrite/argon/proxy/v1': ['csrf', 'not_found', 'upstream_unreachable', 'session_expired'],
+  'nitrite/argon/proxy/v1': [
+    'csrf',
+    'not_found',
+    'upstream_unreachable',
+    'session_expired',
+    'invalid_request',
+    'upstream_refused',
+  ],
 };

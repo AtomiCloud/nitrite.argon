@@ -19,6 +19,8 @@ export const EDGE_PROBLEMS = {
   not_found: { title: 'Not Found', status: 404 },
   upstream_unreachable: { title: 'Service unavailable', status: 502 },
   session_expired: { title: 'Unauthorized', status: 401 },
+  invalid_request: { title: 'Bad Request', status: 400 },
+  upstream_refused: { title: 'Bad Gateway', status: 502 },
 } as const;
 
 export type EdgeProblemId = keyof typeof EDGE_PROBLEMS;
