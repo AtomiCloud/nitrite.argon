@@ -42,7 +42,12 @@ describe('withdrawals server loading', () => {
     expect(list.mock.calls.at(-1)?.[1].Skip).toBe(4900);
   });
   it('propagates an API problem from a later chunk instead of showing a partial ledger', async () => {
-    const error = { type: 'validation', title: 'Bad filter', status: 400, detail: 'Invalid amount' };
+    const error = {
+      type: 'https://nitrite.example/problems/validation',
+      title: 'Bad filter',
+      status: 400,
+      detail: 'Invalid amount',
+    };
     list.mockResolvedValueOnce(success(Array(100).fill({ id: 'x' }))).mockResolvedValueOnce({ ok: false, error });
     expect(await loadWithdrawals('sandbox', 'min=abc')).toEqual({ ok: false, problem: error });
     expect(list.mock.calls[0][1].Min).toBeNaN();

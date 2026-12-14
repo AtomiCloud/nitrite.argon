@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { HttpResponse } from '@/lib/api/core/http-client';
 
 /**
@@ -6,6 +7,16 @@ import type { HttpResponse } from '@/lib/api/core/http-client';
  * Backend `detail` strings stay English (argon behaviour); local fallbacks
  * are passed in already translated.
  */
+const problemDetailsSchema = z.looseObject({
+  /** zinc sends an absolute problem type URI; this app's own proxy sends short codes (csrf, not_found); `local` is client-side. Must be non-empty text. */
+  type: z.string().min(1),
+  title: z.string(),
+  detail: z.string().nullish(),
+  status: z.number().int().min(100).max(599),
+  traceId: z.string().nullish(),
+  data: z.unknown().optional(),
+});
+
 export interface ProblemDetails {
   type: string;
   title: string;
@@ -18,8 +29,14 @@ export interface ProblemDetails {
 /** Plain, serializable result: safe to pass from a server component to a client one. */
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; problem: ProblemDetails };
 
+/** Validate an untrusted body at the HTTP boundary: every field's type, not just its presence. */
+export function parseProblemDetails(value: unknown): ProblemDetails | null {
+  const parsed = problemDetailsSchema.safeParse(value);
+  return parsed.success ? (parsed.data as ProblemDetails) : null;
+}
+
 export function isProblemDetails(value: unknown): value is ProblemDetails {
-  return typeof value === 'object' && value !== null && 'status' in value && 'title' in value && 'type' in value;
+  return parseProblemDetails(value) !== null;
 }
 
 function isHttpResponse(value: unknown): value is HttpResponse<unknown, unknown> {
@@ -38,7 +55,8 @@ export function localProblem(detail: string, error?: unknown, status = 0): Probl
 }
 
 async function fromResponse(r: HttpResponse<unknown, unknown>, fallback: string): Promise<ProblemDetails> {
-  if (isProblemDetails(r.error)) return r.error;
+  const problem = parseProblemDetails(r.error);
+  if (problem) return problem;
   return localProblem(fallback, typeof r.error === 'string' ? r.error : r.statusText, r.status);
 }
 

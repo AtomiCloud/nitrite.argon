@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   buildMatchers,
   emptyMatchers,
@@ -91,8 +91,46 @@ describe('slot matchers', () => {
   });
 
   it('drops seconds when seeding an instant', () => {
-    const parts = isoToParts(new Date(2026, 5, 1, 9, 45, 30).toISOString());
+    // Arrange: 09:45:30 Singapore wall-clock
+    const iso = '2026-06-01T01:45:30.000Z';
+    // Act
+    const parts = isoToParts(iso);
+    // Assert
     expect(parts?.time).toBe('09:45:00');
     expect(isoToParts('nope')).toBeUndefined();
   });
+});
+
+describe('policy zone (Asia/Singapore), independent of the runtime zone', () => {
+  const originalTz = process.env.TZ;
+  afterEach(() => {
+    if (originalTz === undefined) delete process.env.TZ;
+    else process.env.TZ = originalTz;
+  });
+
+  it.each(['UTC', 'America/Los_Angeles', 'Asia/Singapore', 'Pacific/Kiritimati'])(
+    'toIso reads the picked day and time as Singapore wall-clock under TZ=%s',
+    tz => {
+      // Arrange
+      process.env.TZ = tz;
+      const day = new Date(2026, 5, 1); // the calendar widget's floating local-midnight Date
+      // Act
+      const iso = toIso(day, '08:30:00');
+      // Assert
+      expect(iso).toBe('2026-06-01T00:30:00.000Z');
+    },
+  );
+
+  it.each(['UTC', 'America/Los_Angeles', 'Pacific/Kiritimati'])(
+    'isoToParts shows the Singapore day and time under TZ=%s, across the UTC date line',
+    tz => {
+      // Arrange: 00:30 Singapore on 2 June is still 1 June in UTC and Los Angeles
+      process.env.TZ = tz;
+      // Act
+      const parts = isoToParts('2026-06-01T16:30:00.000Z');
+      // Assert
+      expect(parts?.time).toBe('00:30:00');
+      expect([parts?.date.getFullYear(), parts?.date.getMonth(), parts?.date.getDate()]).toEqual([2026, 5, 2]);
+    },
+  );
 });
