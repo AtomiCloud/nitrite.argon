@@ -5,13 +5,27 @@ const { list, detail } = vi.hoisted(() => ({ list: vi.fn(), detail: vi.fn() }));
 vi.mock('@/lib/api/server', () => ({ zincApi: () => ({ vWithdrawalDetail: list, vWithdrawalDetail2: detail }) }));
 import { loadFees, loadWithdrawals, loadWithdrawal, loadWithdrawalsFrom } from './load';
 const success = (data: unknown) => ({ ok: true, data });
+const wirePrincipal = (id: unknown) => ({
+  id,
+  createAt: '2026-12-01T00:00:00Z',
+  status: { status: 'Pending' },
+  record: { amount: 5, payNowNumber: null, method: 'PayNow' },
+  complete: { completedAt: '2026-12-01T00:00:00Z' },
+});
+const wireWithdrawal = (id: string) => ({
+  principal: wirePrincipal(id),
+  user: { id: 'u' },
+  completer: {},
+  wallet: { id: 'w', usable: 0, withdrawReserve: 0, bookingReserve: 0 },
+  refunds: [],
+});
 describe('withdrawals server loading', () => {
   beforeEach(() => vi.resetAllMocks());
   it('fetches 100-row chunks and stops at a short page, using all applied filters', async () => {
     // Arrange
     list
-      .mockResolvedValueOnce(success(Array.from({ length: 100 }, (_, id) => ({ id }))))
-      .mockResolvedValueOnce(success([{ id: 100 }]));
+      .mockResolvedValueOnce(success(Array.from({ length: 100 }, (_, id) => wirePrincipal(id))))
+      .mockResolvedValueOnce(success([wirePrincipal(100)]));
     // Act
     const r = await loadWithdrawals(
       'sandbox',
@@ -39,7 +53,7 @@ describe('withdrawals server loading', () => {
   });
   it('bounds a full history to 5000 rows and 50 requests', async () => {
     // Arrange
-    list.mockResolvedValue(success(Array.from({ length: 100 }, (_, id) => ({ id }))));
+    list.mockResolvedValue(success(Array.from({ length: 100 }, (_, id) => wirePrincipal(id))));
     // Act
     const r = await loadWithdrawals('sandbox', '');
     // Assert
@@ -56,7 +70,9 @@ describe('withdrawals server loading', () => {
       status: 400,
       detail: 'Invalid amount',
     };
-    list.mockResolvedValueOnce(success(Array(100).fill({ id: 'x' }))).mockResolvedValueOnce({ ok: false, error });
+    list
+      .mockResolvedValueOnce(success(Array(100).fill(wirePrincipal('x'))))
+      .mockResolvedValueOnce({ ok: false, error });
     // Act
     const r = await loadWithdrawals('sandbox', 'min=abc');
     // Assert
@@ -77,7 +93,7 @@ describe('withdrawals server loading', () => {
   });
   it('passes an ownership scope to detail and leaves administrators unscoped', async () => {
     // Arrange
-    detail.mockResolvedValue(success({ id: 'wd' }));
+    detail.mockResolvedValue(success(wireWithdrawal('wd')));
     // Act
     await loadWithdrawal('sandbox', 'wd', 'me');
     await loadWithdrawal('sandbox', 'wd');

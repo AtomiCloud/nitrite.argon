@@ -4,12 +4,12 @@ import type { Failure } from '@/lib/api/problem';
 import { dateSpan, indexSchedule, shouldLabelBooking, type ScheduleByDate } from '@/lib/release';
 import { zincTripsGateway, type TripsGateway } from './gateway';
 import { PAGE_SIZE, type BookingFilters } from './list-query';
-import type { BookingPrincipalRes, BookingRes, PassengerPrincipalRes } from './model';
+import type { Booking, BookingWithUser, Passenger } from './model';
 
 export type BookingListData =
   | {
       ok: true;
-      bookings: BookingPrincipalRes[];
+      bookings: Booking[];
       /** a full page suggests more after it; a short page is the end */
       hasMore: boolean;
       /** ids of Pending bookings whose date/time KTMB has not released yet */
@@ -37,7 +37,7 @@ async function gatewayFor(accessToken: string, injected?: TripsGateway): Promise
  * One schedule-range call covering min..max date of the Pending bookings
  * shown (never one call per booking). A failure just means no labels (argon).
  */
-async function releaseSchedule(gateway: TripsGateway, bookings: BookingPrincipalRes[]): Promise<ScheduleByDate | null> {
+async function releaseSchedule(gateway: TripsGateway, bookings: Booking[]): Promise<ScheduleByDate | null> {
   const span = dateSpan(bookings.filter(b => b.status === 'Pending').flatMap(b => (b.date ? [b.date] : [])));
   if (span == null) return null;
   const r = await gateway.scheduleRange(span.from, span.to);
@@ -74,7 +74,7 @@ export async function loadBookingList(
 }
 
 export type BookingDetailData =
-  { ok: true; booking: BookingRes; awaitingRelease: boolean; loadedAt: number } | { ok: false; problem: Failure };
+  { ok: true; booking: BookingWithUser; awaitingRelease: boolean; loadedAt: number } | { ok: false; problem: Failure };
 
 /**
  * argon routes/bookings/[booking_id]/+page.ts. Non-admins scope the read to
@@ -91,7 +91,7 @@ export async function loadBookingDetail(
   const r = await gateway.bookingDetail(bookingId, { userId: scope.isAdmin ? undefined : scope.userId });
   if (!r.ok) return { ok: false, problem: r.problem };
 
-  const b = r.data.principal;
+  const b = r.data.booking;
   let awaitingRelease = false;
   if (b.status === 'Pending' && b.date) {
     const schedule = await releaseSchedule(gateway, [b]);
@@ -100,7 +100,7 @@ export async function loadBookingDetail(
   return { ok: true, booking: r.data, awaitingRelease, loadedAt: Date.now() };
 }
 
-export type PassengerListData = { ok: true; passengers: PassengerPrincipalRes[] } | { ok: false; problem: Failure };
+export type PassengerListData = { ok: true; passengers: Passenger[] } | { ok: false; problem: Failure };
 
 /** argon routes/passengers/+page.ts */
 export async function loadPassengers(

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { CostSummary, PassengerSummary, PriorityEligibility } from './model';
 
 vi.mock('server-only', () => ({}));
 vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
@@ -9,14 +10,23 @@ type Gateway = NonNullable<Parameters<typeof loadPurchase>[3]>;
 
 const ok = <T>(data: T) => ({ ok: true as const, data });
 const failure = { kind: 'unavailable' as const, code: 'x', status: 503, title: 'Down', message: 'Down' };
+const passenger: PassengerSummary = {
+  id: 'p',
+  fullName: 'Tan',
+  gender: 'M',
+  passportNumber: 'K1',
+  passportExpiry: null,
+};
+const cost: CostSummary = { baseCost: 10, policyLines: [], subtotal: 10, discounts: [], final: 10, quote: '10.00' };
+const eligible: PriorityEligibility = { eligible: true, fee: 2, free: false, slotCap: null, slotsLeft: null };
 const q = { date: '10-03-2027', time: '12:00:00', direction: 'WToJ' as const, userId: 'u' };
 
 function gateway(over: Partial<Gateway> = {}): Gateway {
   return {
     timetable: async () => ok(['12:00:00']),
-    passengers: async () => ok([{ id: 'p' }] as never),
-    quote: async () => ok({ final: 10 } as never),
-    eligibility: async () => ok({ eligible: true, fee: 2 }),
+    passengers: async () => ok([passenger]),
+    quote: async () => ok(cost),
+    eligibility: async () => ok(eligible),
     scheduleOn: async () => ok([]),
     ...over,
   };
@@ -25,7 +35,7 @@ function gateway(over: Partial<Gateway> = {}): Gateway {
 describe('loadPurchase with an injected gateway', () => {
   it('loads passengers, quote and eligibility for the slot', async () => {
     // Arrange
-    const quote = vi.fn(async () => ok({ final: 10 } as never));
+    const quote = vi.fn(async () => ok(cost));
     const g = gateway({ quote });
     // Act
     const r = await loadPurchase('t', q, { isAdmin: false, ownUserId: 'me' }, g);
@@ -55,7 +65,7 @@ describe('loadPurchase with an injected gateway', () => {
 
   it('lets an admin see every saved passenger and a user only their own', async () => {
     // Arrange
-    const passengers = vi.fn(async () => ok([] as never));
+    const passengers = vi.fn(async () => ok([]));
     const g = gateway({ passengers });
     // Act
     await loadPurchase('t', q, { isAdmin: true, ownUserId: 'me' }, g);

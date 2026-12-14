@@ -16,9 +16,9 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useFormat } from '@/hooks/use-format';
-import { browserApi } from '@/lib/api/browser';
-import type { BookingPrincipalRes, FeeRes } from './model';
-import { callApi, problemMessage } from '@/lib/api/problem';
+import type { Booking, Fee } from './model';
+import { problemMessage } from '@/lib/api/problem';
+import { bookingApi } from './api';
 import { describeFee } from './fee';
 import { NameChip, NameConfirm } from './name-confirm';
 import { STICKY_FOOTER } from './trip-bits';
@@ -35,7 +35,7 @@ export function TerminateDialog({
   actor,
   triggerClassName,
 }: {
-  booking: BookingPrincipalRes;
+  booking: Booking;
   actor: Actor;
   triggerClassName?: string;
 }) {
@@ -45,7 +45,7 @@ export function TerminateDialog({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
-  const [fee, setFee] = useState<FeeRes | null>(null);
+  const [fee, setFee] = useState<Fee | null>(null);
   const [feeLoading, setFeeLoading] = useState(false);
   const [feeFailed, setFeeFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -55,7 +55,7 @@ export function TerminateDialog({
   const loadFee = useCallback(async () => {
     setFeeLoading(true);
     setFeeFailed(false);
-    const r = await callApi(() => browserApi().vFeeDetail('Termination', '1.0'), t('feeLoadFailed'));
+    const r = await bookingApi().terminationFee(t('feeLoadFailed'));
     if (r.ok) {
       setFee(r.data);
     } else {
@@ -83,10 +83,7 @@ export function TerminateDialog({
   async function terminate() {
     if (!canConfirm) return;
     setSubmitting(true);
-    const r = await callApi(
-      () => browserApi().vBookingTerminateCreate(booking.id, '1.0', ownerScope(actor)),
-      t('error'),
-    );
+    const r = await bookingApi().terminate(booking.id, ownerScope(actor), t('error'));
     setSubmitting(false);
     if (!r.ok) {
       console.error(r.problem);

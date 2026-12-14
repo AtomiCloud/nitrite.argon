@@ -7,9 +7,8 @@ import { toast } from 'sonner';
 import { StatusBadge, type Tone } from '@/components/data/status-badge';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
-import { browserApi } from '@/lib/api/browser';
-import type { BookingKtmbCheckRes, BookingPrincipalRes } from './model';
-import { failureFromThrown } from '@/lib/api/problem';
+import { bookingApi } from './api';
+import type { Booking, KtmbCheck } from './model';
 import {
   KTMB_CHECK_POLL_INTERVAL_MS,
   deriveKtmbCheckView,
@@ -19,12 +18,7 @@ import {
 } from '@/lib/ktmb_check';
 import { cn } from '@/lib/utils';
 
-type Fetched = { kind: 'ok'; check: BookingKtmbCheckRes } | { kind: 'never' } | { kind: 'failed' };
-
-/** The generated client throws the Response on non-2xx; the API adapter classifies it. */
-function failureOf(e: unknown) {
-  return failureFromThrown(e, '');
-}
+type Fetched = { kind: 'ok'; check: KtmbCheck } | { kind: 'never' } | { kind: 'failed' };
 
 /**
  * Admin-only, READ-ONLY: asks zinc/tin whether OUR KTMB account holds a
@@ -33,10 +27,10 @@ function failureOf(e: unknown) {
  * completes, refunds or recycles anything. Polls every 2s while a check is
  * Pending, up to 90s (argon KtmbAccountCheck + lib/ktmb_check.ts).
  */
-export function KtmbCheck({ booking }: { booking: BookingPrincipalRes }) {
+export function KtmbCheck({ booking }: { booking: Booking }) {
   const t = useTranslations('bookingActions.ktmbCheck');
   const f = useFormat();
-  const [check, setCheck] = useState<BookingKtmbCheckRes | null>(null);
+  const [check, setCheck] = useState<KtmbCheck | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [requesting, setRequesting] = useState(false);
@@ -53,18 +47,15 @@ export function KtmbCheck({ booking }: { booking: BookingPrincipalRes }) {
   }, []);
 
   const fetchLatest = useCallback(async (): Promise<Fetched> => {
-    try {
-      const r = await browserApi().vBookingKtmbCheckDetail(booking.id, '1');
-      return { kind: 'ok', check: r.data };
-    } catch (e) {
-      if (failureOf(e).kind === 'notFound') return { kind: 'never' }; // never checked
-      console.error(e);
-      return { kind: 'failed' };
-    }
+    const r = await bookingApi().ktmbCheck(booking.id, '');
+    if (r.ok) return { kind: 'ok', check: r.data };
+    if (r.problem.kind === 'notFound') return { kind: 'never' }; // never checked
+    console.error(r.problem);
+    return { kind: 'failed' };
   }, [booking.id]);
 
   const schedulePoll = useCallback(
-    function schedule(latest: BookingKtmbCheckRes | null) {
+    function schedule(latest: KtmbCheck | null) {
       stopPolling();
       const at = Date.now();
       setNow(at);
@@ -107,19 +98,21 @@ export function KtmbCheck({ booking }: { booking: BookingPrincipalRes }) {
     const g = ++generation.current;
     stopPolling();
     try {
-      const r = await browserApi().vBookingKtmbCheckCreate(booking.id, '1');
-      if (!alive.current || g !== generation.current) return;
-      setCheck(r.data);
-      setLoaded(true);
-      setLoadFailed(false);
-      schedulePoll(r.data);
-    } catch (e) {
-      console.error(e);
-      toast.error(failureOf(e).detail ?? t('requestFailed'));
-      // the click bumped the generation, so an initial load still in flight was
-      // discarded: reload it rather than spin "Loading…" forever
-      if (!loaded) void load();
-      else schedulePoll(check);
+      const r = await bookingApi().requestKtmbCheck(booking.id, '');
+      if (r.ok) {
+        if (!alive.current || g !== generation.current) return;
+        setCheck(r.data);
+        setLoaded(true);
+        setLoadFailed(false);
+        schedulePoll(r.data);
+      } else {
+        console.error(r.problem);
+        toast.error(r.problem.detail ?? t('requestFailed'));
+        // the click bumped the generation, so an initial load still in flight was
+        // discarded: reload it rather than spin "Loading…" forever
+        if (!loaded) void load();
+        else schedulePoll(check);
+      }
     } finally {
       setRequesting(false);
     }

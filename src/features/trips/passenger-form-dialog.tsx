@@ -21,7 +21,7 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useFormat } from '@/hooks/use-format';
-import type { PassengerPrincipalRes } from './model';
+import type { Passenger } from './model';
 import { problemMessage } from '@/lib/api/problem';
 import { passengerApi } from './passenger-api';
 import {
@@ -82,7 +82,7 @@ export function PassengerFormDialog({
   triggerClassName,
 }: {
   /** present = edit mode */
-  passenger?: PassengerPrincipalRes;
+  passenger?: Passenger;
   /** owner of the passenger being created / edited */
   userId: string;
   triggerClassName?: string;

@@ -1,13 +1,8 @@
-import type { Api } from '@/lib/api/core/Api';
-import type { CostSummaryRes } from './model';
+import type { PurchasePort } from './api';
+import type { CostSummary } from './model';
 import { priceQuote, samePriceQuote } from '@/lib/api/cost';
-import { callApi, type Failure } from '@/lib/api/problem';
+import type { Failure } from '@/lib/api/problem';
 import { toZincDateString, type PassengerInput } from './schema';
-
-export type PurchaseApi = Pick<
-  Api<unknown>,
-  'vCostSummaryDetail' | 'vPassengerCreate' | 'vBookingPurchaseCreate' | 'vBookingPrioritizeCreate'
->;
 
 export interface PurchaseRequest {
   userId: string;
@@ -29,13 +24,13 @@ export interface PurchaseMessages {
 
 export type PurchaseOutcome =
   | { kind: 'quote-failed'; problem: Failure }
-  | { kind: 'price-changed'; latest: CostSummaryRes }
+  | { kind: 'price-changed'; latest: CostSummary }
   | { kind: 'passenger-failed'; problem: Failure }
   | { kind: 'purchase-failed'; problem: Failure }
   | { kind: 'ok'; bookingId: string; priority: 'none' | 'ok' | 'failed' };
 
 /**
- * argon PurchaseBooking.buy(), as a pure sequence over the generated client:
+ * argon PurchaseBooking.buy(), as a pure sequence over the purchase port:
  *  1. re-read the quote; if it moved since the customer confirmed, stop
  *     (never silently charge a different amount);
  *  2. optionally save the passenger (a failure aborts, as in argon);
@@ -43,14 +38,12 @@ export type PurchaseOutcome =
  *  4. if opted in, prioritize. A prioritize failure keeps the booking.
  */
 export async function submitPurchase(
-  api: PurchaseApi,
+  port: PurchasePort,
   req: PurchaseRequest,
   m: PurchaseMessages,
 ): Promise<PurchaseOutcome> {
-  const latest = await callApi(
-    () => api.vCostSummaryDetail('1', { Date: req.date, Time: req.time, Direction: req.direction }),
-    m.purchaseError,
-  );
+  const slot = { date: req.date, time: req.time, direction: req.direction };
+  const latest = await port.quote(slot, m.purchaseError);
   if (!latest.ok) return { kind: 'quote-failed', problem: latest.problem };
   if (!samePriceQuote(req.confirmedQuote, priceQuote(latest.data)))
     return { kind: 'price-changed', latest: latest.data };
@@ -63,26 +56,20 @@ export async function submitPurchase(
   };
 
   if (req.savePassenger) {
-    const saved = await callApi(() => api.vPassengerCreate(req.userId, '1.0', passenger), m.createPassengerError);
+    const saved = await port.savePassenger(req.userId, passenger, m.createPassengerError);
     if (!saved.ok) return { kind: 'passenger-failed', problem: saved.problem };
   }
 
-  const booking = await callApi(
-    () =>
-      api.vBookingPurchaseCreate(req.userId, '1', {
-        date: req.date,
-        time: req.time,
-        direction: req.direction,
-        expectedCost: req.confirmedQuote,
-        passenger,
-      }),
+  const booking = await port.purchase(
+    req.userId,
+    { ...slot, expectedCost: req.confirmedQuote, passenger },
     m.purchaseError,
   );
   if (!booking.ok) return { kind: 'purchase-failed', problem: booking.problem };
 
-  const bookingId = booking.data.id;
+  const bookingId = booking.data.bookingId;
   if (!req.priority) return { kind: 'ok', bookingId, priority: 'none' };
-  const p = await callApi(() => api.vBookingPrioritizeCreate(bookingId, '1', { userId: req.userId }), m.priorityError);
+  const p = await port.prioritize(req.userId, bookingId, m.priorityError);
   return { kind: 'ok', bookingId, priority: p.ok ? 'ok' : 'failed' };
 }
 

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
 import { cn } from '@/lib/utils';
-import type { BookingPrincipalRes } from './model';
+import type { Booking } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
 import { ReleaseBadge } from '@/features/schedules/release-badge';
 import { ManualInterventionActions, RevertButton } from './admin-actions';
@@ -28,7 +28,7 @@ export function BookingCard({
   now,
   index = 0,
 }: {
-  booking: BookingPrincipalRes;
+  booking: Booking;
   actor: Actor;
   awaitingRelease: boolean;
   /** server clock for the terminate cutoff, so SSR and hydration agree */

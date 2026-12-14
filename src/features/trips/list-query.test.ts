@@ -3,9 +3,7 @@ import {
   ELLIPSIS,
   EMPTY_FILTERS,
   bookingsHref,
-  countRequest,
   countSignature,
-  listRequest,
   pageItems,
   parseFilters,
   parsePage,
@@ -138,35 +136,6 @@ describe('count signature', () => {
     expect(pagedAndSorted).toBe(countSignature(a));
     expect(statusChanged).not.toBe(countSignature(a));
     expect(searched).not.toBe(countSignature(a));
-  });
-});
-
-describe('zinc requests', () => {
-  it('list: 20 per page, Skip from page, SortBy only when set', () => {
-    // Arrange: inputs are inline
-    // Act
-    const thirdPage = listRequest({ ...EMPTY_FILTERS, page: 3 });
-    const unsorted = listRequest(EMPTY_FILTERS);
-    const sorted = listRequest({ ...EMPTY_FILTERS, sortBy: 'FulfilTime' });
-    // Assert
-    expect(thirdPage).toMatchObject({ Limit: 20, Skip: 40, UserId: '' });
-    expect('SortBy' in unsorted).toBe(false);
-    expect(sorted.SortBy).toBe('FulfilTime');
-  });
-  it('count: same filters, no paging or sort', () => {
-    // Arrange: inputs are inline
-    // Act
-    const r = countRequest({ ...EMPTY_FILTERS, status: 'Pending', sortBy: 'Timing', page: 4 });
-    // Assert
-    expect(r).toEqual({
-      UserId: '',
-      Date: '',
-      Direction: '',
-      Status: 'Pending',
-      Time: '',
-      PassengerName: '',
-      PassportNumber: '',
-    });
   });
 });
 

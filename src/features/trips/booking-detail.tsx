@@ -6,7 +6,7 @@ import { Mascot, type MascotMood } from '@/components/brand/mascot';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
-import type { BookingRes } from './model';
+import type { BookingWithUser } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
 import { ReleaseBadge } from '@/features/schedules/release-badge';
 import { isKtmbCheckProminent } from '@/lib/ktmb_check';
@@ -106,7 +106,7 @@ export function BookingDetail({
   now,
   backHref,
 }: {
-  data: BookingRes;
+  data: BookingWithUser;
   awaitingRelease: boolean;
   actor: Actor;
   now: number;
@@ -117,7 +117,7 @@ export function BookingDetail({
   const tg = useTranslations('passengers.gender');
   const ts = useTranslations('status.booking');
   const f = useFormat();
-  const b = data.principal;
+  const b = data.booking;
   const date = fromZincDateString(b.date);
   const expiry = fromZincDateString(b.passenger.passportExpiry);
   const prominent = isKtmbCheckProminent(b.status);

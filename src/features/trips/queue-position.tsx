@@ -4,9 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { browserApi } from '@/lib/api/browser';
-import type { BookingQueueRes } from './model';
-import { callApi } from '@/lib/api/problem';
+import { bookingApi } from './api';
+import type { BookingQueue } from './model';
 import { queueView } from './queue';
 import type { Actor } from './types';
 
@@ -27,17 +26,14 @@ export function QueuePosition({
   align?: 'start' | 'center';
 }) {
   const t = useTranslations('bookingActions.queue');
-  const [queue, setQueue] = useState<BookingQueueRes | null>(null);
+  const [queue, setQueue] = useState<BookingQueue | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
     // same guard as GET Booking/{id}: users scope to their own id, admins omit it
-    const r = await callApi(
-      () => browserApi().vBookingQueueDetail(bookingId, '1', { userId: actor.isAdmin ? undefined : actor.userId }),
-      t('loadError'),
-    );
+    const r = await bookingApi().queue(bookingId, { userId: actor.isAdmin ? undefined : actor.userId }, t('loadError'));
     if (r.ok) {
       setQueue(r.data);
       setFailed(false);

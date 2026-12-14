@@ -16,9 +16,9 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { browserApi } from '@/lib/api/browser';
-import type { BookingPrincipalRes } from './model';
-import { callApi, problemMessage, type ApiResult } from '@/lib/api/problem';
+import { problemMessage, type ApiResult } from '@/lib/api/problem';
+import { bookingApi } from './api';
+import type { Booking } from './model';
 import { STICKY_FOOTER } from './trip-bits';
 
 /** Run an admin action, toast the outcome and refresh the server data. */
@@ -45,7 +45,7 @@ function useAdminAction() {
  * Admin-only: send a stuck Buying booking back to Pending so it retries (e.g.
  * after a transient KTMB failure). zinc guards it (Buying-only + uncaptured).
  */
-export function RevertButton({ booking, className }: { booking: BookingPrincipalRes; className?: string }) {
+export function RevertButton({ booking, className }: { booking: Booking; className?: string }) {
   const t = useTranslations('bookingActions.row');
   const { busy, run } = useAdminAction();
   return (
@@ -53,12 +53,7 @@ export function RevertButton({ booking, className }: { booking: BookingPrincipal
       variant="outline"
       className={`h-11 ${className ?? ''}`}
       disabled={busy}
-      onClick={() =>
-        run(
-          () => callApi(() => browserApi().vBookingRevertCreate(booking.id, '1.0', { force: true }), t('revertError')),
-          t('revertSuccess'),
-        )
-      }
+      onClick={() => run(() => bookingApi().revert(booking.id, t('revertError')), t('revertSuccess'))}
     >
       {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
       {t('revert')}
@@ -72,13 +67,7 @@ export function RevertButton({ booking, className }: { booking: BookingPrincipal
  * refund-cancel, revert to pending, or complete by hand with the KTMB ticket
  * PDF + booking/ticket numbers, with or without collecting the held reserve.
  */
-export function ManualInterventionActions({
-  booking,
-  className,
-}: {
-  booking: BookingPrincipalRes;
-  className?: string;
-}) {
+export function ManualInterventionActions({ booking, className }: { booking: Booking; className?: string }) {
   const t = useTranslations('trips.manual');
   const { busy, run } = useAdminAction();
   const [open, setOpen] = useState(false);
@@ -87,19 +76,12 @@ export function ManualInterventionActions({
   const [ticketNo, setTicketNo] = useState('');
   const ids = useId();
   const formValid = file != null && bookingNo.trim().length > 0 && ticketNo.trim().length > 0;
-  const api = browserApi();
+  const api = bookingApi();
 
   async function complete(collect: boolean) {
     if (!formValid) return;
     const done = await run(
-      () =>
-        callApi(
-          () =>
-            collect
-              ? api.vBookingCompleteCreate(booking.id, '1.0', { file }, { bookingNo, ticketNo })
-              : api.vBookingCompleteNoCollectCreate(booking.id, '1.0', { file }, { bookingNo, ticketNo }),
-          t('completeError'),
-        ),
+      () => api.complete(booking.id, { file, bookingNo, ticketNo }, collect, t('completeError')),
       collect ? t('completedCollected') : t('completedHeld'),
     );
     if (done) setOpen(false);
@@ -111,9 +93,7 @@ export function ManualInterventionActions({
         variant="outline"
         className={`text-destructive hover:text-destructive h-11 ${className ?? ''}`}
         disabled={busy}
-        onClick={() =>
-          run(() => callApi(() => api.vBookingCancelCreate(booking.id, '1.0', {}), t('cancelError')), t('cancelled'))
-        }
+        onClick={() => run(() => api.cancel(booking.id, {}, t('cancelError')), t('cancelled'))}
       >
         <Trash2 aria-hidden="true" />
         {t('cancelRefund')}
@@ -122,12 +102,7 @@ export function ManualInterventionActions({
         variant="outline"
         className={`h-11 ${className ?? ''}`}
         disabled={busy}
-        onClick={() =>
-          run(
-            () => callApi(() => api.vBookingRevertCreate(booking.id, '1.0', { force: true }), t('revertError')),
-            t('reverted'),
-          )
-        }
+        onClick={() => run(() => api.revert(booking.id, t('revertError')), t('reverted'))}
       >
         <RotateCcw aria-hidden="true" />
         {t('revert')}

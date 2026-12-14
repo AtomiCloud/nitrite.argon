@@ -25,7 +25,7 @@ import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useFormat } from '@/hooks/use-format';
 import { track } from '@/lib/analytics';
-import type { CostSummaryRes, PassengerPrincipalRes, PriorityEligibilityRes } from './model';
+import type { CostSummary, PassengerSummary, PriorityEligibility } from './model';
 import { priceQuote } from '@/lib/api/cost';
 import { brand } from '@/lib/brand';
 import { cn } from '@/lib/utils';
@@ -45,9 +45,9 @@ import { canAfford } from './submit';
 
 export interface CheckoutProps {
   query: { date: string; time: string; direction: Direction; userId: string };
-  passengers: PassengerPrincipalRes[];
-  cost: CostSummaryRes;
-  eligibility: PriorityEligibilityRes;
+  passengers: PassengerSummary[];
+  cost: CostSummary;
+  eligibility: PriorityEligibility;
   awaitingRelease: boolean;
   wallet: number;
 }
@@ -117,16 +117,16 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
     setSelected(null);
   }
 
-  function choose(p: PassengerPrincipalRes | null) {
+  function choose(p: PassengerSummary | null) {
     if (p == null) {
       setDraft(EMPTY);
       setTouched({});
       setSelected(null);
     } else {
       setDraft({
-        fullName: p.fullName ?? '',
-        gender: p.gender ?? '',
-        passportNumber: p.passportNumber ?? '',
+        fullName: p.fullName,
+        gender: p.gender,
+        passportNumber: p.passportNumber,
         passportExpiry: fromZincDateString(p.passportExpiry),
       });
       setTouched({ fullName: true, gender: true, passportNumber: true, passportExpiry: true });

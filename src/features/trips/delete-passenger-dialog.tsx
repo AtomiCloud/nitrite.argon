@@ -15,14 +15,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import type { PassengerPrincipalRes } from './model';
+import type { Passenger } from './model';
 import { problemMessage } from '@/lib/api/problem';
 import { passengerApi } from './passenger-api';
 import { NameChip, NameConfirm } from './name-confirm';
 import { STICKY_FOOTER } from './trip-bits';
 
 /** Delete a saved passenger (argon DeletePassengers): irreversible, so type the full name first. */
-export function DeletePassengerDialog({ passenger, userId }: { passenger: PassengerPrincipalRes; userId: string }) {
+export function DeletePassengerDialog({ passenger, userId }: { passenger: Passenger; userId: string }) {
   const t = useTranslations('passengers');
   const tn = useTranslations('trips.passengers');
   const router = useRouter();

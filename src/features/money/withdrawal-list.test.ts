@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { WithdrawalPrincipalRes } from '@/lib/api/core/data-contracts';
+import type { WithdrawalPrincipalRes } from './model';
 import {
   WITHDRAWAL_FETCH_LIMIT,
   WITHDRAWAL_PAGE_SIZE,

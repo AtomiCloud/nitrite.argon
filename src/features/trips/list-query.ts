@@ -116,34 +116,6 @@ export function countSignature(f: BookingFilters): string {
   return JSON.stringify([f.userId, f.date, f.direction, f.status, f.time, f.passengerName, f.passportNumber]);
 }
 
-/** Request for zinc's list endpoint (argon `+page.ts`). */
-export function listRequest(f: BookingFilters) {
-  return {
-    UserId: f.userId,
-    Date: f.date,
-    Direction: f.direction,
-    Status: f.status,
-    Time: f.time,
-    PassengerName: f.passengerName,
-    PassportNumber: f.passportNumber,
-    ...(f.sortBy === '' ? {} : { SortBy: f.sortBy }),
-    Limit: PAGE_SIZE,
-    Skip: (f.page - 1) * PAGE_SIZE,
-  };
-}
-
-export function countRequest(f: BookingFilters) {
-  return {
-    UserId: f.userId,
-    Date: f.date,
-    Direction: f.direction,
-    Status: f.status,
-    Time: f.time,
-    PassengerName: f.passengerName,
-    PassportNumber: f.passportNumber,
-  };
-}
-
 /** Marks a gap in {@link pageItems}. */
 export const ELLIPSIS = -1;
 

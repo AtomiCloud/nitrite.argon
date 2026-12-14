@@ -1,4 +1,4 @@
-import type { BookingQueueRes } from './model';
+import type { BookingQueue } from './model';
 
 export type QueueView =
   | { kind: 'gone' }
@@ -14,7 +14,7 @@ export type QueueView =
  * sits (combined - priority bookings) deep in the standard queue.
  * position == null means the booking is no longer queued: show nothing.
  */
-export function queueView(q: BookingQueueRes | null, priority: boolean): QueueView {
+export function queueView(q: BookingQueue | null, priority: boolean): QueueView {
   if (q == null || q.position == null || q.total == null) return { kind: 'gone' };
   if (q.position === 1) return { kind: 'next' };
   if (q.priorityTotal != null && q.normalTotal != null) {
