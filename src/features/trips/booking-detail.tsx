@@ -6,7 +6,7 @@ import { Mascot, type MascotMood } from '@/components/brand/mascot';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
-import type { BookingRes } from '@/lib/api/core/data-contracts';
+import type { BookingRes } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
 import { ReleaseBadge } from '@/features/schedules/release-badge';
 import { isKtmbCheckProminent } from '@/lib/ktmb_check';

@@ -1,4 +1,4 @@
-import type { FeeRes } from '@/lib/api/core/data-contracts';
+import type { FeeRes } from './model';
 import { roundToEvenCents } from '@/lib/api/rounding';
 import { formatMoney, formatNumber } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';

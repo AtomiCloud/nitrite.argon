@@ -17,7 +17,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { browserApi } from '@/lib/api/browser';
-import type { BookingPrincipalRes } from '@/lib/api/core/data-contracts';
+import type { BookingPrincipalRes } from './model';
 import { callApi, problemMessage, type ApiResult } from '@/lib/api/problem';
 import { STICKY_FOOTER } from './trip-bits';
 

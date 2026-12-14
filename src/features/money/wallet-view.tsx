@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import type { WalletPrincipalRes, WalletRes } from '@/lib/api/core/data-contracts';
+import type { WalletPrincipalRes, WalletRes } from './model';
 import { browserApi } from '@/lib/api/browser';
 import { callApi } from '@/lib/api/problem';
 import { makeTransferSchema } from './schema';

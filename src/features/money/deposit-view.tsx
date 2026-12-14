@@ -7,7 +7,7 @@ import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { Mascot } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import type { FeeRes, WalletPrincipalRes } from '@/lib/api/core/data-contracts';
+import type { FeeRes, WalletPrincipalRes } from './model';
 import { browserApi } from '@/lib/api/browser';
 import { callApi } from '@/lib/api/problem';
 import { roundToEvenCents } from '@/lib/api/rounding';

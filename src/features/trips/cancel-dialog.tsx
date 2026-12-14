@@ -16,7 +16,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { browserApi } from '@/lib/api/browser';
-import type { BookingPrincipalRes } from '@/lib/api/core/data-contracts';
+import type { BookingPrincipalRes } from './model';
 import { callApi, problemMessage } from '@/lib/api/problem';
 import { NameChip, NameConfirm } from './name-confirm';
 import { STICKY_FOOTER } from './trip-bits';

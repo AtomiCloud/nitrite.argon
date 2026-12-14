@@ -1,4 +1,4 @@
-import type { FeeRes } from '@/lib/api/core/data-contracts';
+import type { FeeRes } from './model';
 import { roundToEvenCents } from '@/lib/api/rounding';
 
 type FeeShape = Pick<FeeRes, 'percentage' | 'flatAmount' | 'cap'>;

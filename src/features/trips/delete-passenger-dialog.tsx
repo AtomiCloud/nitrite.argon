@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import type { PassengerPrincipalRes } from '@/lib/api/core/data-contracts';
+import type { PassengerPrincipalRes } from './model';
 import { problemMessage } from '@/lib/api/problem';
 import { passengerApi } from './passenger-api';
 import { NameChip, NameConfirm } from './name-confirm';

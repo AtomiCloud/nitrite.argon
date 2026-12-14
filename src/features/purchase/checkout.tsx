@@ -25,7 +25,7 @@ import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useFormat } from '@/hooks/use-format';
 import { track } from '@/lib/analytics';
-import type { CostSummaryRes, PassengerPrincipalRes, PriorityEligibilityRes } from '@/lib/api/core/data-contracts';
+import type { CostSummaryRes, PassengerPrincipalRes, PriorityEligibilityRes } from './model';
 import { priceQuote } from '@/lib/api/cost';
 import { brand } from '@/lib/brand';
 import { cn } from '@/lib/utils';

@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { useFormat } from '@/hooks/use-format';
 import { browserApi } from '@/lib/api/browser';
-import type { BookingPrincipalRes, FeeRes } from '@/lib/api/core/data-contracts';
+import type { BookingPrincipalRes, FeeRes } from './model';
 import { callApi, problemMessage } from '@/lib/api/problem';
 import { describeFee } from './fee';
 import { NameChip, NameConfirm } from './name-confirm';

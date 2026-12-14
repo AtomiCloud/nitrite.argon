@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
 import { cn } from '@/lib/utils';
-import type { BookingPrincipalRes } from '@/lib/api/core/data-contracts';
+import type { BookingPrincipalRes } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
 import { ReleaseBadge } from '@/features/schedules/release-badge';
 import { ManualInterventionActions, RevertButton } from './admin-actions';

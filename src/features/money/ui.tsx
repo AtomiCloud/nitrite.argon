@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { StatusBadge, type Tone } from '@/components/data/status-badge';
 import { formatMoney, formatDateTime } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
-import type { WalletPrincipalRes } from '@/lib/api/core/data-contracts';
+import type { WalletPrincipalRes } from './model';
 
 export const panel = 'surface p-5 sm:p-7';
 export function useMoney() {

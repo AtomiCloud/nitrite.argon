@@ -8,7 +8,7 @@ import { StatusBadge, type Tone } from '@/components/data/status-badge';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
 import { browserApi } from '@/lib/api/browser';
-import type { BookingKtmbCheckRes, BookingPrincipalRes } from '@/lib/api/core/data-contracts';
+import type { BookingKtmbCheckRes, BookingPrincipalRes } from './model';
 import { failureFromThrown } from '@/lib/api/problem';
 import {
   KTMB_CHECK_POLL_INTERVAL_MS,
