@@ -103,6 +103,21 @@ test('waits for a card that is still confirming, then shows it Active', async ({
   await expect(page.getByTestId('saved-card')).toContainText('Active');
 });
 
+test('keeps retrying a 409 consent_not_verified until the same setup is verified', async ({ page }) => {
+  await reset(page.request, { card: null, verifyBeforeActive: 2 });
+  await page.goto('/payment-methods');
+  await page.getByRole('button', { name: 'Add a card' }).click();
+  await page.getByLabel('Test card').selectOption('0002');
+  await page.getByTestId('save-card').click();
+  await expect(page.getByTestId('card-last4')).toHaveText('•••• 0002', { timeout: 15_000 });
+  await expect(page.getByTestId('saved-card')).toContainText('Active');
+  const { calls } = await state(page);
+  const completes = calls.filter(c => c.path.endsWith('/complete'));
+  expect(completes).toHaveLength(3);
+  expect(new Set(completes.map(c => c.path)).size).toBe(1);
+  expect(new Set(completes.map(c => c.body?.consentId)).size).toBe(1);
+});
+
 test('replaces the card', async ({ page }) => {
   await page.goto('/payment-methods');
   await page.getByRole('button', { name: 'Replace card' }).click();

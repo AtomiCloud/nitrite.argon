@@ -44,7 +44,8 @@ export type FailureKind =
 /** Typed payloads. */
 export type FailurePayload =
   | { type: 'refundablePool'; required: number; available: number }
-  | { type: 'userWipeConflict'; reason: WipeConflictReason };
+  | { type: 'userWipeConflict'; reason: WipeConflictReason }
+  | { type: 'cardRefusal'; refusal: string; code: string };
 
 export type WipeConflictReason = 'wallet_not_empty' | 'withdrawal_in_flight' | 'already_wiped';
 
@@ -137,6 +138,8 @@ export function classifyStatus(status: number, local = false): FailureKind {
 
 const poolSchema = z.object({ required: z.number(), available: z.number() });
 const wipeSchema = z.object({ reason: z.enum(['wallet_not_empty', 'withdrawal_in_flight', 'already_wiped']) });
+/** zinc's card_problem data: the refusal kind and its stable machine code. */
+const cardSchema = z.object({ kind: z.string(), code: z.string() });
 
 function narrow(identity: ProblemIdentity, data: unknown): FailurePayload | undefined {
   // Typed payloads exist only for zinc's api/v1 Problems.
@@ -149,6 +152,10 @@ function narrow(identity: ProblemIdentity, data: unknown): FailurePayload | unde
   if (id === 'invalid_user_wipe_operation') {
     const w = wipeSchema.safeParse(data);
     return w.success ? { type: 'userWipeConflict', reason: w.data.reason } : undefined;
+  }
+  if (id === 'card_problem') {
+    const c = cardSchema.safeParse(data);
+    return c.success ? { type: 'cardRefusal', refusal: c.data.kind, code: c.data.code } : undefined;
   }
   return undefined;
 }
