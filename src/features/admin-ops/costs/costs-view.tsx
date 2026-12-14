@@ -219,10 +219,10 @@ export function CostsView({
 
       {costs.length > 0 ? (
         <section className="flex flex-col gap-3" aria-labelledby="cost-history">
-          <h2 id="cost-history" className="text-lg font-semibold">
+          <h2 id="cost-history" className="text-lg font-extrabold">
             {t('history.title')}
           </h2>
-          <ul className="bg-card divide-y rounded-2xl border" data-testid="cost-history">
+          <ul className="surface divide-y" data-testid="cost-history">
             {costs.map((c, i) => (
               <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <span className={cn('tabular font-medium', i === 0 && 'text-primary')}>{f.money(c.cost)}</span>

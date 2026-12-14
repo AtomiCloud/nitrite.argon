@@ -116,7 +116,7 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-medium">
+          <h3 className="text-sm font-bold">
             {t('queue.title')}
             {data.queue.length > 0 ? (
               <span className="text-muted-foreground ml-2 font-normal tabular-nums">

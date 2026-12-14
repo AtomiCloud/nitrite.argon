@@ -237,8 +237,8 @@ export function PartnersView({
       />
       <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="grid gap-4">
-          <section className="bg-card rounded-2xl border p-4">
-            <h2 className="font-semibold">{t('list.title')}</h2>
+          <section className="surface p-4">
+            <h2 className="font-extrabold">{t('list.title')}</h2>
             <p className="text-muted-foreground mt-1 text-xs">{t('list.description', { count: partners.length })}</p>
             <ul className="mt-4 space-y-2">
               {partners.map(p => (
@@ -271,8 +271,8 @@ export function PartnersView({
             </ul>
             {!partners.length ? <p className="text-muted-foreground mt-4 text-sm">{t('list.empty')}</p> : null}
           </section>
-          <section className="bg-card rounded-2xl border p-4">
-            <h2 className="font-semibold">{t('tag.title')}</h2>
+          <section className="surface p-4">
+            <h2 className="font-extrabold">{t('tag.title')}</h2>
             <p className="text-muted-foreground mt-1 text-xs">{t('tag.description')}</p>
             <label className="mt-4 block">
               <span className="sr-only">{t('tag.searchPlaceholder')}</span>
@@ -315,9 +315,9 @@ export function PartnersView({
           </section>
         </aside>
         <section className="min-w-0 space-y-5" aria-busy={pending}>
-          <div className="bg-card flex flex-wrap items-start justify-between gap-4 rounded-2xl border p-4">
+          <div className="surface flex flex-wrap items-start justify-between gap-4 p-4">
             <div>
-              <h2 className="text-lg font-semibold">{t('pnl.title')}</h2>
+              <h2 className="text-lg font-extrabold">{t('pnl.title')}</h2>
               <p className="text-muted-foreground mt-1 text-sm">
                 {selectedPartner ? `@${selectedPartner.username}` : t('pnl.description')}
               </p>
@@ -326,7 +326,7 @@ export function PartnersView({
               <label className="grid min-w-0 flex-1 gap-1 text-sm">
                 {t('range.after')}
                 <input
-                  className="bg-background focus-visible:ring-ring h-11 min-w-0 rounded-lg border px-2 focus-visible:ring-2"
+                  className="bg-card focus-visible:ring-ring h-11 min-w-0 rounded-xl border-2 px-2 focus-visible:ring-2"
                   type="date"
                   max={dayIso(to)}
                   value={dayIso(from)}
@@ -341,7 +341,7 @@ export function PartnersView({
               <label className="grid min-w-0 flex-1 gap-1 text-sm">
                 {t('range.before')}
                 <input
-                  className="bg-background focus-visible:ring-ring h-11 min-w-0 rounded-lg border px-2 focus-visible:ring-2"
+                  className="bg-card focus-visible:ring-ring h-11 min-w-0 rounded-xl border-2 px-2 focus-visible:ring-2"
                   type="date"
                   min={dayIso(from)}
                   value={dayIso(to)}
@@ -381,8 +381,8 @@ export function PartnersView({
               {rows
                 .filter(r => expanded.has(r.month))
                 .map(r => (
-                  <section key={r.month} className="bg-card rounded-2xl border p-4">
-                    <h3 className="font-medium">
+                  <section key={r.month} className="surface p-4">
+                    <h3 className="font-bold">
                       {month(r.month)} · {t('pnl.moneyMovement')}
                     </h3>
                     <p className="text-muted-foreground mt-1 text-xs">{t('pnl.moneyMovementHint')}</p>

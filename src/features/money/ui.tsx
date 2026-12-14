@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { Mascot } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,38 +12,63 @@ import { formatMoney, formatDateTime } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import type { WalletPrincipalRes } from '@/lib/api/core/data-contracts';
 
-export const panel = 'bg-card rounded-3xl border p-5 shadow-xs sm:p-7';
+export const panel = 'surface p-5 sm:p-7';
 export function useMoney() {
   const t = useTranslations();
   const locale = useLocale() as SupportedLocale;
   return { t, locale, money: (n: number) => formatMoney(n, locale), date: (s: string) => formatDateTime(s, locale) };
 }
+/** "$48.50" with the cents smaller (Zing wallet ref). Falls back to plain text if there are no cents. */
+export function BigMoney({ value, className }: { value: string; className?: string }) {
+  const i = value.lastIndexOf('.');
+  if (i < 0) return <span className={className}>{value}</span>;
+  return (
+    <span className={className}>
+      {value.slice(0, i)}
+      <span className="align-[0.62em] text-[0.5em] opacity-80">{value.slice(i)}</span>
+    </span>
+  );
+}
+/** Wallet balance (foodpanda pandapay / Careem wallet refs): navy block, big number, seal peeking. */
 export function Balance({ wallet, actions = true }: { wallet: WalletPrincipalRes; actions?: boolean }) {
   const { t, money } = useMoney();
   return (
-    <section className="bg-primary text-primary-foreground overflow-hidden rounded-3xl p-6 sm:p-8">
-      <p className="text-sm opacity-80">{t('wallets.card.usable')}</p>
-      <p className="tabular mt-2 text-5xl font-semibold tracking-tighter sm:text-6xl">{money(wallet.usable)}</p>
-      <div className="mt-6 grid grid-cols-2 gap-4 border-t border-current/20 pt-4 text-xs">
-        <div>
-          <p className="opacity-75">{t('wallets.card.bookingReserve')}</p>
-          <p className="tabular mt-1 text-lg">{money(wallet.bookingReserve)}</p>
+    <section className="bg-block text-block-foreground relative overflow-hidden rounded-[1.75rem] p-6 sm:p-8">
+      <Mascot
+        mood="idle"
+        className="pointer-events-none absolute right-6 -bottom-12 hidden w-44 sm:block"
+        sizes="176px"
+      />
+      <div className="relative">
+        <p className="text-xs font-bold tracking-[0.16em] uppercase opacity-75">{t('wallets.card.usable')}</p>
+        <p className="font-display tabular mt-2 text-6xl leading-none font-extrabold tracking-tighter sm:text-7xl">
+          <BigMoney value={money(wallet.usable)} />
+        </p>
+        <div className="mt-6 flex max-w-sm gap-6 text-xs">
+          <div>
+            <p className="opacity-70">{t('wallets.card.bookingReserve')}</p>
+            <p className="font-display tabular mt-1 text-xl font-bold">{money(wallet.bookingReserve)}</p>
+          </div>
+          <div>
+            <p className="opacity-70">{t('wallets.card.withdrawReserve')}</p>
+            <p className="font-display tabular mt-1 text-xl font-bold">{money(wallet.withdrawReserve)}</p>
+          </div>
         </div>
-        <div>
-          <p className="opacity-75">{t('wallets.card.withdrawReserve')}</p>
-          <p className="tabular mt-1 text-lg">{money(wallet.withdrawReserve)}</p>
-        </div>
+        {actions && (
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button asChild variant="catch">
+              <Link href="/wallets/deposit">{t('money.addMoney')}</Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="border-block-foreground/30 text-block-foreground hover:border-block-foreground/60 bg-transparent shadow-none hover:bg-white/5"
+            >
+              <Link href="/withdrawals">{t('withdrawals.create.trigger')}</Link>
+            </Button>
+          </div>
+        )}
       </div>
-      {actions && (
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button asChild variant="secondary">
-            <Link href="/wallets/deposit">{t('money.addMoney')}</Link>
-          </Button>
-          <Button asChild variant="secondary">
-            <Link href="/withdrawals">{t('withdrawals.create.trigger')}</Link>
-          </Button>
-        </div>
-      )}
     </section>
   );
 }
@@ -124,7 +150,7 @@ export function Filters({
         {f.options ? (
           <select
             id={`filter-${f.name}`}
-            className="bg-background h-11 min-w-0 rounded-md border px-3 text-sm"
+            className="bg-card h-11 min-w-0 rounded-xl border-2 px-3 text-sm"
             value={draft[f.name] ?? sp.get(f.name) ?? ''}
             onChange={e => change(f.name, e.target.value, true)}
           >
@@ -152,7 +178,7 @@ export function Filters({
       </div>
     ));
   return (
-    <div className="bg-card grid gap-3 rounded-2xl border p-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="surface grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
       {renderFields(collapseAdvanced ? fields.slice(0, 2) : fields)}
       {collapseAdvanced && fields.length > 2 && (
         <details className="sm:col-span-2 lg:col-span-4" open={fields.slice(2).some(f => !!sp.get(f.name))}>

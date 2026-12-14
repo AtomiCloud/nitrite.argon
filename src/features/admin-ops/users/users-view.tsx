@@ -142,7 +142,7 @@ export function UsersView({ users, filters }: { users: UserPrincipalRes[]; filte
           e.preventDefault();
           push(draft, 0);
         }}
-        className="bg-card flex flex-col gap-4 rounded-2xl border p-4 shadow-xs"
+        className="surface flex flex-col gap-4 p-4"
       >
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {FIELDS.map(fl => (

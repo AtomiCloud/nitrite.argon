@@ -1,0 +1,176 @@
+/*
+ * Brand palettes. The owner has not signed off a final colour yet, so three
+ * are ready. Switch with ONE line: `palette` in src/lib/brand.ts
+ * ('seal' | 'harbour' | 'kelp'). Swatches: docs/DESIGN-REFS.md#palettes.
+ *
+ * Each palette defines the same --p-* names, for light and for dark (.dark).
+ * Pairings meant for text (on-*, *-ink) meet WCAG AA on their surface.
+ */
+
+/* ── 1. Seal (default): built from the owner's brand art ──────────────────
+ * navy outline #0B1A3A · brand soft grey #C5CAD3 · cream belly #FBF3E6 ·
+ * coral (cover "KTMB" / blush #F49A8C) · cyan glow from the step art.        */
+:root,
+[data-palette='seal'] {
+  --p-paper: #fbf5ec;
+  --p-paper-2: #f2eadc;
+  --p-card: #fffdf9;
+  --p-ink: #0b1a3a;
+  --p-ink-soft: #4f5a72;
+  --p-line: #e5ddcf;
+  --p-line-strong: #c5cad3;
+  --p-sea: #15295a;
+  --p-on-sea: #fbf5ec;
+  --p-sea-deep: #0b1a3a;
+  --p-sea-soft: #e4e8f1;
+  --p-sea-ink: #15295a;
+  --p-block: #0b1a3a;
+  --p-on-block: #fbf3e6;
+  --p-coral: #f26b5b;
+  --p-coral-deep: #c44a3c;
+  --p-on-coral: #0b1a3a;
+  --p-sun: #fbd0c6;
+  --p-on-sun: #0b1a3a;
+  --p-sky: #2bb7e3;
+  --p-sky-soft: #dbf2fa;
+  --p-sky-ink: #075a78;
+  --p-grey: #c5cad3;
+  --p-shadow: #0b1a3a;
+  --p-success: #2f8f5b;
+  --p-success-soft: #dcf0e2;
+  --p-success-ink: #1b5636;
+  --p-warning: #d99a1e;
+  --p-warning-soft: #fbedc9;
+  --p-warning-ink: #6f4a06;
+  --p-danger: #c8382a;
+  --p-danger-soft: #fbe0da;
+  --p-danger-ink: #8a2216;
+}
+.dark:root,
+.dark[data-palette='seal'] {
+  --p-paper: #0a1428;
+  --p-paper-2: #15223d;
+  --p-card: #101c35;
+  --p-ink: #f7f0e3;
+  --p-ink-soft: #a9b3c7;
+  --p-line: #22304d;
+  --p-line-strong: #33446a;
+  --p-sea: #c5cad3;
+  --p-on-sea: #0b1a3a;
+  --p-sea-deep: #8c94a5;
+  --p-sea-soft: #1b2a49;
+  --p-sea-ink: #d9dee8;
+  --p-block: #172a55;
+  --p-on-block: #f7f0e3;
+  --p-coral: #ff7c6c;
+  --p-coral-deep: #c95646;
+  --p-on-coral: #0b1a3a;
+  --p-sun: #f49a8c;
+  --p-on-sun: #0b1a3a;
+  --p-sky: #5bd3f5;
+  --p-sky-soft: #0f3346;
+  --p-sky-ink: #aee9fb;
+  --p-grey: #c5cad3;
+  --p-shadow: #01050f;
+  --p-success: #5bc78b;
+  --p-success-soft: #163628;
+  --p-success-ink: #a7e7c2;
+  --p-warning: #f2c14e;
+  --p-warning-soft: #3a2f12;
+  --p-warning-ink: #f6de9c;
+  --p-danger: #ff7a66;
+  --p-danger-soft: #3f1d18;
+  --p-danger-ink: #ffbbb0;
+}
+
+/* ── 2. Harbour: warm paper, deep sea teal, coral, sticker sun ── */
+[data-palette='harbour'] {
+  --p-paper: #fbf6ec;
+  --p-paper-2: #f3ebdc;
+  --p-card: #fffdf8;
+  --p-ink: #14233b;
+  --p-ink-soft: #586273;
+  --p-line: #e6dcc9;
+  --p-line-strong: #cdbfa6;
+  --p-sea: #0f5c74;
+  --p-on-sea: #ffffff;
+  --p-sea-deep: #0a4152;
+  --p-sea-soft: #d5ebef;
+  --p-sea-ink: #0b4456;
+  --p-block: #0d4e63;
+  --p-on-block: #fbf6ec;
+  --p-coral: #ff6a4d;
+  --p-coral-deep: #c9452b;
+  --p-on-coral: #14233b;
+  --p-sun: #ffc94a;
+  --p-on-sun: #14233b;
+  --p-shadow: #14233b;
+}
+.dark[data-palette='harbour'] {
+  --p-paper: #0e1a24;
+  --p-paper-2: #182a36;
+  --p-card: #14232f;
+  --p-ink: #f4eee3;
+  --p-ink-soft: #a9b5bf;
+  --p-line: #263a47;
+  --p-line-strong: #36505f;
+  --p-sea: #5dc0d8;
+  --p-on-sea: #062631;
+  --p-sea-deep: #2c8aa2;
+  --p-sea-soft: #15384a;
+  --p-sea-ink: #b7e6f1;
+  --p-block: #0f3646;
+  --p-on-block: #f4eee3;
+  --p-coral: #ff8266;
+  --p-coral-deep: #d65c41;
+  --p-on-coral: #14233b;
+  --p-sun: #ffd36b;
+  --p-on-sun: #14233b;
+  --p-shadow: #02080d;
+}
+
+/* ── 3. Kelp & Bubblegum: oat paper, kelp green, bubblegum pink, mustard ── */
+[data-palette='kelp'] {
+  --p-paper: #f6f2e7;
+  --p-paper-2: #ece5d3;
+  --p-card: #fffdf8;
+  --p-ink: #17241e;
+  --p-ink-soft: #56645c;
+  --p-line: #e2daca;
+  --p-line-strong: #c9bfa9;
+  --p-sea: #1e5a44;
+  --p-on-sea: #ffffff;
+  --p-sea-deep: #123a2c;
+  --p-sea-soft: #d6ebdd;
+  --p-sea-ink: #164632;
+  --p-block: #164a38;
+  --p-on-block: #f6f2e7;
+  --p-coral: #ff6f9f;
+  --p-coral-deep: #c94576;
+  --p-on-coral: #17241e;
+  --p-sun: #f9d65c;
+  --p-on-sun: #17241e;
+  --p-shadow: #17241e;
+}
+.dark[data-palette='kelp'] {
+  --p-paper: #0f1714;
+  --p-paper-2: #1d2a24;
+  --p-card: #16211c;
+  --p-ink: #f1ede2;
+  --p-ink-soft: #a6b3ab;
+  --p-line: #26352e;
+  --p-line-strong: #34473d;
+  --p-sea: #6fcfa4;
+  --p-on-sea: #0b2419;
+  --p-sea-deep: #3f9c74;
+  --p-sea-soft: #183328;
+  --p-sea-ink: #b5ebd0;
+  --p-block: #133a2c;
+  --p-on-block: #f1ede2;
+  --p-coral: #ff86ae;
+  --p-coral-deep: #d65f88;
+  --p-on-coral: #17241e;
+  --p-sun: #f9d65c;
+  --p-on-sun: #17241e;
+  --p-shadow: #030806;
+}

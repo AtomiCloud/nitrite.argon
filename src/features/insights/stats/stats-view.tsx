@@ -210,7 +210,7 @@ export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>
           </>
         }
       />
-      <div className="bg-card rounded-2xl border p-4 shadow-xs sm:p-5">
+      <div className="surface p-4 sm:p-5">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <DateField label={t('range.after')} value={s.from} onChange={from => change({ from })} />
           <DateField label={t('range.before')} value={s.to} onChange={to => change({ to })} />
@@ -399,7 +399,7 @@ export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>
                     base: `${summary.timely}/${summary.completed + summary.refunded + (def === 'refundCancel' ? summary.cancelled : 0)}`,
                   })),
                 ].map(k => (
-                  <div key={k.label} className="bg-card rounded-2xl border p-5">
+                  <div key={k.label} className="surface p-5">
                     <p className="text-muted-foreground text-xs">{k.label}</p>
                     <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{k.value}</p>
                     <p className="text-muted-foreground mt-1 text-xs">{k.base}</p>

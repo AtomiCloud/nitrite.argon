@@ -18,7 +18,7 @@ export function BottomNav({ nav }: { nav: NavModel }) {
   return (
     <nav
       aria-label={t('primaryNav')}
-      className="pb-safe bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur md:hidden"
+      className="pb-safe bg-card/95 fixed inset-x-0 bottom-0 z-40 border-t-2 backdrop-blur-md md:hidden"
     >
       <div className="mx-auto flex max-w-md items-stretch px-2 pt-1">
         {nav.primary.map(l => (
@@ -32,7 +32,7 @@ export function BottomNav({ nav }: { nav: NavModel }) {
           trigger={
             <button
               type="button"
-              className="text-muted-foreground focus-visible:ring-ring flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium focus-visible:ring-2 focus-visible:outline-none"
+              className="text-muted-foreground focus-visible:ring-ring flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold focus-visible:ring-2 focus-visible:outline-none [&>svg]:h-7 [&>svg]:w-12 [&>svg]:px-3 [&>svg]:py-1"
             >
               <CircleUserRound className="size-5" aria-hidden="true" />
               {t('account')}

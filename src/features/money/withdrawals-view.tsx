@@ -68,13 +68,13 @@ function Payout({ w }: { w: WithdrawalPrincipalRes }) {
         <dd className="tabular">{money(withdrawalNet(w.record.amount, w.payout.fee)!)}</dd>
       </div>
       {w.payout.confirmationNumber && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex justify-between gap-2">
           <dt>{t('withdrawals.card.confirmationNo')}</dt>
-          <dd className="break-all">{w.payout.confirmationNumber ?? '—'}</dd>
+          <dd className="text-right break-all">{w.payout.confirmationNumber ?? '—'}</dd>
         </div>
       )}
       {w.payout.fee !== 0 && (
-        <div className="flex gap-2">
+        <div className="flex justify-between gap-2">
           <dt>{t('withdrawals.card.fee')}</dt>
           <dd className="tabular">{money(w.payout.fee)}</dd>
         </div>
@@ -211,14 +211,14 @@ export function WithdrawalsView({
       {!visible.length ? (
         <EmptyState title={t('withdrawals.list.notFound')} />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid items-start gap-4 md:grid-cols-2">
           {visible.map(w => (
             <li key={w.id} className={`${panel} flex flex-col gap-4`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <WithdrawalStatus status={w.status.status} />
                 <p className="text-muted-foreground text-xs">{date(w.createAt)}</p>
               </div>
-              <h2 className="text-lg font-semibold tracking-tight">
+              <h2 className="text-lg font-extrabold">
                 <Link className="hover:underline" href={`/withdrawals/${w.id}`}>
                   <WithdrawalTitle w={w} />
                 </Link>
@@ -287,7 +287,7 @@ export function WithdrawalView({ withdrawal: w, admin }: { withdrawal: Withdrawa
             {t(`withdrawals.method.${isCardRefund(p.record) ? 'CardRefund' : 'PayNow'}`)}
           </span>
         </div>
-        <h2 className="text-2xl font-semibold tracking-tight">
+        <h2 className="text-2xl font-extrabold">
           <WithdrawalTitle w={p} />
         </h2>
         <p className="text-muted-foreground text-sm">{date(p.createAt)}</p>
@@ -305,7 +305,7 @@ export function WithdrawalView({ withdrawal: w, admin }: { withdrawal: Withdrawa
       </section>
       {rmi && admin && (
         <section className="bg-danger-soft text-danger-soft-foreground space-y-3 rounded-2xl border p-5" role="alert">
-          <h2 className="font-semibold">{t('withdrawals.rmi.title')}</h2>
+          <h2 className="font-extrabold">{t('withdrawals.rmi.title')}</h2>
           <p className="text-sm">{t('withdrawals.rmi.description', { attempts: p.payout?.reconcileAttempts ?? 0 })}</p>
           {rmiActions(p).confirmationLines && (
             <p className="text-sm break-all">
@@ -325,7 +325,7 @@ export function WithdrawalView({ withdrawal: w, admin }: { withdrawal: Withdrawa
       <WithdrawalActions withdrawal={p} admin={admin} cancelUserId={w.user.id ?? ''} />
       {w.refunds?.length > 0 && (
         <section id="refund-evidence" className={`${panel} scroll-mt-24`}>
-          <h2 className="text-lg font-semibold">{t('withdrawals.refunds.title')}</h2>
+          <h2 className="text-lg font-extrabold">{t('withdrawals.refunds.title')}</h2>
           <p className="text-muted-foreground mt-1 text-sm">{t('withdrawals.refunds.description')}</p>
           <ul className="mt-5 grid gap-4">
             {w.refunds.map((r, i) => {
@@ -414,7 +414,7 @@ export function WithdrawalView({ withdrawal: w, admin }: { withdrawal: Withdrawa
       )}
       {['Completed', 'Cancel', 'Rejected'].includes(p.status.status ?? '') && p.complete && (
         <section className={`${panel} space-y-3`}>
-          <h2 className="font-semibold">{t('withdrawals.card.completer')}</h2>
+          <h2 className="font-extrabold">{t('withdrawals.card.completer')}</h2>
           {p.complete.completedAt && <p className="text-muted-foreground text-sm">{date(p.complete.completedAt)}</p>}
           {w.completer?.id &&
             (admin ? (

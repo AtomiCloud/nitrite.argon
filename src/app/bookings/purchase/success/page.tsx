@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { CheckCircle2, ShoppingBasket, Ticket } from 'lucide-react';
+import { Mascot } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
 import { requireViewer } from '@/lib/auth/viewer';
 import { formatMoney } from '@/lib/i18n/format';
@@ -35,21 +36,27 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
   const bookings = `/bookings?${new URLSearchParams({ userId })}`;
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col items-center gap-8 px-4 py-12 text-center md:py-20">
-      <span className="animate-in bg-success-soft text-success zoom-in-50 flex size-20 items-center justify-center rounded-full duration-500">
-        <CheckCircle2 className="size-10" aria-hidden="true" />
-      </span>
+    <div className="page-enter mx-auto flex max-w-lg flex-col items-center gap-8 px-4 py-12 text-center md:py-20">
+      <div className="relative w-44 md:w-52" data-big-seal>
+        <Mascot mood="cheer" priority sizes="208px" />
+        <span
+          aria-hidden="true"
+          className="stamp-in bg-success text-background border-ink shadow-pop absolute top-2 -right-8 flex size-16 items-center justify-center rounded-full border-2"
+        >
+          <CheckCircle2 className="size-8" />
+        </span>
+      </div>
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{t('title')}</h1>
+        <h1 className="text-4xl leading-none font-extrabold md:text-5xl">{t('title')}</h1>
         <p className="text-muted-foreground">{t('message')}</p>
         <PassengerEcho bookingId={one(sp.booking)} />
       </div>
 
-      <ol className="bg-card flex w-full flex-col gap-3 rounded-2xl border p-5 text-left shadow-xs">
-        <li className="text-sm font-semibold">{tf('whatNext')}</li>
+      <ol className="surface flex w-full flex-col gap-3 p-5 text-left">
+        <li className="font-display text-lg font-extrabold">{tf('whatNext')}</li>
         {(['next1', 'next2', 'next3'] as const).map((k, i) => (
           <li key={k} className="flex items-start gap-3 text-sm">
-            <span className="bg-secondary flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
+            <span className="bg-sun text-sun-foreground font-display flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold">
               {i + 1}
             </span>
             {tf(k)}
@@ -57,7 +64,7 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
         ))}
       </ol>
 
-      <p className="tabular text-lg">
+      <p className="tabular text-lg font-semibold">
         {t('balance', { amount: formatMoney(viewer.user.wallet?.usable ?? 0, locale as SupportedLocale) })}
       </p>
 

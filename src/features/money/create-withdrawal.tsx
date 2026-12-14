@@ -168,7 +168,7 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
                   value={amount}
                   onChange={e => changeAmount(e.target.value)}
                   inputMode="decimal"
-                  className="tabular h-16 text-3xl font-semibold"
+                  className="font-display tabular h-16 text-3xl font-extrabold"
                   autoComplete="off"
                   aria-invalid={amount !== '' && !valid.success}
                   aria-describedby={amount !== '' && !valid.success ? 'withdraw-validation' : undefined}
@@ -264,7 +264,7 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
               </>
             ) : (
               <div className="rounded-xl border p-4">
-                <p className="tabular text-3xl font-semibold">{money(Number(amount))}</p>
+                <p className="font-display tabular text-3xl font-extrabold">{money(Number(amount))}</p>
                 <p className="mt-2">
                   {t(`withdrawals.method.${selected}`)} {selected === 'PayNow' && payNowNumber}
                 </p>

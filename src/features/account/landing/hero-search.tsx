@@ -1,5 +1,5 @@
 'use client';
-import { ArrowDownUp, ArrowRight } from 'lucide-react';
+import { ArrowDownUp, ArrowLeftRight, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
@@ -41,20 +41,21 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
   return (
     <form
       onSubmit={go}
-      className="bg-card text-card-foreground flex flex-col gap-3 rounded-3xl p-3 shadow-xl ring-1 ring-black/5 sm:p-4"
+      className="bg-card text-card-foreground border-ink shadow-pop-lg relative flex flex-col rounded-[1.5rem] border-2"
       data-testid="hero-search"
     >
-      <div className="bg-secondary/60 relative flex items-center gap-3 rounded-2xl p-2">
-        <div className="grid flex-1 grid-cols-1 divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-          <div className="px-3 py-2">
-            <div className="text-muted-foreground text-xs font-medium">{t('from')}</div>
-            <div className="font-semibold" data-testid="hero-from">
+      {/* route half of the ticket */}
+      <div className="relative flex items-center gap-3 p-3 sm:p-4">
+        <div className="grid flex-1 grid-cols-1 sm:grid-cols-2">
+          <div className="px-2 py-1.5 sm:px-3">
+            <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('from')}</div>
+            <div className="font-display text-xl font-extrabold sm:text-2xl" data-testid="hero-from">
               {from}
             </div>
           </div>
-          <div className="px-3 py-2 sm:pl-8">
-            <div className="text-muted-foreground text-xs font-medium">{t('to')}</div>
-            <div className="font-semibold" data-testid="hero-to">
+          <div className="px-2 py-1.5 sm:px-3 sm:pl-10">
+            <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('to')}</div>
+            <div className="font-display text-xl font-extrabold sm:text-2xl" data-testid="hero-to">
               {to}
             </div>
           </div>
@@ -63,18 +64,26 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
           type="button"
           variant="outline"
           size="icon"
-          className="bg-card size-11 shrink-0 rounded-full sm:absolute sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2"
+          className="bg-sun text-sun-foreground border-ink size-12 shrink-0 rounded-full shadow-[0_2px_0_0_var(--shadow-ink)] transition-transform hover:rotate-180 sm:absolute sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2"
           aria-label={t('swap')}
           onClick={() => setDirection(d => (d === 'WToJ' ? 'JToW' : 'WToJ'))}
         >
           <ArrowDownUp className="sm:hidden" />
-          <ArrowRight className="hidden sm:block" />
+          <ArrowLeftRight className="hidden sm:block" />
         </Button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+      {/* perforation: dashed tear line with notches on both edges */}
+      <div aria-hidden="true" className="relative h-0">
+        <span className="bg-background border-ink absolute -top-3 -left-[14px] size-6 rounded-full border-2 [clip-path:inset(0_0_0_50%)]" />
+        <span className="bg-background border-ink absolute -top-3 -right-[14px] size-6 rounded-full border-2 [clip-path:inset(0_50%_0_0)]" />
+        <span className="border-border absolute inset-x-5 top-0 border-t-2 border-dashed" />
+      </div>
+
+      {/* date + action half */}
+      <div className="grid gap-3 p-3 sm:grid-cols-[1fr_auto] sm:p-4">
         <div className="flex flex-col gap-1.5 px-1">
-          <Label htmlFor={dateId} className="text-muted-foreground text-xs font-medium">
+          <Label htmlFor={dateId} className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">
             {tf('date')}
           </Label>
           <Input
@@ -84,16 +93,12 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
             min={todayIso}
             value={date}
             onChange={e => setDate(e.target.value)}
-            className="h-12 text-base"
+            className="h-12 text-base font-semibold"
           />
         </div>
-        <Button
-          type="submit"
-          size="lg"
-          className="bg-catch text-catch-foreground hover:bg-catch/90 h-12 self-end px-6 text-base"
-        >
+        <Button type="submit" variant="catch" size="lg" className="h-12 self-end px-6 text-base">
           {tc('cta')}
-          <ArrowRight />
+          <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
         </Button>
       </div>
     </form>

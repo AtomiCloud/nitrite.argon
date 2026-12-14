@@ -29,8 +29,11 @@ export function SlotCard({
   dateLabel,
   buyHref,
   odds,
+  index = 0,
 }: {
   slot: Slot;
+  /** position in the list, staggers the entry animation */
+  index?: number;
   dateLabel: string;
   buyHref: string;
   odds?: React.ReactNode;
@@ -44,21 +47,22 @@ export function SlotCard({
 
   return (
     <li
-      className="group bg-card relative flex items-stretch gap-3 rounded-2xl border p-4 shadow-xs transition-shadow hover:shadow-md"
+      className="group pop-in hover:bg-secondary/50 relative flex items-stretch gap-4 border-t-2 border-dashed px-4 py-4 transition-colors first:rounded-t-[1.25rem] first:border-t-0 last:rounded-b-[1.25rem] md:px-6 md:py-5"
+      style={{ '--i': index } as React.CSSProperties}
       data-testid="slot"
       data-time={slot.time}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-baseline gap-2">
-          <span className="tabular text-2xl font-semibold tracking-tight">
+          <span className="font-display tabular text-[1.9rem] leading-none font-extrabold tracking-tight md:text-4xl">
             {f.clock(slot.time, { hourCycle: 'h12' })}
           </span>
-          <span className="text-muted-foreground text-xs">{dateLabel}</span>
+          <span className="text-muted-foreground hidden text-xs font-medium sm:inline">{dateLabel}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium',
+              'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold',
               QUEUE_TONE[level],
             )}
             title={tf(`queue${level === 'short' ? 'Short' : level === 'busy' ? 'Busy' : 'VeryBusy'}`)}
@@ -87,7 +91,7 @@ export function SlotCard({
               className="focus-visible:ring-ring flex flex-col items-end rounded-lg px-1 text-right focus-visible:ring-2 focus-visible:outline-none"
               aria-label={`${f.money(price.final)} — ${t('breakdown.open')}`}
             >
-              <span className="tabular flex items-center gap-1 text-lg font-semibold">
+              <span className="font-display tabular flex items-center gap-1 text-xl font-extrabold">
                 {f.money(price.final)}
                 <Info className="text-muted-foreground size-3.5" aria-hidden="true" />
               </span>
@@ -104,7 +108,7 @@ export function SlotCard({
           <Link
             href={buyHref}
             onClick={() => track('Select Date To Buy')}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring inline-flex h-11 items-center gap-1 rounded-full pr-3 pl-5 text-sm font-semibold shadow-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-11 items-center gap-1 rounded-xl pr-3 pl-5 text-sm font-bold shadow-[0_3px_0_0_var(--primary-deep)] transition-transform hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-[3px] active:shadow-none"
           >
             {t('buy')}
             <ChevronRight className="size-4" aria-hidden="true" />

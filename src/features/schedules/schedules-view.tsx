@@ -4,6 +4,8 @@ import { RotateCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useTransition } from 'react';
+import { Wave } from '@/components/brand/wave';
+import { EmptyState } from '@/components/data/empty-state';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
 import { demandBucketOf, DAYS, leadBucketOf } from '@/lib/stats/buckets';
@@ -54,9 +56,9 @@ export function SchedulesView({
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="bg-[image:var(--hero)] text-white">
-        <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 pt-6 pb-8 md:pt-10">
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{t('pageTitle')}</h1>
+      <section className="bg-block text-block-foreground relative mb-8 md:mb-12">
+        <div className="page-enter mx-auto flex max-w-3xl flex-col gap-5 px-4 pt-7 pb-6 md:pt-12">
+          <h1 className="text-4xl leading-none font-extrabold md:text-6xl">{t('pageTitle')}</h1>
           <div className="text-foreground">
             <RoutePicker
               today={parseDate(today)}
@@ -66,13 +68,14 @@ export function SchedulesView({
             />
           </div>
         </div>
+        <Wave fill="var(--block)" flip />
       </section>
 
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-10">
         {data.slotPricingFailed ? (
           <div
             role="alert"
-            className="border-destructive/40 bg-danger-soft text-danger-soft-foreground flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="bg-danger-soft text-danger-soft-foreground flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <p className="text-sm">{t('pricingUnavailable')}</p>
             <Button variant="outline" className="h-11 shrink-0" onClick={() => startTransition(() => router.refresh())}>
@@ -84,7 +87,7 @@ export function SchedulesView({
         {data.release?.directionAwaiting ? <ReleaseNotice /> : null}
 
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-lg font-semibold">{tf('chooseDeparture')}</h2>
+          <h2 className="text-2xl font-extrabold">{tf('chooseDeparture')}</h2>
           <p className="text-muted-foreground text-sm" aria-live="polite">
             {tf('departures', { count: data.slots.length })}
             <span className="hidden sm:inline"> · {tf('liveprices')}</span>
@@ -92,18 +95,19 @@ export function SchedulesView({
         </div>
 
         {data.slots.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed p-10 text-center">
-            <p className="font-medium">{t('noSchedulesFound')}</p>
-            <p className="text-muted-foreground text-sm">{tf('pickDate')}</p>
-          </div>
+          <EmptyState title={t('noSchedulesFound')} body={tf('pickDate')} mood="sleepy" />
         ) : (
           <ul
-            className={cn('flex flex-col gap-3 transition-opacity', pending && 'pointer-events-none opacity-50')}
+            className={cn(
+              'bg-card flex flex-col rounded-[1.25rem] shadow-[0_0_0_1px_var(--border),0_3px_0_0_var(--border)] transition-opacity',
+              pending && 'pointer-events-none opacity-50',
+            )}
             aria-busy={pending}
           >
-            {data.slots.map(slot => (
+            {data.slots.map((slot, index) => (
               <SlotCard
                 key={slot.time}
+                index={index}
                 slot={slot}
                 dateLabel={dateLabel}
                 buyHref={purchaseHref(data.date, data.direction, slot.time, userId)}

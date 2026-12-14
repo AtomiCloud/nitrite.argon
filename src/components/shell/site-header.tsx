@@ -16,7 +16,7 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
   const label = (l: NavModel['primary'][number]['label']) => (l.ns === 'shell' ? t(l.key) : ta(l.key));
 
   return (
-    <header className="bg-background/85 supports-[backdrop-filter]:bg-background/70 sticky top-0 z-40 border-b backdrop-blur">
+    <header className="bg-background/90 supports-[backdrop-filter]:bg-background/75 sticky top-0 z-40 border-b backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
         <Link href="/" className="focus-visible:ring-ring rounded-md focus-visible:ring-2 focus-visible:outline-none">
           <Logo />
@@ -37,9 +37,9 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
           {nav.balance != null ? (
             <Link
               href={nav.primary[2]?.href ?? '/'}
-              className="tabular bg-card hover:bg-accent hidden rounded-full border px-3 py-1.5 text-sm font-medium shadow-xs sm:inline-flex sm:items-center sm:gap-2"
+              className="tabular bg-sun text-sun-foreground border-ink shadow-pop-sm hidden rounded-full border-2 px-3 py-1 text-sm font-bold transition-transform hover:-rotate-2 sm:inline-flex sm:items-center sm:gap-2"
             >
-              <span className="text-muted-foreground">{t('balance')}</span>
+              <span className="font-semibold opacity-75">{t('balance')}</span>
               {formatMoney(nav.balance, locale as SupportedLocale)}
             </Link>
           ) : null}
@@ -48,7 +48,7 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
           ) : (
             <>
               <PreferencesMenu />
-              <Button asChild>
+              <Button asChild variant="catch" size="sm">
                 <a href="/sign-in">{ta('signIn')}</a>
               </Button>
             </>

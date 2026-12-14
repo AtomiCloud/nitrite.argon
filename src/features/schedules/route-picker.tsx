@@ -48,26 +48,26 @@ export function RoutePicker({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="bg-card text-card-foreground ring-border relative flex items-center gap-3 rounded-2xl p-2 shadow-sm ring-1">
+      <div className="bg-card text-card-foreground border-ink shadow-pop relative flex items-center gap-3 rounded-2xl border-2 p-2">
         <div className="grid flex-1 grid-cols-1 divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           <div className="px-3 py-2">
-            <div className="text-muted-foreground text-xs font-medium">{t('from')}</div>
-            <div className="text-base font-semibold sm:text-lg" data-testid="route-from">
+            <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('from')}</div>
+            <div className="font-display text-lg font-extrabold sm:text-xl" data-testid="route-from">
               {from}
             </div>
           </div>
-          <div className="px-3 py-2 sm:pl-6">
-            <div className="text-muted-foreground text-xs font-medium">{t('to')}</div>
-            <div className="text-base font-semibold sm:text-lg" data-testid="route-to">
+          <div className="px-3 py-2 sm:pl-10">
+            <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('to')}</div>
+            <div className="font-display text-lg font-extrabold sm:text-xl" data-testid="route-to">
               {to}
             </div>
           </div>
         </div>
         <Button
           type="button"
-          variant="secondary"
+          variant="outline"
           size="icon"
-          className="sm:ring-card size-11 shrink-0 rounded-full sm:absolute sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:ring-4"
+          className="bg-sun text-sun-foreground border-ink size-11 shrink-0 rounded-full shadow-[0_2px_0_0_var(--shadow-ink)] transition-transform hover:rotate-180 sm:absolute sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2"
           aria-label={t('swap')}
           onClick={() => onChange(date, direction === 'WToJ' ? 'JToW' : 'WToJ')}
         >
@@ -97,15 +97,22 @@ export function RoutePicker({
                 aria-checked={selected}
                 onClick={() => onChange(d, direction)}
                 className={cn(
-                  'focus-visible:ring-ring flex min-w-[4.5rem] snap-start flex-col items-center rounded-xl border px-3 py-2 text-center transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                  'focus-visible:ring-sun flex min-w-[4.25rem] snap-start flex-col items-center rounded-xl border-2 px-2.5 pt-1.5 pb-2 text-center transition-[transform,background-color] focus-visible:ring-2 focus-visible:outline-none',
                   selected
-                    ? 'bg-primary text-primary-foreground border-white shadow-md ring-2 ring-white'
-                    : 'bg-card hover:border-primary/40 hover:bg-accent',
+                    ? 'bg-sun text-sun-foreground border-ink shadow-pop-sm -rotate-2'
+                    : 'bg-block-foreground/8 text-block-foreground hover:bg-block-foreground/15 border-transparent hover:-translate-y-0.5',
                 )}
               >
-                <span className={cn('text-xs', selected ? 'opacity-90' : 'text-muted-foreground')}>{top}</span>
-                <span className="text-sm font-semibold whitespace-nowrap">
-                  {f.calendarDate(js, { day: 'numeric', month: 'short' })}
+                <span
+                  className={cn('text-[11px] font-semibold whitespace-nowrap', selected ? 'opacity-80' : 'opacity-70')}
+                >
+                  {top}
+                </span>
+                <span className="font-display tabular text-2xl leading-none font-extrabold">
+                  {f.calendarDate(js, { day: 'numeric' })}
+                </span>
+                <span className="text-[11px] font-bold uppercase opacity-80">
+                  {f.calendarDate(js, { month: 'short' })}
                 </span>
               </button>
             );
@@ -117,7 +124,7 @@ export function RoutePicker({
               type="button"
               variant="outline"
               size="icon"
-              className="size-14 shrink-0 rounded-xl"
+              className="bg-card text-card-foreground border-ink h-[4.6rem] w-14 shrink-0 rounded-xl"
               aria-label={t('pickDate')}
             >
               <CalendarDays className="size-5" />

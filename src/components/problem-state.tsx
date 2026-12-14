@@ -1,5 +1,6 @@
 'use client';
-import { AlertTriangle, RotateCw } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
+import { Mascot } from '@/components/brand/mascot';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
@@ -14,11 +15,9 @@ export function ProblemState({ problem }: { problem: ProblemDetails }) {
   const [pending, start] = useTransition();
   return (
     <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-16 text-center">
-      <span className="bg-danger-soft text-danger-soft-foreground flex size-14 items-center justify-center rounded-full">
-        <AlertTriangle className="size-6" aria-hidden="true" />
-      </span>
+      <Mascot mood="worried" className="w-32" sizes="128px" />
       <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold">{problem.title || t('errorTitle')}</h1>
+        <h1 className="text-2xl font-extrabold">{problem.title || t('errorTitle')}</h1>
         <p className="text-muted-foreground text-sm">{problemMessage(problem)}</p>
         {problem.traceId && problem.traceId !== 'local' ? (
           <p className="text-muted-foreground font-mono text-xs">trace {problem.traceId}</p>

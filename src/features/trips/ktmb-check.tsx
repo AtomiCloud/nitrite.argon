@@ -153,16 +153,13 @@ export function KtmbCheck({ booking }: { booking: BookingPrincipalRes }) {
 
   return (
     <section
-      className={cn(
-        'bg-card flex flex-col gap-4 rounded-2xl border p-5 shadow-xs',
-        prominent && 'border-warning border-2',
-      )}
+      className={cn('surface flex flex-col gap-4 p-5', prominent && 'border-warning border-2')}
       aria-labelledby="ktmb-check-title"
       data-testid="ktmb-check"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id="ktmb-check-title" className="flex items-center gap-2 text-base font-semibold">
+          <h2 id="ktmb-check-title" className="flex items-center gap-2 text-base font-extrabold">
             <SearchCheck className="size-5" aria-hidden="true" />
             {t('title')}
           </h2>

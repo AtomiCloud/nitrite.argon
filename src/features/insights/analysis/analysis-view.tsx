@@ -142,7 +142,7 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
           </Button>
         }
       />
-      <div className="bg-card grid grid-cols-2 gap-3 rounded-2xl border p-4 shadow-xs sm:grid-cols-3 sm:p-5">
+      <div className="surface grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 sm:p-5">
         <DateField label={t('range.after')} value={from} onChange={from => change({ from })} />
         <DateField label={t('range.before')} value={to} onChange={to => change({ to })} />
         <div className="col-span-2 sm:col-span-1">
@@ -198,7 +198,7 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
                   label={t('overview.wdCostTitle')}
                   value={wdTotal ? <span className={deltaClass(-wdTotal.netLoss)}>{money(wdTotal.netLoss)}</span> : '—'}
                 />
-                <div className="bg-card min-w-0 rounded-2xl border p-4 shadow-xs sm:p-5">
+                <div className="surface min-w-0 p-4 sm:p-5">
                   <dt className="text-muted-foreground text-xs font-medium">{t('summary.internalFees')}</dt>
                   <dd className="mt-2 space-y-1 text-xs">
                     {(['deposit', 'withdrawal', 'priority', 'termination'] as const).map(kind => (

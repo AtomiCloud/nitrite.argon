@@ -6,6 +6,12 @@
 export const brand = {
   name: 'SnatcherSeal',
   tagline: 'KTMB Shuttle Tebrau tickets, snatched for you',
+  /**
+   * Colour palette: 'seal' | 'harbour' | 'kelp' (src/app/palettes.css,
+   * swatches in docs/DESIGN-REFS.md). 'seal' is built from the brand art and
+   * is the TEMPORARY default until the owner signs off a colour.
+   */
+  palette: 'seal' as 'seal' | 'harbour' | 'kelp',
   /** Route stations, used by the route switcher and success pages. */
   stations: {
     woodlands: 'Woodlands CIQ',

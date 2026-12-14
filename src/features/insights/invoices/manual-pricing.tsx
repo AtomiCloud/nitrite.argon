@@ -64,7 +64,7 @@ export function ManualPricing({ c }: { c: InvoiceController }) {
         return (
           <div key={route.key} className="space-y-4 rounded-xl border p-4">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-sm font-medium">{t(`invoices.routes.${route.key}`)}</h3>
+              <h3 className="text-sm font-bold">{t(`invoices.routes.${route.key}`)}</h3>
               <Button
                 type="button"
                 variant="outline"

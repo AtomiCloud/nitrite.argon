@@ -234,7 +234,7 @@ export function PnlView({
               <Kpi label={t('earned.colCompleted')} value={count(total.completedCount)} />
             </dl>
             <div>
-              <h2 className="text-lg font-semibold">{t('earned.title')}</h2>
+              <h2 className="text-lg font-extrabold">{t('earned.title')}</h2>
               <p className="text-muted-foreground mt-1 max-w-4xl text-sm">{t('earned.description')}</p>
             </div>
             {rows.some(r => r.infraSource === 'missing') ? (
@@ -281,12 +281,8 @@ export function PnlView({
               </dl>
             </div>
             {selected ? (
-              <section
-                id="pnl-month-detail"
-                className="bg-card rounded-2xl border p-5"
-                aria-label={month(selected.month)}
-              >
-                <h2 className="mb-4 font-semibold">
+              <section id="pnl-month-detail" className="surface p-5" aria-label={month(selected.month)}>
+                <h2 className="mb-4 font-extrabold">
                   {month(selected.month)} · {t('earned.detailWdTitle')}
                 </h2>
                 <dl className="grid gap-4 sm:grid-cols-3">
@@ -352,7 +348,7 @@ export function PnlView({
             <Kpi label={t('cash.colDeposits')} value={money(cashTotal.deposits)} />
           </dl>
           <div>
-            <h2 className="text-lg font-semibold">{t('cash.title')}</h2>
+            <h2 className="text-lg font-extrabold">{t('cash.title')}</h2>
             <p className="text-muted-foreground mt-1 text-sm">{t('cash.description')}</p>
           </div>
           <DataTable

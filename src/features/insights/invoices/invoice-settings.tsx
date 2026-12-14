@@ -134,7 +134,7 @@ export function InvoiceSettings({
     <>
       <Section id="ktmb-fare" title={t('fare.title')} description={t('fare.description')}>
         <div className="flex items-center gap-1">
-          <h3 className="text-sm font-semibold">{t('fare.history')}</h3>
+          <h3 className="text-sm font-bold">{t('fare.history')}</h3>
           <Hint text={t('fare.supersededHint')} />
         </div>
         {c.errors.fares ? (
@@ -184,7 +184,7 @@ export function InvoiceSettings({
             void submitFare();
           }}
         >
-          <h3 className="text-sm font-semibold">{t('fare.newFare')}</h3>
+          <h3 className="text-sm font-bold">{t('fare.newFare')}</h3>
           <fieldset disabled={disabled} className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="fare-direction">{t('fare.direction')}</Label>
@@ -234,7 +234,7 @@ export function InvoiceSettings({
             {c.errors.settings}
           </p>
         )}
-        <h3 className="text-sm font-semibold">{t('settings.current')}</h3>
+        <h3 className="text-sm font-bold">{t('settings.current')}</h3>
         {current ? (
           <Kpis
             items={[
@@ -281,7 +281,7 @@ export function InvoiceSettings({
         )}
         {c.settings && (c.settings.upcoming.length > 0 || c.settings.upcomingPartners.length > 0) && (
           <div className="space-y-2 border-t pt-5">
-            <h3 className="text-sm font-semibold">{t('settings.upcoming')}</h3>
+            <h3 className="text-sm font-bold">{t('settings.upcoming')}</h3>
             <ul className="list-disc space-y-2 pl-5 text-sm">
               {c.settings.upcoming.map(u => (
                 <li key={u.id}>
@@ -312,7 +312,7 @@ export function InvoiceSettings({
             void submitTerms();
           }}
         >
-          <h3 className="text-sm font-semibold">{t('settings.newTerms')}</h3>
+          <h3 className="text-sm font-bold">{t('settings.newTerms')}</h3>
           {terms.suggested && <p className="text-muted-foreground text-xs">{t('settings.suggestedTerms')}</p>}
           <fieldset disabled={disabled} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             {(['marketingSharePct', 'infrastructure', 'recoveryPerBoost', 'recoveryPerTicket'] as const).map(
@@ -352,7 +352,7 @@ export function InvoiceSettings({
             void submitPartner();
           }}
         >
-          <h3 className="text-sm font-semibold">
+          <h3 className="text-sm font-bold">
             {t(
               invoice.partnerExists(halves.partners, partner.form.suffix)
                 ? 'settings.updatePartner'

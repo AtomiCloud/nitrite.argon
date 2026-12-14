@@ -1,104 +1,103 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/figtree';
+@import './palettes.css';
+@import './motion.css';
 
 @custom-variant dark (&:is(.dark *));
 
 /*
  * SnatcherSeal design tokens.
- * Brand: deep-sea blue (primary) with a warm "catch" coral used sparingly for
- * highlights. Status tones are tokens too, so badges stay consistent and
- * readable in both themes. Contrast: every *-foreground on its surface meets
- * WCAG AA for body text.
+ *
+ * Two layers:
+ *  1. PALETTE (src/app/palettes.css): raw brand colours (--p-*) per palette,
+ *     light + dark. The active palette is `brand.palette` in src/lib/brand.ts
+ *     (a ONE-LINE change), applied as <html data-palette="…">.
+ *  2. SEMANTIC (below): what components use. Never use a raw hex in a
+ *     component; use these (bg-primary, text-catch, bg-sun, shadow-pop…).
+ *
+ * See docs/DESIGN-REFS.md for the palettes, type scale and motion list.
  */
 :root {
-  --radius: 0.875rem;
+  --radius: 0.75rem;
 
-  --background: oklch(0.985 0.004 240);
-  --foreground: oklch(0.2 0.03 255);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 255);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 255);
+  --background: var(--p-paper);
+  --foreground: var(--p-ink);
+  --card: var(--p-card);
+  --card-foreground: var(--p-ink);
+  --popover: var(--p-card);
+  --popover-foreground: var(--p-ink);
 
-  --primary: oklch(0.45 0.13 252);
-  --primary-foreground: oklch(0.985 0.005 240);
-  --secondary: oklch(0.95 0.015 240);
-  --secondary-foreground: oklch(0.25 0.04 255);
-  --muted: oklch(0.955 0.01 240);
-  --muted-foreground: oklch(0.47 0.03 255);
-  --accent: oklch(0.94 0.025 235);
-  --accent-foreground: oklch(0.25 0.05 255);
-  --destructive: oklch(0.55 0.21 27);
-  --destructive-foreground: oklch(0.985 0 0);
+  --primary: var(--p-sea);
+  --primary-foreground: var(--p-on-sea);
+  /* the darker shade under chunky buttons and on full-bleed sea blocks */
+  --primary-deep: var(--p-sea-deep);
+  --primary-soft: var(--p-sea-soft);
+  --primary-soft-foreground: var(--p-sea-ink);
+  --secondary: var(--p-paper-2);
+  --secondary-foreground: var(--p-ink);
+  --muted: var(--p-paper-2);
+  --muted-foreground: var(--p-ink-soft);
+  --accent: var(--p-sea-soft);
+  --accent-foreground: var(--p-sea-ink);
+  --destructive: var(--p-danger);
+  --destructive-foreground: #ffffff;
 
-  --border: oklch(0.91 0.012 245);
-  --input: oklch(0.88 0.015 245);
-  --ring: oklch(0.55 0.13 252);
+  --border: var(--p-line);
+  --input: var(--p-line-strong);
+  --ring: var(--p-sea);
 
-  /* brand extras */
-  --catch: oklch(0.68 0.17 35);
-  --catch-foreground: oklch(0.99 0 0);
-  --success: oklch(0.55 0.14 155);
-  --success-soft: oklch(0.95 0.05 155);
-  --success-soft-foreground: oklch(0.33 0.09 155);
-  --warning: oklch(0.75 0.15 75);
-  --warning-soft: oklch(0.96 0.06 85);
-  --warning-soft-foreground: oklch(0.4 0.09 65);
-  --danger-soft: oklch(0.95 0.04 25);
-  --danger-soft-foreground: oklch(0.42 0.16 27);
-  --info-soft: oklch(0.95 0.035 230);
-  --info-soft-foreground: oklch(0.36 0.09 240);
-  --info-border: oklch(0.83 0.07 230);
+  /* the warm "catch" colour: main CTAs, highlights, the marker swash */
+  --catch: var(--p-coral);
+  --catch-deep: var(--p-coral-deep);
+  --catch-foreground: var(--p-on-coral);
+  /* sticker yellow: badges, highlights, the final CTA block */
+  --sun: var(--p-sun);
+  --sun-foreground: var(--p-on-sun);
+  /* hard ink outline + offset shadow for stickers and tickets */
+  --ink: var(--p-ink);
+  --shadow-ink: var(--p-shadow);
 
-  --hero: linear-gradient(135deg, oklch(0.36 0.12 255), oklch(0.46 0.12 230));
+  --success: var(--p-success);
+  --success-soft: var(--p-success-soft);
+  --success-soft-foreground: var(--p-success-ink);
+  --warning: var(--p-warning);
+  --warning-soft: var(--p-warning-soft);
+  --warning-soft-foreground: var(--p-warning-ink);
+  --danger-soft: var(--p-danger-soft);
+  --danger-soft-foreground: var(--p-danger-ink);
+  --info-soft: var(--p-sky-soft);
+  --info-soft-foreground: var(--p-sky-ink);
+  --info-border: var(--p-sky);
+
+  /* cyan "glow" from the step art: live states, info, radar */
+  --sky: var(--p-sky);
+  --sky-soft: var(--p-sky-soft);
+  --sky-foreground: var(--p-sky-ink);
+
+  /* full-bleed colour blocks (hero bands, how-it-works, footer) */
+  --block: var(--p-block);
+  --block-foreground: var(--p-on-block);
+
+  /* highlighter swash colour (the "snatched" in the hero) */
+  --marker: var(--sun);
+
+  /* legacy name: a flat sea block (no gradient) */
+  --hero: linear-gradient(var(--p-block), var(--p-block));
 }
-
 .dark {
-  --background: oklch(0.17 0.025 258);
-  --foreground: oklch(0.95 0.01 240);
-  --card: oklch(0.21 0.03 258);
-  --card-foreground: oklch(0.95 0.01 240);
-  --popover: oklch(0.22 0.03 258);
-  --popover-foreground: oklch(0.95 0.01 240);
-
-  --primary: oklch(0.74 0.12 240);
-  --primary-foreground: oklch(0.18 0.03 258);
-  --secondary: oklch(0.27 0.03 258);
-  --secondary-foreground: oklch(0.93 0.01 240);
-  --muted: oklch(0.25 0.025 258);
-  --muted-foreground: oklch(0.72 0.03 245);
-  --accent: oklch(0.28 0.04 255);
-  --accent-foreground: oklch(0.95 0.01 240);
-  --destructive: oklch(0.65 0.2 25);
-  --destructive-foreground: oklch(0.98 0 0);
-
-  --border: oklch(0.3 0.03 258);
-  --input: oklch(0.34 0.03 258);
-  --ring: oklch(0.7 0.12 240);
-
-  --catch: oklch(0.74 0.15 38);
-  --catch-foreground: oklch(0.18 0.03 258);
-  --success: oklch(0.7 0.14 155);
-  --success-soft: oklch(0.3 0.06 155);
-  --success-soft-foreground: oklch(0.88 0.08 155);
-  --warning: oklch(0.8 0.14 80);
-  --warning-soft: oklch(0.32 0.06 75);
-  --warning-soft-foreground: oklch(0.9 0.09 85);
-  --danger-soft: oklch(0.3 0.07 25);
-  --danger-soft-foreground: oklch(0.88 0.07 25);
-  --info-soft: oklch(0.29 0.05 240);
-  --info-soft-foreground: oklch(0.9 0.05 230);
-  --info-border: oklch(0.42 0.08 235);
-
-  --hero: linear-gradient(135deg, oklch(0.26 0.07 258), oklch(0.32 0.08 235));
+  /* the highlighter swash must stay dark enough under cream text */
+  --marker: color-mix(in oklab, var(--catch) 42%, transparent);
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 3px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 10px);
@@ -111,6 +110,9 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -124,7 +126,16 @@
   --color-ring: var(--ring);
 
   --color-catch: var(--catch);
+  --color-catch-deep: var(--catch-deep);
   --color-catch-foreground: var(--catch-foreground);
+  --color-sun: var(--sun);
+  --color-sun-foreground: var(--sun-foreground);
+  --color-ink: var(--ink);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-sky-foreground: var(--sky-foreground);
+  --color-block: var(--block);
+  --color-block-foreground: var(--block-foreground);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-success-soft-foreground: var(--success-soft-foreground);
@@ -136,6 +147,13 @@
   --color-info-soft: var(--info-soft);
   --color-info-soft-foreground: var(--info-soft-foreground);
   --color-info-border: var(--info-border);
+
+  /* sticker shadow: hard, offset, no blur (Duolingo / MANA refs) */
+  --shadow-pop: 3px 3px 0 0 var(--shadow-ink);
+  --shadow-pop-sm: 2px 2px 0 0 var(--shadow-ink);
+  --shadow-pop-lg: 6px 6px 0 0 var(--shadow-ink);
+  /* soft lift for floating surfaces (popovers, sticky bars) */
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -12px rgb(0 0 0 / 0.25);
 }
 
 @layer base {
@@ -147,22 +165,19 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: 'cv11', 'ss01';
+  }
+  /* Display type: headings use the characterful face; body stays Figtree. */
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
   }
   /* Numbers in prices, times and balances line up. */
   .tabular {
     font-variant-numeric: tabular-nums;
-  }
-  /* Respect reduced motion everywhere. */
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
   }
 }
 
@@ -175,4 +190,38 @@
 
 @utility pb-safe {
   padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+/* A ticket edge: semicircle notches cut out of both sides at --notch-y. */
+@utility ticket-notch {
+  --notch-r: 12px;
+  mask:
+    radial-gradient(circle at 0 var(--notch-y, 50%), transparent var(--notch-r), #000 calc(var(--notch-r) + 0.5px))
+      left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% var(--notch-y, 50%), transparent var(--notch-r), #000 calc(var(--notch-r) + 0.5px))
+      right / 51% 100% no-repeat;
+}
+
+/* Highlighter swash under a word (the "snatched" in the hero). */
+@utility marker {
+  background-image: linear-gradient(transparent 58%, var(--marker) 58%, var(--marker) 90%, transparent 90%);
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Paper surface: the standard panel (same look as <Card>): hairline edge + thicker bottom edge. */
+@utility surface {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 3px 0 0 var(--border);
+}
+
+/* Pages that already show a big seal (data-big-seal) skip the footer's peeking seal. */
+body:has([data-big-seal]) .footer-seal {
+  display: none;
 }

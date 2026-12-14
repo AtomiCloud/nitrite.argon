@@ -20,6 +20,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     locale: 'en-SG',
     timezoneId: 'Asia/Singapore',
+    // Motion is decorative (src/app/motion.css): tests and screenshots run with it off.
+    contextOptions: { reducedMotion: 'reduce' },
     // Hosts without Playwright's system libs (e.g. Nix): point at a local
     // Chrome/Chromium, e.g. PW_CHROMIUM_PATH=$(command -v google-chrome).
     launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},

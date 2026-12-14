@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { Mascot } from '@/components/brand/mascot';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -30,24 +31,23 @@ export function ProfileView({ data }: { data: ProfileData }) {
   const display = data.name ?? data.username;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:py-10">
-      <header className="flex items-center gap-4">
-        <Avatar className="size-16 md:size-20">
+    <div className="page-enter mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-7 md:py-12">
+      <header className="bg-block text-block-foreground relative flex items-center gap-4 overflow-hidden rounded-[1.75rem] p-5 sm:gap-6 sm:p-7">
+        <Avatar className="border-sun size-16 -rotate-3 border-[3px] md:size-24">
           {data.picture ? <AvatarImage src={data.picture} alt="" referrerPolicy="no-referrer" /> : null}
-          <AvatarFallback className="bg-primary text-primary-foreground text-xl font-semibold">
+          <AvatarFallback className="bg-sun text-sun-foreground font-display text-xl font-extrabold md:text-3xl">
             {display.slice(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="truncate text-2xl font-semibold tracking-tight md:text-3xl">{t('pageTitle')}</h1>
-          <p className="text-muted-foreground truncate text-sm">
-            {display} · <span className="font-mono">@{data.username}</span>
-          </p>
+        <div className="relative z-10 flex min-w-0 flex-col gap-1.5">
+          <h1 className="text-xs font-bold tracking-[0.16em] uppercase opacity-75">{t('pageTitle')}</h1>
+          <p className="font-display truncate text-2xl leading-tight font-extrabold md:text-4xl">{display}</p>
+          <p className="truncate font-mono text-sm opacity-80">@{data.username}</p>
           {data.roles.length > 0 ? (
-            <ul className="flex flex-wrap gap-1.5" aria-label={t('rolesTitle')}>
+            <ul className="mt-1 flex flex-wrap gap-1.5" aria-label={t('rolesTitle')}>
               {data.roles.map(r => (
                 <li key={r}>
-                  <Badge variant="secondary" className="gap-1">
+                  <Badge className="bg-sun text-sun-foreground gap-1 font-bold">
                     <ShieldCheck className="size-3" aria-hidden="true" />
                     {r}
                   </Badge>
@@ -56,14 +56,19 @@ export function ProfileView({ data }: { data: ProfileData }) {
             </ul>
           ) : null}
         </div>
+        <Mascot
+          mood="wave"
+          className="pointer-events-none absolute -right-3 -bottom-8 hidden w-36 sm:block md:w-40"
+          sizes="160px"
+        />
       </header>
 
-      <section aria-labelledby="profile-notifications" className="bg-card rounded-2xl border shadow-xs">
+      <section aria-labelledby="profile-notifications" className="surface">
         <SectionTitle id="profile-notifications" icon={<BellRing className="size-4" />} title={tp('notifications')} />
         <EmailNotificationsRow userId={data.userId} initial={emailNotificationsOn(data.emailNotifications)} />
       </section>
 
-      <section aria-labelledby="profile-account" className="bg-card rounded-2xl border shadow-xs">
+      <section aria-labelledby="profile-account" className="surface">
         <SectionTitle id="profile-account" icon={<UserRound className="size-4" />} title={tp('account')} />
         <dl className="divide-y">
           <Field label={t('usernameTitle')} value={data.username} help={t('usernameImmutable')} mono />
@@ -87,7 +92,7 @@ function SectionTitle({ id, icon, title }: { id: string; icon: React.ReactNode; 
   return (
     <h2
       id={id}
-      className="text-muted-foreground flex items-center gap-2 border-b px-4 py-3 text-xs font-semibold tracking-wide uppercase"
+      className="font-display flex items-center gap-2 border-b-2 border-dashed px-5 py-4 text-lg font-extrabold [&_svg]:hidden"
     >
       {icon}
       {title}
@@ -109,10 +114,10 @@ function Field({
   copy?: boolean;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 px-4 py-3.5">
+    <div className="flex items-start justify-between gap-3 px-5 py-4">
       <div className="flex min-w-0 flex-col gap-0.5">
         <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
-        <dd className={`text-sm break-all ${mono ? 'font-mono' : 'font-medium'}`}>{value || '—'}</dd>
+        <dd className={`text-base break-all ${mono ? 'font-mono' : 'font-semibold'}`}>{value || '—'}</dd>
         <p className="text-muted-foreground text-xs">{help}</p>
       </div>
       {copy && value ? <CopyButton value={value} label={label} /> : null}

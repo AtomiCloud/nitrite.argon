@@ -118,11 +118,18 @@ export function BookingsView({
         />
       ) : (
         <ul
-          className={`flex flex-col gap-3 transition-opacity ${pending ? 'opacity-60' : ''}`}
+          className={`grid gap-3 transition-opacity lg:grid-cols-2 lg:gap-4 ${pending ? 'opacity-60' : ''}`}
           data-testid="booking-list"
         >
-          {data.bookings.map(b => (
-            <BookingCard key={b.id} booking={b} actor={actor} awaitingRelease={awaiting.has(b.id)} now={now} />
+          {data.bookings.map((b, index) => (
+            <BookingCard
+              key={b.id}
+              index={index}
+              booking={b}
+              actor={actor}
+              awaitingRelease={awaiting.has(b.id)}
+              now={now}
+            />
           ))}
         </ul>
       )}

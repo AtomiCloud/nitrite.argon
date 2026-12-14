@@ -92,7 +92,7 @@ export function InvoicesView({
           </Button>
         }
       />
-      <div className="bg-card flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3">
+      <div className="surface flex flex-wrap items-center gap-3 px-4 py-3">
         <Label htmlFor="invoice-month">{t('month')}</Label>
         <select
           id="invoice-month"
