@@ -16,6 +16,9 @@ import adminOpsZh from '@/features/admin-ops/messages/zh.json';
 import insightsEn from '@/features/insights/messages/en.json';
 import insightsMs from '@/features/insights/messages/ms.json';
 import insightsZh from '@/features/insights/messages/zh.json';
+import cardsEn from '@/features/cards/messages/en.json';
+import cardsMs from '@/features/cards/messages/ms.json';
+import cardsZh from '@/features/cards/messages/zh.json';
 import moneyEn from '@/features/money/messages/en.json';
 import moneyMs from '@/features/money/messages/ms.json';
 import moneyZh from '@/features/money/messages/zh.json';
@@ -30,9 +33,9 @@ export type Messages = typeof en;
 type Catalog = Record<string, unknown>;
 
 export const GROUP_CATALOGS: Record<SupportedLocale, Catalog[]> = {
-  en: [tripsEn, moneyEn, adminOpsEn, insightsEn, accountEn],
-  zh: [tripsZh, moneyZh, adminOpsZh, insightsZh, accountZh],
-  ms: [tripsMs, moneyMs, adminOpsMs, insightsMs, accountMs],
+  en: [tripsEn, moneyEn, adminOpsEn, insightsEn, accountEn, cardsEn],
+  zh: [tripsZh, moneyZh, adminOpsZh, insightsZh, accountZh, cardsZh],
+  ms: [tripsMs, moneyMs, adminOpsMs, insightsMs, accountMs, cardsMs],
 };
 
 const BASE: Record<SupportedLocale, Catalog> = { en, zh, ms };

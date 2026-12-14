@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-const { parseServerEnv } = await import('./env.server');
+const { parseServerEnv, parseAirwallexEnv } = await import('./env.server');
+const { sdkEnv } = await import('./env.shared');
 
 const good = {
   APP_BASE_URL: 'http://localhost:3000',
@@ -44,5 +45,43 @@ describe('parseServerEnv', () => {
     expect(run).toThrow(/LOGTO_COOKIE_SECRET/);
     expect(run).toThrow(/APP_BASE_URL/);
     expect(run).not.toThrow(/short-secret-value/);
+  });
+});
+
+describe('parseAirwallexEnv', () => {
+  it.each([
+    [undefined, 'demo'],
+    ['', 'demo'],
+    ['demo', 'demo'],
+    ['PROD', 'prod'],
+    [' fake ', 'fake'],
+  ])('reads %j as %s outside production', (value, expected) => {
+    // Arrange: the table row is the arrangement
+    // Act
+    const env = parseAirwallexEnv(value, 'development');
+    // Assert
+    expect(env).toBe(expected);
+  });
+
+  it('refuses fake in a production build', () => {
+    // Arrange
+    const read = () => parseAirwallexEnv('fake', 'production');
+    // Act and assert
+    expect(read).toThrow(/not allowed in a production build/);
+  });
+
+  it('refuses an unknown value instead of guessing', () => {
+    // Arrange
+    const read = () => parseAirwallexEnv('live', 'development');
+    // Act and assert
+    expect(read).toThrow(/Invalid AIRWALLEX_ENV/);
+  });
+
+  it('maps fake to the sandbox for the SDK and keeps prod as prod', () => {
+    // Arrange: the two inputs are the arrangement
+    // Act
+    const mapped = [sdkEnv('fake'), sdkEnv('demo'), sdkEnv('prod')];
+    // Assert
+    expect(mapped).toEqual(['demo', 'demo', 'prod']);
   });
 });

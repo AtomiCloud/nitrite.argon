@@ -50,6 +50,8 @@ export interface CheckoutProps {
   eligibility: PriorityEligibility;
   awaitingRelease: boolean;
   wallet: number;
+  /** zinc Payment/features walletTopUp: with top-up off there is no "Deposit now" */
+  canDeposit?: boolean;
 }
 
 const EMPTY: PassengerDraft = { fullName: '', gender: '', passportNumber: '', passportExpiry: null };
@@ -62,7 +64,15 @@ const FIELDS: PassengerField[] = ['fullName', 'passportNumber', 'passportExpiry'
  * same validation, same balance gate (price + priority fee), the quote is
  * frozen when the confirmation opens and re-checked before buying.
  */
-export function Checkout({ query, passengers, cost, eligibility, awaitingRelease, wallet }: CheckoutProps) {
+export function Checkout({
+  query,
+  passengers,
+  cost,
+  eligibility,
+  awaitingRelease,
+  wallet,
+  canDeposit = true,
+}: CheckoutProps) {
   const t = useTranslations('bookings.purchase');
   const tf = useTranslations('flow');
   const tfields = useTranslations('fields');
@@ -435,11 +445,13 @@ export function Checkout({ query, passengers, cost, eligibility, awaitingRelease
                 <p className="text-sm font-medium">
                   {t('insufficientBalance')} · {tf('shortBy', { amount: f.money(total - wallet) })}
                 </p>
-                <Button asChild size="sm" variant="outline" className="bg-card text-foreground">
-                  <Link href="/wallets/deposit" onClick={() => track('Deposit')}>
-                    {t('depositNow')}
-                  </Link>
-                </Button>
+                {canDeposit ? (
+                  <Button asChild size="sm" variant="outline" className="bg-card text-foreground">
+                    <Link href="/wallets/deposit" onClick={() => track('Deposit')}>
+                      {t('depositNow')}
+                    </Link>
+                  </Button>
+                ) : null}
               </div>
             )}
             <p className="text-muted-foreground flex items-center gap-1.5 text-xs">

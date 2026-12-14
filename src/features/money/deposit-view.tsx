@@ -19,11 +19,14 @@ export function DepositView({
   userId,
   fees,
   baseUrl,
+  airwallexEnv,
 }: {
   wallet: WalletPrincipalRes;
   userId: string;
   fees: { deposit: FeeRes | null; withdrawal: FeeRes | null };
   baseUrl: string;
+  /** Airwallex environment from the AIRWALLEX_ENV setting (fake maps to the sandbox). */
+  airwallexEnv: 'demo' | 'prod';
 }) {
   const { t, locale, money } = useMoney();
   const [amount, setAmount] = useState('0.00');
@@ -36,7 +39,7 @@ export function DepositView({
     let active = true;
     import('airwallex-payment-elements')
       .then(async m => {
-        const sdk = await m.default.loadAirwallex({ env: 'demo' });
+        const sdk = await m.default.loadAirwallex({ env: airwallexEnv });
         if (!sdk) throw new Error('Payment SDK unavailable');
         if (active) setReady(true);
       })
@@ -46,7 +49,7 @@ export function DepositView({
     return () => {
       active = false;
     };
-  }, [t]);
+  }, [t, airwallexEnv]);
   const parsed = topUpSchema(t).safeParse({ amount });
   const n = Number(amount);
   const fee = fees.deposit ? calcFee(fees.deposit, n) : null;
@@ -79,7 +82,7 @@ export function DepositView({
     try {
       const Airwallex = (await import('airwallex-payment-elements')).default;
       await Airwallex.redirectToCheckout({
-        env: 'demo',
+        env: airwallexEnv,
         intent_id: r.data.externalReference ?? '',
         client_secret: r.data.secret ?? '',
         currency: 'SGD',

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ProblemState } from '@/components/problem-state';
+import { paymentFeatures } from '@/features/cards/gateway';
 import { requireViewer } from '@/lib/auth/viewer';
 import { one, type SearchParams } from '@/lib/search-params';
 import { LivePricingRefresh } from '@/features/pricing/live-refresh';
@@ -22,6 +23,7 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
   )}`;
 
   const viewer = await requireViewer(self);
+  const features = await paymentFeatures();
   const back = await purchaseRedirect(raw, viewer.session.accessToken);
   if (back) redirect(back);
 
@@ -46,6 +48,7 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
           eligibility={data.eligibility}
           awaitingRelease={data.awaitingRelease}
           wallet={viewer.user.wallet?.usable ?? 0}
+          canDeposit={features.walletTopUp}
         />
       ) : (
         <ProblemState problem={data.problem} />

@@ -1,0 +1,74 @@
+import type { ApiResult } from '@/lib/api/problem';
+import { NO_FEATURES, type CardSetup, type CardStatus, type PaymentFeatures, type SavedCard } from './model';
+
+/** zinc wire shapes (CardController / PaymentFeaturesRes), read defensively: only these adapters see them. */
+export type WireCard = {
+  id?: string;
+  status?: string;
+  brand?: string | null;
+  last4?: string | null;
+  expMonth?: number | null;
+  expYear?: number | null;
+  invalidReason?: string | null;
+  canReactivate?: boolean;
+};
+export type WireSetup = {
+  setupId?: string;
+  customerId?: string;
+  clientSecret?: string;
+  currency?: string;
+  setupRef?: string;
+};
+export type WireFeatures = {
+  cardEnabled?: boolean;
+  walletTopUp?: boolean;
+  walletWithdrawal?: boolean;
+  walletPurchase?: boolean;
+  cardBookings?: boolean;
+};
+
+const STATUSES: readonly CardStatus[] = ['Pending', 'Active', 'Invalid', 'Removed'];
+
+export function toCardStatus(status: string | undefined): CardStatus {
+  return STATUSES.find(s => s === status) ?? 'Unknown';
+}
+
+export function toSavedCard(r: WireCard): SavedCard {
+  return {
+    id: r.id ?? '',
+    status: toCardStatus(r.status),
+    brand: r.brand ?? null,
+    last4: r.last4 ?? null,
+    expMonth: r.expMonth ?? null,
+    expYear: r.expYear ?? null,
+    invalidReason: r.invalidReason?.trim() ? r.invalidReason : null,
+    canReactivate: r.canReactivate === true,
+  };
+}
+
+export function toCardSetup(r: WireSetup): CardSetup {
+  return {
+    setupId: r.setupId ?? '',
+    customerId: r.customerId ?? '',
+    clientSecret: r.clientSecret ?? '',
+    currency: r.currency ?? 'SGD',
+    setupRef: r.setupRef ?? '',
+  };
+}
+
+export function toPaymentFeatures(r: WireFeatures): PaymentFeatures {
+  return {
+    card: r.cardEnabled === true,
+    cardBookings: r.cardBookings === true,
+    walletTopUp: r.walletTopUp === true,
+    walletWithdrawal: r.walletWithdrawal === true,
+    walletPurchase: r.walletPurchase === true,
+  };
+}
+
+export { NO_FEATURES };
+
+export async function mapped<A, B>(result: Promise<ApiResult<A>>, f: (a: A) => B): Promise<ApiResult<B>> {
+  const r = await result;
+  return r.ok ? { ok: true, data: f(r.data) } : r;
+}

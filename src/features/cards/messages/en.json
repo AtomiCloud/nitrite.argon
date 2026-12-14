@@ -1,0 +1,85 @@
+{
+  "cards": {
+    "pageTitle": "Your card",
+    "eyebrow": "Payment methods",
+    "description": "The card we use when our robot secures a seat for one of your bookings.",
+    "agreement": "We charge this card only when our robot has a seat for one of your bookings, just before buying it. If we don’t get the ticket, the charge is cancelled.",
+    "empty": {
+      "title": "No card on file yet",
+      "body": "Add a card to book trips. Nothing is charged when you add it."
+    },
+    "card": {
+      "label": "Card on file",
+      "fallbackBrand": "Card",
+      "ending": "•••• {last4}",
+      "expires": "Expires {date}",
+      "pendingNote": "We are still confirming this card with your bank."
+    },
+    "status": {
+      "Pending": "Confirming",
+      "Active": "Active",
+      "Invalid": "Declined",
+      "Removed": "Removed",
+      "Unknown": "Unknown"
+    },
+    "invalid": {
+      "title": "Your card was declined",
+      "body": "Add a new card, or tell us you’ve fixed it. Until then your waiting bookings stay queued but are skipped.",
+      "reason": "Reason: {reason}",
+      "reactivate": "I have updated my card",
+      "reactivating": "Checking…",
+      "reactivated": "Thanks, your card is active again.",
+      "usedUp": "You’ve already used this once for this card. Please add a new card."
+    },
+    "actions": {
+      "add": "Add a card",
+      "replace": "Replace card",
+      "remove": "Remove card"
+    },
+    "form": {
+      "title": "Card details",
+      "preparing": "Getting the card form ready…",
+      "secure": "Your bank may ask you to confirm with 3-D Secure. We never see your card number.",
+      "save": "Save card",
+      "saving": "Saving…",
+      "confirming": "Confirming with your bank…",
+      "cancel": "Cancel",
+      "saved": "Card saved.",
+      "elementLabel": "Card number, expiry and security code",
+      "fake": {
+        "title": "Test card (fake Airwallex)",
+        "note": "Local testing only. Nothing here is a real card.",
+        "card": "Test card",
+        "brand": "Brand",
+        "outcome": {
+          "4242": "4242 approves",
+          "0002": "0002 is declined when charged",
+          "9995": "9995 is declined with an error",
+          "3220": "3220 needs the customer to act",
+          "0119": "0119 is slow, then approves",
+          "0341": "0341 refuses the capture"
+        }
+      }
+    },
+    "remove": {
+      "title": "Remove this card?",
+      "body": "Your waiting bookings stay queued, but they are skipped until you add a new card.",
+      "confirm": "Remove card",
+      "removing": "Removing…",
+      "cancel": "Keep card",
+      "done": "Card removed."
+    },
+    "errors": {
+      "load": "We couldn’t load your card.",
+      "setup": "We couldn’t start card setup. Try again.",
+      "sdk": "The card form couldn’t load. Check your connection and try again.",
+      "create": "The card form couldn’t save this card. Check the details and try again.",
+      "complete": "We couldn’t save the card. Try again.",
+      "poll": "We couldn’t check the card yet. Refresh in a moment.",
+      "notActive": "The card couldn’t be used. Try a different card.",
+      "timeout": "Your bank is taking a while. Refresh in a moment to see the card.",
+      "reactivate": "We couldn’t reactivate the card. Try again.",
+      "remove": "We couldn’t remove the card. Try again."
+    }
+  }
+}

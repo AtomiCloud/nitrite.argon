@@ -27,7 +27,8 @@
     "analysis": "Analisis",
     "partners": "Rakan kongsi",
     "invoices": "Invois",
-    "pnl": "Untung Rugi"
+    "pnl": "Untung Rugi",
+    "paymentMethods": "Kaedah pembayaran"
   },
   "theme": {
     "toggle": "Tukar tema"

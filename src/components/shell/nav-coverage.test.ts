@@ -3,6 +3,7 @@ import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { ViewerState } from '@/lib/auth/viewer';
 import { navModel } from './nav-model';
+import { type PaymentFeatures } from '@/features/cards/model';
 
 const appDir = join(__dirname, '..', '..', 'app');
 
@@ -14,6 +15,14 @@ function pages(dir: string, out: string[] = []): string[] {
   }
   return out.map(r => (r === '/.' || r === '/' ? '/' : r)).sort();
 }
+
+const ALL_ON: PaymentFeatures = {
+  card: true,
+  cardBookings: true,
+  walletTopUp: true,
+  walletWithdrawal: true,
+  walletPurchase: true,
+};
 
 const viewer: ViewerState = {
   status: 'ready',
@@ -41,7 +50,7 @@ const REACHED_FROM_ELSEWHERE: Record<string, string> = {
 };
 
 describe('navigation covers every page', () => {
-  const nav = navModel(viewer);
+  const nav = navModel(viewer, ALL_ON);
   const footer = readFileSync(join(__dirname, 'site-footer.tsx'), 'utf8');
   const linked = new Set<string>([
     ...[...nav.primary, ...nav.account, ...nav.admin, ...nav.owner].map(l => l.href.split('?')[0]),
