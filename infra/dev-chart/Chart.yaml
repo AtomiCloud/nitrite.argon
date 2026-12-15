@@ -1,0 +1,24 @@
+apiVersion: v2
+name: nitrite-dependencies
+description: Dev-only dependencies for argon (zinc, helium, tin) for the local k3d flow. NOT the deploy chart: that is ../chart.
+
+type: application
+version: 0.1.0
+appVersion: '1.16.0'
+
+dependencies:
+  - name: root-chart
+    version: 1.25.2
+    condition: zinc.enable
+    alias: zinc
+    repository: oci://ghcr.io/atomicloud/nitrite.zinc
+  - name: root-chart
+    version: 1.12.2
+    condition: helium.enable
+    alias: helium
+    repository: oci://ghcr.io/atomicloud/nitrite.helium
+  - name: root-chart
+    version: 1.25.1
+    condition: tin.enable
+    alias: tin
+    repository: oci://ghcr.io/atomicloud/nitrite.tin

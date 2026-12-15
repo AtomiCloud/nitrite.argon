@@ -1,177 +1,69 @@
-landscape: &landscape lapras
+# Where-from labels on every object (durian.cloud/*): landscape is the only one a release sets.
+serviceTree:
+  landscape: ''
+  platform: nitrite
+  service: argon
+  module: web
 
-zinc:
-  serviceTree:
-    landscape: *landscape
-  api:
-    enabled: true
-    serviceTree:
-      landscape: *landscape
-    replicaCount: 1
+image:
+  repository: ghcr.io/atomicloud/nitrite.argon/nitrite-argon
+  # Set by the release (the image tag); there is no default on purpose.
+  tag: ''
+  pullPolicy: IfNotPresent
 
-    appSettings:
-      Database:
-        MAIN:
-          AutoMigrate: true
+replicaCount: 1
 
-    configMountPath: /app/App/Config
+# Name of the Secret that holds the credentials, injected whole as environment variables:
+#   LOGTO_APP_ID, LOGTO_APP_SECRET, LOGTO_COOKIE_SECRET (32+ chars).
+# The chart never creates or reads it; the operator provides it (e.g. from Infisical).
+secretName: argon
 
-    service:
-      type: ClusterIP
-      port: 80
-      containerPort: 9001
+# Required, non-secret settings (src/lib/env.server.ts, src/lib/api/edge-problem.ts).
+settings:
+  # Public origin of this site (scheme + host, no path).
+  appBaseUrl: ''
+  # zinc API base URL, reachable from the pod.
+  zincApiUrl: ''
+  logtoEndpoint: ''
+  # zinc API resource indicator (the access-token audience).
+  logtoApiResource: ''
+  # Public error portal origin: the base of Problem `type` addresses. https outside a local landscape.
+  errorPortalUrl: ''
+  # Airwallex environment: demo (sandbox) or prod (live). `fake` is refused: it is never allowed in a production build.
+  airwallexEnv: demo
 
-    ingress:
-      enabled: true
-      className: traefik
-      hosts:
-        - host: api.zinc.nitrite.lapras.lvh.me
-          paths:
-            - path: /
-              pathType: ImplementationSpecific
-      tls: []
+# Extra non-secret environment variables (name: value).
+env: {}
 
-  migration:
-    enabled: false
-    nameOverride: 'zinc-migration'
+service:
+  port: 80
+  containerPort: 3000
 
-  maindb:
-    enable: true
-    nameOverride: 'zinc-maindb'
+ingress:
+  enabled: false
+  className: ''
+  host: ''
+  annotations: {}
 
-  streamcache:
-    enable: true
-    nameOverride: 'zinc-streamcache'
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits: { cpu: '1', memory: 512Mi }
 
-  maincache:
-    enable: true
-    nameOverride: 'zinc-maincache'
-    resources:
-      requests:
-        memory: '128Mi'
-        cpu: '100m'
-      limits:
-        memory: '512Mi'
-        cpu: '250m'
-  mainstorage:
-    enable: true
-    nameOverride: 'zinc-mainstorage'
+# GET /api/health answers without calling zinc or Logto.
+probes:
+  path: /api/health
+  startup: { failureThreshold: 30, periodSeconds: 2 }
+  readiness: { periodSeconds: 5 }
+  liveness: { initialDelaySeconds: 20, periodSeconds: 10 }
 
-helium:
-  enable: true
-  appSettings:
-    cache:
-      live:
-        endpoints:
-          0: tin-livecache-master:6379
+terminationGracePeriodSeconds: 30
 
-tin:
-  serviceTree:
-    landscape: *landscape
-
-  bromine:
-    enable: true
-
-  buyer:
-    # fence: never run ticket effects locally (shared live KTMB account)
-    enabled: false
-    serviceTree:
-      landscape: *landscape
-
-    imagePullSecrets: []
-
-    nameOverride: 'tin-buyer'
-
-    replicaCount: 1
-
-    configMountPath: /app/config
-
-  terminator:
-    # fence: the ticket terminator is an effect worker; never run it locally
-    enabled: false
-    serviceTree:
-      landscape: *landscape
-    imagePullSecrets: []
-
-    nameOverride: 'tin-terminator'
-
-    replicaCount: 1
-
-    configMountPath: /app/config
-
-  cdc:
-    serviceTree:
-      landscape: *landscape
-
-    imagePullSecrets: []
-
-    nameOverride: 'tin-cdc'
-
-    replicaCount: 1
-
-    configMountPath: /app/config
-
-  poller:
-    serviceTree:
-      landscape: *landscape
-
-    imagePullSecrets: []
-
-    nameOverride: 'tin-poller'
-
-    replicaCount: 1
-
-    configMountPath: /app/config
-
-  enricher:
-    serviceTree:
-      landscape: *landscape
-
-    imagePullSecrets: []
-
-    nameOverride: 'tin-enricher'
-
-    replicaCount: 1
-
-    configMountPath: /app/config
-
-  reserver:
-    # fence: never run ticket effects locally (shared live KTMB account)
-    enabled: false
-    serviceTree:
-      landscape: *landscape
-
-    imagePullSecrets: []
-
-    nameOverride: 'tin-reserver'
-
-    replicaCount: 1
-
-    configMountPath: /app/config
-
-  zinc:
-    enable: false
-
-  helium:
-    enable: false
-
-  livecache:
-    nameOverride: 'tin-livecache'
-    commonAnnotations:
-      atomi.cloud/landscape: *landscape
-    commonLabels:
-      atomi.cloud/landscape: *landscape
-    podAnnotations:
-      atomi.cloud/landscape: *landscape
-
-  # fence: effect workers stay off in every local landscape
-  loginer:
-    enabled: false
-  spawner:
-    enabled: false
-  recoverer:
-    enabled: false
-  withdrawer:
-    enabled: false
-  ktmbcostbackfill:
-    enabled: false
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false # Next.js writes its cache under .next/cache
+  capabilities: { drop: [ALL] }

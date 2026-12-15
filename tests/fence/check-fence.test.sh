@@ -83,7 +83,7 @@ expect_render 'safe manifest passes' 0 'fence ok'
 # Arrange: the real overlays; Act: read the flags straight from the repo
 for f in values.yaml values.lapras.yaml values.tauros.yaml; do
   for w in buyer reserver loginer terminator spawner recoverer withdrawer ktmbcostbackfill; do
-    v="$(yq -r ".tin.${w}.enabled" "$root/infra/chart/$f")"
+    v="$(yq -r ".tin.${w}.enabled" "$root/infra/dev-chart/$f")"
     # Assert
     if [ "$v" != false ]; then echo "FAIL: $f tin.$w.enabled=$v" >&2; fail=1; fi
   done
