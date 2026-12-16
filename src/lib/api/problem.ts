@@ -27,6 +27,7 @@ interface Problem {
   status: number;
   traceId?: string | null;
   data?: unknown;
+  code?: unknown;
 }
 
 export type FailureKind =
@@ -61,6 +62,11 @@ export interface Failure {
   traceId?: string | null;
   /** zinc's own explanation, when it sent a non-empty one. */
   detail?: string;
+  /**
+   * The stable machine code zinc puts on a problem body next to its type (e.g. `idempotency_conflict` and
+   * `already_booked` on `booking_submission_problem`). The type alone does not tell them apart.
+   */
+  reason?: string;
   /** Typed payload for the few Problems a screen acts on; narrowed here and nowhere else. */
   payload?: FailurePayload;
 }
@@ -171,6 +177,7 @@ function toFailure(p: Problem): Failure {
     message: p.detail || p.title || p.type,
     traceId: p.traceId,
     detail: p.detail ? p.detail : undefined,
+    reason: typeof p.code === 'string' && p.code !== '' ? p.code : undefined,
     payload: identity ? narrow(identity, p.data) : undefined,
   };
 }

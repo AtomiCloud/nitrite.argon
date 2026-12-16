@@ -14,7 +14,6 @@ const body: PurchaseAttemptBody = {
   time: '08:30:00',
   direction: 'WToJ',
   passportNumber: 'k1234567',
-  priority: false,
   method: 'card',
 };
 
@@ -27,13 +26,18 @@ describe('attemptHash', () => {
     expect(attemptHash(body)).toMatch(/^[0-9a-f]{8}$/);
   });
 
+  it('ignores the boost: it is not part of the purchase, so toggling it cannot mint a new attempt', () => {
+    // Arrange / Act / Assert
+    expect(attemptHash({ ...body, priority: true } as never)).toBe(attemptHash(body));
+    expect(attemptHash({ ...body, priority: false } as never)).toBe(attemptHash(body));
+  });
+
   it.each([
     ['another passenger', { passportNumber: 'Z9' }],
     ['another trip time', { time: '09:30:00' }],
     ['another date', { date: '12-03-2027' }],
     ['another direction', { direction: 'JToW' }],
     ['another account', { userId: 'u2' }],
-    ['a priority boost', { priority: true }],
     ['another way to pay', { method: 'wallet' }],
   ])('differs for %s, so that booking stays possible', (_n, change) => {
     // Arrange / Act
@@ -62,6 +66,17 @@ describe('pending attempts', () => {
     expect(marked.key).toMatch(/^[0-9a-f-]{36}$/);
     clearPending(hash, s);
     expect(readPending(hash, s)).toBeNull();
+  });
+
+  it('keep the confirmed quote with the key, so a re-send is the same body', () => {
+    // Arrange
+    const s2 = new MemoryStore();
+    const hash = attemptHash(body);
+    // Act
+    const marked = markPending(hash, s2, 5, '10.80');
+    // Assert
+    expect(marked.quote).toBe('10.80');
+    expect(readPending(hash, s2)).toEqual({ key: marked.key, at: 5, quote: '10.80' });
   });
 
   it('are per attempt: another passenger is not blocked', () => {

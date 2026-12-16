@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { priceQuote, samePriceQuote } from './quote';
+import { canonicalAmount, priceQuote, samePriceQuote } from './quote';
 
 describe('live price quote comparison', () => {
   it('accepts the exact same server quote', () => {
@@ -50,5 +50,19 @@ describe('price quote rollout', () => {
     // Assert
     expect(number).toBe('15');
     expect(notANumber).toBe('');
+  });
+});
+
+describe('canonicalAmount (zinc expectedPriorityFee)', () => {
+  it.each([
+    [0, '0'],
+    [3, '3'],
+    [3.0, '3'],
+    [2.5, '2.5'],
+    [10.8, '10.8'],
+    [0.1 + 0.2, '0.3'],
+  ])('%s is %s', (n, canonical) => {
+    // Arrange / Act / Assert
+    expect(canonicalAmount(n)).toBe(canonical);
   });
 });

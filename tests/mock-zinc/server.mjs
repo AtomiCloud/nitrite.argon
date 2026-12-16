@@ -23,7 +23,7 @@ const USER_ID = 'mock-user-0001';
 let balance = Number(process.env.MOCK_BALANCE ?? 48.5);
 const bookings = [];
 // plugins fill these in (cards.mjs: whether the user may book by card, and a record of card purchases)
-const hooks = { card: () => ({ ok: true }), purchased: () => {} };
+const hooks = { card: () => ({ ok: true }), purchased: () => {}, boostFee: () => 3, boostGuard: () => null };
 const passengers = [
   {
     id: '6a1f0c1e-0000-4000-8000-000000000001',
@@ -119,6 +119,34 @@ function json(res, status, body) {
 const problem = (res, status, title, detail) =>
   json(res, status, { type: `https://mock.zinc/${status}`, title, status, detail, traceId: 'mock-trace' });
 
+// a known zinc Problem (the type URI argon classifies by), e.g. booking_price_changed
+const zincProblem = (res, status, id, title, detail) =>
+  json(res, status, {
+    type: `https://mock.zinc/docs/mock/nitrite/zinc/api/v1/${id}`,
+    title,
+    status,
+    detail,
+    traceId: 'mock-trace',
+  });
+
+// what the boost costs now; a test changes it to move the price under an open confirmation (0 = a free boost)
+let boostFeeValue = 3;
+const boostFee = () => boostFeeValue;
+hooks.boostFee = boostFee;
+// what the purchase endpoints did: replayed keys and boost fee guards that fired
+const replays = [];
+const priceGuards = [];
+// the boost fee guard, shared with the trips mock: null when the approved fee still holds, else the 409 problem
+hooks.boostGuard = expected => {
+  const actual = String(boostFee());
+  if (expected === null || expected === actual) return null;
+  priceGuards.push({ expected, actual });
+  return { expected, actual };
+};
+
+// zinc's purchase Idempotency-Key: per user, the same key + body replays the stored booking, another body is 409
+const idempotent = new Map();
+
 async function body(req) {
   const chunks = [];
   for await (const c of req) chunks.push(c);
@@ -203,7 +231,24 @@ const routes = [
   [
     'GET',
     /^\/api\/v1\/Booking\/priority\/eligibility$/,
-    res => json(res, 200, { eligible: true, fee: 3, free: false, slotCap: 4, slotsLeft: 3 }),
+    res => json(res, 200, { eligible: true, fee: boostFee(), free: boostFee() === 0, slotCap: 4, slotsLeft: 3 }),
+  ],
+  [
+    // test hooks: what the idempotent purchase and the boost guard did, and moving the boost price
+    'GET',
+    /^\/__mock\/purchase$/,
+    res => json(res, 200, { replays, priceGuards, boostFee: boostFee() }),
+  ],
+  [
+    'POST',
+    /^\/__mock\/purchase\/reset$/,
+    async (res, _m, _q, req) => {
+      const b = (await body(req)) ?? {};
+      boostFeeValue = typeof b.boostFee === 'number' ? b.boostFee : 3;
+      replays.length = 0;
+      priceGuards.length = 0;
+      json(res, 200, { ok: true });
+    },
   ],
   ['GET', /^\/api\/v1\/Passenger$/, res => json(res, 200, passengers)],
   [
@@ -221,6 +266,33 @@ const routes = [
     /^\/api\/v1\/Booking\/([^/]+)\/purchase$/,
     async (res, [userId], _q, req) => {
       const b = await body(req);
+      const key = req.headers['idempotency-key'];
+      if (key !== undefined && (key.length < 1 || key.length > 128))
+        return zincProblem(
+          res,
+          400,
+          'booking_submission_problem',
+          'Bad key',
+          'Supply an Idempotency-Key of 1 to 128 characters',
+        );
+      const stored = key === undefined ? undefined : idempotent.get(`${userId}:${key}`);
+      if (stored) {
+        if (stored.hash !== JSON.stringify(b))
+          return zincProblem(
+            res,
+            409,
+            'booking_submission_problem',
+            'Conflict',
+            'Idempotency-Key was used for a different request',
+          );
+        // a replay reads the booking back as it is now, and creates nothing
+        replays.push(stored.id);
+        return json(
+          res,
+          200,
+          bookings.find(x => x.id === stored.id),
+        );
+      }
       const current = price(b.date, b.direction, b.time);
       if (b.expectedCost !== current.quote)
         return problem(res, 409, 'Price Changed', 'The price changed, please review again');
@@ -240,6 +312,7 @@ const routes = [
         ...b,
       };
       bookings.push(booking);
+      if (key !== undefined) idempotent.set(`${userId}:${key}`, { hash: JSON.stringify(b), id: booking.id });
       hooks.purchased(booking);
       json(res, 200, booking);
     },
@@ -247,7 +320,19 @@ const routes = [
   [
     'POST',
     /^\/api\/v1\/Booking\/([^/]+)\/prioritize$/,
-    (res, [id]) => {
+    (res, [id], q) => {
+      // zinc's boost fee guard: the fee the customer approved ("3", a canonical decimal) must be the fee now
+      const expected = q.get('expectedPriorityFee');
+      const actual = String(boostFee());
+      if (hooks.boostGuard(expected)) {
+        return zincProblem(
+          res,
+          409,
+          'booking_price_changed',
+          'Price changed',
+          `expected ${expected}, actual ${actual}`,
+        );
+      }
       balance = Math.round((balance - 3) * 100) / 100;
       json(res, 200, { id, priority: true });
     },

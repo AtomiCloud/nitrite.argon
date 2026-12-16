@@ -18,6 +18,7 @@ import { useFormat } from '@/hooks/use-format';
 import type { Booking, PriorityEligibility } from './model';
 import { problemMessage } from '@/lib/api/problem';
 import { bookingApi } from './api';
+import { canonicalAmount } from '@/features/purchase/quote';
 import { canOfferPriority } from './priority-offer';
 import { STICKY_FOOTER } from './trip-bits';
 import type { Actor } from './types';
@@ -46,6 +47,8 @@ export function PrioritizeDialog({
   const [eligibility, setEligibility] = useState<PriorityEligibility | null>(null);
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // bumped when zinc says the fee moved, so the price on screen is read again
+  const [reload, setReload] = useState(0);
 
   const candidate = booking.status === 'Pending' && !booking.priority;
   // owner-or-admin scoping shared by the eligibility read and prioritize
@@ -66,7 +69,7 @@ export function PrioritizeDialog({
     };
     // scope is derived from the same two inputs as the deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [booking.id, candidate, actor.isAdmin, actor.userId, booking.userId]);
+  }, [booking.id, candidate, actor.isAdmin, actor.userId, booking.userId, reload]);
 
   if (!candidate || eligibility == null) return null;
 
@@ -82,9 +85,20 @@ export function PrioritizeDialog({
 
   async function prioritize() {
     setSubmitting(true);
-    const r = await bookingApi().prioritize(booking.id, scope, t('error'));
+    // the fee on the button is the fee approved: zinc refuses the boost (nothing charged) if it is different by now
+    const r = await bookingApi().prioritize(
+      booking.id,
+      scope,
+      t('error'),
+      canonicalAmount(free ? 0 : (eligibility?.fee ?? 0)),
+    );
     setSubmitting(false);
     if (!r.ok) {
+      if (r.problem.code === 'booking_price_changed') {
+        toast.warning(t('priceChanged'));
+        setReload(n => n + 1);
+        return;
+      }
       console.error(r.problem);
       toast.error(problemMessage(r.problem));
       return;

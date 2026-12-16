@@ -453,10 +453,13 @@
       "cardNotice": "Tiada caj dikenakan sekarang. Kami mengecaj kad yang anda simpan pada masa kami mendapatkan tiket anda.",
       "cardTotalLabel": "Anda bayar hanya jika berjaya",
       "unconfirmedTitle": "Kami tidak dapat mengesahkan tempahan anda",
-      "unconfirmedBody": "Sambungan terputus sebelum kami menerima jawapan, jadi tempahan mungkin berjaya atau tidak. Sila semak Tempahan saya sebelum mencuba lagi supaya anda tidak ditempah dua kali.",
+      "unconfirmedBody": "Sambungan terputus sebelum kami menerima jawapan, jadi tempahan mungkin atau mungkin tidak berjaya. \"Cuba lagi\" adalah selamat: jika tempahan telah dibuat, anda akan mendapat tempahan yang sama, dan anda tidak akan ditempah dua kali. Anda juga boleh menyemak Tempahan saya dahulu.",
       "unconfirmedLink": "Semak tempahan saya",
       "unconfirmedReset": "Saya sudah semak Tempahan saya dan tiada di sana: mula semula",
-      "confirmStale": "Sesuatu telah berubah sejak anda menyemak ini (kad anda atau pilihan bayaran). Tutup dan semak semula."
+      "confirmStale": "Sesuatu telah berubah sejak anda menyemak ini (kad anda atau pilihan bayaran). Tutup dan semak semula.",
+      "unconfirmedRetry": "Cuba lagi (selamat, tidak akan menempah dua kali)",
+      "unconfirmedConflictBody": "Kami tidak dapat menghantar semula tempahan ini dengan selamat kerana ada yang berubah sejak percubaan pertama. Sila semak Tempahan saya dahulu. Jika tiada di sana, mula semula.",
+      "alreadyBooked": "Penumpang ini sudah mempunyai tempahan pada kereta api ini. Buka Tempahan saya untuk melihatnya."
     },
     "terminate": {
       "success": "Berjaya menamatkan tempahan",
@@ -473,7 +476,8 @@
       "typeNameAfter": "untuk meneruskan.",
       "typeNameError": "Sila taipkan nama penumpang tempahan untuk meneruskan.",
       "confirmButton": "Tamatkan Tempahan",
-      "feeNoticeCard": "Fi penamatan sebanyak {fee} dikenakan apabila anda menamatkan tempahan ini. Apa yang berlaku kepada bayaran akan dipaparkan pada tempahan ini selepas KTMB mengesahkan pembatalan."
+      "feeNoticeCard": "Fi penamatan sebanyak {fee} akan ditolak daripada jumlah yang anda bayar. Bakinya akan dikembalikan ke kad anda selepas KTMB mengesahkan pembatalan.",
+      "feeNoticeCardNeutral": "Fi penamatan sebanyak {fee} dikenakan apabila anda menamatkan tempahan ini. Apa yang berlaku kepada bayaran akan dipaparkan pada tempahan ini selepas KTMB mengesahkan pembatalan."
     },
     "queue": {
       "position": "Kedudukan dalam giliran: {position} daripada {total}",
@@ -499,7 +503,9 @@
       "upgradeBodyFree": "Tempahan ini masuk ke barisan keutamaan dan dilayan sebelum barisan biasa. Naik taraf ini percuma untuk anda.",
       "upgradeConfirmFree": "Naik taraf secara percuma",
       "slotsLeft": "{left} daripada {cap} slot prioriti tinggal untuk slot masa ini",
-      "queueFull": "Barisan prioriti slot masa ini sudah penuh — tiada naik taraf lagi tersedia."
+      "queueFull": "Barisan prioriti slot masa ini sudah penuh — tiada naik taraf lagi tersedia.",
+      "priceChangedAfterPurchase": "Tempahan anda telah dibuat, tetapi naik taraf keutamaan tidak ditambah kerana harganya berubah — anda boleh menaik taraf kemudian dari halaman tempahan.",
+      "priceChanged": "Harga naik taraf telah berubah. Sila semak harga baharu dan cuba lagi."
     },
     "ktmbCheck": {
       "title": "Semakan akaun KTMB",
@@ -548,7 +554,15 @@
       "paused": "Dijeda · kemas kini kad anda",
       "buying": "Tempat duduk ditemui · membeli tiket anda",
       "notCharged": "Tidak dicaj",
-      "card": "Tempahan kad"
+      "card": "Tempahan kad",
+      "held": "Ditahan pada kad anda",
+      "paid": "Dibayar",
+      "paymentIssue": "Masalah bayaran · kami cuba lagi",
+      "refundPending": "Bayaran balik belum selesai",
+      "refundSent": "Bayaran balik dihantar",
+      "refundFailed": "Bayaran balik tertangguh · kami sedang menyelesaikannya",
+      "cardEnding": "kad berakhir {last4}",
+      "cardEndingBrand": "{brand} berakhir {last4}"
     }
   },
   "bookings": {

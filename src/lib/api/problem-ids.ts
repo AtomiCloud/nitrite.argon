@@ -9,6 +9,7 @@
 export const DECLARED_PROBLEMS: Readonly<Record<string, readonly string[]>> = {
   'nitrite/zinc/api/v1': [
     'booking_price_changed',
+    'booking_submission_problem',
     'card_problem',
     'entity_conflict',
     'entity_not_found',

@@ -68,11 +68,36 @@ describe('purchaseApi', () => {
     const r = await purchaseApi(client as never).purchase('u1', { ...slot, expectedCost: '10.00', passenger }, 'fail');
     // Assert
     expect(r).toEqual({ ok: true, data: { bookingId: 'b1' } });
-    expect(client.vBookingPurchaseCreate).toHaveBeenCalledWith('u1', '1', {
-      ...slot,
-      expectedCost: '10.00',
-      passenger,
+    expect(client.vBookingPurchaseCreate).toHaveBeenCalledWith(
+      'u1',
+      '1',
+      {
+        ...slot,
+        expectedCost: '10.00',
+        passenger,
+      },
+      {},
+    );
+  });
+
+  it('sends the Idempotency-Key header when given a key', async () => {
+    // Arrange
+    const client = { vBookingPurchaseCreate: vi.fn(() => ok({ id: 'b1' })) };
+    // Act
+    await purchaseApi(client as never).purchase('u1', { ...slot, expectedCost: '10.00', passenger }, 'fail', 'key-1');
+    // Assert
+    expect(client.vBookingPurchaseCreate).toHaveBeenCalledWith('u1', '1', expect.anything(), {
+      headers: { 'Idempotency-Key': 'key-1' },
     });
+  });
+
+  it('sends the approved boost fee to the prioritize call', async () => {
+    // Arrange
+    const client = { vBookingPrioritizeCreate: vi.fn(() => ok({ id: 'b1' })) };
+    // Act
+    await purchaseApi(client as never).prioritize('u1', 'b1', 'fail', '0');
+    // Assert
+    expect(client.vBookingPrioritizeCreate).toHaveBeenCalledWith('b1', '1', { userId: 'u1', expectedPriorityFee: '0' });
   });
 
   it('prioritizes the booking for the user', async () => {

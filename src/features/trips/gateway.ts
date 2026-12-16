@@ -62,6 +62,12 @@ export function toBooking(res: BookingPrincipalRes): Booking {
     recoveryRetries: res.recoveryRetries,
     firstRecoveringAt: res.firstRecoveringAt,
     paymentMethod: res.paymentMethod,
+    paymentState: res.paymentState,
+    paymentAmount: res.paymentAmount,
+    cardBrand: res.cardBrand,
+    cardLast4: res.cardLast4,
+    refundState: res.refundState,
+    refundAmount: res.refundAmount,
   };
 }
 

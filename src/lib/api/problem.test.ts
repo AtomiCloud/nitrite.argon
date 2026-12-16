@@ -43,6 +43,38 @@ describe('callApi', () => {
     });
   });
 
+  it('carries the stable code zinc puts on a problem body, which the type alone does not give', async () => {
+    // Arrange
+    const body = {
+      type: `${base}/booking_submission_problem`,
+      title: 'Conflict',
+      status: 409,
+      detail: 'Idempotency-Key was used for a different request',
+      code: 'idempotency_conflict',
+    };
+    const call = async () => {
+      throw response(false, null, body, 409);
+    };
+    // Act
+    const r = await callApi(call, 'fallback');
+    // Assert
+    expect(r).toMatchObject({
+      ok: false,
+      problem: { code: 'booking_submission_problem', status: 409, reason: 'idempotency_conflict' },
+    });
+  });
+
+  it('has no reason when the body carries no code', async () => {
+    // Arrange
+    const call = async () => {
+      throw response(false, null, valid);
+    };
+    // Act
+    const r = await callApi(call, 'fallback');
+    // Assert
+    expect(r.ok === false && r.problem.reason).toBeUndefined();
+  });
+
   it('wraps a non-problem error body with the fallback message and status', async () => {
     // Arrange
     const call = async () => {

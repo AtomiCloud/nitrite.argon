@@ -8,7 +8,7 @@
  * e2e tests can target them; bookings created through the purchase flow stay
  * in the base mock and are not listed here.
  */
-export function makeRoutes({ json, problem, body, USER_ID }) {
+export function makeRoutes({ json, problem, body, USER_ID, hooks }) {
   const OTHER_USER = 'mock-user-0002';
   const sgtToday = () => {
     const s = new Date(Date.now() + 8 * 3600_000);
@@ -67,6 +67,10 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       passenger: LIM,
       status: 'Buying',
       paymentMethod: 'card',
+      paymentState: 'Authorized',
+      paymentAmount: 10.8,
+      cardBrand: 'Visa',
+      cardLast4: '4242',
     }),
     mk(4, {
       date: day(4),
@@ -78,6 +82,10 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       ticketLink: 'https://example.com/ticket/b4.pdf',
       ticketNo: 'T-9081726',
       bookingNo: 'BK-5503211',
+      paymentState: 'Captured',
+      paymentAmount: 10.8,
+      cardBrand: 'Visa',
+      cardLast4: '4242',
     }),
     mk(5, {
       date: day(-5),
@@ -88,6 +96,10 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       ticketLink: 'https://example.com/ticket/b5.pdf',
       ticketNo: 'T-1122334',
       bookingNo: 'BK-4410922',
+      paymentState: 'Captured',
+      paymentAmount: 10.8,
+      cardBrand: 'Visa',
+      cardLast4: '4242',
     }),
     mk(6, {
       date: day(-2),
@@ -96,6 +108,10 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       status: 'Cancelled',
       completedAt: iso(-3, 12, 0),
       paymentMethod: 'card',
+      paymentState: 'Voided',
+      paymentAmount: 10.8,
+      cardBrand: 'Visa',
+      cardLast4: '4242',
     }),
     mk(7, {
       date: day(1),
@@ -104,7 +120,17 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       recoveryRetries: 3,
       firstRecoveringAt: iso(-1, 8, 30),
     }),
-    mk(8, { date: day(2), time: '16:15:00', direction: 'JToW', status: 'RequireManualIntervention' }),
+    mk(8, {
+      date: day(2),
+      time: '16:15:00',
+      direction: 'JToW',
+      status: 'RequireManualIntervention',
+      paymentMethod: 'card',
+      paymentState: 'CaptureFailed',
+      paymentAmount: 10.8,
+      cardBrand: 'Visa',
+      cardLast4: '4242',
+    }),
     mk(9, {
       date: day(-9),
       time: '05:30:00',
@@ -112,6 +138,13 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       passenger: LIM,
       status: 'Refunded',
       completedAt: iso(-10, 9, 0),
+      paymentMethod: 'card',
+      paymentState: 'Captured',
+      paymentAmount: 10.8,
+      refundState: 'Settled',
+      refundAmount: 10.8,
+      cardBrand: 'Visa',
+      cardLast4: '4242',
     }),
     mk(10, {
       date: day(-12),
@@ -119,6 +152,12 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       status: 'Terminated',
       completedAt: iso(-13, 9, 0),
       paymentMethod: 'card',
+      paymentState: 'Captured',
+      paymentAmount: 10.8,
+      refundState: 'Pending',
+      refundAmount: 5.8,
+      cardBrand: 'Visa',
+      cardLast4: '4242',
     }),
     mk(11, { date: day(-3), time: '20:30:00', status: 'Duplicate', completedAt: iso(-4, 9, 0) }),
     // other users' bookings (admin view)
@@ -240,7 +279,8 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       new RegExp(`^/api/v1(?:\\.0)?/Booking/(${mine.source})/priority/eligibility$`),
       (res, [bid]) => {
         if (!find(bid)) return notFound(res);
-        json(res, 200, { eligible: true, fee: 3, free: false, slotCap: 4, slotsLeft: 3 });
+        const fee = hooks.boostFee();
+        json(res, 200, { eligible: true, fee, free: fee === 0, slotCap: 4, slotsLeft: 3 });
       },
     ],
     [
@@ -324,6 +364,16 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
         const b = find(bid);
         if (!b) return notFound(res);
         if (!guard(res, b, q)) return;
+        // zinc's boost fee guard (shared with the checkout mock)
+        const changed = hooks.boostGuard(q.get('expectedPriorityFee'));
+        if (changed)
+          return json(res, 409, {
+            type: 'https://mock.zinc/docs/mock/nitrite/zinc/api/v1/booking_price_changed',
+            title: 'Price changed',
+            status: 409,
+            detail: `expected ${changed.expected}, actual ${changed.actual}`,
+            traceId: 'mock-trace',
+          });
         b.priority = true;
         json(res, 200, b);
       },

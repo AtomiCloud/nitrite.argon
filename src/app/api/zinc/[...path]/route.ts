@@ -12,7 +12,8 @@ export const dynamic = 'force-dynamic';
  * so client code keeps using the generated client (src/lib/api/browser.ts).
  * zinc still authorizes every call; this proxy only authenticates.
  */
-const FORWARD_REQUEST_HEADERS = ['content-type', 'accept', 'accept-language'];
+// idempotency-key: zinc's purchase and submit-lines replay a retry that carries the same key instead of booking twice
+const FORWARD_REQUEST_HEADERS = ['content-type', 'accept', 'accept-language', 'idempotency-key'];
 const FORWARD_RESPONSE_HEADERS = ['content-type', 'content-disposition', 'cache-control'];
 
 function sameOrigin(request: NextRequest): boolean {

@@ -1,6 +1,6 @@
 import type { PurchasePort } from './api';
 import type { CostSummary } from './model';
-import { priceQuote, samePriceQuote } from './quote';
+import { canonicalAmount, priceQuote, samePriceQuote } from './quote';
 import type { Failure } from '@/lib/api/problem';
 import { toZincDateString, type PassengerInput } from './schema';
 
@@ -16,6 +16,16 @@ export interface PurchaseRequest {
   priority: boolean;
   /** how this booking is paid; the wallet is zinc's default, so only a card is named on the wire */
   paymentMethod?: 'card' | 'wallet';
+  /** sent as the Idempotency-Key: zinc replays the first booking this key and body made instead of booking twice */
+  idempotencyKey?: string;
+  /**
+   * Re-send an attempt whose answer was lost: no new quote, no passenger save, the stored key and quote. The quote
+   * check is skipped on purpose: if the first call booked, the booking is right whatever the price is now, and zinc
+   * answers the replay before it checks the price.
+   */
+  replay?: boolean;
+  /** the boost fee the customer approved (0 = free), when `priority`; zinc refuses the boost at any other fee */
+  priorityFee?: number;
 }
 
 export interface PurchaseMessages {
@@ -31,15 +41,29 @@ export type PurchaseOutcome =
   | { kind: 'purchase-failed'; problem: Failure }
   /** the purchase call got no definite answer: the booking may exist, so the caller must NOT offer a blind retry */
   | { kind: 'purchase-unconfirmed'; problem: Failure }
-  | { kind: 'ok'; bookingId: string; priority: 'none' | 'ok' | 'failed' };
+  /** the key was used for a different request: this attempt cannot be replayed safely, the customer must look */
+  | { kind: 'key-conflict'; problem: Failure }
+  | { kind: 'ok'; bookingId: string; priority: 'none' | 'ok' | 'failed' | 'price-changed' };
 
 /**
- * zinc's purchase has no idempotency key, so a retry after a lost answer can book twice. A failure is AMBIGUOUS
- * (the booking may already exist) when no definite 4xx came back: the connection dropped or timed out (a local
- * failure, status 0), the proxy could not reach zinc, or zinc answered 5xx. A 4xx is zinc saying nothing was created.
+ * A failure is AMBIGUOUS (the booking may already exist) when no definite 4xx came back: the connection dropped or
+ * timed out (a local failure, status 0), the proxy could not reach zinc, or zinc answered 5xx. A 4xx is zinc saying
+ * nothing was created. Because the purchase carries an Idempotency-Key, an ambiguous attempt can be re-sent with the
+ * same key: zinc then returns the booking the first call made, or makes it once.
  */
 export function isAmbiguous(problem: Failure): boolean {
   return problem.kind === 'client' || problem.kind === 'unavailable' || problem.kind === 'server';
+}
+
+/**
+ * zinc's 409 for an Idempotency-Key that was first used with a different body (or by submit-lines). Other 409s share
+ * the problem type (`already_booked`: this passenger already has a booking on that train), so the stable code on the
+ * body decides; those are definite failures, not a conflict.
+ */
+export function isKeyConflict(problem: Failure): boolean {
+  return (
+    problem.status === 409 && problem.code === 'booking_submission_problem' && problem.reason === 'idempotency_conflict'
+  );
 }
 
 /**
@@ -56,10 +80,12 @@ export async function submitPurchase(
   m: PurchaseMessages,
 ): Promise<PurchaseOutcome> {
   const slot = { date: req.date, time: req.time, direction: req.direction };
-  const latest = await port.quote(slot, m.purchaseError);
-  if (!latest.ok) return { kind: 'quote-failed', problem: latest.problem };
-  if (!samePriceQuote(req.confirmedQuote, priceQuote(latest.data)))
-    return { kind: 'price-changed', latest: latest.data };
+  if (!req.replay) {
+    const latest = await port.quote(slot, m.purchaseError);
+    if (!latest.ok) return { kind: 'quote-failed', problem: latest.problem };
+    if (!samePriceQuote(req.confirmedQuote, priceQuote(latest.data)))
+      return { kind: 'price-changed', latest: latest.data };
+  }
 
   const passenger = {
     fullName: req.passenger.fullName,
@@ -68,7 +94,7 @@ export async function submitPurchase(
     passportExpiry: toZincDateString(req.passenger.passportExpiry),
   };
 
-  if (req.savePassenger) {
+  if (req.savePassenger && !req.replay) {
     const saved = await port.savePassenger(req.userId, passenger, m.createPassengerError);
     if (!saved.ok) return { kind: 'passenger-failed', problem: saved.problem };
   }
@@ -82,17 +108,24 @@ export async function submitPurchase(
       ...(req.paymentMethod === 'card' ? { paymentMethod: 'card' as const } : {}),
     },
     m.purchaseError,
+    req.idempotencyKey,
   );
-  if (!booking.ok)
+  if (!booking.ok) {
+    if (isKeyConflict(booking.problem)) return { kind: 'key-conflict', problem: booking.problem };
     return {
       kind: isAmbiguous(booking.problem) ? 'purchase-unconfirmed' : 'purchase-failed',
       problem: booking.problem,
     };
+  }
 
   const bookingId = booking.data.bookingId;
   if (!req.priority) return { kind: 'ok', bookingId, priority: 'none' };
-  const p = await port.prioritize(req.userId, bookingId, m.priorityError);
-  return { kind: 'ok', bookingId, priority: p.ok ? 'ok' : 'failed' };
+  // the fee the customer approved goes with the call: if the fee changed since (a free boost turned paid), zinc
+  // refuses it and nothing extra is charged
+  const expectedFee = req.priorityFee === undefined ? undefined : canonicalAmount(req.priorityFee);
+  const p = await port.prioritize(req.userId, bookingId, m.priorityError, expectedFee);
+  if (p.ok) return { kind: 'ok', bookingId, priority: 'ok' };
+  return { kind: 'ok', bookingId, priority: p.problem.code === 'booking_price_changed' ? 'price-changed' : 'failed' };
 }
 
 /**

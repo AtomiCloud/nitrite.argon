@@ -23,11 +23,19 @@ const CARD_ONLY = { walletTopUp: false, walletWithdrawal: false, walletPurchase:
 async function reset(request: APIRequestContext, body: object = {}) {
   await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: body });
 }
+const resetPurchase = (request: APIRequestContext, body: object = {}) =>
+  request.post(`${ZINC_URL}/__mock/purchase/reset`, { data: body });
+const purchaseLog = async (page: Page) =>
+  (await (await page.request.get(`${ZINC_URL}/__mock/purchase`)).json()) as {
+    replays: string[];
+    priceGuards: { expected: string; actual: string }[];
+  };
 const state = async (page: Page) => (await (await page.request.get(`${ZINC_URL}/__mock/cards`)).json()) as CardState;
 const checkoutUrl = `/bookings/purchase?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`;
 
 test.beforeEach(async ({ page, request }, info) => {
   await reset(request, { features: CARD_ONLY });
+  await resetPurchase(request);
   await page.setViewportSize(
     info.project.name === 'mobile' ? { width: 390, height: 844 } : { width: 1440, height: 1000 },
   );
@@ -77,8 +85,8 @@ test('books by card: zinc gets paymentMethod card, nothing is charged, the succe
 }, info) => {
   await page.goto(checkoutUrl);
   await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
-  // a paid boost is a wallet debit: with a card only a free one is offered, so no priority switch here
-  await expect(page.getByRole('switch', { name: /priority queue/i })).toHaveCount(0);
+  // the boost is offered on a card checkout too (it is not opted in here)
+  await expect(page.getByRole('switch', { name: /priority queue/i })).toBeVisible();
   await review(page).click();
 
   const dialog = page.getByRole('dialog');
@@ -216,23 +224,49 @@ test('double tap on Book sends one purchase', async ({ page }) => {
   expect((await state(page)).purchases).toHaveLength(1);
 });
 
-test('a lost answer never offers a blind retry: the booking may exist', async ({ page }) => {
-  let sent = 0;
+test('a lost answer offers only a safe retry with the SAME key, and the retry books once', async ({ page }) => {
+  const keys: (string | undefined)[] = [];
   await page.route('**/api/zinc/**/purchase', route => {
-    sent += 1;
-    return route.abort('connectionreset');
+    keys.push(route.request().headers()['idempotency-key']);
+    return keys.length === 1 ? route.abort('connectionreset') : route.continue();
   });
   const dialog = await openConfirm(page);
   await dialog.getByTestId('pay').click();
 
   await expect(dialog.getByTestId('purchase-unconfirmed')).toContainText('could not confirm');
+  // a fresh Book is off: the only way on is "try again", which re-sends the same attempt
   await expect(dialog.getByTestId('pay')).toBeDisabled();
   await expect(dialog.getByRole('link', { name: 'Check my bookings' })).toHaveAttribute('href', /\/bookings\?/);
-  await dialog
-    .getByTestId('pay')
-    .click({ force: true, trial: false })
-    .catch(() => undefined);
-  expect(sent).toBe(1);
+  await dialog.getByTestId('purchase-retry').click();
+
+  await expect(page).toHaveURL(/\/bookings\/purchase\/success/);
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toBeTruthy();
+  expect(keys[1]).toBe(keys[0]);
+  expect((await state(page)).purchases).toHaveLength(1);
+});
+
+test('a purchase zinc committed whose answer was lost is replayed, never booked twice', async ({ page }) => {
+  let first = true;
+  await page.route('**/api/zinc/**/purchase', async route => {
+    if (!first) return route.continue();
+    first = false;
+    // zinc gets it and books (the real call goes out), but the answer never reaches the browser
+    await route.fetch();
+    return route.abort('connectionreset');
+  });
+  const dialog = await openConfirm(page);
+  await dialog.getByTestId('pay').click();
+  await expect(dialog.getByTestId('purchase-unconfirmed')).toBeVisible();
+  expect((await state(page)).purchases).toHaveLength(1);
+
+  await dialog.getByTestId('purchase-retry').click();
+  await expect(page).toHaveURL(/\/bookings\/purchase\/success/);
+  // still ONE booking: the retry was answered from the first call
+  expect((await state(page)).purchases).toHaveLength(1);
+  expect((await purchaseLog(page)).replays).toHaveLength(1);
+  // and the success page shows that booking
+  await expect(page.getByTestId('success-message')).toBeVisible();
 });
 
 test('a definite refusal (4xx) is a normal failure and the dialog closes', async ({ page }) => {
@@ -315,26 +349,60 @@ test('switching to the wallet and back starts a fresh card form', async ({ page 
   await expect(page.getByTestId('checkout-add-card')).toBeVisible();
 });
 
-test('an unresolved attempt survives a reload: the new page asks to check My bookings, not to book again', async ({
-  page,
-}) => {
-  await page.route('**/api/zinc/**/purchase', route => route.abort('connectionreset'));
+test('an unresolved attempt survives a reload: the new page can only re-send it, with its key', async ({ page }) => {
+  const keys: (string | undefined)[] = [];
+  await page.route('**/api/zinc/**/purchase', route => {
+    keys.push(route.request().headers()['idempotency-key']);
+    return keys.length === 1 ? route.abort('connectionreset') : route.continue();
+  });
   const first = await openConfirm(page);
   await first.getByTestId('pay').click();
   await expect(first.getByTestId('purchase-unconfirmed')).toBeVisible();
-  await page.unroute('**/api/zinc/**/purchase');
 
-  // a reload, and the same booking again
+  // a reload, and the same booking again: no fresh Book, only the safe retry
   const again = await openConfirm(page);
   await expect(again.getByTestId('purchase-unconfirmed')).toBeVisible();
   await expect(again.getByTestId('pay')).toBeDisabled();
   expect((await state(page)).purchases).toHaveLength(0);
 
-  // after the customer has looked and it is not there, booking is open again
-  await again.getByTestId('unconfirmed-reset').click();
-  await expect(again.getByTestId('purchase-unconfirmed')).toHaveCount(0);
-  await expect(again.getByTestId('pay')).toBeEnabled();
-  await again.getByTestId('pay').click();
+  await again.getByTestId('purchase-retry').click();
+  await expect(page).toHaveURL(/\/bookings\/purchase\/success/);
+  expect(keys[1]).toBe(keys[0]);
+  expect((await state(page)).purchases).toHaveLength(1);
+});
+
+test('a key zinc already holds for another request cannot be replayed: look, then start over', async ({ page }) => {
+  let n = 0;
+  await page.route('**/api/zinc/**/purchase', route => {
+    n += 1;
+    if (n === 1) return route.abort('connectionreset');
+    if (n === 2)
+      return route.fulfill({
+        status: 409,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({
+          type: 'https://mock.zinc/docs/mock/nitrite/zinc/api/v1/booking_submission_problem',
+          title: 'Conflict',
+          status: 409,
+          detail: 'Idempotency-Key was used for a different request',
+          code: 'idempotency_conflict',
+        }),
+      });
+    return route.continue();
+  });
+  const dialog = await openConfirm(page);
+  await dialog.getByTestId('pay').click();
+  await expect(dialog.getByTestId('purchase-unconfirmed')).toBeVisible();
+  await dialog.getByTestId('purchase-retry').click();
+
+  await expect(dialog.getByTestId('purchase-unconfirmed')).toContainText('cannot safely re-send');
+  await expect(dialog.getByTestId('purchase-retry')).toHaveCount(0);
+  await expect(dialog.getByTestId('pay')).toBeDisabled();
+
+  // after looking at My bookings it is not there: a new attempt, with a new key
+  await dialog.getByTestId('unconfirmed-reset').click();
+  await expect(dialog.getByTestId('pay')).toBeEnabled();
+  await dialog.getByTestId('pay').click();
   await expect(page).toHaveURL(/\/bookings\/purchase\/success/);
   expect((await state(page)).purchases).toHaveLength(1);
 });
@@ -362,6 +430,7 @@ test('a 200 that is not a booking is an unknown outcome, never a stuck dialog', 
   await dialog.getByTestId('pay').click();
   await expect(dialog.getByTestId('purchase-unconfirmed')).toBeVisible();
   await expect(dialog.getByTestId('pay')).toBeDisabled();
+  await expect(dialog.getByTestId('purchase-retry')).toBeVisible();
 });
 
 test('once booked, Book stays off while the page navigates: no second booking from a late tap', async ({ page }) => {
@@ -380,9 +449,47 @@ test('once booked, Book stays off while the page navigates: no second booking fr
   expect((await state(page)).purchases).toHaveLength(1);
 });
 
-test('card checkout offers no priority boost, and no boost is sent with the booking', async ({ page }) => {
+test('a boost on a card checkout is booked after the card booking and carries the fee the customer approved', async ({
+  page,
+}) => {
+  const prioritize: string[] = [];
+  await page.route('**/api/zinc/**/prioritize**', route => {
+    prioritize.push(route.request().url());
+    return route.continue();
+  });
   await page.goto(checkoutUrl);
-  await expect(page.getByRole('switch', { name: /priority queue/i })).toHaveCount(0);
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await page.getByRole('switch', { name: /priority queue/i }).click();
+  await review(page).click();
+  const dialog = page.getByRole('dialog');
+  // 10.80 + 3.00 boost
+  await expect(dialog.getByTestId('confirm-total')).toHaveText(/13\.80/);
+  await dialog.getByTestId('pay').click();
+  await expect(page).toHaveURL(/\/bookings\/purchase\/success/);
+  expect(prioritize).toHaveLength(1);
+  expect(new URL(prioritize[0]!).searchParams.get('expectedPriorityFee')).toBe('3');
+  expect((await purchaseLog(page)).priceGuards).toHaveLength(0);
+});
+
+test('a free boost that turned paid after Review is refused by zinc: the booking stays, the customer is told', async ({
+  page,
+  request,
+}) => {
+  await resetPurchase(request, { boostFee: 0 });
+  await page.goto(checkoutUrl);
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await page.getByRole('switch', { name: /priority queue/i }).click();
+  await review(page).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByTestId('confirm-total')).toHaveText(/10\.80/);
+  // the boost became paid while the confirmation was open
+  await resetPurchase(request, { boostFee: 4 });
+  await dialog.getByTestId('pay').click();
+
+  await expect(page).toHaveURL(/\/bookings\/purchase\/success/);
+  expect((await state(page)).purchases).toHaveLength(1);
+  expect((await purchaseLog(page)).priceGuards).toEqual([{ expected: '0', actual: '4' }]);
+  await expect(page.getByText('priority upgrade was not added')).toBeVisible();
 });
 
 test('a confirmation that is open when the card disappears cannot be confirmed', async ({ page }) => {
@@ -432,4 +539,60 @@ test('the success page follows the real booking: a wallet booking gets no card c
   await page.goto(`${base}&booking=b0000000-0000-4000-8000-000000000006`);
   await expect(page.getByTestId('success-unverified')).toContainText('no longer active');
   await expect(page.getByTestId('success-message')).toHaveCount(0);
+});
+
+test('toggling the boost after a lost answer does not mint a new attempt: still the same unresolved booking', async ({
+  page,
+}) => {
+  const keys: (string | undefined)[] = [];
+  await page.route('**/api/zinc/**/purchase', route => {
+    keys.push(route.request().headers()['idempotency-key']);
+    return keys.length === 1 ? route.abort('connectionreset') : route.continue();
+  });
+  await page.goto(checkoutUrl);
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await page.getByRole('switch', { name: /priority queue/i }).click();
+  await review(page).click();
+  await page.getByRole('dialog').getByTestId('pay').click();
+  await expect(page.getByRole('dialog').getByTestId('purchase-unconfirmed')).toBeVisible();
+
+  // a reload, with the boost off this time: it is the same booking, so Book is still off and only the retry shows
+  await page.goto(checkoutUrl);
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await review(page).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByTestId('purchase-unconfirmed')).toBeVisible();
+  await expect(dialog.getByTestId('pay')).toBeDisabled();
+  await dialog.getByTestId('purchase-retry').click();
+  await expect(page).toHaveURL(/\/bookings\/purchase\/success/);
+  expect(keys[1]).toBe(keys[0]);
+  expect((await state(page)).purchases).toHaveLength(1);
+});
+
+test('zinc refusing a second booking of the same passenger (already_booked) is a plain failure, nothing is locked', async ({
+  page,
+}) => {
+  await page.route('**/api/zinc/**/purchase', route =>
+    route.fulfill({
+      status: 409,
+      contentType: 'application/problem+json',
+      body: JSON.stringify({
+        type: 'https://mock.zinc/docs/mock/nitrite/zinc/api/v1/booking_submission_problem',
+        title: 'Conflict',
+        status: 409,
+        detail: 'This passenger already has a booking on that train',
+        code: 'already_booked',
+      }),
+    }),
+  );
+  const dialog = await openConfirm(page);
+  await dialog.getByTestId('pay').click();
+  await expect(page.getByText('already has a booking on this train')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.unroute('**/api/zinc/**/purchase');
+
+  // no marker was left: the same booking can be tried again straight away
+  const again = await openConfirm(page);
+  await expect(again.getByTestId('purchase-unconfirmed')).toHaveCount(0);
+  await expect(again.getByTestId('pay')).toBeEnabled();
 });

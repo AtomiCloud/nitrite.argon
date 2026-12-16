@@ -3,6 +3,7 @@ import { ArrowRight, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { StatusBadge } from '@/components/data/status-badge';
+import { useFormat } from '@/hooks/use-format';
 import { cn } from '@/lib/utils';
 import type { Booking } from './model';
 import { paymentChip, type ViewerCard } from './payment-chip';
@@ -54,15 +55,28 @@ export function PriorityBadge({ className }: { className?: string }) {
 }
 
 /**
- * The payment chip of a card booking (CARD-V1 6.5): waiting, paused, buying, not charged, or a neutral "card booking". "Paused" is a
+ * The payment chip of a card booking (CARD-V1 6.5): waiting, paused, buying, held, paid, a payment issue, not charged, a refund
+ * (pending, sent, delayed), or a neutral "card booking". "Paused" is a
  * link to the manage-card page, the one place the customer can fix it. Wallet bookings have no chip.
  */
 export function PaymentChip({ booking, card, className }: { booking: Booking; card: ViewerCard; className?: string }) {
   const t = useTranslations('bookingActions.paymentChip');
+  const f = useFormat();
   const chip = paymentChip(booking, card);
   if (chip == null) return null;
   const { kind } = chip;
-  const label = t(kind);
+  // "Paid · S$10.80 · Visa ending 4242": the state, then the amount and the card zinc names, when it names them
+  const label = [
+    t(kind),
+    chip.amount != null ? f.money(chip.amount) : null,
+    chip.card
+      ? chip.card.brand
+        ? t('cardEndingBrand', { brand: chip.card.brand, last4: chip.card.last4 })
+        : t('cardEnding', { last4: chip.card.last4 })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const badge = (
     <StatusBadge tone={chip.tone} className={className}>
       {label}

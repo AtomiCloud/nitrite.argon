@@ -8,8 +8,15 @@ import type { CostSummary, PassengerDetails, PurchaseOrder, SlotKey } from './mo
 export interface PurchasePort {
   quote(slot: SlotKey, failure: string): Promise<ApiResult<CostSummary>>;
   savePassenger(userId: string, passenger: PassengerDetails, failure: string): Promise<ApiResult<null>>;
-  purchase(userId: string, order: PurchaseOrder, failure: string): Promise<ApiResult<{ bookingId: string }>>;
-  prioritize(userId: string, bookingId: string, failure: string): Promise<ApiResult<null>>;
+  /** `idempotencyKey`: zinc replays the booking a first call with the same key and body created, instead of booking twice */
+  purchase(
+    userId: string,
+    order: PurchaseOrder,
+    failure: string,
+    idempotencyKey?: string,
+  ): Promise<ApiResult<{ bookingId: string }>>;
+  /** `expectedFee`: the boost fee the customer approved (canonical, "0" for a free boost); zinc refuses any other fee */
+  prioritize(userId: string, bookingId: string, failure: string, expectedFee?: string): Promise<ApiResult<null>>;
 }
 
 type PurchaseClient = Pick<
@@ -31,8 +38,17 @@ export function purchaseApi(client: PurchaseClient = browserApi()): PurchasePort
       const r = await callApi(() => client.vPassengerCreate(userId, '1.0', toCreatePassengerReq(passenger)), failure);
       return r.ok ? { ok: true, data: null } : r;
     },
-    async purchase(userId, order, failure) {
-      const r = await callApi(() => client.vBookingPurchaseCreate(userId, '1', toCreateBookingReq(order)), failure);
+    async purchase(userId, order, failure, idempotencyKey) {
+      const r = await callApi(
+        () =>
+          client.vBookingPurchaseCreate(
+            userId,
+            '1',
+            toCreateBookingReq(order),
+            idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : {},
+          ),
+        failure,
+      );
       if (!r.ok) return r;
       // a 200 that is not a booking (invalid JSON, no id): the booking may exist, so this is an UNKNOWN outcome
       // (a local failure, which the caller treats as unconfirmed), not a crash and not a success
@@ -41,8 +57,16 @@ export function purchaseApi(client: PurchaseClient = browserApi()): PurchasePort
         ? { ok: true, data: { bookingId: id } }
         : { ok: false, problem: localProblem(failure) };
     },
-    async prioritize(userId, bookingId, failure) {
-      const r = await callApi(() => client.vBookingPrioritizeCreate(bookingId, '1', { userId }), failure);
+    async prioritize(userId, bookingId, failure, expectedFee) {
+      const r = await callApi(
+        () =>
+          client.vBookingPrioritizeCreate(
+            bookingId,
+            '1',
+            expectedFee === undefined ? { userId } : { userId, expectedPriorityFee: expectedFee },
+          ),
+        failure,
+      );
       return r.ok ? { ok: true, data: null } : r;
     },
   };

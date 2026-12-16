@@ -453,10 +453,13 @@
       "cardNotice": "Nothing is charged now. We charge the card you have saved at the moment we secure your ticket.",
       "cardTotalLabel": "You pay only if secured",
       "unconfirmedTitle": "We could not confirm your booking",
-      "unconfirmedBody": "The connection dropped before we heard back, so the booking may or may not have gone through. Please check My bookings before you try again, so you are not booked twice.",
+      "unconfirmedBody": "The connection dropped before we heard back, so the booking may or may not have gone through. \"Try again\" is safe: if the booking was made you will get that same booking, and you will not be booked twice. You can also check My bookings first.",
       "unconfirmedLink": "Check my bookings",
       "unconfirmedReset": "I checked My bookings and it is not there: start over",
-      "confirmStale": "Something changed since you reviewed this (your card or the payment options). Close this and review again."
+      "confirmStale": "Something changed since you reviewed this (your card or the payment options). Close this and review again.",
+      "unconfirmedRetry": "Try again (safe, never books twice)",
+      "unconfirmedConflictBody": "We cannot safely re-send this booking because something about it changed since the first try. Please check My bookings first. If it is not there, start over.",
+      "alreadyBooked": "This passenger already has a booking on this train. Open My bookings to see it."
     },
     "terminate": {
       "success": "Successfully terminated booking",
@@ -473,7 +476,8 @@
       "typeNameAfter": "to proceed.",
       "typeNameError": "Please type the name of the passenger of the booking to proceed.",
       "confirmButton": "Terminate Booking",
-      "feeNoticeCard": "A termination fee of {fee} applies when you terminate this booking. What happens to the payment is shown on this booking once KTMB confirms the cancellation."
+      "feeNoticeCard": "A termination fee of {fee} will be deducted from the amount you paid. The remainder will be refunded to your card once KTMB confirms the cancellation.",
+      "feeNoticeCardNeutral": "A termination fee of {fee} applies when you terminate this booking. What happens to the payment is shown on this booking once KTMB confirms the cancellation."
     },
     "queue": {
       "position": "Position in queue: {position} of {total}",
@@ -499,7 +503,9 @@
       "upgradeBodyFree": "This booking moves into the priority queue and is served before the regular queue. This upgrade is free for you.",
       "upgradeConfirmFree": "Upgrade for free",
       "slotsLeft": "{left} of {cap} priority slots left for this timeslot",
-      "queueFull": "This timeslot's priority queue is full — no more upgrades are available."
+      "queueFull": "This timeslot's priority queue is full — no more upgrades are available.",
+      "priceChangedAfterPurchase": "Your booking was created, but the priority upgrade was not added because its price changed — you can upgrade it later from the booking page.",
+      "priceChanged": "The upgrade price changed. Please check the new price and try again."
     },
     "ktmbCheck": {
       "title": "KTMB account check",
@@ -548,7 +554,15 @@
       "paused": "Paused · update your card",
       "buying": "Seat found · buying your ticket",
       "notCharged": "Not charged",
-      "card": "Card booking"
+      "card": "Card booking",
+      "held": "Held on your card",
+      "paid": "Paid",
+      "paymentIssue": "Payment issue · we are retrying",
+      "refundPending": "Refund pending",
+      "refundSent": "Refund sent",
+      "refundFailed": "Refund delayed · we are on it",
+      "cardEnding": "card ending {last4}",
+      "cardEndingBrand": "{brand} ending {last4}"
     }
   },
   "bookings": {
