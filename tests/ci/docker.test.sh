@@ -2,12 +2,15 @@
 # scripts/ci/docker.sh and publish-helm.sh against stubbed docker/helm: which image references are
 # pushed, that names and branches survive their separators, and that the token goes to stdin only.
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../.." || exit 1
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 fail=0
 ok() { printf 'ok   %s\n' "$1"; }
-bad() { printf 'FAIL %s\n' "$1"; fail=1; }
+bad() {
+  printf 'FAIL %s\n' "$1"
+  fail=1
+}
 
 mkdir -p "$tmp/bin"
 cat >"$tmp/bin/docker" <<'STUB'
@@ -33,9 +36,12 @@ chmod +x "$tmp/bin/"*
 
 env_base=(PATH="$tmp/bin:$PATH" STUB_LOG="$tmp/log" DOMAIN=ghcr.io GITHUB_REPO_REF=AtomiCloud/nitrite.argon
   GITHUB_SHA=0123456789abcdef DOCKER_USER=bot DOCKER_PASSWORD=tok CI_DOCKER_IMAGE=nitrite-argon
-  CI_DOCKER_CONTEXT=. CI_DOCKERFILE=./Dockerfile CI_DOCKER_PLATFORM=linux/arm64,linux/amd64 LATEST_BRANCH=main)
+  CI_DOCKER_CONTEXT=. CI_DOCKERFILE=./Dockerfile "CI_DOCKER_PLATFORM=linux/arm64,linux/amd64" LATEST_BRANCH=main)
 
-run_docker() { : >"$tmp/log"; env "${env_base[@]}" GITHUB_BRANCH="$1" ./scripts/ci/docker.sh "${2:-}" >/dev/null 2>&1; }
+run_docker() {
+  : >"$tmp/log"
+  env "${env_base[@]}" GITHUB_BRANCH="$1" ./scripts/ci/docker.sh "${2:-}" >/dev/null 2>&1
+}
 
 run_docker main
 log="$(cat "$tmp/log")"
@@ -44,7 +50,7 @@ case "$log" in *"-t $ref:latest"*) ok "main pushes :latest" ;; *) bad "main must
 case "$log" in *"-t $ref:012345-main"*) ok "commit tag is sha-branch" ;; *) bad "commit tag missing" ;; esac
 case "$log" in *"--platform=linux/arm64,linux/amd64"*) ok "multi-arch platforms" ;; *) bad "platforms missing" ;; esac
 case "$log" in *"--push"*) ok "pushes" ;; *) bad "must --push" ;; esac
-[ "$(cat "$tmp/log.stdin")" = tok ] && ok "token goes to docker login on stdin" || bad "token not on stdin"
+if [ "$(cat "$tmp/log.stdin")" = tok ]; then ok "token goes to docker login on stdin"; else bad "token not on stdin"; fi
 case "$log" in *tok*) bad "the token must never appear on a command line" ;; *) ok "token not on any command line" ;; esac
 
 run_docker feat-card-landing
@@ -58,8 +64,8 @@ case "$log" in *"-t $ref:v1.2.3"*) ok "a release version is tagged" ;; *) bad "r
 
 # a missing variable stops the script before any push
 : >"$tmp/log"
-env "${env_base[@]}" GITHUB_BRANCH=main DOCKER_PASSWORD= ./scripts/ci/docker.sh >/dev/null 2>&1 && bad "missing DOCKER_PASSWORD must fail" || ok "missing DOCKER_PASSWORD fails"
-[ ! -s "$tmp/log" ] && ok "nothing ran before the check" || bad "something ran with a missing variable"
+if env "${env_base[@]}" GITHUB_BRANCH=main DOCKER_PASSWORD= ./scripts/ci/docker.sh >/dev/null 2>&1; then bad "missing DOCKER_PASSWORD must fail"; else ok "missing DOCKER_PASSWORD fails"; fi
+if [ ! -s "$tmp/log" ]; then ok "nothing ran before the check"; else bad "something ran with a missing variable"; fi
 
 # chart publish: name, version, destination
 : >"$tmp/log"
@@ -69,6 +75,6 @@ case "$log" in *"--version 1.2.3"*) ok "chart version drops the leading v" ;; *)
 case "$log" in *"--app-version v1.2.3"*) ok "app version keeps the tag" ;; *) bad "app version wrong" ;; esac
 case "$log" in *"name=root-chart"*) ok "chart is published as root-chart (not the image's package name)" ;; *) bad "chart name wrong" ;; esac
 case "$log" in *"oci://ghcr.io/atomicloud/nitrite.argon"*) ok "pushed to the repo's ghcr path" ;; *) bad "push destination wrong" ;; esac
-[ "$(cat "$tmp/log.stdin")" = tok ] && ok "chart login token on stdin" || bad "chart login token not on stdin"
+if [ "$(cat "$tmp/log.stdin")" = tok ]; then ok "chart login token on stdin"; else bad "chart login token not on stdin"; fi
 
 exit "$fail"

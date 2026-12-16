@@ -2,7 +2,7 @@
 # CI: lint the workflows (actionlint) and enforce this repo's workflow policy.
 # Local: nix develop .#ci -c ./scripts/ci/workflows.sh
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../.." || exit 1
 
 if command -v actionlint >/dev/null 2>&1; then
   echo "🔎 actionlint"

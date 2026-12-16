@@ -11,7 +11,7 @@ version="${1:-}"
 chart_version="${version#v}"
 app_version="$version"
 
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../.." || exit 1
 chart="${CHART_DIR:-infra/chart}"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT

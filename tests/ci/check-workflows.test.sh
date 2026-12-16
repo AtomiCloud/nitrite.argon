@@ -9,14 +9,22 @@
 #   - release runs on workflow_run of CI success on main; CD runs on a version tag
 # WORKFLOWS_DIR overrides the directory (the tests below feed it bad fixtures).
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../.." || exit 1
 dir="${WORKFLOWS_DIR:-.github/workflows}"
 fail=0
-bad() { printf 'FAIL %s\n' "$1"; fail=1; }
+# shellcheck disable=SC2016
+needle='${{'
+bad() {
+  printf 'FAIL %s\n' "$1"
+  fail=1
+}
 
 shopt -s nullglob
 files=("$dir"/*.yaml "$dir"/*.yml)
-[ "${#files[@]}" -gt 0 ] || { bad "no workflows found in $dir"; exit 1; }
+[ "${#files[@]}" -gt 0 ] || {
+  bad "no workflows found in $dir"
+  exit 1
+}
 
 for f in "${files[@]}"; do
   name="$(basename "$f")"
@@ -24,9 +32,9 @@ for f in "${files[@]}"; do
   # runners
   while IFS= read -r r; do
     case "$r" in
-      ubuntu-*) ;;
-      '') ;;
-      *) bad "$name: runner '$r' is not a GitHub-hosted ubuntu runner" ;;
+    ubuntu-*) ;;
+    '') ;;
+    *) bad "$name: runner '$r' is not a GitHub-hosted ubuntu runner" ;;
     esac
   done < <(yq -r '.jobs[]? | select(.runs-on) | [.runs-on] | flatten | .[]' "$f")
 
@@ -42,12 +50,12 @@ for f in "${files[@]}"; do
     case "$u" in ./*) continue ;; esac
     owner="${u%%/*}"
     case "$owner" in
-      AtomiCloud | actions | codecov | docker)
-        [[ "$u" =~ @v[0-9]+$ ]] || bad "$name: trusted action '$u' must be pinned to a major tag (@vN)"
-        ;;
-      *)
-        [[ "$u" =~ @[0-9a-f]{40}$ ]] || bad "$name: action '$u' is not trusted, pin it to a full commit SHA"
-        ;;
+    AtomiCloud | actions | codecov | docker)
+      [[ "$u" =~ @v[0-9]+$ ]] || bad "$name: trusted action '$u' must be pinned to a major tag (@vN)"
+      ;;
+    *)
+      [[ "$u" =~ @[0-9a-f]{40}$ ]] || bad "$name: action '$u' is not trusted, pin it to a full commit SHA"
+      ;;
     esac
   done < <(yq -r '.jobs[]? | ((.uses // ""), (.steps[]?.uses // ""))' "$f")
 
@@ -55,7 +63,7 @@ for f in "${files[@]}"; do
   while IFS= read -r line; do
     [ -z "$line" ] && continue
     bad "$name: a run script interpolates an expression (pass it through env): ${line}"
-  done < <(yq -r '.jobs[]?.steps[]? | select(.run) | .run' "$f" | grep -F '${{' || true)
+  done < <(yq -r '.jobs[]?.steps[]? | select(.run) | .run' "$f" | grep -F -- "$needle" || true)
 
   # a default for the whole workflow, and an explicit set on every job that runs on a runner
   [ "$(yq -r '.permissions | type' "$f")" = "!!map" ] || bad "$name: no top-level permissions"

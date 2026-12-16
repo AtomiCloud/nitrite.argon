@@ -2,7 +2,7 @@
 # The workflow policy check must actually reject each violation. Every case writes one bad workflow
 # and expects tests/ci/check-workflows.test.sh to fail on it (and to pass on the good control).
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../.." || exit 1
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 fail=0
@@ -15,6 +15,7 @@ mk() { # mk <name> <job body>
   printf 'name: X\non: push\npermissions:\n  contents: read\njobs:\n  j:\n%s\n' "$2" >"$d/x.yaml"
   echo "$d"
 }
+# shellcheck disable=SC2016
 good='    runs-on: ubuntu-22.04
     permissions:
       contents: read
@@ -24,8 +25,14 @@ good='    runs-on: ubuntu-22.04
         env:
           A: ${{ secrets.GITHUB_TOKEN }}'
 
-expect_pass() { if run "$(mk "$1" "$2")"; then echo "ok   $1"; else echo "FAIL $1 (should pass)"; fail=1; fi; }
-expect_fail() { if run "$(mk "$1" "$2")"; then echo "FAIL $1 (should be rejected)"; fail=1; else echo "ok   $1"; fi; }
+expect_pass() { if run "$(mk "$1" "$2")"; then echo "ok   $1"; else
+  echo "FAIL $1 (should pass)"
+  fail=1
+fi; }
+expect_fail() { if run "$(mk "$1" "$2")"; then
+  echo "FAIL $1 (should be rejected)"
+  fail=1
+else echo "ok   $1"; fi; }
 
 expect_pass control-good "$good"
 expect_fail nscloud-runner "${good/ubuntu-22.04/nscloud-ubuntu-22.04-amd64-4x8}"

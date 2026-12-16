@@ -2,7 +2,7 @@
 # CI: the deploy chart renders and validates, and the effect-worker fence tests pass.
 # Local: nix develop .#ci -c ./scripts/ci/helm.sh
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../.." || exit 1
 
 chart="${CHART_DIR:-infra/chart}"
 
