@@ -98,8 +98,10 @@ export function bookingApi(client: BookingClient = browserApi()) {
     async terminate(id: string, scope: OwnerScope, failure: string): Promise<ApiResult<null>> {
       return discard(await callApi(() => client.vBookingTerminateCreate(id, '1.0', scope), failure));
     },
-    async prioritize(id: string, scope: OwnerScope, failure: string): Promise<ApiResult<null>> {
-      return discard(await callApi(() => client.vBookingPrioritizeCreate(id, '1', scope), failure));
+    /** `expectedFee`: the boost fee the customer approved (canonical, "0" for a free boost); zinc refuses any other */
+    async prioritize(id: string, scope: OwnerScope, failure: string, expectedFee?: string): Promise<ApiResult<null>> {
+      const query = expectedFee === undefined ? scope : { ...scope, expectedPriorityFee: expectedFee };
+      return discard(await callApi(() => client.vBookingPrioritizeCreate(id, '1', query), failure));
     },
     /** Complete by hand; `collect` also takes the held reserve, otherwise it stays held. */
     async complete(id: string, c: ManualCompletion, collect: boolean, failure: string): Promise<ApiResult<null>> {

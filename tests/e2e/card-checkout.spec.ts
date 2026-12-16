@@ -540,3 +540,59 @@ test('the success page follows the real booking: a wallet booking gets no card c
   await expect(page.getByTestId('success-unverified')).toContainText('no longer active');
   await expect(page.getByTestId('success-message')).toHaveCount(0);
 });
+
+test('toggling the boost after a lost answer does not mint a new attempt: still the same unresolved booking', async ({
+  page,
+}) => {
+  const keys: (string | undefined)[] = [];
+  await page.route('**/api/zinc/**/purchase', route => {
+    keys.push(route.request().headers()['idempotency-key']);
+    return keys.length === 1 ? route.abort('connectionreset') : route.continue();
+  });
+  await page.goto(checkoutUrl);
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await page.getByRole('switch', { name: /priority queue/i }).click();
+  await review(page).click();
+  await page.getByRole('dialog').getByTestId('pay').click();
+  await expect(page.getByRole('dialog').getByTestId('purchase-unconfirmed')).toBeVisible();
+
+  // a reload, with the boost off this time: it is the same booking, so Book is still off and only the retry shows
+  await page.goto(checkoutUrl);
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await review(page).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByTestId('purchase-unconfirmed')).toBeVisible();
+  await expect(dialog.getByTestId('pay')).toBeDisabled();
+  await dialog.getByTestId('purchase-retry').click();
+  await expect(page).toHaveURL(/\/bookings\/purchase\/success/);
+  expect(keys[1]).toBe(keys[0]);
+  expect((await state(page)).purchases).toHaveLength(1);
+});
+
+test('zinc refusing a second booking of the same passenger (already_booked) is a plain failure, nothing is locked', async ({
+  page,
+}) => {
+  await page.route('**/api/zinc/**/purchase', route =>
+    route.fulfill({
+      status: 409,
+      contentType: 'application/problem+json',
+      body: JSON.stringify({
+        type: 'https://mock.zinc/docs/mock/nitrite/zinc/api/v1/booking_submission_problem',
+        title: 'Conflict',
+        status: 409,
+        detail: 'This passenger already has a booking on that train',
+        code: 'already_booked',
+      }),
+    }),
+  );
+  const dialog = await openConfirm(page);
+  await dialog.getByTestId('pay').click();
+  await expect(page.getByText('already has a booking on this train')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.unroute('**/api/zinc/**/purchase');
+
+  // no marker was left: the same booking can be tried again straight away
+  const again = await openConfirm(page);
+  await expect(again.getByTestId('purchase-unconfirmed')).toHaveCount(0);
+  await expect(again.getByTestId('pay')).toBeEnabled();
+});

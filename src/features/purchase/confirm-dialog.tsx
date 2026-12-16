@@ -88,7 +88,6 @@ export function ConfirmDialog({
           time: query.time,
           direction: query.direction,
           passportNumber: confirming.passenger.passportNumber,
-          priority,
           method: confirming.method,
         });
   // an attempt for this very booking whose outcome nobody saw (this page, or before a reload)
@@ -166,7 +165,9 @@ export function ConfirmDialog({
       case 'purchase-failed':
         clearPending(hash);
         inFlight.current = false;
-        toast.error(problemMessage(r.problem));
+        // zinc refusing a second booking of the same passenger on the same train is a definite answer with its own
+        // words; nothing is locked
+        toast.error(r.problem.reason === 'already_booked' ? t('alreadyBooked') : problemMessage(r.problem));
         onOpenChange(false);
         router.refresh();
         return;

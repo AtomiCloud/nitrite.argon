@@ -458,7 +458,8 @@
       "unconfirmedReset": "Saya sudah semak Tempahan saya dan tiada di sana: mula semula",
       "confirmStale": "Sesuatu telah berubah sejak anda menyemak ini (kad anda atau pilihan bayaran). Tutup dan semak semula.",
       "unconfirmedRetry": "Cuba lagi (selamat, tidak akan menempah dua kali)",
-      "unconfirmedConflictBody": "Kami tidak dapat menghantar semula tempahan ini dengan selamat kerana ada yang berubah sejak percubaan pertama. Sila semak Tempahan saya dahulu. Jika tiada di sana, mula semula."
+      "unconfirmedConflictBody": "Kami tidak dapat menghantar semula tempahan ini dengan selamat kerana ada yang berubah sejak percubaan pertama. Sila semak Tempahan saya dahulu. Jika tiada di sana, mula semula.",
+      "alreadyBooked": "Penumpang ini sudah mempunyai tempahan pada kereta api ini. Buka Tempahan saya untuk melihatnya."
     },
     "terminate": {
       "success": "Berjaya menamatkan tempahan",
@@ -475,7 +476,8 @@
       "typeNameAfter": "untuk meneruskan.",
       "typeNameError": "Sila taipkan nama penumpang tempahan untuk meneruskan.",
       "confirmButton": "Tamatkan Tempahan",
-      "feeNoticeCard": "Fi penamatan sebanyak {fee} akan ditolak daripada jumlah yang anda bayar. Bakinya akan dikembalikan ke kad anda selepas KTMB mengesahkan pembatalan."
+      "feeNoticeCard": "Fi penamatan sebanyak {fee} akan ditolak daripada jumlah yang anda bayar. Bakinya akan dikembalikan ke kad anda selepas KTMB mengesahkan pembatalan.",
+      "feeNoticeCardNeutral": "Fi penamatan sebanyak {fee} dikenakan apabila anda menamatkan tempahan ini. Apa yang berlaku kepada bayaran akan dipaparkan pada tempahan ini selepas KTMB mengesahkan pembatalan."
     },
     "queue": {
       "position": "Kedudukan dalam giliran: {position} daripada {total}",
@@ -502,7 +504,8 @@
       "upgradeConfirmFree": "Naik taraf secara percuma",
       "slotsLeft": "{left} daripada {cap} slot prioriti tinggal untuk slot masa ini",
       "queueFull": "Barisan prioriti slot masa ini sudah penuh — tiada naik taraf lagi tersedia.",
-      "priceChangedAfterPurchase": "Tempahan anda telah dibuat, tetapi naik taraf keutamaan tidak ditambah kerana harganya berubah — anda boleh menaik taraf kemudian dari halaman tempahan."
+      "priceChangedAfterPurchase": "Tempahan anda telah dibuat, tetapi naik taraf keutamaan tidak ditambah kerana harganya berubah — anda boleh menaik taraf kemudian dari halaman tempahan.",
+      "priceChanged": "Harga naik taraf telah berubah. Sila semak harga baharu dan cuba lagi."
     },
     "ktmbCheck": {
       "title": "Semakan akaun KTMB",

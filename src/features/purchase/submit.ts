@@ -55,9 +55,15 @@ export function isAmbiguous(problem: Failure): boolean {
   return problem.kind === 'client' || problem.kind === 'unavailable' || problem.kind === 'server';
 }
 
-/** zinc's 409 for an Idempotency-Key that was first used with a different body (or by submit-lines). */
+/**
+ * zinc's 409 for an Idempotency-Key that was first used with a different body (or by submit-lines). Other 409s share
+ * the problem type (`already_booked`: this passenger already has a booking on that train), so the stable code on the
+ * body decides; those are definite failures, not a conflict.
+ */
 export function isKeyConflict(problem: Failure): boolean {
-  return problem.status === 409 && problem.code === 'booking_submission_problem';
+  return (
+    problem.status === 409 && problem.code === 'booking_submission_problem' && problem.reason === 'idempotency_conflict'
+  );
 }
 
 /**

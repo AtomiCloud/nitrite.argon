@@ -458,7 +458,8 @@
       "unconfirmedReset": "我已查看“我的预订”，里面没有：重新开始",
       "confirmStale": "自您查看后，情况有变（您的银行卡或付款方式）。请关闭后重新查看。",
       "unconfirmedRetry": "重试（安全，不会重复预订）",
-      "unconfirmedConflictBody": "由于自第一次尝试以来情况有变，我们无法安全地重新发送此预订。请先查看“我的预订”；如果里面没有，请重新开始。"
+      "unconfirmedConflictBody": "由于自第一次尝试以来情况有变，我们无法安全地重新发送此预订。请先查看“我的预订”；如果里面没有，请重新开始。",
+      "alreadyBooked": "该乘客在这趟列车上已有预订。请打开“我的预订”查看。"
     },
     "terminate": {
       "success": "已成功终止预订",
@@ -475,7 +476,8 @@
       "typeNameAfter": "以继续。",
       "typeNameError": "请输入该预订乘客的姓名以继续。",
       "confirmButton": "终止预订",
-      "feeNoticeCard": "将从您实际支付的金额中扣除 {fee} 的终止手续费。KTMB 确认取消后，余额将退回您的银行卡。"
+      "feeNoticeCard": "将从您实际支付的金额中扣除 {fee} 的终止手续费。KTMB 确认取消后，余额将退回您的银行卡。",
+      "feeNoticeCardNeutral": "终止此预订将收取 {fee} 的终止手续费。KTMB 确认取消后，这笔付款的处理情况会显示在此预订上。"
     },
     "queue": {
       "position": "排队位置：第 {position} 位，共 {total} 位",
@@ -502,7 +504,8 @@
       "upgradeConfirmFree": "免费升级",
       "slotsLeft": "此班次尚余 {left} / {cap} 个优先名额",
       "queueFull": "此班次的优先队列已满——暂无可用的升级名额。",
-      "priceChangedAfterPurchase": "预订已创建，但由于价格变动，未添加优先升级——您可稍后在预订页面升级。"
+      "priceChangedAfterPurchase": "预订已创建，但由于价格变动，未添加优先升级——您可稍后在预订页面升级。",
+      "priceChanged": "升级价格已变动。请确认新价格后再试。"
     },
     "ktmbCheck": {
       "title": "KTMB 账户检查",

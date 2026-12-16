@@ -23,7 +23,7 @@ const USER_ID = 'mock-user-0001';
 let balance = Number(process.env.MOCK_BALANCE ?? 48.5);
 const bookings = [];
 // plugins fill these in (cards.mjs: whether the user may book by card, and a record of card purchases)
-const hooks = { card: () => ({ ok: true }), purchased: () => {} };
+const hooks = { card: () => ({ ok: true }), purchased: () => {}, boostFee: () => 3, boostGuard: () => null };
 const passengers = [
   {
     id: '6a1f0c1e-0000-4000-8000-000000000001',
@@ -132,9 +132,17 @@ const zincProblem = (res, status, id, title, detail) =>
 // what the boost costs now; a test changes it to move the price under an open confirmation (0 = a free boost)
 let boostFeeValue = 3;
 const boostFee = () => boostFeeValue;
+hooks.boostFee = boostFee;
 // what the purchase endpoints did: replayed keys and boost fee guards that fired
 const replays = [];
 const priceGuards = [];
+// the boost fee guard, shared with the trips mock: null when the approved fee still holds, else the 409 problem
+hooks.boostGuard = expected => {
+  const actual = String(boostFee());
+  if (expected === null || expected === actual) return null;
+  priceGuards.push({ expected, actual });
+  return { expected, actual };
+};
 
 // zinc's purchase Idempotency-Key: per user, the same key + body replays the stored booking, another body is 409
 const idempotent = new Map();
@@ -316,8 +324,7 @@ const routes = [
       // zinc's boost fee guard: the fee the customer approved ("3", a canonical decimal) must be the fee now
       const expected = q.get('expectedPriorityFee');
       const actual = String(boostFee());
-      if (expected !== null && expected !== actual) {
-        priceGuards.push({ expected, actual });
+      if (hooks.boostGuard(expected)) {
         return zincProblem(
           res,
           409,

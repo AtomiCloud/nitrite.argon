@@ -215,7 +215,14 @@ describe('submitPurchase with an Idempotency-Key', () => {
   const keyed: PurchaseRequest = { ...req, idempotencyKey: 'key-1', paymentMethod: 'card' };
   const conflict = Promise.resolve({
     ok: false as const,
-    problem: { kind: 'conflict', code: 'booking_submission_problem', status: 409, title: 'Conflict', message: 'used' },
+    problem: {
+      kind: 'conflict',
+      code: 'booking_submission_problem',
+      status: 409,
+      reason: 'idempotency_conflict',
+      title: 'Conflict',
+      message: 'used',
+    },
   });
 
   it('sends the key with the purchase', async () => {
@@ -255,6 +262,28 @@ describe('submitPurchase with an Idempotency-Key', () => {
     const r = await submitPurchase(p, { ...keyed, replay: true }, msgs);
     // Assert
     expect(r).toMatchObject({ kind: 'key-conflict' });
+  });
+
+  it('zinc 409 already_booked shares the problem type but is a definite failure, never a key conflict', async () => {
+    // Arrange
+    const already = Promise.resolve({
+      ok: false as const,
+      problem: {
+        kind: 'conflict',
+        code: 'booking_submission_problem',
+        status: 409,
+        reason: 'already_booked',
+        title: 'Conflict',
+        message: 'already booked',
+      },
+    });
+    const p = port({ purchase: vi.fn(() => already) });
+    // Act
+    const fresh = await submitPurchase(p, keyed, msgs);
+    const replay = await submitPurchase(p, { ...keyed, replay: true }, msgs);
+    // Assert
+    expect(fresh).toMatchObject({ kind: 'purchase-failed' });
+    expect(replay).toMatchObject({ kind: 'purchase-failed' });
   });
 
   it('a price change (409 booking_price_changed) is a definite failure, not a key conflict', async () => {

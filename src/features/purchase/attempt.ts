@@ -5,7 +5,8 @@
  * The stored record is { key, at, quote }: `key` is a fresh random id for the attempt and is sent as zinc's
  * Idempotency-Key, so re-sending the attempt with the same key (and the same quote) can never book twice: zinc
  * returns the booking the first call made, or makes it once. The storage slot is named by a digest of what is being
- * bought, so a DIFFERENT passenger or trip is a different attempt and stays bookable. Nothing personal is stored (the
+ * bought (the boost is a separate call after the purchase and is NOT part of it: toggling it must not mint a new
+ * attempt), so a DIFFERENT passenger or trip is a different attempt and stays bookable. Nothing personal is stored (the
  * passport only goes into the digest).
  */
 export interface PurchaseAttemptBody {
@@ -14,7 +15,6 @@ export interface PurchaseAttemptBody {
   time: string;
   direction: string;
   passportNumber: string;
-  priority: boolean;
   method: string;
 }
 
@@ -31,7 +31,7 @@ const PREFIX = 'purchase-attempt:';
 
 /** FNV-1a (32 bit, hex) of the canonical body: stable, short, not reversible to the passport number. */
 export function attemptHash(b: PurchaseAttemptBody): string {
-  const canonical = [b.userId, b.date, b.time, b.direction, b.passportNumber.trim().toUpperCase(), b.priority, b.method]
+  const canonical = [b.userId, b.date, b.time, b.direction, b.passportNumber.trim().toUpperCase(), b.method]
     .map(String)
     .join('|');
   let h = 0x811c9dc5;

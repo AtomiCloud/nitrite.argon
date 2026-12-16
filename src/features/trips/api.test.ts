@@ -123,6 +123,18 @@ describe('bookingApi', () => {
     expect(client.vBookingPrioritizeCreate).toHaveBeenCalledWith('b1', '1', { userId: 'u1' });
   });
 
+  it('prioritize sends the approved boost fee', async () => {
+    // Arrange
+    const client = { vBookingPrioritizeCreate: vi.fn(() => ok({})) };
+    // Act
+    await bookingApi(client as never).prioritize('b1', { userId: 'u1' }, 'f', '2.5');
+    // Assert
+    expect(client.vBookingPrioritizeCreate).toHaveBeenCalledWith('b1', '1', {
+      userId: 'u1',
+      expectedPriorityFee: '2.5',
+    });
+  });
+
   it('complete picks the collecting or the held endpoint', async () => {
     // Arrange
     const client = {

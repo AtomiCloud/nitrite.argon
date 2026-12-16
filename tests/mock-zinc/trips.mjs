@@ -8,7 +8,7 @@
  * e2e tests can target them; bookings created through the purchase flow stay
  * in the base mock and are not listed here.
  */
-export function makeRoutes({ json, problem, body, USER_ID }) {
+export function makeRoutes({ json, problem, body, USER_ID, hooks }) {
   const OTHER_USER = 'mock-user-0002';
   const sgtToday = () => {
     const s = new Date(Date.now() + 8 * 3600_000);
@@ -279,7 +279,8 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       new RegExp(`^/api/v1(?:\\.0)?/Booking/(${mine.source})/priority/eligibility$`),
       (res, [bid]) => {
         if (!find(bid)) return notFound(res);
-        json(res, 200, { eligible: true, fee: 3, free: false, slotCap: 4, slotsLeft: 3 });
+        const fee = hooks.boostFee();
+        json(res, 200, { eligible: true, fee, free: fee === 0, slotCap: 4, slotsLeft: 3 });
       },
     ],
     [
@@ -363,6 +364,16 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
         const b = find(bid);
         if (!b) return notFound(res);
         if (!guard(res, b, q)) return;
+        // zinc's boost fee guard (shared with the checkout mock)
+        const changed = hooks.boostGuard(q.get('expectedPriorityFee'));
+        if (changed)
+          return json(res, 409, {
+            type: 'https://mock.zinc/docs/mock/nitrite/zinc/api/v1/booking_price_changed',
+            title: 'Price changed',
+            status: 409,
+            detail: `expected ${changed.expected}, actual ${changed.actual}`,
+            traceId: 'mock-trace',
+          });
         b.priority = true;
         json(res, 200, b);
       },

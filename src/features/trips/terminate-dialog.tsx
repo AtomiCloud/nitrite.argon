@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useFormat } from '@/hooks/use-format';
+import { feeNoticeKey } from './terminate-notice';
 import type { Booking, Fee } from './model';
 import { problemMessage } from '@/lib/api/problem';
 import { bookingApi } from './api';
@@ -129,7 +130,7 @@ export function TerminateDialog({
                 </Button>
               </span>
             ) : (
-              t(booking.paymentMethod?.toLowerCase() === 'card' ? 'feeNoticeCard' : 'feeNotice', {
+              t(feeNoticeKey(booking), {
                 fee: describeFee(fee, tFee, f),
               })
             )}

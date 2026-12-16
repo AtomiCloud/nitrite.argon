@@ -310,15 +310,29 @@ test.describe('booking actions (change mock data)', () => {
     }
   });
 
-  test('upgrade a Pending booking to priority from its detail page', async ({ page }, info) => {
+  test('upgrade a Pending booking to priority from its detail page', async ({ page, request }, info) => {
     mutating(info);
+    const sent: string[] = [];
+    await page.route('**/api/zinc/**/prioritize**', route => {
+      sent.push(new URL(route.request().url()).searchParams.get('expectedPriorityFee') ?? '');
+      return route.continue();
+    });
     await page.goto(`/bookings/${id(1)}`);
     await page.getByTestId('prioritize-booking').click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('$3.00');
     await expect(dialog).toContainText('3 of 4 priority slots left');
+    // the fee moves while the dialog is open: zinc refuses (nothing charged) and the dialog shows the new price
+    await request.post(`${ZINC_URL}/__mock/purchase/reset`, { data: { boostFee: 4 } });
+    await dialog.getByTestId('confirm-prioritize').click();
+    await expect(page.getByText('The upgrade price changed')).toBeVisible();
+    await expect(dialog).toContainText('$4.00');
+    await expect(page.getByTestId('booking-summary')).not.toContainText('Priority');
+    // approving the new price goes through, and it is the fee that was approved
     await dialog.getByTestId('confirm-prioritize').click();
     await expect(page.getByTestId('booking-summary')).toContainText('Priority');
+    expect(sent).toEqual(['3', '4']);
+    await request.post(`${ZINC_URL}/__mock/purchase/reset`, { data: {} });
     await expect(page.getByTestId('prioritize-booking')).toHaveCount(0);
   });
 
