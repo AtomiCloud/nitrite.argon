@@ -22,6 +22,8 @@ GitHub Actions only runs `scripts/ci/*.sh` inside `nix develop .#ci`, so every g
 ## Rules every workflow follows
 
 - GitHub-hosted runners only (`ubuntu-22.04`); no self-hosted or Namespace runners.
+- Every runner job has a `timeout-minutes` (1 to 60; the policy check enforces it), and the multi-arch image build is bounded to 15 min per attempt and retried once after a timeout, so a hung step cannot hold a runner for the 6 h default.
+- Every `AtomiCloud/actions.*` step sets `namespacelabs: 'false'`.
 - The built-in `GITHUB_TOKEN` is the only secret. No cache credentials, no live keys. Caches use the GitHub Actions cache.
 - Nothing in CI touches real KTMB or money: e2e runs against the mock zinc with fake auth and the fake Airwallex, and
   argon never talks to KTMB. The effect-worker fence tests run in the `Helm Chart` job.

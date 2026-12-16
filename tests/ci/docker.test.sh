@@ -16,6 +16,15 @@ mkdir -p "$tmp/bin"
 cat >"$tmp/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 echo "docker $*" >>"$STUB_LOG"
+if [ "$1 $2" = "buildx build" ] && [ -n "${STUB_BUILD:-}" ]; then
+  n=$(cat "$STUB_LOG.n" 2>/dev/null || echo 0)
+  echo $((n + 1)) >"$STUB_LOG.n"
+  case "$STUB_BUILD" in
+    hang-once) [ "$n" = 0 ] && exec sleep 30 ;;
+    hang-always) exec sleep 30 ;;
+    fail) exit 7 ;;
+  esac
+fi
 [ "$1" = login ] && cat >"$STUB_LOG.stdin"
 exit 0
 STUB
@@ -61,6 +70,20 @@ case "$log" in *":latest"*) bad "a feature branch must not push :latest" ;; *) o
 run_docker main v1.2.3
 log="$(cat "$tmp/log")"
 case "$log" in *"-t $ref:v1.2.3"*) ok "a release version is tagged" ;; *) bad "release tag missing" ;; esac
+
+# a hung build is bounded and retried once; a failed build is not retried; two hangs fail
+builds() { grep -c "^docker buildx build" "$tmp/log"; }
+run_stub() {
+  : >"$tmp/log"
+  rm -f "$tmp/log.n"
+  env "${env_base[@]}" GITHUB_BRANCH=main CI_DOCKER_BUILD_TIMEOUT=1 STUB_BUILD="$1" ./scripts/ci/docker.sh >/dev/null 2>&1
+}
+if run_stub hang-once; then ok "a build that hangs once is retried and succeeds"; else bad "a hang followed by success must pass"; fi
+if [ "$(builds)" = 2 ]; then ok "the hung build ran twice"; else bad "expected 2 build attempts after one hang"; fi
+if run_stub hang-always; then bad "two hangs must fail"; else ok "two hangs fail the job"; fi
+if [ "$(builds)" = 2 ]; then ok "a build that always hangs stops after 2 attempts"; else bad "expected exactly 2 attempts"; fi
+if run_stub fail; then bad "a failing build must fail"; else ok "a failing build fails"; fi
+if [ "$(builds)" = 1 ]; then ok "a failed build is not retried"; else bad "a failure must not be retried"; fi
 
 # a missing variable stops the script before any push
 : >"$tmp/log"
