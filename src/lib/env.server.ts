@@ -33,6 +33,48 @@ export function parseServerEnv(source: Readonly<Record<string, string | undefine
   return Object.freeze(parsed.data);
 }
 
+/**
+ * Sign-in needs a Logto app. A cluster can start before Logto exists, and the env then carries EMPTY
+ * LOGTO_APP_ID / LOGTO_APP_SECRET. That is not a configuration error: the site starts with sign-in
+ * switched off (anonymous pages work, sign-in pages say so) instead of failing the env schema.
+ * A value that is present but invalid (a short cookie secret, a bad URL) is still an error.
+ */
+export type SignInStatus = { enabled: true } | { enabled: false; missing: string[] };
+
+const SIGN_IN_KEYS = ['LOGTO_APP_ID', 'LOGTO_APP_SECRET'] as const;
+
+export function signInStatus(source: Readonly<Record<string, string | undefined>> = process.env): SignInStatus {
+  const missing = SIGN_IN_KEYS.filter(k => (source[k] ?? '').trim() === '');
+  return missing.length === 0 ? { enabled: true } : { enabled: false, missing };
+}
+
+// Next bundles each route and the instrumentation hook with its own copy of this module, so the flag
+// lives on globalThis to make "once" mean once per process.
+const NOTICE = Symbol.for('argon.signInDisabledLogged');
+const notice = globalThis as { [NOTICE]?: boolean };
+
+/** Test seam: forget that the disabled notice was already logged. */
+export function resetSignInNotice(): void {
+  notice[NOTICE] = false;
+}
+
+/**
+ * Whether sign-in is available in this process. When it is not, says so in the log ONCE (variable names
+ * only, never values). Mock auth counts as available.
+ */
+export function signInEnabled(source: Readonly<Record<string, string | undefined>> = process.env): boolean {
+  if (source === process.env && authMockEnabled()) return true;
+  const status = signInStatus(source);
+  if (!status.enabled && !notice[NOTICE]) {
+    notice[NOTICE] = true;
+    console.warn(
+      `Sign-in is disabled: ${status.missing.join(' and ')} ${status.missing.length > 1 ? 'are' : 'is'} empty. ` +
+        'The site runs without sign-in until the Logto app is configured.',
+    );
+  }
+  return status.enabled;
+}
+
 export function serverEnv(): Readonly<ServerEnv> {
   return parseServerEnv(process.env);
 }

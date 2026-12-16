@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-const { parseServerEnv, parseAirwallexEnv } = await import('./env.server');
+const { parseServerEnv, parseAirwallexEnv, signInStatus, signInEnabled, resetSignInNotice } =
+  await import('./env.server');
 const { sdkEnv } = await import('./env.shared');
 
 const good = {
@@ -83,5 +84,80 @@ describe('parseAirwallexEnv', () => {
     const mapped = [sdkEnv('fake'), sdkEnv('demo'), sdkEnv('prod')];
     // Assert
     expect(mapped).toEqual(['demo', 'demo', 'prod']);
+  });
+});
+
+describe('sign-in status (G13: the cluster may start before Logto exists)', () => {
+  afterEach(() => {
+    resetSignInNotice();
+    vi.restoreAllMocks();
+  });
+
+  it('is enabled when the Logto app id and secret are present', () => {
+    // Arrange
+    const source = { ...good };
+    // Act
+    const status = signInStatus(source);
+    // Assert
+    expect(status).toEqual({ enabled: true });
+  });
+
+  it.each([
+    ['an empty app id', { ...good, LOGTO_APP_ID: '' }, ['LOGTO_APP_ID']],
+    ['an empty app secret', { ...good, LOGTO_APP_SECRET: '' }, ['LOGTO_APP_SECRET']],
+    ['a blank app id', { ...good, LOGTO_APP_ID: '   ' }, ['LOGTO_APP_ID']],
+    [
+      'both empty (the cluster started before Logto)',
+      { ...good, LOGTO_APP_ID: '', LOGTO_APP_SECRET: '' },
+      ['LOGTO_APP_ID', 'LOGTO_APP_SECRET'],
+    ],
+    [
+      'both unset and the rest empty',
+      { APP_BASE_URL: good.APP_BASE_URL, ZINC_API_URL: good.ZINC_API_URL, LOGTO_ENDPOINT: '' },
+      ['LOGTO_APP_ID', 'LOGTO_APP_SECRET'],
+    ],
+  ])('is disabled, naming the variable, for %s', (_n, source, missing) => {
+    // Arrange: the table row
+    // Act
+    const status = signInStatus(source);
+    // Assert
+    expect(status).toEqual({ enabled: false, missing });
+  });
+
+  it('logs once that sign-in is disabled, naming variables and never values', () => {
+    // Arrange
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const source = { ...good, LOGTO_APP_ID: '', LOGTO_APP_SECRET: '' };
+    // Act
+    const first = signInEnabled(source);
+    const second = signInEnabled(source);
+    const third = signInEnabled(source);
+    // Assert
+    expect([first, second, third]).toEqual([false, false, false]);
+    expect(warn).toHaveBeenCalledTimes(1);
+    const line = String(warn.mock.calls[0][0]);
+    expect(line).toContain('LOGTO_APP_ID');
+    expect(line).toContain('LOGTO_APP_SECRET');
+    expect(line).not.toContain(good.LOGTO_COOKIE_SECRET);
+  });
+
+  it('does not log when sign-in is enabled', () => {
+    // Arrange
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    // Act
+    const enabled = signInEnabled({ ...good });
+    // Assert
+    expect(enabled).toBe(true);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('keeps a PRESENT but invalid Logto value an error (only empty id/secret switch sign-in off)', () => {
+    // Arrange
+    const source = { ...good, LOGTO_COOKIE_SECRET: 'short' };
+    // Act
+    const run = () => parseServerEnv(source);
+    // Assert
+    expect(signInStatus(source)).toEqual({ enabled: true });
+    expect(run).toThrow(/LOGTO_COOKIE_SECRET/);
   });
 });

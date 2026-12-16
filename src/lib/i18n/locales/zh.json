@@ -2471,6 +2471,8 @@
     "home": "返回首页",
     "signInTitle": "登录 {brand}",
     "signInBody": "预订 KTMB Shuttle Tebrau 车票、查看排队并管理钱包。",
-    "signInCta": "继续"
+    "signInCta": "继续",
+    "signInUnavailableTitle": "暂时无法登录",
+    "signInUnavailableBody": "我们仍在设置账户。您可以浏览网站，但目前无法登录，请稍后再试。"
   }
 }

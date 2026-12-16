@@ -2471,6 +2471,8 @@
     "home": "Ke laman utama",
     "signInTitle": "Log masuk ke {brand}",
     "signInBody": "Tempah tiket KTMB Shuttle Tebrau, jejak barisan anda dan urus dompet anda.",
-    "signInCta": "Teruskan"
+    "signInCta": "Teruskan",
+    "signInUnavailableTitle": "Log masuk belum tersedia",
+    "signInUnavailableBody": "Kami masih menyediakan akaun. Anda boleh melayari laman ini, tetapi belum boleh log masuk sekarang. Sila cuba lagi nanti."
   }
 }
