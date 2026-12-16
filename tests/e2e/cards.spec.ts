@@ -273,7 +273,8 @@ test.describe('decline email landing /card/updated (ARGON-R9-02)', () => {
   test('a link zinc no longer accepts shows the problem, not a confirm button', async ({ page }) => {
     await reset(page.request, declined);
     await page.goto('/card/updated?t=stale');
-    await expect(page.getByRole('alert')).toContainText('not valid any more');
+    // the Next.js route announcer is also role=alert, and is briefly present: pick the page's own alert
+    await expect(page.getByRole('alert').filter({ hasText: 'not valid any more' })).toBeVisible();
     await expect(page.getByTestId('landing-confirm')).toHaveCount(0);
     expect((await state(page)).card?.status).toBe('Invalid');
   });

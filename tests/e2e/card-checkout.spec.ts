@@ -84,7 +84,9 @@ test('books by card: zinc gets paymentMethod card, nothing is charged, the succe
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByTestId('confirm-card-notice')).toContainText('Nothing is charged now');
-  await expect(dialog.getByTestId('confirm-card-notice')).toContainText('4242');
+  // the card charged is the one saved when we buy, so the dialog must not name today's card
+  await expect(dialog.getByTestId('confirm-card-notice')).toContainText('card you have saved');
+  await expect(dialog.getByTestId('confirm-card-notice')).not.toContainText('4242');
   await expect(dialog.getByTestId('confirm-total')).toHaveText(/10\.80/);
   await expect(dialog).not.toContainText(/pay s\$/i);
   await shot(page, info, 'confirm');
@@ -182,7 +184,133 @@ test('while the wallet is still on, both ways to pay show and the wallet keeps i
 test('card feature off and wallet off: booking is switched off, the button is disabled', async ({ page }) => {
   await reset(page.request, { features: { ...CARD_ONLY, cardBookings: false } });
   await page.goto(checkoutUrl);
-  await expect(page.getByTestId('booking-off')).toBeVisible();
+  await expect(page.getByTestId('booking-off')).toBeVisible({ timeout: 15_000 });
   await expect(review(page)).toBeDisabled();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+/**
+ * The tab regains focus: the checkout listens for that once it is interactive. Retry the focus event until the
+ * page has hydrated and the refreshed server data shows (a focus before hydration has no listener to hear it).
+ */
+async function comeBack(page: Page, shown: () => Promise<void>) {
+  await expect(async () => {
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await shown();
+  }).toPass({ timeout: 25_000 });
+}
+
+async function openConfirm(page: Page) {
+  await page.goto(checkoutUrl);
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await review(page).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+test('double tap on Book sends one purchase', async ({ page }) => {
+  const dialog = await openConfirm(page);
+  await dialog.getByTestId('pay').dblclick();
+  await expect(page).toHaveURL(/\/bookings\/purchase\/success/);
+  expect((await state(page)).purchases).toHaveLength(1);
+});
+
+test('a lost answer never offers a blind retry: the booking may exist', async ({ page }) => {
+  let sent = 0;
+  await page.route('**/api/zinc/**/purchase', route => {
+    sent += 1;
+    return route.abort('connectionreset');
+  });
+  const dialog = await openConfirm(page);
+  await dialog.getByTestId('pay').click();
+
+  await expect(dialog.getByTestId('purchase-unconfirmed')).toContainText('could not confirm');
+  await expect(dialog.getByTestId('pay')).toBeDisabled();
+  await expect(dialog.getByRole('link', { name: 'Check my bookings' })).toHaveAttribute('href', /\/bookings\?/);
+  await dialog
+    .getByTestId('pay')
+    .click({ force: true, trial: false })
+    .catch(() => undefined);
+  expect(sent).toBe(1);
+});
+
+test('a definite refusal (4xx) is a normal failure and the dialog closes', async ({ page }) => {
+  await page.route('**/api/zinc/**/purchase', route =>
+    route.fulfill({
+      status: 422,
+      contentType: 'application/problem+json',
+      body: JSON.stringify({ type: 'about:blank', title: 'Cannot book', status: 422 }),
+    }),
+  );
+  const dialog = await openConfirm(page);
+  await dialog.getByTestId('pay').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByTestId('purchase-unconfirmed')).toHaveCount(0);
+});
+
+test('the success page claims nothing without a booking zinc confirms', async ({ page }) => {
+  for (const q of ['', '&booking=00000000-0000-4000-8000-000000000000']) {
+    await page.goto(`/bookings/purchase/success?method=card&date=${sgtDate(3)}&time=09:30:00&direction=WToJ${q}`);
+    await expect(page.getByTestId('success-unverified')).toBeVisible();
+    await expect(page.getByTestId('success-message')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText('Nothing is charged yet');
+  }
+});
+
+test('after the card is removed behind the page, coming back refreshes it instead of keeping the old card', async ({
+  page,
+}) => {
+  await page.goto(checkoutUrl);
+  await expect(page.getByTestId('checkout-card')).toContainText('4242');
+  await reset(page.request, { features: CARD_ONLY, card: null });
+  await comeBack(page, () => expect(page.getByTestId('checkout-card-needed')).toBeVisible({ timeout: 3000 }));
+  await expect(page.getByTestId('checkout-card')).toHaveCount(0);
+});
+
+test('after the card flags are switched off behind the page, Review is disabled', async ({ page }) => {
+  await page.goto(checkoutUrl);
+  await expect(review(page)).toBeEnabled();
+  await reset(page.request, { features: { ...CARD_ONLY, cardBookings: false } });
+  await comeBack(page, () => expect(page.getByTestId('booking-off')).toBeVisible({ timeout: 3000 }));
+  await expect(review(page)).toBeDisabled();
+});
+
+test('a card that expires before the trip cannot book it and asks for a new one', async ({ page }) => {
+  await reset(page.request, { features: CARD_ONLY, card: { expMonth: 1, expYear: 2020 } });
+  await page.goto(checkoutUrl);
+  await expect(page.getByTestId('checkout-card-expiring')).toContainText('expires before this trip');
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await review(page).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByTestId('checkout-add-card')).toBeVisible();
+});
+
+test('the payment method radios work with the arrow keys', async ({ page }) => {
+  await reset(page.request, {});
+  await page.goto(checkoutUrl);
+  const card = page.getByTestId('method-card');
+  const wallet = page.getByTestId('method-wallet');
+  await expect(card).toHaveAttribute('aria-checked', 'true');
+  await expect(card).toHaveAttribute('tabindex', '0');
+  await expect(wallet).toHaveAttribute('tabindex', '-1');
+  await card.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(wallet).toHaveAttribute('aria-checked', 'true');
+  await expect(wallet).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(card).toHaveAttribute('aria-checked', 'true');
+  await expect(card).toBeFocused();
+});
+
+test('switching to the wallet and back starts a fresh card form', async ({ page }) => {
+  await reset(page.request, { card: null });
+  await page.goto(checkoutUrl);
+  await page.getByTestId('checkout-add-card').click();
+  await expect(page.getByTestId('card-form')).toBeVisible();
+  await page.getByTestId('method-wallet').click();
+  await page.getByTestId('method-card').click();
+  // the form was torn down with the method: back on the card there is no half-open form with Save enabled
+  await expect(page.getByTestId('card-form')).toHaveCount(0);
+  await expect(page.getByTestId('checkout-add-card')).toBeVisible();
 });

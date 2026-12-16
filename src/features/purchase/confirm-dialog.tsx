@@ -2,7 +2,8 @@
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import Link from 'next/link';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -17,8 +18,6 @@ import {
 import { useFormat } from '@/hooks/use-format';
 import { track } from '@/lib/analytics';
 import { problemMessage } from '@/lib/api/problem';
-import { brandLabel } from '@/features/cards/display';
-import type { SavedCard } from '@/features/cards/model';
 import type { PassengerInput } from './schema';
 import type { PayMethod } from './payment-options';
 import { purchaseApi, type PurchasePort } from './api';
@@ -28,7 +27,6 @@ export function ConfirmDialog({
   open,
   onOpenChange,
   confirming,
-  card = null,
   query,
   travelDate,
   from,
@@ -43,8 +41,6 @@ export function ConfirmDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   confirming: { passenger: PassengerInput; cost: number; quote: string; method: PayMethod } | null;
-  /** the card a card booking will be charged on (shown in the notice) */
-  card?: SavedCard | null;
   query: { date: string; time: string; direction: string; userId: string };
   travelDate: Date;
   from: string;
@@ -62,13 +58,17 @@ export function ConfirmDialog({
   const tb = useTranslations('bookings.purchase');
   const tf = useTranslations('flow');
   const tfields = useTranslations('fields');
-  const tc = useTranslations('cards');
   const f = useFormat();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
+  // a ref, not state: two taps in the same frame both read the state as false before React re-renders
+  const inFlight = useRef(false);
+  // the purchase got no definite answer, so the booking may exist: no second attempt from this dialog
+  const [unconfirmed, setUnconfirmed] = useState(false);
 
   async function pay() {
-    if (confirming == null) return;
+    if (confirming == null || inFlight.current || unconfirmed) return;
+    inFlight.current = true;
     setSubmitting(true);
     track('Buy');
     const r = await submitPurchase(
@@ -83,6 +83,7 @@ export function ConfirmDialog({
       },
       { purchaseError: t('error'), createPassengerError: t('createPassengerError'), priorityError: tp('error') },
     );
+    inFlight.current = false;
     setSubmitting(false);
     switch (r.kind) {
       case 'price-changed':
@@ -96,6 +97,9 @@ export function ConfirmDialog({
         onOpenChange(false);
         router.refresh();
         return;
+      case 'purchase-unconfirmed':
+        setUnconfirmed(true);
+        return;
       case 'ok':
         toast.success(t('success'));
         if (r.priority === 'ok') toast.success(tp('success'));
@@ -105,9 +109,6 @@ export function ConfirmDialog({
 
   const p = confirming?.passenger;
   const byCard = confirming?.method === 'card';
-  const cardLabel = card
-    ? `${brandLabel(card.brand) ?? tc('card.fallbackBrand')} ${tc('card.ending', { last4: card.last4 ?? '••••' })}`
-    : tc('card.fallbackBrand');
   const total = (confirming?.cost ?? 0) + (priority ? priorityFee : 0);
 
   return (
@@ -149,7 +150,7 @@ export function ConfirmDialog({
             className="bg-success-soft text-success-soft-foreground rounded-xl p-3 text-sm font-medium"
             data-testid="confirm-card-notice"
           >
-            {t('cardNotice', { card: cardLabel })}
+            {t('cardNotice')}
           </p>
         ) : null}
 
@@ -170,8 +171,27 @@ export function ConfirmDialog({
           </div>
         </dl>
 
+        {unconfirmed ? (
+          <Alert
+            className="border-warning/50 bg-warning-soft text-warning-soft-foreground"
+            data-testid="purchase-unconfirmed"
+          >
+            <AlertTriangle className="text-warning-soft-foreground" />
+            <AlertTitle>{t('unconfirmedTitle')}</AlertTitle>
+            <AlertDescription className="text-warning-soft-foreground/90">
+              <p>{t('unconfirmedBody')}</p>
+              <Link
+                href={`/bookings?${new URLSearchParams({ userId: query.userId })}`}
+                className="mt-2 inline-block font-semibold underline underline-offset-4"
+              >
+                {t('unconfirmedLink')}
+              </Link>
+            </AlertDescription>
+          </Alert>
+        ) : null}
+
         <DialogFooter>
-          <Button size="lg" className="w-full" onClick={pay} disabled={submitting} data-testid="pay">
+          <Button size="lg" className="w-full" onClick={pay} disabled={submitting || unconfirmed} data-testid="pay">
             {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {byCard ? tf('confirmBook') : tf('confirmPay', { amount: f.money(total) })}
           </Button>

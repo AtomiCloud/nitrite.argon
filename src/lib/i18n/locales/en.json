@@ -450,8 +450,11 @@
       "passportExpiry": "Passport Expiry",
       "male": "Male",
       "female": "Female",
-      "cardNotice": "Nothing is charged now. We charge {card} only when we secure your ticket.",
-      "cardTotalLabel": "You pay only if secured"
+      "cardNotice": "Nothing is charged now. We charge the card you have saved at the moment we secure your ticket.",
+      "cardTotalLabel": "You pay only if secured",
+      "unconfirmedTitle": "We could not confirm your booking",
+      "unconfirmedBody": "The connection dropped before we heard back, so the booking may or may not have gone through. Please check My bookings before you try again, so you are not booked twice.",
+      "unconfirmedLink": "Check my bookings"
     },
     "terminate": {
       "success": "Successfully terminated booking",
@@ -614,7 +617,8 @@
       "changeCard": "Change card",
       "cardNeeded": "Add a card to book this trip. Nothing is charged when you add it.",
       "cardOnFile": "Card on file",
-      "bookingOff": "Booking is switched off right now. Please try again later."
+      "bookingOff": "Booking is switched off right now. Please try again later.",
+      "cardExpiresBeforeTrip": "Your saved card expires before this trip. Add a new card to book it."
     },
     "success": {
       "title": "Success!",
@@ -623,7 +627,9 @@
       "purchaseAnother": "Purchase Another Booking",
       "viewBookings": "View Bookings",
       "queued": "Your booking is in the queue. Nothing is charged yet.",
-      "queuedNote": "We charge your card only when we secure your ticket. If we don’t get it, you pay nothing."
+      "queuedNote": "We charge your card only when we secure your ticket. If we don’t get it, you pay nothing.",
+      "unverifiedTitle": "We could not find this booking",
+      "unverifiedBody": "Open My bookings to see what has been booked. If it is not there, nothing was booked."
     },
     "release": {
       "badge": "Waiting for KTMB release",

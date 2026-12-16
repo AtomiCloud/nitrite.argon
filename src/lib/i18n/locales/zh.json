@@ -450,8 +450,11 @@
       "passportExpiry": "护照到期日",
       "male": "男",
       "female": "女",
-      "cardNotice": "现在不会扣款。只有在我们买到您的票时，才会向 {card} 扣款。",
-      "cardTotalLabel": "仅在买到票时支付"
+      "cardNotice": "现在不会扣款。我们会在买到您的票时，向您当时已保存的银行卡扣款。",
+      "cardTotalLabel": "仅在买到票时支付",
+      "unconfirmedTitle": "我们无法确认您的预订",
+      "unconfirmedBody": "连接在我们收到回复前中断，预订可能成功，也可能没有。请先查看“我的预订”再重试，以免重复预订。",
+      "unconfirmedLink": "查看我的预订"
     },
     "terminate": {
       "success": "已成功终止预订",
@@ -614,7 +617,8 @@
       "changeCard": "更换银行卡",
       "cardNeeded": "请添加一张卡以预订此行程。添加时不会扣款。",
       "cardOnFile": "已保存的卡",
-      "bookingOff": "预订暂时关闭，请稍后再试。"
+      "bookingOff": "预订暂时关闭，请稍后再试。",
+      "cardExpiresBeforeTrip": "您保存的银行卡在本次行程前就会过期。请添加新卡后再预订。"
     },
     "success": {
       "title": "成功！",
@@ -623,7 +627,9 @@
       "purchaseAnother": "再购买一个预订",
       "viewBookings": "查看预订",
       "queued": "您的预订已进入队列，目前尚未扣款。",
-      "queuedNote": "只有在我们成功买到票时才会向您的卡扣款；如果没有买到，您无需付款。"
+      "queuedNote": "只有在我们成功买到票时才会向您的卡扣款；如果没有买到，您无需付款。",
+      "unverifiedTitle": "找不到这笔预订",
+      "unverifiedBody": "请打开“我的预订”查看已预订的内容。如果那里没有，就说明没有预订成功。"
     },
     "release": {
       "badge": "等待 KTMB 开放",

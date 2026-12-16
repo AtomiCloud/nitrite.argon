@@ -29,3 +29,14 @@ export function paymentOptions(input: {
   const wallet = features.walletPurchase || (isAdmin && !card);
   return { card, wallet, initial: card ? 'card' : wallet ? 'wallet' : null };
 }
+
+/**
+ * The method the checkout should actually use: the customer's pick while the options still allow it, otherwise
+ * the options' own first choice (null when nothing is allowed any more). Needed because the options come from the
+ * server and change when the page refreshes (a flag switched off, a card removed) while the pick lives in the browser.
+ */
+export function effectiveMethod(picked: PayMethod | null, options: PaymentOptions): PayMethod | null {
+  if (picked === 'card' && options.card) return 'card';
+  if (picked === 'wallet' && options.wallet) return 'wallet';
+  return options.initial;
+}

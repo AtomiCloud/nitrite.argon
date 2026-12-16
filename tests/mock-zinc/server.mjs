@@ -252,6 +252,21 @@ const routes = [
       json(res, 200, { id, priority: true });
     },
   ],
+  [
+    // a booking made through the purchase flow, read back by id (the success page verifies it, like zinc would)
+    'GET',
+    /^\/api\/v1(?:\.0)?\/Booking\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/,
+    (res, [id], q) => {
+      const b = bookings.find(x => x.id === id);
+      if (!b) return problem(res, 404, 'Not Found', 'booking not found');
+      const uid = q.get('userId');
+      if (uid && b.userId !== uid) return problem(res, 403, 'Forbidden', 'not your booking');
+      json(res, 200, {
+        principal: { priority: false, recoveryRetries: 0, createdAt: new Date().toISOString(), ...b },
+        user: { id: b.userId, username: 'traveller', email: 'traveller@example.com' },
+      });
+    },
+  ],
   ['GET', /^\/api\/v1\/Milestone$/, res => json(res, 200, [])],
   ['GET', /^\/api\/v1\/Booking\/stats$/, res => json(res, 200, [])],
 ];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { paymentOptions } from './payment-options';
+import { effectiveMethod, paymentOptions } from './payment-options';
 
 const on = { card: true, cardBookings: true, walletPurchase: true };
 const cardOnly = { card: true, cardBookings: true, walletPurchase: false };
@@ -57,5 +57,23 @@ describe('paymentOptions', () => {
     const options = paymentOptions({ features, isAdmin, forSelf });
     // Assert
     expect(options).toEqual(expected);
+  });
+});
+
+describe('effectiveMethod', () => {
+  const both = { card: true, wallet: true, initial: 'card' as const };
+  const cardOnly = { card: true, wallet: false, initial: 'card' as const };
+  const none = { card: false, wallet: false, initial: null };
+
+  it.each([
+    ['keeps a pick the options still allow', 'wallet', both, 'wallet'],
+    ['falls back to the first choice when the pick is no longer allowed', 'wallet', cardOnly, 'card'],
+    ['falls back to nothing when every method is switched off', 'card', none, null],
+    ['starts from the first choice when nothing was picked', null, cardOnly, 'card'],
+  ] as const)('%s', (_n, picked, options, expected) => {
+    // Arrange / Act
+    const method = effectiveMethod(picked, options);
+    // Assert
+    expect(method).toBe(expected);
   });
 });

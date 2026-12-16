@@ -29,7 +29,18 @@ export type PurchaseOutcome =
   | { kind: 'price-changed'; latest: CostSummary }
   | { kind: 'passenger-failed'; problem: Failure }
   | { kind: 'purchase-failed'; problem: Failure }
+  /** the purchase call got no definite answer: the booking may exist, so the caller must NOT offer a blind retry */
+  | { kind: 'purchase-unconfirmed'; problem: Failure }
   | { kind: 'ok'; bookingId: string; priority: 'none' | 'ok' | 'failed' };
+
+/**
+ * zinc's purchase has no idempotency key, so a retry after a lost answer can book twice. A failure is AMBIGUOUS
+ * (the booking may already exist) when no definite 4xx came back: the connection dropped or timed out (a local
+ * failure, status 0), the proxy could not reach zinc, or zinc answered 5xx. A 4xx is zinc saying nothing was created.
+ */
+export function isAmbiguous(problem: Failure): boolean {
+  return problem.kind === 'client' || problem.kind === 'unavailable' || problem.kind === 'server';
+}
 
 /**
  * argon PurchaseBooking.buy(), as a pure sequence over the purchase port:
@@ -72,7 +83,11 @@ export async function submitPurchase(
     },
     m.purchaseError,
   );
-  if (!booking.ok) return { kind: 'purchase-failed', problem: booking.problem };
+  if (!booking.ok)
+    return {
+      kind: isAmbiguous(booking.problem) ? 'purchase-unconfirmed' : 'purchase-failed',
+      problem: booking.problem,
+    };
 
   const bookingId = booking.data.bookingId;
   if (!req.priority) return { kind: 'ok', bookingId, priority: 'none' };

@@ -15,7 +15,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -32,7 +32,7 @@ import { priceQuote } from './quote';
 import { brand } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 import { CardEntryPanel } from '@/features/cards/card-entry-panel';
-import { brandLabel, expiryLabel, isOnFile } from '@/features/cards/display';
+import { brandLabel, cardExpiresBefore, expiryLabel, isOnFile } from '@/features/cards/display';
 import type { SavedCard } from '@/features/cards/model';
 import { useCardSave } from '@/features/cards/use-card-save';
 import type { CardApi } from '@/features/cards/api';
@@ -51,7 +51,8 @@ import {
   type PassengerInput,
 } from './schema';
 import { canAfford } from './submit';
-import type { PayMethod, PaymentOptions } from './payment-options';
+import { effectiveMethod, type PayMethod, type PaymentOptions } from './payment-options';
+import { radioGroupKeyDown } from '@/components/radio-keys';
 
 export interface CheckoutProps {
   query: { date: string; time: string; direction: Direction; userId: string };
@@ -130,8 +131,17 @@ export function Checkout({
   const fieldRefs = useRef<Partial<Record<PassengerField, HTMLElement | null>>>({});
   const walletRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const [method, setMethod] = useState<PayMethod | null>(options.initial);
+  const [picked, setPicked] = useState<PayMethod | null>(options.initial);
+  // the server can change what is allowed (a flag switched off, ...) while this page stays open: follow it
+  const method = effectiveMethod(picked, options);
   const [card, setCard] = useState<SavedCard | null>(initialCard);
+  // the card on the server changed (the page refreshed after a removal or a replacement): the server wins over
+  // what this page remembers, otherwise a removed card keeps enabling Review until a full reload
+  const [seenCard, setSeenCard] = useState<SavedCard | null>(initialCard);
+  if (initialCard !== seenCard) {
+    setSeenCard(initialCard);
+    setCard(initialCard);
+  }
   const [reactivating, setReactivating] = useState(false);
   const [cardError, setCardError] = useState('');
   const cardSave = useCardSave({
@@ -144,7 +154,39 @@ export function Checkout({
     },
   });
   const onFile = isOnFile(card) ? card : null;
-  const cardReady = onFile?.status === 'Active';
+  // leaving the card method detaches the Airwallex input: destroy the SDK entry too, so coming back starts a
+  // fresh form instead of an empty one with Save enabled
+  const resetCard = cardSave.reset;
+  const resetRef = useRef(resetCard);
+  useEffect(() => {
+    resetRef.current = resetCard;
+  });
+  useEffect(() => {
+    if (method !== 'card') resetRef.current();
+  }, [method]);
+  function pick(m: PayMethod) {
+    setPicked(m);
+  }
+
+  // coming back to this tab refetches the server's view (flags, saved card): the page props are only a snapshot
+  useEffect(() => {
+    let last = 0;
+    const refresh = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 10_000) return;
+      last = Date.now();
+      router.refresh();
+    };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [router]);
+
+  // an Active card that will have expired by the trip cannot buy it: ask for a new one
+  const cardExpiring = onFile?.status === 'Active' && cardExpiresBefore(onFile, travelDate);
+  const cardReady = onFile?.status === 'Active' && !cardExpiring;
   const cardDeclined = onFile?.status === 'Invalid';
 
   // Revalidates on every render, so a language switch re-renders the errors
@@ -507,12 +549,19 @@ export function Checkout({
           ) : null}
 
           {options.card && options.wallet ? (
-            <div role="radiogroup" aria-label={t('payHow')} className="flex flex-wrap gap-2" data-testid="pay-method">
+            <div
+              role="radiogroup"
+              aria-label={t('payHow')}
+              className="flex flex-wrap gap-2"
+              data-testid="pay-method"
+              onKeyDown={radioGroupKeyDown}
+            >
               <button
                 type="button"
                 role="radio"
                 aria-checked={method === 'card'}
-                onClick={() => setMethod('card')}
+                tabIndex={method === 'card' ? 0 : -1}
+                onClick={() => pick('card')}
                 className={chip(method === 'card')}
                 data-testid="method-card"
               >
@@ -523,7 +572,8 @@ export function Checkout({
                 type="button"
                 role="radio"
                 aria-checked={method === 'wallet'}
-                onClick={() => setMethod('wallet')}
+                tabIndex={method === 'wallet' ? 0 : -1}
+                onClick={() => pick('wallet')}
                 className={chip(method === 'wallet')}
                 data-testid="method-wallet"
               >
@@ -566,6 +616,16 @@ export function Checkout({
                 </div>
               ) : null}
 
+              {cardExpiring ? (
+                <p
+                  role="alert"
+                  data-testid="checkout-card-expiring"
+                  className="bg-danger-soft text-danger-soft-foreground rounded-xl p-3 text-sm font-medium"
+                >
+                  {t('cardExpiresBeforeTrip')}
+                </p>
+              ) : null}
+
               {onFile ? (
                 <div
                   className="bg-secondary flex items-center justify-between gap-3 rounded-xl p-3"
@@ -592,7 +652,7 @@ export function Checkout({
 
               <CardEntryPanel save={cardSave} bare />
 
-              {cardSave.phase === 'idle' && (onFile == null || cardDeclined || cardReady) ? (
+              {cardSave.phase === 'idle' && (onFile == null || cardDeclined || cardReady || cardExpiring) ? (
                 <div className="flex flex-wrap gap-2">
                   <Button
                     size="sm"
@@ -688,7 +748,6 @@ export function Checkout({
           if (!open) setConfirming(null);
         }}
         confirming={confirming}
-        card={onFile}
         query={query}
         travelDate={travelDate}
         from={from}

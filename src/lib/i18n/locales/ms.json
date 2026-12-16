@@ -450,8 +450,11 @@
       "passportExpiry": "Tamat Tempoh Pasport",
       "male": "Lelaki",
       "female": "Perempuan",
-      "cardNotice": "Tiada caj dikenakan sekarang. Kami hanya mengecaj {card} apabila kami mendapatkan tiket anda.",
-      "cardTotalLabel": "Anda bayar hanya jika berjaya"
+      "cardNotice": "Tiada caj dikenakan sekarang. Kami mengecaj kad yang anda simpan pada masa kami mendapatkan tiket anda.",
+      "cardTotalLabel": "Anda bayar hanya jika berjaya",
+      "unconfirmedTitle": "Kami tidak dapat mengesahkan tempahan anda",
+      "unconfirmedBody": "Sambungan terputus sebelum kami menerima jawapan, jadi tempahan mungkin berjaya atau tidak. Sila semak Tempahan saya sebelum mencuba lagi supaya anda tidak ditempah dua kali.",
+      "unconfirmedLink": "Semak tempahan saya"
     },
     "terminate": {
       "success": "Berjaya menamatkan tempahan",
@@ -614,7 +617,8 @@
       "changeCard": "Tukar kad",
       "cardNeeded": "Tambah kad untuk menempah perjalanan ini. Tiada caj dikenakan apabila anda menambahnya.",
       "cardOnFile": "Kad dalam fail",
-      "bookingOff": "Tempahan dimatikan buat masa ini. Sila cuba lagi nanti."
+      "bookingOff": "Tempahan dimatikan buat masa ini. Sila cuba lagi nanti.",
+      "cardExpiresBeforeTrip": "Kad tersimpan anda tamat tempoh sebelum perjalanan ini. Tambah kad baharu untuk menempahnya."
     },
     "success": {
       "title": "Berjaya!",
@@ -623,7 +627,9 @@
       "purchaseAnother": "Beli Tempahan Lain",
       "viewBookings": "Lihat Tempahan",
       "queued": "Tempahan anda berada dalam baris gilir. Tiada caj dikenakan lagi.",
-      "queuedNote": "Kami hanya mengecaj kad anda apabila tiket anda berjaya diperoleh. Jika tidak, anda tidak membayar apa-apa."
+      "queuedNote": "Kami hanya mengecaj kad anda apabila tiket anda berjaya diperoleh. Jika tidak, anda tidak membayar apa-apa.",
+      "unverifiedTitle": "Kami tidak menjumpai tempahan ini",
+      "unverifiedBody": "Buka Tempahan saya untuk melihat apa yang telah ditempah. Jika tiada di sana, tiada tempahan dibuat."
     },
     "release": {
       "badge": "Menunggu pelepasan KTMB",
