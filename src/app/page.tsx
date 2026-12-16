@@ -15,6 +15,7 @@ import {
   Reviews,
 } from '@/features/account/landing/landing-sections';
 import { brand } from '@/lib/brand';
+import { signInEnabled } from '@/lib/env.server';
 import { getViewer } from '@/lib/auth/viewer';
 import { singaporeToday } from '@/lib/time/singapore';
 
@@ -54,6 +55,8 @@ export default async function Home() {
   const viewer = await getViewer();
   if (viewer.status === 'unregistered') redirect('/register');
   const signedIn = viewer.status === 'ready';
+  // with no Logto app configured yet there is no sign-in: the public pages are the whole site
+  const canSignIn = signInEnabled();
 
   const [t, tl, own] = await Promise.all([
     getTranslations('landing.hero'),
@@ -62,7 +65,7 @@ export default async function Home() {
   ]);
   const today = singaporeToday();
   const todayIso = `${today.year}-${String(today.month).padStart(2, '0')}-${String(today.day).padStart(2, '0')}`;
-  const ctaHref = signedIn ? '/schedules' : `/sign-in?${new URLSearchParams({ returnTo: '/schedules' })}`;
+  const ctaHref = signedIn || !canSignIn ? '/schedules' : `/sign-in?${new URLSearchParams({ returnTo: '/schedules' })}`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -90,7 +93,7 @@ export default async function Home() {
               {/* phones: the seal peeks over the ticket so it is above the fold */}
               <Mascot mood="wave" priority className="absolute -top-[5.4rem] right-4 w-24 sm:hidden" sizes="96px" />
               <div className="relative">
-                <HeroSearch todayIso={todayIso} signedIn={signedIn} />
+                <HeroSearch todayIso={todayIso} signedIn={signedIn || !canSignIn} />
               </div>
             </div>
             <a
