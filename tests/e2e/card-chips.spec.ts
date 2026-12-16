@@ -61,7 +61,7 @@ test('a terminated card booking makes no refund claim on the detail page', async
   await expect(page.getByTestId('booking-summary')).not.toContainText(/refund pending|refund sent/i);
 });
 
-test('detail page: neutral chip, and terminating tells the customer the refund goes to the card', async ({
+test('detail page: neutral chip, and terminating promises no card refund until zinc can pay one', async ({
   page,
 }, info) => {
   // trips.spec terminates b4 in the desktop project; the mobile project runs after it
@@ -71,7 +71,9 @@ test('detail page: neutral chip, and terminating tells the customer the refund g
   await expect(page.locator('body')).not.toContainText(/\bPaid\b/);
   await page.getByTestId('terminate-booking').click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('refunded to your card once KTMB confirms the cancellation');
+  // zinc main rejects terminating a card booking and has no card refund yet (zinc WP7): no refund is promised
+  await expect(dialog).toContainText('termination fee');
+  await expect(dialog).not.toContainText(/refund/i);
   await expect(dialog).not.toContainText(/wallet/i);
 });
 

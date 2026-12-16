@@ -473,7 +473,7 @@
       "typeNameAfter": "to proceed.",
       "typeNameError": "Please type the name of the passenger of the booking to proceed.",
       "confirmButton": "Terminate Booking",
-      "feeNoticeCard": "A termination fee of {fee} will be deducted from the amount you paid. The remainder will be refunded to your card once KTMB confirms the cancellation."
+      "feeNoticeCard": "A termination fee of {fee} applies when you terminate this booking. What happens to the payment is shown on this booking once KTMB confirms the cancellation."
     },
     "queue": {
       "position": "Position in queue: {position} of {total}",

@@ -473,7 +473,7 @@
       "typeNameAfter": "以继续。",
       "typeNameError": "请输入该预订乘客的姓名以继续。",
       "confirmButton": "终止预订",
-      "feeNoticeCard": "将从您实际支付的金额中扣除 {fee} 的终止手续费。KTMB 确认取消后，余额将退回您的银行卡。"
+      "feeNoticeCard": "终止此预订将收取 {fee} 的终止手续费。KTMB 确认取消后，这笔付款的处理情况会显示在此预订上。"
     },
     "queue": {
       "position": "排队位置：第 {position} 位，共 {total} 位",
