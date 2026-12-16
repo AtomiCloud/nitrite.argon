@@ -59,6 +59,13 @@ for f in "${files[@]}"; do
     esac
   done < <(yq -r '.jobs[]? | ((.uses // ""), (.steps[]?.uses // ""))' "$f")
 
+  # AtomiCloud actions default to Namespace runners (a cache volume that GitHub-hosted runners lack): every
+  # one of them must switch that off
+  while IFS= read -r u; do
+    [ -z "$u" ] && continue
+    bad "$name: '$u' must set namespacelabs: 'false' (GitHub-hosted runners only)"
+  done < <(yq -r '.jobs[]?.steps[]? | select((.uses // "") | test("^AtomiCloud/actions\\.")) | select((.with.namespacelabs // "") != "false") | .uses' "$f")
+
   # no expression inside a script
   while IFS= read -r line; do
     [ -z "$line" ] && continue
