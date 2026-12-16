@@ -1003,7 +1003,18 @@
       "interestsItem5": "Menamatkan akaun anda pada bila-bila masa tanpa notis.",
       "interestsItem6": "Menahan dana dalam akaun anda pada bila-bila masa, tanpa notis.",
       "interestsItem7": "Mengeskalasikan sebarang pelanggaran dasar ini kepada pihak berkuasa yang berkaitan, tanpa notis.",
-      "deliveryItem8": "Pengeluaran daripada dompet __BRAND__ anda dikenakan yuran pemprosesan 4% yang ditolak daripada jumlah pengeluaran; deposit adalah percuma. Yuran ini diperkenalkan untuk mencegah penyalahgunaan sistem dompet, dan kadarnya boleh disemak semula dengan notis."
+      "deliveryItem8": "Pengeluaran daripada dompet __BRAND__ anda dikenakan yuran pemprosesan 4% yang ditolak daripada jumlah pengeluaran; deposit adalah percuma. Yuran ini diperkenalkan untuk mencegah penyalahgunaan sistem dompet, dan kadarnya boleh disemak semula dengan notis.",
+      "limitationsBody2CardOnly": "Kami berusaha memenuhi semua pesanan. Walau bagaimanapun, dalam senario di mana kami tidak dapat memenuhi pesanan disebabkan laman KTMB tidak berfungsi, dalam penyelenggaraan atau tidak dapat diakses untuk tempoh yang lama, bayaran balik penuh akan diberikan ke kad yang anda gunakan untuk membayar. Walau bagaimanapun, kami tidak menerima liabiliti selain daripada menyediakan bayaran balik penuh untuk tiket yang terjejas.",
+      "feesCancellationBodyCardOnly": "Jika anda membatalkan tempahan sebelum kami membeli tiket anda, atau kami tidak dapat membeli tiket untuk anda, tiada apa-apa dikenakan: pegangan pada kad anda dilepaskan, termasuk bagi sebarang yuran rangsangan keutamaan.",
+      "feesWithdrawalHeadingCardOnly": "Bayaran balik ke kad anda",
+      "feesWithdrawalBody1CardOnly": "Setiap bayaran balik di bawah terma ini dikembalikan ke kad asal yang anda gunakan untuk membayar. Satu-satunya potongan ialah fi penamatan kami dan caj pembatalan KTMB, dan hanya apabila anda menamatkan tempahan selepas kami membeli tiket anda. Kami tidak mengenakan sebarang yuran pemprosesan, dan kami tidak menyimpan dana untuk anda.",
+      "feesWithdrawalBody2CardOnly": "Bayaran balik kad mengikut garis masa bayaran balik Airwallex; kelajuan bayaran balik muncul pada kad anda bergantung pada bank pengeluar anda.",
+      "deliveryItem2CardOnly": "Tiket yang telah berjaya diperoleh di laman web KTMB tidak layak untuk bayaran balik atau pertukaran percuma. Tempahan sedemikian boleh ditamatkan, tertakluk kepada fi penamatan kami dan caj pembatalan KTMB seperti yang dipaparkan sebelum pengesahan; baki akan dibayar balik ke kad asal yang anda gunakan untuk membayar.",
+      "deliveryItem7CardOnly": "Jika tidak berjaya, tiada apa-apa dikenakan: pegangan pada kad anda dilepaskan.",
+      "fairUseItem2CardOnly": "Menggunakan __BRAND__ untuk membayar apa-apa yang bukan tiket kereta api atau sebagai mekanisme untuk memindahkan atau mengalihkan dana.",
+      "feesTerminationBodyCardOnly": "Jika anda melepaskan tiket yang telah kami beli sebelum berlepas, kami akan membayar balik jumlah yang anda bayar ditolak dua potongan: fi penamatan kami — pada masa ini 50% daripada harga tiket, dihadkan pada SGD 5.00 — dan caj pembatalan yang dikenakan oleh KTMB. Sebarang yuran rangsangan keutamaan tidak dikembalikan pada peringkat ini kerana rangsangan telah pun digunakan.",
+      "feesRefundFallbackCardOnly": "Jika kad tidak dapat menerima bayaran balik — contohnya kerana pembayaran kad itu telah melebihi kira-kira 180 hari, atau kad itu telah ditutup — kami akan membayar balik kepada anda melalui PayNow dan menghubungi anda untuk butiran.",
+      "fairUseConsequence3CardOnly": "Menolak atau membatalkan tempahan dan menahan sebarang bayaran balik yang terhutang kepada anda sehingga pelanggaran diselesaikan."
     },
     "privacy": {
       "heading": "Dasar Privasi",
@@ -1080,7 +1091,14 @@
       "bookingProcessStep3": "Setelah tiket dipesan dan perkhidmatan tempahan kami digunakan, sistem kami akan secara aktif cuba memperoleh tiket anda.",
       "bookingProcessStep4": "Usaha tempahan akan diteruskan sehingga 30 minit sebelum waktu berlepas yang dijadualkan dalam arah kereta api yang anda pesan.",
       "bookingProcessStep5": "Jika berjaya, anda akan dimaklumkan dengan segera tentang butiran tempahan anda yang disahkan.",
-      "bookingProcessStep6": "Jika tidak berjaya, anda akan dimaklumkan dan dibayar balik jumlah penuh tiket ke dompet akaun __BRAND__ anda."
+      "bookingProcessStep6": "Jika tidak berjaya, anda akan dimaklumkan dan dibayar balik jumlah penuh tiket ke dompet akaun __BRAND__ anda.",
+      "ticketRefundsItem1CardOnly": "Jika sistem kami tidak berjaya memperoleh tiket anda di KTMB, anda layak mendapat bayaran balik penuh, yang akan dikembalikan ke kad yang anda gunakan untuk membayar.",
+      "cardRefundsHeadingCardOnly": "Bayaran Balik ke Kad",
+      "cardRefundsBody1CardOnly": "Ke mana bayaran balik dihantar, apa yang ditolak dan berapa lama ia mengambil masa dinyatakan dalam ",
+      "cardRefundsBody2CardOnly": "Untuk sebarang konflik, soalan atau kebimbangan, sila hubungi kami melalui WhatsApp, Telegram, atau e-mel.",
+      "bookingProcessStep1CardOnly": "Simpan kad bank ke akaun __BRAND__ anda melalui gerbang pembayaran kami.",
+      "bookingProcessStep6CardOnly": "Jika tidak berjaya, anda akan dimaklumkan dan jumlah penuh yang dicaj untuk tiket akan dibayar balik ke kad yang anda gunakan untuk membayar.",
+      "cardRefundsLinkCardOnly": "Terma Penggunaan"
     }
   },
   "passengers": {
@@ -2504,7 +2522,7 @@
     "notFoundBody": "Halaman yang anda cari tidak wujud atau telah dipindahkan.",
     "home": "Ke laman utama",
     "signInTitle": "Log masuk ke {brand}",
-    "signInBody": "Tempah tiket KTMB Shuttle Tebrau, jejak barisan anda dan urus dompet anda.",
+    "signInBody": "Tempah tiket KTMB Shuttle Tebrau, jejak barisan anda dan urus kad anda.",
     "signInCta": "Teruskan",
     "signInUnavailableTitle": "Log masuk belum tersedia",
     "signInUnavailableBody": "Kami masih menyediakan akaun. Anda boleh melayari laman ini, tetapi belum boleh log masuk sekarang. Sila cuba lagi nanti."

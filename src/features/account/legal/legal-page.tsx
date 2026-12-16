@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ListTree } from 'lucide-react';
 import { dpoContact } from './contact';
-import { LEGAL_DOCS, type Block, type LegalDocName, type Section } from './model';
+import { paymentFeatures } from '@/features/cards/gateway';
+import { walletVisible } from '@/features/cards/model';
+import { legalDocs, type Block, type LegalDocName, type Section } from './model';
 
 type T = (key: string) => string;
 
@@ -14,7 +16,8 @@ type T = (key: string) => string;
 export async function LegalPage({ doc, updated }: { doc: LegalDocName; updated?: string[] }) {
   const [t, tl] = await Promise.all([getTranslations(`legal.${doc}`), getTranslations('accountPages.legal')]);
   const tt = t as unknown as T;
-  const sections = LEGAL_DOCS[doc];
+  // card-only copy while every wallet flag is off (SnatcherSeal); the wallet copy returns when one is switched on
+  const sections = legalDocs(!walletVisible(await paymentFeatures()))[doc];
   const titled = sections.filter(s => s.heading != null);
 
   return (

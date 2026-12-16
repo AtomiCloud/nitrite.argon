@@ -103,12 +103,15 @@ export function BookingDetail({
   data,
   awaitingRelease,
   actor,
+  walletPurchase,
   now,
   backHref,
 }: {
   data: BookingWithUser;
   awaitingRelease: boolean;
   actor: Actor;
+  /** zinc Payment/features walletPurchase (gates the paid priority upgrade) */
+  walletPurchase: boolean;
   now: number;
   backHref: string;
 }) {
@@ -242,7 +245,12 @@ export function BookingDetail({
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             {b.status === 'Pending' ? (
               <>
-                <PrioritizeDialog booking={b} actor={actor} triggerClassName="w-full sm:w-auto" />
+                <PrioritizeDialog
+                  booking={b}
+                  actor={actor}
+                  walletPurchase={walletPurchase}
+                  triggerClassName="w-full sm:w-auto"
+                />
                 <CancelDialog booking={b} actor={actor} triggerClassName="w-full sm:w-auto" />
               </>
             ) : null}
