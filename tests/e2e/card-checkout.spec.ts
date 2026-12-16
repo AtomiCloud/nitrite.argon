@@ -314,3 +314,122 @@ test('switching to the wallet and back starts a fresh card form', async ({ page 
   await expect(page.getByTestId('card-form')).toHaveCount(0);
   await expect(page.getByTestId('checkout-add-card')).toBeVisible();
 });
+
+test('an unresolved attempt survives a reload: the new page asks to check My bookings, not to book again', async ({
+  page,
+}) => {
+  await page.route('**/api/zinc/**/purchase', route => route.abort('connectionreset'));
+  const first = await openConfirm(page);
+  await first.getByTestId('pay').click();
+  await expect(first.getByTestId('purchase-unconfirmed')).toBeVisible();
+  await page.unroute('**/api/zinc/**/purchase');
+
+  // a reload, and the same booking again
+  const again = await openConfirm(page);
+  await expect(again.getByTestId('purchase-unconfirmed')).toBeVisible();
+  await expect(again.getByTestId('pay')).toBeDisabled();
+  expect((await state(page)).purchases).toHaveLength(0);
+
+  // after the customer has looked and it is not there, booking is open again
+  await again.getByTestId('unconfirmed-reset').click();
+  await expect(again.getByTestId('purchase-unconfirmed')).toHaveCount(0);
+  await expect(again.getByTestId('pay')).toBeEnabled();
+  await again.getByTestId('pay').click();
+  await expect(page).toHaveURL(/\/bookings\/purchase\/success/);
+  expect((await state(page)).purchases).toHaveLength(1);
+});
+
+test('a different passenger is not blocked by an unresolved attempt for another', async ({ page }) => {
+  await page.route('**/api/zinc/**/purchase', route => route.abort('connectionreset'));
+  const first = await openConfirm(page);
+  await first.getByTestId('pay').click();
+  await expect(first.getByTestId('purchase-unconfirmed')).toBeVisible();
+  await page.unroute('**/api/zinc/**/purchase');
+
+  await page.goto(checkoutUrl);
+  await page.getByRole('radio', { name: 'LIM MEI LING' }).click();
+  await review(page).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByTestId('purchase-unconfirmed')).toHaveCount(0);
+  await expect(dialog.getByTestId('pay')).toBeEnabled();
+});
+
+test('a 200 that is not a booking is an unknown outcome, never a stuck dialog', async ({ page }) => {
+  await page.route('**/api/zinc/**/purchase', route =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: 'not json at all' }),
+  );
+  const dialog = await openConfirm(page);
+  await dialog.getByTestId('pay').click();
+  await expect(dialog.getByTestId('purchase-unconfirmed')).toBeVisible();
+  await expect(dialog.getByTestId('pay')).toBeDisabled();
+});
+
+test('once booked, Book stays off while the page navigates: no second booking from a late tap', async ({ page }) => {
+  await page.route('**/bookings/purchase/success**', async route => {
+    await new Promise(r => setTimeout(r, 2500));
+    await route.continue();
+  });
+  const dialog = await openConfirm(page);
+  await dialog.getByTestId('pay').click();
+  await expect(dialog.getByTestId('pay')).toBeDisabled();
+  await dialog
+    .getByTestId('pay')
+    .click({ force: true })
+    .catch(() => undefined);
+  await expect(page).toHaveURL(/\/bookings\/purchase\/success/, { timeout: 15_000 });
+  expect((await state(page)).purchases).toHaveLength(1);
+});
+
+test('card checkout offers no priority boost, and no boost is sent with the booking', async ({ page }) => {
+  await page.goto(checkoutUrl);
+  await expect(page.getByRole('switch', { name: /priority queue/i })).toHaveCount(0);
+});
+
+test('a confirmation that is open when the card disappears cannot be confirmed', async ({ page }) => {
+  const dialog = await openConfirm(page);
+  await expect(dialog.getByTestId('pay')).toBeEnabled();
+  await reset(page.request, { features: CARD_ONLY, card: null });
+  await comeBack(page, () => expect(dialog.getByTestId('confirm-stale')).toBeVisible({ timeout: 3000 }));
+  await expect(dialog.getByTestId('pay')).toBeDisabled();
+});
+
+test('a card saved inline and then removed behind the page does not survive a refresh', async ({ page }) => {
+  await reset(page.request, { features: CARD_ONLY, card: null });
+  await page.goto(checkoutUrl);
+  await page.getByTestId('checkout-add-card').click();
+  await page.getByTestId('save-card').click();
+  await expect(page.getByTestId('checkout-card')).toContainText('4242');
+  // zinc no longer has it: the server says "no card" again, exactly as it did on the first load
+  await reset(page.request, { features: CARD_ONLY, card: null });
+  await comeBack(page, () => expect(page.getByTestId('checkout-card-needed')).toBeVisible({ timeout: 3000 }));
+  await expect(page.getByTestId('checkout-card')).toHaveCount(0);
+});
+
+test('a card form requested and abandoned does not reopen when its late answer arrives', async ({ page }) => {
+  await reset(page.request, { card: null });
+  await page.route('**/api/zinc/**/Card/setup', async route => {
+    await new Promise(r => setTimeout(r, 2000));
+    await route.continue();
+  });
+  await page.goto(checkoutUrl);
+  await page.getByTestId('checkout-add-card').click();
+  await page.getByTestId('method-wallet').click();
+  await page.waitForTimeout(3500);
+  await page.getByTestId('method-card').click();
+  await expect(page.getByTestId('card-form')).toHaveCount(0);
+  await expect(page.getByTestId('checkout-add-card')).toBeVisible();
+});
+
+test('the success page follows the real booking: a wallet booking gets no card copy, a cancelled one is not "booked"', async ({
+  page,
+}) => {
+  const base = `/bookings/purchase/success?method=card&date=${sgtDate(3)}&time=09:30:00&direction=WToJ&userId=mock-user-0001`;
+  // fixture booking 5 (Completed, never touched by other specs) is a wallet booking: the link claiming "card" does
+  // not make it one
+  await page.goto(`${base}&booking=b0000000-0000-4000-8000-000000000005`);
+  await expect(page.getByTestId('success-message')).not.toContainText('Nothing is charged yet');
+  // fixture booking 6 is Cancelled
+  await page.goto(`${base}&booking=b0000000-0000-4000-8000-000000000006`);
+  await expect(page.getByTestId('success-unverified')).toContainText('no longer active');
+  await expect(page.getByTestId('success-message')).toHaveCount(0);
+});

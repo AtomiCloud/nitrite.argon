@@ -37,6 +37,8 @@ export function useCardSave({
   const [error, setError] = useState('');
   const [fakeLast4, setFakeLast4] = useState<string>(FAKE_CARDS[0]);
   const [fakeBrand, setFakeBrand] = useState<string>(FAKE_BRANDS[0]);
+  // bumped by reset(): a Card/setup answer that arrives after the customer switched away is ignored, not shown
+  const generation = useRef(0);
   const entryRef = useRef<CardEntry | null>(null);
   useEffect(() => {
     entryRef.current = entry;
@@ -75,6 +77,7 @@ export function useCardSave({
   useEffect(() => () => entryRef.current?.destroy(), []);
 
   function reset() {
+    generation.current += 1;
     entry?.destroy();
     setEntry(null);
     setSetup(null);
@@ -84,7 +87,9 @@ export function useCardSave({
   async function begin() {
     setError('');
     setPhase('preparing');
+    const mine = ++generation.current;
     const r = await client.setup(t('errors.setup'));
+    if (mine !== generation.current) return;
     if (!r.ok) {
       setError(problemMessage(r.problem));
       setPhase('idle');

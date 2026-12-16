@@ -9,7 +9,7 @@ import { airwallexEnv } from '@/lib/env.server';
 import { one, type SearchParams } from '@/lib/search-params';
 import { LivePricingRefresh } from '@/features/pricing/live-refresh';
 import { Checkout } from '@/features/purchase/checkout';
-import { loadPurchase, purchaseRedirect } from '@/features/purchase/load';
+import { loadPurchase, purchaseRedirect, renderStamp } from '@/features/purchase/load';
 import type { Direction } from '@/features/schedules/query';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -59,6 +59,7 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
           options={options}
           card={saved.ok ? saved.data : null}
           airwallexEnv={airwallexEnv()}
+          loadedAt={renderStamp()}
         />
       ) : (
         <ProblemState problem={data.problem} />

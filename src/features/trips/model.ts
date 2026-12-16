@@ -36,6 +36,8 @@ export interface Booking {
   recoveryRetries?: number | null;
   /** ISO date-time */
   firstRecoveringAt?: string | null;
+  /** "wallet" or "card" (zinc's default is the wallet) */
+  paymentMethod?: string | null;
 }
 
 /** The owner of a booking, shown to admins. */

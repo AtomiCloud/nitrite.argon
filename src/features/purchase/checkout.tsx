@@ -71,6 +71,8 @@ export interface CheckoutProps {
   airwallexEnv?: AirwallexEnv;
   /** injectable for tests */
   cardApi?: CardApi;
+  /** when the server rendered this (changes on every refresh): the server's card then wins over the local one */
+  loadedAt?: number;
 }
 
 const EMPTY: PassengerDraft = { fullName: '', gender: '', passportNumber: '', passportExpiry: null };
@@ -95,6 +97,7 @@ export function Checkout({
   card: initialCard = null,
   airwallexEnv = 'demo',
   cardApi,
+  loadedAt = 0,
 }: CheckoutProps) {
   const t = useTranslations('bookings.purchase');
   const tf = useTranslations('flow');
@@ -137,9 +140,11 @@ export function Checkout({
   const [card, setCard] = useState<SavedCard | null>(initialCard);
   // the card on the server changed (the page refreshed after a removal or a replacement): the server wins over
   // what this page remembers, otherwise a removed card keeps enabling Review until a full reload
-  const [seenCard, setSeenCard] = useState<SavedCard | null>(initialCard);
-  if (initialCard !== seenCard) {
-    setSeenCard(initialCard);
+  // (keyed on the render time, not the card: two refreshes that both say "no card" must still drop a card this
+  // page saved inline in between)
+  const [seenLoad, setSeenLoad] = useState(loadedAt);
+  if (loadedAt !== seenLoad) {
+    setSeenLoad(loadedAt);
     setCard(initialCard);
   }
   const [reactivating, setReactivating] = useState(false);
@@ -196,9 +201,11 @@ export function Checkout({
   const shownError = (k: PassengerField) => (touched[k] ? errors[k] : undefined);
 
   // a null fee (percent rule, unknowable pre-booking) hides the opt-in
-  // a PAID boost is a wallet debit (zinc refuses it for a card booking), so a card checkout offers only a free one
+  // no boost on a card checkout: zinc snapshots the boost fee at submit and adds it to the card charge, and it cannot
+  // yet refuse a fee other than the one the customer approved (a free boost can turn paid in between). Back on once
+  // zinc checks the approved amount.
   const byCard = method === 'card';
-  const priorityOffered = eligibility.eligible && eligibility.fee != null && (!byCard || eligibility.free === true);
+  const priorityOffered = eligibility.eligible && eligibility.fee != null && !byCard;
   const priorityFee = priorityOptIn && priorityOffered ? (eligibility.fee ?? 0) : 0;
   const total = cost.final + priorityFee;
   // the wallet gate only applies to a wallet purchase: a card is charged later, when the seat is secured
@@ -755,6 +762,7 @@ export function Checkout({
         save={saving}
         priority={priorityOptIn && priorityOffered}
         priorityFee={priorityFee}
+        valid={confirming == null || (confirming.method === method && (byCard ? cardReady : affordable))}
         onPriceChanged={() => {
           setConfirming(null);
           router.refresh();

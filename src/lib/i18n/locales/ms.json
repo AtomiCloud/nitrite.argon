@@ -454,7 +454,9 @@
       "cardTotalLabel": "Anda bayar hanya jika berjaya",
       "unconfirmedTitle": "Kami tidak dapat mengesahkan tempahan anda",
       "unconfirmedBody": "Sambungan terputus sebelum kami menerima jawapan, jadi tempahan mungkin berjaya atau tidak. Sila semak Tempahan saya sebelum mencuba lagi supaya anda tidak ditempah dua kali.",
-      "unconfirmedLink": "Semak tempahan saya"
+      "unconfirmedLink": "Semak tempahan saya",
+      "unconfirmedReset": "Saya sudah semak Tempahan saya dan tiada di sana: mula semula",
+      "confirmStale": "Sesuatu telah berubah sejak anda menyemak ini (kad anda atau pilihan bayaran). Tutup dan semak semula."
     },
     "terminate": {
       "success": "Berjaya menamatkan tempahan",
@@ -629,7 +631,9 @@
       "queued": "Tempahan anda berada dalam baris gilir. Tiada caj dikenakan lagi.",
       "queuedNote": "Kami hanya mengecaj kad anda apabila tiket anda berjaya diperoleh. Jika tidak, anda tidak membayar apa-apa.",
       "unverifiedTitle": "Kami tidak menjumpai tempahan ini",
-      "unverifiedBody": "Buka Tempahan saya untuk melihat apa yang telah ditempah. Jika tiada di sana, tiada tempahan dibuat."
+      "unverifiedBody": "Buka Tempahan saya untuk melihat apa yang telah ditempah. Jika tiada di sana, tiada tempahan dibuat.",
+      "notActiveTitle": "Tempahan ini tidak lagi aktif",
+      "notActiveBody": "Buka Tempahan saya untuk melihat status semasa."
     },
     "release": {
       "badge": "Menunggu pelepasan KTMB",

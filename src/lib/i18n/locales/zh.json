@@ -454,7 +454,9 @@
       "cardTotalLabel": "仅在买到票时支付",
       "unconfirmedTitle": "我们无法确认您的预订",
       "unconfirmedBody": "连接在我们收到回复前中断，预订可能成功，也可能没有。请先查看“我的预订”再重试，以免重复预订。",
-      "unconfirmedLink": "查看我的预订"
+      "unconfirmedLink": "查看我的预订",
+      "unconfirmedReset": "我已查看“我的预订”，里面没有：重新开始",
+      "confirmStale": "自您查看后，情况有变（您的银行卡或付款方式）。请关闭后重新查看。"
     },
     "terminate": {
       "success": "已成功终止预订",
@@ -629,7 +631,9 @@
       "queued": "您的预订已进入队列，目前尚未扣款。",
       "queuedNote": "只有在我们成功买到票时才会向您的卡扣款；如果没有买到，您无需付款。",
       "unverifiedTitle": "找不到这笔预订",
-      "unverifiedBody": "请打开“我的预订”查看已预订的内容。如果那里没有，就说明没有预订成功。"
+      "unverifiedBody": "请打开“我的预订”查看已预订的内容。如果那里没有，就说明没有预订成功。",
+      "notActiveTitle": "这笔预订已不再有效",
+      "notActiveBody": "请打开“我的预订”查看当前状态。"
     },
     "release": {
       "badge": "等待 KTMB 开放",

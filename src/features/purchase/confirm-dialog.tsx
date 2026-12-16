@@ -22,6 +22,7 @@ import type { PassengerInput } from './schema';
 import type { PayMethod } from './payment-options';
 import { purchaseApi, type PurchasePort } from './api';
 import { submitPurchase } from './submit';
+import { attemptHash, clearPending, markPending, readPending } from './attempt';
 
 export function ConfirmDialog({
   open,
@@ -36,6 +37,7 @@ export function ConfirmDialog({
   priorityFee,
   onPriceChanged,
   onDone,
+  valid = true,
   port,
 }: {
   open: boolean;
@@ -50,6 +52,8 @@ export function ConfirmDialog({
   priorityFee: number;
   onPriceChanged: () => void;
   onDone: (bookingId: string, priority: 'none' | 'ok' | 'failed') => void;
+  /** false when what was approved no longer holds (the card is gone, the method switched off): Book is disabled */
+  valid?: boolean;
   /** injectable for tests; defaults to the browser adapter */
   port?: PurchasePort;
 }) {
@@ -65,46 +69,95 @@ export function ConfirmDialog({
   const inFlight = useRef(false);
   // the purchase got no definite answer, so the booking may exist: no second attempt from this dialog
   const [unconfirmed, setUnconfirmed] = useState(false);
+  // bumped when the customer clears an unresolved attempt, so the stored marker is read again
+  const [, setEpoch] = useState(0);
+  // booked: the dialog stays up while the page navigates, and must not book again meanwhile
+  const [done, setDone] = useState(false);
+
+  // what is being bought, as a digest: the key to the unresolved-attempt marker that outlives a reload
+  const hash =
+    confirming == null
+      ? null
+      : attemptHash({
+          userId: query.userId,
+          date: query.date,
+          time: query.time,
+          direction: query.direction,
+          passportNumber: confirming.passenger.passportNumber,
+          priority,
+          method: confirming.method,
+        });
+  // an attempt for this very booking whose outcome nobody saw (this page, or before a reload)
+  const pending = hash != null && typeof window !== 'undefined' ? readPending(hash) : null;
+  // (not while this very attempt is still in flight: its own marker is not an answer yet)
+  const blocked = unconfirmed || (pending != null && !submitting && !done);
 
   async function pay() {
-    if (confirming == null || inFlight.current || unconfirmed) return;
+    if (confirming == null || hash == null || inFlight.current || blocked || !valid) return;
     inFlight.current = true;
     setSubmitting(true);
     track('Buy');
-    const r = await submitPurchase(
-      port ?? purchaseApi(),
-      {
-        ...query,
-        passenger: confirming.passenger,
-        confirmedQuote: confirming.quote,
-        savePassenger: save,
-        priority,
-        paymentMethod: confirming.method,
-      },
-      { purchaseError: t('error'), createPassengerError: t('createPassengerError'), priorityError: tp('error') },
-    );
-    inFlight.current = false;
+    // written BEFORE the request leaves, so a reload mid-request is still an unresolved attempt
+    markPending(hash);
+    let r: Awaited<ReturnType<typeof submitPurchase>>;
+    try {
+      r = await submitPurchase(
+        port ?? purchaseApi(),
+        {
+          ...query,
+          passenger: confirming.passenger,
+          confirmedQuote: confirming.quote,
+          savePassenger: save,
+          priority,
+          paymentMethod: confirming.method,
+        },
+        { purchaseError: t('error'), createPassengerError: t('createPassengerError'), priorityError: tp('error') },
+      );
+    } catch {
+      // anything unexpected after the request may have left: the booking may exist
+      setSubmitting(false);
+      setUnconfirmed(true);
+      return;
+    }
     setSubmitting(false);
     switch (r.kind) {
+      case 'purchase-unconfirmed':
+        // the marker stays: nothing here may book this again until the customer has looked at My bookings
+        setUnconfirmed(true);
+        return;
+      case 'ok':
+        // booked: the marker goes, but the in-flight latch STAYS set, so a tap during the navigation to the
+        // success page cannot book a second time
+        clearPending(hash);
+        setDone(true);
+        toast.success(t('success'));
+        if (r.priority === 'ok') toast.success(tp('success'));
+        onDone(r.bookingId, r.priority);
+        return;
       case 'price-changed':
+        clearPending(hash);
+        inFlight.current = false;
         toast.warning(t('priceChanged'));
         onPriceChanged();
         return;
       case 'quote-failed':
       case 'passenger-failed':
       case 'purchase-failed':
+        clearPending(hash);
+        inFlight.current = false;
         toast.error(problemMessage(r.problem));
         onOpenChange(false);
         router.refresh();
         return;
-      case 'purchase-unconfirmed':
-        setUnconfirmed(true);
-        return;
-      case 'ok':
-        toast.success(t('success'));
-        if (r.priority === 'ok') toast.success(tp('success'));
-        onDone(r.bookingId, r.priority);
     }
+  }
+
+  // the customer has looked at My bookings and it is not there: the attempt is resolved, booking is open again
+  function startOver() {
+    if (hash != null) clearPending(hash);
+    inFlight.current = false;
+    setUnconfirmed(false);
+    setEpoch(n => n + 1);
   }
 
   const p = confirming?.passenger;
@@ -171,7 +224,7 @@ export function ConfirmDialog({
           </div>
         </dl>
 
-        {unconfirmed ? (
+        {blocked ? (
           <Alert
             className="border-warning/50 bg-warning-soft text-warning-soft-foreground"
             data-testid="purchase-unconfirmed"
@@ -186,12 +239,34 @@ export function ConfirmDialog({
               >
                 {t('unconfirmedLink')}
               </Link>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-3 block"
+                onClick={startOver}
+                data-testid="unconfirmed-reset"
+              >
+                {t('unconfirmedReset')}
+              </Button>
             </AlertDescription>
           </Alert>
         ) : null}
 
+        {!valid ? (
+          <p role="alert" className="text-destructive text-sm font-medium" data-testid="confirm-stale">
+            {t('confirmStale')}
+          </p>
+        ) : null}
+
         <DialogFooter>
-          <Button size="lg" className="w-full" onClick={pay} disabled={submitting || unconfirmed} data-testid="pay">
+          <Button
+            size="lg"
+            className="w-full"
+            onClick={pay}
+            disabled={submitting || blocked || !valid || done}
+            data-testid="pay"
+          >
             {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {byCard ? tf('confirmBook') : tf('confirmPay', { amount: f.money(total) })}
           </Button>

@@ -29,9 +29,6 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
     getTranslations('flow'),
     getLocale(),
   ]);
-  // a card booking is not charged yet: no balance to show, and the queue copy says so
-  const byCard = one(sp.method) === 'card';
-  const showBalance = !byCard && walletVisible(await paymentFeatures());
   const userId = one(sp.userId) || (viewer.user.principal.id ?? viewer.session.userId);
   const again = `/bookings/purchase?${new URLSearchParams({
     date: one(sp.date),
@@ -43,16 +40,19 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
 
   // anyone can open this URL: only claim a booking when zinc confirms it exists and is the viewer's own
   const bookingId = one(sp.booking);
-  const verified =
-    bookingId !== '' &&
-    (
-      await loadBookingDetail(viewer.session.accessToken, bookingId, {
-        isAdmin: viewer.isAdmin,
-        userId: viewer.user.principal.id ?? viewer.session.userId,
-      })
-    ).ok;
+  const found =
+    bookingId === ''
+      ? null
+      : await loadBookingDetail(viewer.session.accessToken, bookingId, {
+          isAdmin: viewer.isAdmin,
+          userId: viewer.user.principal.id ?? viewer.session.userId,
+        });
+  const booking = found?.ok ? found.booking.booking : null;
+  // only a booking that is still on its way to a ticket gets the "booked" page; a cancelled or refunded one does not
+  const ACTIVE = ['Pending', 'Buying', 'Recovering', 'Completed'];
+  const live = booking != null && ACTIVE.includes(booking.status ?? '');
 
-  if (!verified) {
+  if (booking == null || !live) {
     return (
       <div
         className="page-enter mx-auto flex max-w-lg flex-col items-center gap-6 px-4 py-12 text-center md:py-20"
@@ -60,8 +60,10 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
       >
         <SearchX className="text-muted-foreground size-12" aria-hidden="true" />
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl leading-none font-extrabold md:text-4xl">{t('unverifiedTitle')}</h1>
-          <p className="text-muted-foreground">{t('unverifiedBody')}</p>
+          <h1 className="text-3xl leading-none font-extrabold md:text-4xl">
+            {booking == null ? t('unverifiedTitle') : t('notActiveTitle')}
+          </h1>
+          <p className="text-muted-foreground">{booking == null ? t('unverifiedBody') : t('notActiveBody')}</p>
         </div>
         <Button asChild size="lg" className="w-full sm:w-auto">
           <Link href={bookings}>
@@ -72,6 +74,11 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
       </div>
     );
   }
+
+  // what was really booked decides the copy, not the link: a card booking is not charged yet (queue copy, no
+  // balance); anything else is the wallet's
+  const byCard = booking.paymentMethod === 'card';
+  const showBalance = !byCard && walletVisible(await paymentFeatures());
 
   return (
     <div className="page-enter mx-auto flex max-w-lg flex-col items-center gap-8 px-4 py-12 text-center md:py-20">

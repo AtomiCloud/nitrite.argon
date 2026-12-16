@@ -454,7 +454,9 @@
       "cardTotalLabel": "You pay only if secured",
       "unconfirmedTitle": "We could not confirm your booking",
       "unconfirmedBody": "The connection dropped before we heard back, so the booking may or may not have gone through. Please check My bookings before you try again, so you are not booked twice.",
-      "unconfirmedLink": "Check my bookings"
+      "unconfirmedLink": "Check my bookings",
+      "unconfirmedReset": "I checked My bookings and it is not there: start over",
+      "confirmStale": "Something changed since you reviewed this (your card or the payment options). Close this and review again."
     },
     "terminate": {
       "success": "Successfully terminated booking",
@@ -629,7 +631,9 @@
       "queued": "Your booking is in the queue. Nothing is charged yet.",
       "queuedNote": "We charge your card only when we secure your ticket. If we don’t get it, you pay nothing.",
       "unverifiedTitle": "We could not find this booking",
-      "unverifiedBody": "Open My bookings to see what has been booked. If it is not there, nothing was booked."
+      "unverifiedBody": "Open My bookings to see what has been booked. If it is not there, nothing was booked.",
+      "notActiveTitle": "This booking is no longer active",
+      "notActiveBody": "Open My bookings to see its current status."
     },
     "release": {
       "badge": "Waiting for KTMB release",
