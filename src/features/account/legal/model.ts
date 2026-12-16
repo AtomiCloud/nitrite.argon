@@ -103,7 +103,7 @@ function terms(cardOnly: boolean): Section[] {
       { t: 'h3', k: c('feesWithdrawalHeading') },
       ps(
         ...(cardOnly
-          ? ['feesWithdrawalBody1CardOnly', 'feesWithdrawalBody2CardOnly', 'feesRefundWindowPlaceholderCardOnly']
+          ? ['feesWithdrawalBody1CardOnly', 'feesWithdrawalBody2CardOnly', 'feesRefundFallbackCardOnly']
           : ['feesWithdrawalBody1', 'feesWithdrawalBody2']),
       ),
     ),

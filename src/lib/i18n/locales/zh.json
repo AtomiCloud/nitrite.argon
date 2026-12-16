@@ -1013,7 +1013,7 @@
       "deliveryItem7CardOnly": "如果不成功，将不会产生任何扣款：您银行卡上的预授权冻结将被解除。",
       "fairUseItem2CardOnly": "使用 __BRAND__ 支付非火车票的任何款项，或将其作为转移或移动资金的机制。",
       "feesTerminationBodyCardOnly": "如果您在发车前放弃我们已购得的车票，我们将退还您已支付的金额，并扣除两项费用：我们的终止费——目前为票价的 50%，上限 SGD 5.00——以及 KTMB 收取的取消费用。此阶段优先加速费不予退还，因为加速已被使用。",
-      "feesRefundWindowPlaceholderCardOnly": "【占位 — 待所有者决定：原银行卡付款时间过久而无法退款（约 180 天）时如何处理尚未决定；此句须在上线前替换。】",
+      "feesRefundFallbackCardOnly": "如果银行卡无法接收退款——例如该笔银行卡付款已超过约 180 天，或该银行卡已注销——我们将改为通过 PayNow 向您退款，并联系您获取相关信息。",
       "fairUseConsequence3CardOnly": "拒绝或取消预订，并扣留应退还给您的款项，直至违规问题解决。"
     },
     "privacy": {

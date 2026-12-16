@@ -1013,7 +1013,7 @@
       "deliveryItem7CardOnly": "Jika tidak berjaya, tiada apa-apa dikenakan: pegangan pada kad anda dilepaskan.",
       "fairUseItem2CardOnly": "Menggunakan __BRAND__ untuk membayar apa-apa yang bukan tiket kereta api atau sebagai mekanisme untuk memindahkan atau mengalihkan dana.",
       "feesTerminationBodyCardOnly": "Jika anda melepaskan tiket yang telah kami beli sebelum berlepas, kami akan membayar balik jumlah yang anda bayar ditolak dua potongan: fi penamatan kami — pada masa ini 50% daripada harga tiket, dihadkan pada SGD 5.00 — dan caj pembatalan yang dikenakan oleh KTMB. Sebarang yuran rangsangan keutamaan tidak dikembalikan pada peringkat ini kerana rangsangan telah pun digunakan.",
-      "feesRefundWindowPlaceholderCardOnly": "[PEMEGANG TEMPAT — keputusan pemilik belum dibuat: apa yang berlaku apabila pembayaran kad asal terlalu lama untuk dibayar balik (kira-kira 180 hari) belum diputuskan; ayat ini mesti diganti sebelum ia disiarkan.]",
+      "feesRefundFallbackCardOnly": "Jika kad tidak dapat menerima bayaran balik — contohnya kerana pembayaran kad itu telah melebihi kira-kira 180 hari, atau kad itu telah ditutup — kami akan membayar balik kepada anda melalui PayNow dan menghubungi anda untuk butiran.",
       "fairUseConsequence3CardOnly": "Menolak atau membatalkan tempahan dan menahan sebarang bayaran balik yang terhutang kepada anda sehingga pelanggaran diselesaikan."
     },
     "privacy": {

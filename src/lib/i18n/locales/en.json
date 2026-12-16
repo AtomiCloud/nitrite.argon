@@ -1013,7 +1013,7 @@
       "deliveryItem7CardOnly": "If unsuccessful, nothing is charged: the hold on your card is released.",
       "fairUseItem2CardOnly": "Using __BRAND__ to pay for anything that is not a train ticket, or as a mechanism to transfer or move funds.",
       "feesTerminationBodyCardOnly": "If you give up a ticket we have already bought, before departure, we refund the amount you paid minus two deductions: our termination fee — currently 50% of the ticket amount, capped at SGD 5.00 — and the cancellation charge KTMB applies. Any priority boost fee is not refunded at this stage, as the boost has already been consumed.",
-      "feesRefundWindowPlaceholderCardOnly": "[PLACEHOLDER — owner decision pending: what happens when the original card payment is too old to refund (about 180 days) is not decided yet; this sentence must be replaced before this goes live.]",
+      "feesRefundFallbackCardOnly": "If the card cannot receive a refund — for example because the card payment is more than about 180 days old, or the card is closed — we refund you by PayNow instead and contact you for the details.",
       "fairUseConsequence3CardOnly": "Declining or cancelling bookings, and withholding any refunds owed to you, until the violation is resolved."
     },
     "privacy": {

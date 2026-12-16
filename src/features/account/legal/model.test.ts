@@ -94,18 +94,23 @@ describe('card-only terms hold the refund rules (owner direction)', () => {
       .map(k => catalogs[locale].terms[k])
       .join('\n');
 
-  it.each(Object.keys(catalogs))('has exactly one clearly marked placeholder for the 180-day rule in %s', locale => {
+  it.each(Object.keys(catalogs))('has no placeholder left in the card-only terms in %s', locale => {
     // Arrange
     const keys = keysOf(LEGAL_DOCS_CARD_ONLY.terms);
     // Act
-    const placeholders = keys.filter(k => k.includes('Placeholder'));
+    const text = keys.map(k => catalogs[locale].terms[k]).join('\n');
     // Assert
-    expect(placeholders).toEqual(['feesRefundWindowPlaceholderCardOnly']);
-    expect(catalogs[locale].terms.feesRefundWindowPlaceholderCardOnly).toMatch(/^[[【]/);
+    expect(keys.filter(k => /placeholder/i.test(k))).toEqual([]);
+    expect(text).not.toMatch(/placeholder|pemegang tempat|占位|\[|【/i);
   });
 
-  it.each(Object.keys(catalogs))('offers no PayNow fallback in %s', locale => {
-    expect(cardTerms(locale)).not.toMatch(/paynow/i);
+  it.each(Object.keys(catalogs))('mentions PayNow only in the one refund fallback in %s', locale => {
+    // Arrange
+    const withPayNow = keysOf(LEGAL_DOCS_CARD_ONLY.terms).filter(k => /paynow/i.test(catalogs[locale].terms[k]));
+    // Assert: the terms carry it once; the policy defers to the terms and never repeats it
+    expect(withPayNow).toEqual(['feesRefundFallbackCardOnly']);
+    const policy = keysOf(LEGAL_DOCS_CARD_ONLY.policy).map(k => catalogs[locale].policy[k]);
+    expect(policy.join('\n')).not.toMatch(/paynow/i);
   });
 
   it('keeps the wallet fair-use wording out of card-only and the card wording out of wallet', () => {
