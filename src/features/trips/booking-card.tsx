@@ -13,7 +13,7 @@ import { CancelDialog } from './cancel-dialog';
 import { QueuePosition } from './queue-position';
 import { canTerminate, isQueued } from './status';
 import { TerminateDialog } from './terminate-dialog';
-import { PriorityBadge, RouteTitle, StatusPill } from './trip-bits';
+import { PaymentChip, PriorityBadge, RouteTitle, StatusPill } from './trip-bits';
 import type { Actor } from './types';
 
 /**
@@ -86,6 +86,7 @@ export function BookingCard({
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <StatusPill status={b.status} />
+            <PaymentChip booking={b} card={actor.card ?? null} />
             {b.priority ? <PriorityBadge /> : null}
             {awaitingRelease ? <ReleaseBadge /> : null}
           </div>

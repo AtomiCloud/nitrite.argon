@@ -1,8 +1,11 @@
 'use client';
 import { ArrowRight, Zap } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { StatusBadge } from '@/components/data/status-badge';
 import { cn } from '@/lib/utils';
+import type { Booking } from './model';
+import { paymentChip, type ViewerCard } from './payment-chip';
 import { statusTone } from './status';
 
 /**
@@ -46,6 +49,37 @@ export function PriorityBadge({ className }: { className?: string }) {
     >
       <Zap className="size-3 fill-current" aria-hidden="true" />
       {t('badge')}
+    </span>
+  );
+}
+
+/**
+ * The payment chip of a card booking (CARD-V1 6.5): waiting, paused, buying, not charged, or a neutral "card booking". "Paused" is a
+ * link to the manage-card page, the one place the customer can fix it. Wallet bookings have no chip.
+ */
+export function PaymentChip({ booking, card, className }: { booking: Booking; card: ViewerCard; className?: string }) {
+  const t = useTranslations('bookingActions.paymentChip');
+  const chip = paymentChip(booking, card);
+  if (chip == null) return null;
+  const { kind } = chip;
+  const label = t(kind);
+  const badge = (
+    <StatusBadge tone={chip.tone} className={className}>
+      {label}
+    </StatusBadge>
+  );
+  return (
+    <span data-testid="payment-chip" data-kind={kind}>
+      {chip.href ? (
+        <Link
+          href={chip.href}
+          className="focus-visible:ring-ring inline-flex min-h-6 items-center rounded-full underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+        >
+          {badge}
+        </Link>
+      ) : (
+        badge
+      )}
     </span>
   );
 }

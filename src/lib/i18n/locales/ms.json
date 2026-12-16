@@ -472,7 +472,8 @@
       "typeNameBefore": "Sila taipkan nama penumpang,",
       "typeNameAfter": "untuk meneruskan.",
       "typeNameError": "Sila taipkan nama penumpang tempahan untuk meneruskan.",
-      "confirmButton": "Tamatkan Tempahan"
+      "confirmButton": "Tamatkan Tempahan",
+      "feeNoticeCard": "Fi penamatan sebanyak {fee} dikenakan apabila anda menamatkan tempahan ini. Apa yang berlaku kepada bayaran akan dipaparkan pada tempahan ini selepas KTMB mengesahkan pembatalan."
     },
     "queue": {
       "position": "Kedudukan dalam giliran: {position} daripada {total}",
@@ -541,6 +542,13 @@
         "hours": "{count} jam lalu",
         "days": "{count} hari lalu"
       }
+    },
+    "paymentChip": {
+      "waiting": "Menunggu · belum dicaj",
+      "paused": "Dijeda · kemas kini kad anda",
+      "buying": "Tempat duduk ditemui · membeli tiket anda",
+      "notCharged": "Tidak dicaj",
+      "card": "Tempahan kad"
     }
   },
   "bookings": {

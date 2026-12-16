@@ -129,7 +129,9 @@ export function TerminateDialog({
                 </Button>
               </span>
             ) : (
-              t('feeNotice', { fee: describeFee(fee, tFee, f) })
+              t(booking.paymentMethod?.toLowerCase() === 'card' ? 'feeNoticeCard' : 'feeNotice', {
+                fee: describeFee(fee, tFee, f),
+              })
             )}
           </AlertDescription>
         </Alert>

@@ -103,7 +103,9 @@ export function toBookingListQuery(f: BookingFilters) {
 export function zincTripsGatewayFor(api: Api<unknown>, m: TripsMessages): TripsGateway {
   return {
     bookingList: async f =>
-      map(await callApi(() => api.vBookingDetail('1', toBookingListQuery(f)), m.bookings), rows => rows.map(toBooking)),
+      map(await callApi(() => api.vBookingDetail('1', toBookingListQuery(f)), m.bookings), rows =>
+        rows.map(r => toBooking(r)),
+      ),
     timings: async direction =>
       map(await callApi(() => api.vTimingDetail(direction, '1'), m.timing), t => t.principal.timings ?? []),
     scheduleRange: async (from, to) =>

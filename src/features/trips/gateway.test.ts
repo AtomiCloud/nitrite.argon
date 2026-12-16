@@ -71,6 +71,16 @@ describe('trips gateway mappers', () => {
     });
   });
 
+  it('toBooking carries the payment method and nothing zinc does not return (CARD-V1 6.5)', () => {
+    // Arrange: a card booking as real zinc sends it: paymentMethod and status, no payment/charge/refund object
+    const res = { ...bookingRes, paymentMethod: 'card' };
+    // Act
+    const r = toBooking(res);
+    // Assert
+    expect(r.paymentMethod).toBe('card');
+    expect(r).not.toHaveProperty('payment');
+  });
+
   it('toBooking keeps null/undefined optional fields as they came', () => {
     // Arrange
     const res = { id: 'b2', passenger: {}, createdAt: 'c', priority: false, status: null };

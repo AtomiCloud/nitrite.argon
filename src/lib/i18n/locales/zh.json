@@ -472,7 +472,8 @@
       "typeNameBefore": "请输入乘客的姓名，",
       "typeNameAfter": "以继续。",
       "typeNameError": "请输入该预订乘客的姓名以继续。",
-      "confirmButton": "终止预订"
+      "confirmButton": "终止预订",
+      "feeNoticeCard": "终止此预订将收取 {fee} 的终止手续费。KTMB 确认取消后，这笔付款的处理情况会显示在此预订上。"
     },
     "queue": {
       "position": "排队位置：第 {position} 位，共 {total} 位",
@@ -541,6 +542,13 @@
         "hours": "{count}小时前",
         "days": "{count}天前"
       }
+    },
+    "paymentChip": {
+      "waiting": "排队中 · 尚未扣款",
+      "paused": "已暂停 · 请更新您的卡",
+      "buying": "已找到座位 · 正在购票",
+      "notCharged": "未扣款",
+      "card": "银行卡预订"
     }
   },
   "bookings": {

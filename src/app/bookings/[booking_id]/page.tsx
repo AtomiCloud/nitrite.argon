@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { requireViewer } from '@/lib/auth/viewer';
 import { BookingDetail } from '@/features/trips/booking-detail';
 import { loadBookingDetail } from '@/features/trips/load';
+import { loadViewerCard } from '@/features/trips/viewer-card';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('bookings.detail');
@@ -45,12 +46,14 @@ export default async function BookingPage({ params }: { params: Promise<{ bookin
     return <ProblemState problem={data.problem} />;
   }
 
+  const card = await loadViewerCard(viewer.session.accessToken, viewer.isAdmin, [data.booking.booking]);
+
   return (
     <PageContainer className="max-w-3xl">
       <BookingDetail
         data={data.booking}
         awaitingRelease={data.awaitingRelease}
-        actor={{ isAdmin: viewer.isAdmin, userId }}
+        actor={{ isAdmin: viewer.isAdmin, userId, card }}
         now={data.loadedAt}
         backHref={backHref}
       />

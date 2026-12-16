@@ -472,7 +472,8 @@
       "typeNameBefore": "Please type the name of the passenger,",
       "typeNameAfter": "to proceed.",
       "typeNameError": "Please type the name of the passenger of the booking to proceed.",
-      "confirmButton": "Terminate Booking"
+      "confirmButton": "Terminate Booking",
+      "feeNoticeCard": "A termination fee of {fee} applies when you terminate this booking. What happens to the payment is shown on this booking once KTMB confirms the cancellation."
     },
     "queue": {
       "position": "Position in queue: {position} of {total}",
@@ -541,6 +542,13 @@
         "hours": "{count, plural, one {# hour ago} other {# hours ago}}",
         "days": "{count, plural, one {# day ago} other {# days ago}}"
       }
+    },
+    "paymentChip": {
+      "waiting": "Waiting · not charged yet",
+      "paused": "Paused · update your card",
+      "buying": "Seat found · buying your ticket",
+      "notCharged": "Not charged",
+      "card": "Card booking"
     }
   },
   "bookings": {
