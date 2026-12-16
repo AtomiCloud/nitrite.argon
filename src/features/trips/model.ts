@@ -38,6 +38,21 @@ export interface Booking {
   firstRecoveringAt?: string | null;
   /** "wallet" or "card" (zinc's default is the wallet) */
   paymentMethod?: string | null;
+  /** the charge behind a card booking, when zinc sends it */
+  payment?: BookingPayment | null;
+}
+
+/** What a customer sees of a booking's payment (CARD-V1 2.9). Every part is optional until zinc sends it. */
+export interface BookingPayment {
+  method?: string | null;
+  /** CardCharges.State: Authorized | Capturing | Captured | CaptureFailed | Voided | Refunded ... */
+  chargeState?: string | null;
+  amount?: number | null;
+  cardBrand?: string | null;
+  cardLast4?: string | null;
+  /** pending | settled (zinc's words, any case) */
+  refundStatus?: string | null;
+  refundAmount?: number | null;
 }
 
 /** The owner of a booking, shown to admins. */

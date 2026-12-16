@@ -121,6 +121,17 @@ export interface BookingPrincipalRes {
   firstRecoveringAt?: string | null;
   /** HAND-ADDED (zinc CARD-V1): "wallet" (default) or "card"; re-apply after `task sdk-gen` until the OpenAPI has it */
   paymentMethod?: string | null;
+  /** HAND-ADDED (zinc CARD-V1 2.9): the charge behind a card booking; absent until zinc sends it */
+  payment?: BookingPaymentRes | null;
+}
+
+/** HAND-ADDED (zinc CARD-V1 2.9): what a customer sees of a booking's payment */
+export interface BookingPaymentRes {
+  method?: string | null;
+  chargeState?: string | null;
+  amount?: number | null;
+  card?: { brand?: string | null; last4?: string | null } | null;
+  refund?: { status?: string | null; amount?: number | null } | null;
 }
 
 export interface BookingKtmbCheckRes {
@@ -155,6 +166,8 @@ export interface BookingQueueRes {
 export interface BookingRes {
   principal: BookingPrincipalRes;
   user: UserPrincipalRes;
+  /** HAND-ADDED (zinc CARD-V1 2.9): the payment, when zinc sends it beside the principal */
+  payment?: BookingPaymentRes | null;
 }
 
 export interface BookingSearchCountRes {

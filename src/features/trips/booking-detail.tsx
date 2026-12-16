@@ -18,7 +18,7 @@ import { PrioritizeDialog } from './prioritize-dialog';
 import { QueuePosition } from './queue-position';
 import { canTerminate, isEnded, isQueued, progress, type StepState } from './status';
 import { TerminateDialog } from './terminate-dialog';
-import { PriorityBadge, RouteTitle, StatusPill } from './trip-bits';
+import { PaymentChip, PriorityBadge, RouteTitle, StatusPill } from './trip-bits';
 import type { Actor } from './types';
 
 const DOT: Record<StepState, string> = {
@@ -157,6 +157,7 @@ export function BookingDetail({
           <p className="text-xs font-bold tracking-[0.16em] uppercase opacity-80">{td('trip')}</p>
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             <StatusPill status={b.status} />
+            <PaymentChip booking={b} card={actor.card ?? null} />
             {b.priority ? <PriorityBadge /> : null}
             {awaitingRelease ? <ReleaseBadge /> : null}
           </div>

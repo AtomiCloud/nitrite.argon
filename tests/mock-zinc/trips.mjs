@@ -45,18 +45,28 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
     priority: false,
     recoveryRetries: null,
     firstRecoveringAt: null,
+    paymentMethod: 'wallet',
     ...over,
   });
 
   const bookings = [
-    mk(1, { date: day(2), time: '09:30:00', status: 'Pending' }),
+    mk(1, { date: day(2), time: '09:30:00', status: 'Pending', paymentMethod: 'card' }),
     mk(2, { date: day(45), time: '18:00:00', direction: 'JToW', passenger: LIM, status: 'Pending', priority: true }),
-    mk(3, { date: day(1), time: '07:30:00', direction: 'JToW', passenger: LIM, status: 'Buying' }),
+    mk(3, {
+      date: day(1),
+      time: '07:30:00',
+      direction: 'JToW',
+      passenger: LIM,
+      status: 'Buying',
+      paymentMethod: 'card',
+    }),
     mk(4, {
       date: day(4),
       time: '18:00:00',
       direction: 'JToW',
       status: 'Completed',
+      paymentMethod: 'card',
+      payment: { method: 'card', chargeState: 'Captured', amount: 14, card: { brand: 'visa', last4: '4242' } },
       completedAt: iso(-1, 22, 40),
       ticketLink: 'https://example.com/ticket/b4.pdf',
       ticketNo: 'T-9081726',
@@ -71,7 +81,14 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       ticketNo: 'T-1122334',
       bookingNo: 'BK-4410922',
     }),
-    mk(6, { date: day(-2), time: '14:00:00', passenger: LIM, status: 'Cancelled', completedAt: iso(-3, 12, 0) }),
+    mk(6, {
+      date: day(-2),
+      time: '14:00:00',
+      passenger: LIM,
+      status: 'Cancelled',
+      completedAt: iso(-3, 12, 0),
+      paymentMethod: 'card',
+    }),
     mk(7, {
       date: day(1),
       time: '19:15:00',
@@ -88,7 +105,20 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       status: 'Refunded',
       completedAt: iso(-10, 9, 0),
     }),
-    mk(10, { date: day(-12), time: '12:00:00', status: 'Terminated', completedAt: iso(-13, 9, 0) }),
+    mk(10, {
+      date: day(-12),
+      time: '12:00:00',
+      status: 'Terminated',
+      completedAt: iso(-13, 9, 0),
+      paymentMethod: 'card',
+      payment: {
+        method: 'card',
+        chargeState: 'Captured',
+        amount: 12,
+        card: { brand: 'visa', last4: '4242' },
+        refund: { status: 'Pending', amount: 10 },
+      },
+    }),
     mk(11, { date: day(-3), time: '20:30:00', status: 'Duplicate', completedAt: iso(-4, 9, 0) }),
     // other users' bookings (admin view)
     mk(12, { userId: OTHER_USER, date: day(3), time: '08:30:00', passenger: WONG, status: 'Pending' }),

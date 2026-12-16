@@ -2,6 +2,7 @@ import 'server-only';
 import type { Api } from '@/lib/api/core/Api';
 import type {
   BookingPassengerRes,
+  BookingPaymentRes,
   BookingPrincipalRes,
   BookingRes,
   PassengerPrincipalRes,
@@ -12,7 +13,7 @@ import { zincApi } from '@/lib/api/server';
 import { toDaySchedule } from '@/features/schedules/mappers';
 import type { DaySchedule } from '@/features/schedules/model';
 import { PAGE_SIZE, type BookingFilters } from './list-query';
-import type { Booking, BookingWithUser, BookingPassenger, BookingUser, Passenger } from './model';
+import type { Booking, BookingPayment, BookingWithUser, BookingPassenger, BookingUser, Passenger } from './model';
 
 /** What the trips loaders need from the outside world; zinc implements it, tests inject fakes. */
 export interface TripsGateway {
@@ -44,7 +45,20 @@ export function toBookingPassenger(res: BookingPassengerRes): BookingPassenger {
   };
 }
 
-export function toBooking(res: BookingPrincipalRes): Booking {
+export function toBookingPayment(res: BookingPaymentRes | null | undefined): BookingPayment | undefined {
+  if (res == null) return undefined;
+  return {
+    method: res.method,
+    chargeState: res.chargeState,
+    amount: res.amount,
+    cardBrand: res.card?.brand,
+    cardLast4: res.card?.last4,
+    refundStatus: res.refund?.status,
+    refundAmount: res.refund?.amount,
+  };
+}
+
+export function toBooking(res: BookingPrincipalRes, payment?: BookingPaymentRes | null): Booking {
   return {
     id: res.id,
     userId: res.userId,
@@ -62,6 +76,7 @@ export function toBooking(res: BookingPrincipalRes): Booking {
     recoveryRetries: res.recoveryRetries,
     firstRecoveringAt: res.firstRecoveringAt,
     paymentMethod: res.paymentMethod,
+    payment: toBookingPayment(payment ?? res.payment),
   };
 }
 
@@ -70,7 +85,7 @@ export function toBookingUser(res: UserPrincipalRes): BookingUser {
 }
 
 export function toBookingWithUser(res: BookingRes): BookingWithUser {
-  return { booking: toBooking(res.principal), user: toBookingUser(res.user ?? {}) };
+  return { booking: toBooking(res.principal, res.payment), user: toBookingUser(res.user ?? {}) };
 }
 
 export function toPassenger(res: PassengerPrincipalRes): Passenger {
@@ -103,7 +118,7 @@ export function toBookingListQuery(f: BookingFilters) {
 export function zincTripsGatewayFor(api: Api<unknown>, m: TripsMessages): TripsGateway {
   return {
     bookingList: async f =>
-      map(await callApi(() => api.vBookingDetail('1', toBookingListQuery(f)), m.bookings), rows => rows.map(toBooking)),
+      map(await callApi(() => api.vBookingDetail('1', toBookingListQuery(f)), m.bookings), rows => rows.map(r => toBooking(r))),
     timings: async direction =>
       map(await callApi(() => api.vTimingDetail(direction, '1'), m.timing), t => t.principal.timings ?? []),
     scheduleRange: async (from, to) =>

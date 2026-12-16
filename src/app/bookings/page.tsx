@@ -8,6 +8,7 @@ import { type SearchParams } from '@/lib/search-params';
 import { BookingsView } from '@/features/trips/bookings-view';
 import { bookingsHref, parseFilters } from '@/features/trips/list-query';
 import { loadBookingList } from '@/features/trips/load';
+import { loadViewerCard } from '@/features/trips/viewer-card';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('bookings.list');
@@ -26,6 +27,8 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
   const t = await getTranslations('trips.list');
   const data = await loadBookingList(viewer.session.accessToken, filters);
 
+  const card = data.ok ? await loadViewerCard(viewer.session.accessToken, viewer.isAdmin, data.bookings) : null;
+
   return (
     <PageContainer className="max-w-5xl">
       <PageHeader
@@ -33,7 +36,12 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
         description={viewer.isAdmin ? t('subtitleAdmin') : t('subtitle')}
       />
       {data.ok ? (
-        <BookingsView filters={filters} data={data} actor={{ isAdmin: viewer.isAdmin, userId }} now={data.loadedAt} />
+        <BookingsView
+          filters={filters}
+          data={data}
+          actor={{ isAdmin: viewer.isAdmin, userId, card }}
+          now={data.loadedAt}
+        />
       ) : (
         <ProblemState problem={data.problem} />
       )}

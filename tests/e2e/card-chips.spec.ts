@@ -1,0 +1,93 @@
+import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import { test } from './coverage';
+import { ZINC_URL } from './ports';
+
+/**
+ * Booking payment chips (CARD-V1 section 1 / 6.5) for card bookings, against the trips mock (card fixtures b1 queued,
+ * b3 buying, b4 paid, b6 cancelled, b10 terminated with a refund pending; b5 is a wallet booking) and the cards mock
+ * (the viewer's card). "Paused - update your card" links to /payment-methods.
+ * Screenshots: docs/screens/card-chips/ (desktop + phone).
+ */
+const id = (n: number) => `b0000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const chipOf = (page: Page, n: number) => page.locator(`[data-booking-id="${id(n)}"] [data-testid=payment-chip]`);
+const detailChip = (page: Page) => page.getByTestId('booking-summary').getByTestId('payment-chip');
+
+async function reset(request: APIRequestContext, body: object = {}) {
+  await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: body });
+}
+
+test.beforeEach(async ({ page, request }, info) => {
+  await reset(request, { features: { walletTopUp: false, walletWithdrawal: false, walletPurchase: false } });
+  await page.setViewportSize(
+    info.project.name === 'mobile' ? { width: 390, height: 844 } : { width: 1440, height: 1000 },
+  );
+});
+test.afterAll(async ({ request }) => reset(request));
+
+async function shot(page: Page, info: TestInfo, name: string) {
+  await mkdir('docs/screens/card-chips', { recursive: true });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  await page.screenshot({
+    path: `docs/screens/card-chips/${name}-${info.project.name === 'mobile' ? 'phone' : 'desktop'}.png`,
+    fullPage: true,
+    animations: 'disabled',
+  });
+}
+
+test('the list shows a chip per card booking and none on a wallet booking', async ({ page }, info) => {
+  await page.goto('/bookings');
+  await expect(page.getByTestId('booking-card').first()).toBeVisible();
+  await expect(chipOf(page, 1)).toHaveText('Waiting · not charged yet');
+  await expect(chipOf(page, 1)).toHaveAttribute('data-kind', 'waiting');
+  await expect(chipOf(page, 3)).toHaveText('Seat found · buying your ticket');
+  await expect(chipOf(page, 4)).toContainText(/Paid .*14\.00 · card ••4242/);
+  await expect(chipOf(page, 6)).toHaveText('Not charged');
+  // b2 and b5 are wallet bookings: status only
+  await expect(chipOf(page, 2)).toHaveCount(0);
+  await expect(chipOf(page, 5)).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('MISSING_MESSAGE');
+  await shot(page, info, 'list-active-card');
+});
+
+test('a terminated card booking shows its refund state on the detail page', async ({ page }) => {
+  await page.goto(`/bookings/${id(10)}`);
+  await expect(detailChip(page)).toHaveText('Refund pending');
+});
+
+test('detail page: paid chip, and terminating tells the customer the refund goes to the card', async ({ page }) => {
+  await page.goto(`/bookings/${id(4)}`);
+  await expect(detailChip(page)).toContainText(/Paid .*14\.00 · card ••4242/);
+  await page.getByTestId('terminate-booking').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('refunded to your card once KTMB confirms the cancellation');
+  await expect(dialog).not.toContainText(/wallet/i);
+});
+
+test('with a declined card a queued booking is paused, and the chip leads to the manage-card page', async ({
+  page,
+}, info) => {
+  await reset(page.request, {
+    features: { walletTopUp: false, walletWithdrawal: false, walletPurchase: false },
+    card: { status: 'Invalid', last4: '0002', canReactivate: true },
+  });
+  await page.goto('/bookings');
+  const chip = chipOf(page, 1);
+  await expect(chip).toHaveText('Paused · update your card');
+  await expect(chip).toHaveAttribute('data-kind', 'paused');
+  // bookings that are not waiting for a seat do not turn "Paused"
+  await expect(chipOf(page, 3)).toHaveText('Seat found · buying your ticket');
+  await shot(page, info, 'list-paused');
+  await chip.getByRole('link').click();
+  await expect(page).toHaveURL(/\/payment-methods$/);
+});
+
+test('with no card on file a queued booking is paused too', async ({ page }) => {
+  await reset(page.request, {
+    features: { walletTopUp: false, walletWithdrawal: false, walletPurchase: false },
+    card: null,
+  });
+  await page.goto(`/bookings/${id(1)}`);
+  await expect(detailChip(page)).toHaveText('Paused · update your card');
+});
