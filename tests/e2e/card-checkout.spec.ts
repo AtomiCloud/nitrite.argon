@@ -424,9 +424,9 @@ test('the success page follows the real booking: a wallet booking gets no card c
   page,
 }) => {
   const base = `/bookings/purchase/success?method=card&date=${sgtDate(3)}&time=09:30:00&direction=WToJ&userId=mock-user-0001`;
-  // fixture booking 5 (Completed, never touched by other specs) is a wallet booking: the link claiming "card" does
+  // fixture booking 7 (Recovering, a wallet booking no spec mutates): the link claiming "card" does
   // not make it one
-  await page.goto(`${base}&booking=b0000000-0000-4000-8000-000000000005`);
+  await page.goto(`${base}&booking=b0000000-0000-4000-8000-000000000007`);
   await expect(page.getByTestId('success-message')).not.toContainText('Nothing is charged yet');
   // fixture booking 6 is Cancelled
   await page.goto(`${base}&booking=b0000000-0000-4000-8000-000000000006`);
