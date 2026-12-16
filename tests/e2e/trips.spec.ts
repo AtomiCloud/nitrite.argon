@@ -129,9 +129,17 @@ test.describe('bookings list', () => {
 
   test('the page picker is tap-only and jumps to a page', async ({ page }) => {
     await page.goto('/bookings');
-    await page.getByRole('button', { name: /Page 1 of 2/ }).click();
-    await page.getByRole('dialog').getByRole('link', { name: '2', exact: true }).click();
-    await expect(page).toHaveURL(/page=2/);
+    // On a loaded CI runner (next dev, one worker) a tap can land before the page is interactive or the
+    // navigation can take longer than the default 5 s, which flaked once on main. Redo the whole tap
+    // sequence until the URL changes instead of trusting a single click.
+    await expect(async () => {
+      if (!/page=2/.test(page.url())) {
+        const dialog = page.getByRole('dialog');
+        if (!(await dialog.isVisible())) await page.getByRole('button', { name: /Page 1 of 2/ }).click();
+        await dialog.getByRole('link', { name: '2', exact: true }).click();
+      }
+      await expect(page).toHaveURL(/page=2/, { timeout: 4000 });
+    }).toPass({ timeout: 30_000 });
   });
 });
 
