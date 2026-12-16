@@ -64,4 +64,6 @@ export interface PurchaseOrder extends SlotKey {
   passenger: PassengerDetails;
   /** the quote token the customer confirmed; zinc re-checks it */
   expectedCost: string;
+  /** "card" charges the saved card only when a seat is secured; omitted = the wallet (zinc's default) */
+  paymentMethod?: 'card';
 }

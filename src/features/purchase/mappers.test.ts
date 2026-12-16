@@ -123,4 +123,15 @@ describe('request mappers', () => {
       passenger,
     });
   });
+
+  it('names the card on the wire only for a card booking, never for the wallet', () => {
+    // Arrange
+    const order = { date: '11-03-2027', time: '08:30:00', direction: 'WToJ', expectedCost: '12.00', passenger };
+    // Act
+    const card = toCreateBookingReq({ ...order, paymentMethod: 'card' });
+    const wallet = toCreateBookingReq(order);
+    // Assert
+    expect(card.paymentMethod).toBe('card');
+    expect('paymentMethod' in wallet).toBe(false);
+  });
 });

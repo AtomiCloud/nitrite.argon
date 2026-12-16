@@ -14,6 +14,8 @@ export interface PurchaseRequest {
   confirmedQuote: string;
   savePassenger: boolean;
   priority: boolean;
+  /** how this booking is paid; the wallet is zinc's default, so only a card is named on the wire */
+  paymentMethod?: 'card' | 'wallet';
 }
 
 export interface PurchaseMessages {
@@ -62,7 +64,12 @@ export async function submitPurchase(
 
   const booking = await port.purchase(
     req.userId,
-    { ...slot, expectedCost: req.confirmedQuote, passenger },
+    {
+      ...slot,
+      expectedCost: req.confirmedQuote,
+      passenger,
+      ...(req.paymentMethod === 'card' ? { paymentMethod: 'card' as const } : {}),
+    },
     m.purchaseError,
   );
   if (!booking.ok) return { kind: 'purchase-failed', problem: booking.problem };

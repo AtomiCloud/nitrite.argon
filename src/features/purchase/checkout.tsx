@@ -3,6 +3,8 @@ import {
   ArrowLeft,
   CalendarDays,
   ChevronDown,
+  CreditCard,
+  Loader2,
   Plus,
   ShieldCheck,
   TrainFront,
@@ -29,6 +31,13 @@ import type { CostSummary, PassengerSummary, PriorityEligibility } from './model
 import { priceQuote } from './quote';
 import { brand } from '@/lib/brand';
 import { cn } from '@/lib/utils';
+import { CardEntryPanel } from '@/features/cards/card-entry-panel';
+import { brandLabel, expiryLabel, isOnFile } from '@/features/cards/display';
+import type { SavedCard } from '@/features/cards/model';
+import { useCardSave } from '@/features/cards/use-card-save';
+import type { CardApi } from '@/features/cards/api';
+import type { AirwallexEnv } from '@/lib/env.shared';
+import { problemMessage } from '@/lib/api/problem';
 import { PriceBreakdown } from '@/features/pricing/price-breakdown';
 import { ReleaseNotice } from '@/features/schedules/release-badge';
 import { schedulesHref, type Direction } from '@/features/schedules/query';
@@ -42,6 +51,7 @@ import {
   type PassengerInput,
 } from './schema';
 import { canAfford } from './submit';
+import type { PayMethod, PaymentOptions } from './payment-options';
 
 export interface CheckoutProps {
   query: { date: string; time: string; direction: Direction; userId: string };
@@ -52,8 +62,14 @@ export interface CheckoutProps {
   wallet: number;
   /** zinc Payment/features walletTopUp: with top-up off there is no "Deposit now" */
   canDeposit?: boolean;
-  /** false when zinc has the wallet purchase off for this customer: nothing to confirm, say so instead */
-  walletPurchase?: boolean;
+  /** which ways to pay zinc allows here (card-only when the wallet flags are off) */
+  options: PaymentOptions;
+  /** the signed-in user's card, or null; only read when the card is an option */
+  card?: SavedCard | null;
+  /** Airwallex env for the inline save-card form ('fake' shows the test form) */
+  airwallexEnv?: AirwallexEnv;
+  /** injectable for tests */
+  cardApi?: CardApi;
 }
 
 const EMPTY: PassengerDraft = { fullName: '', gender: '', passportNumber: '', passportExpiry: null };
@@ -74,12 +90,16 @@ export function Checkout({
   awaitingRelease,
   wallet,
   canDeposit = true,
-  walletPurchase = true,
+  options,
+  card: initialCard = null,
+  airwallexEnv = 'demo',
+  cardApi,
 }: CheckoutProps) {
   const t = useTranslations('bookings.purchase');
   const tf = useTranslations('flow');
   const tfields = useTranslations('fields');
   const tp = useTranslations('bookingActions.priority');
+  const tc = useTranslations('cards');
   const f = useFormat();
   const router = useRouter();
   const ids = useId();
@@ -101,9 +121,31 @@ export function Checkout({
   const [selected, setSelected] = useState<string | null>(null);
   const [save, setSave] = useState(false);
   const [priorityOptIn, setPriorityOptIn] = useState(false);
-  const [confirming, setConfirming] = useState<{ passenger: PassengerInput; cost: number; quote: string } | null>(null);
+  const [confirming, setConfirming] = useState<{
+    passenger: PassengerInput;
+    cost: number;
+    quote: string;
+    method: PayMethod;
+  } | null>(null);
   const fieldRefs = useRef<Partial<Record<PassengerField, HTMLElement | null>>>({});
   const walletRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [method, setMethod] = useState<PayMethod | null>(options.initial);
+  const [card, setCard] = useState<SavedCard | null>(initialCard);
+  const [reactivating, setReactivating] = useState(false);
+  const [cardError, setCardError] = useState('');
+  const cardSave = useCardSave({
+    env: airwallexEnv,
+    api: cardApi,
+    onSaved: saved => {
+      setCard(saved);
+      setCardError('');
+      toast.success(tc('form.saved'));
+    },
+  });
+  const onFile = isOnFile(card) ? card : null;
+  const cardReady = onFile?.status === 'Active';
+  const cardDeclined = onFile?.status === 'Invalid';
 
   // Revalidates on every render, so a language switch re-renders the errors
   // in the new language (argon AC5) and live price refreshes never reset input.
@@ -112,10 +154,13 @@ export function Checkout({
   const shownError = (k: PassengerField) => (touched[k] ? errors[k] : undefined);
 
   // a null fee (percent rule, unknowable pre-booking) hides the opt-in
-  const priorityOffered = eligibility.eligible && eligibility.fee != null;
+  // a PAID boost is a wallet debit (zinc refuses it for a card booking), so a card checkout offers only a free one
+  const byCard = method === 'card';
+  const priorityOffered = eligibility.eligible && eligibility.fee != null && (!byCard || eligibility.free === true);
   const priorityFee = priorityOptIn && priorityOffered ? (eligibility.fee ?? 0) : 0;
   const total = cost.final + priorityFee;
-  const affordable = canAfford(wallet, cost.final, priorityFee);
+  // the wallet gate only applies to a wallet purchase: a card is charged later, when the seat is secured
+  const affordable = byCard || canAfford(wallet, cost.final, priorityFee);
   const quote = priceQuote(cost);
   const canSave = passengers.every(p => p.passportNumber !== draft.passportNumber);
   const saving = save && canSave;
@@ -150,11 +195,17 @@ export function Checkout({
 
   function review() {
     track('Trigger Buy');
-    if (!walletPurchase) return;
+    if (method == null) return;
     if (!validation.ok) {
       setTouched({ fullName: true, gender: true, passportNumber: true, passportExpiry: true });
       const first = FIELDS.find(k => errors[k]);
       if (first) fieldRefs.current[first]?.focus();
+      return;
+    }
+    if (byCard && !cardReady) {
+      // no usable card yet: show the card step (and open the form when there is nothing on file)
+      cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (onFile == null && cardSave.phase === 'idle') void cardSave.begin();
       return;
     }
     if (!affordable || quote.length === 0) {
@@ -163,7 +214,20 @@ export function Checkout({
     }
     // Freeze exactly what the customer is approving; a live refresh behind
     // the dialog must not silently replace it.
-    setConfirming({ passenger: validation.value, cost: cost.final, quote });
+    setConfirming({ passenger: validation.value, cost: cost.final, quote, method });
+  }
+
+  async function reactivate() {
+    setReactivating(true);
+    setCardError('');
+    const r = await cardSave.api.reactivate(tc('errors.reactivate'));
+    setReactivating(false);
+    if (!r.ok) {
+      setCardError(problemMessage(r.problem));
+      return;
+    }
+    setCard(r.data);
+    toast.success(tc('invalid.reactivated'));
   }
 
   const reviewButton = (
@@ -173,9 +237,9 @@ export function Checkout({
       className="w-full md:w-full"
       onClick={review}
       data-testid="review"
-      disabled={!walletPurchase}
+      disabled={method == null}
     >
-      {tf('review')}
+      {byCard ? tf('reviewBook') : tf('review')}
     </Button>
   );
 
@@ -432,54 +496,174 @@ export function Checkout({
             ) : null}
           </section>
 
-          {walletPurchase ? null : (
+          {method == null ? (
             <p
               className="bg-danger-soft text-danger-soft-foreground rounded-[1.25rem] p-5 text-sm font-medium"
               role="alert"
-              data-testid="wallet-purchase-off"
+              data-testid="booking-off"
             >
-              {t('walletPurchaseOff')}
+              {t('bookingOff')}
             </p>
-          )}
+          ) : null}
 
-          <div
-            ref={walletRef}
-            className={cn(
-              'flex flex-col gap-2 rounded-[1.25rem] p-5',
-              affordable
-                ? 'bg-sun/50 text-foreground dark:bg-sun/15'
-                : 'bg-danger-soft text-danger-soft-foreground ring-destructive/40 ring-2',
-            )}
-            data-testid="wallet-card"
-          >
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-sm font-medium">
+          {options.card && options.wallet ? (
+            <div role="radiogroup" aria-label={t('payHow')} className="flex flex-wrap gap-2" data-testid="pay-method">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={method === 'card'}
+                onClick={() => setMethod('card')}
+                className={chip(method === 'card')}
+                data-testid="method-card"
+              >
+                <CreditCard className="size-4" aria-hidden="true" />
+                {t('methodCard')}
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={method === 'wallet'}
+                onClick={() => setMethod('wallet')}
+                className={chip(method === 'wallet')}
+                data-testid="method-wallet"
+              >
                 <Wallet className="size-4" aria-hidden="true" />
-                {t('yourBalance')}
-              </span>
-              <span className="font-display tabular text-2xl font-extrabold">{f.money(wallet)}</span>
+                {t('methodWallet')}
+              </button>
             </div>
-            {affordable ? (
-              <p className="text-muted-foreground text-sm">{tf('balanceAfter', { amount: f.money(wallet - total) })}</p>
-            ) : (
-              <div className="flex flex-wrap items-center justify-between gap-2" role="alert">
-                <p className="text-sm font-medium">
-                  {t('insufficientBalance')} · {tf('shortBy', { amount: f.money(total - wallet) })}
+          ) : null}
+
+          {method === 'card' ? (
+            <section
+              ref={cardRef}
+              aria-labelledby={`${ids}-card`}
+              className="surface flex flex-col gap-3 p-5"
+              data-testid="card-payment"
+            >
+              <h2 id={`${ids}-card`} className="border-catch border-l-4 pl-3 text-xl font-extrabold">
+                {t('payHow')}
+              </h2>
+
+              {cardDeclined && onFile ? (
+                <div
+                  role="alert"
+                  data-testid="checkout-card-declined"
+                  className="bg-danger-soft text-danger-soft-foreground flex flex-col gap-2 rounded-xl p-3 text-sm font-medium"
+                >
+                  <p>{t('cardDeclined')}</p>
+                  {onFile.canReactivate ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="bg-card text-foreground w-fit"
+                      disabled={reactivating}
+                      onClick={reactivate}
+                    >
+                      {reactivating ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+                      {reactivating ? tc('invalid.reactivating') : tc('invalid.reactivate')}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {onFile ? (
+                <div
+                  className="bg-secondary flex items-center justify-between gap-3 rounded-xl p-3"
+                  data-testid="checkout-card"
+                >
+                  <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                    <CreditCard className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">
+                      {brandLabel(onFile.brand) ?? tc('card.fallbackBrand')}{' '}
+                      {tc('card.ending', { last4: onFile.last4 ?? '••••' })}
+                    </span>
+                  </span>
+                  {expiryLabel(onFile.expMonth, onFile.expYear) ? (
+                    <span className="text-muted-foreground shrink-0 text-xs">
+                      {tc('card.expires', { date: expiryLabel(onFile.expMonth, onFile.expYear) ?? '' })}
+                    </span>
+                  ) : null}
+                </div>
+              ) : (
+                <p className="text-muted-foreground text-sm" data-testid="checkout-card-needed">
+                  {t('cardNeeded')}
                 </p>
-                {canDeposit ? (
-                  <Button asChild size="sm" variant="outline" className="bg-card text-foreground">
-                    <Link href="/wallets/deposit" onClick={() => track('Deposit')}>
-                      {t('depositNow')}
-                    </Link>
+              )}
+
+              <CardEntryPanel save={cardSave} bare />
+
+              {cardSave.phase === 'idle' && (onFile == null || cardDeclined || cardReady) ? (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant={onFile ? 'outline' : 'catch'}
+                    onClick={() => {
+                      setCardError('');
+                      void cardSave.begin();
+                    }}
+                    data-testid="checkout-add-card"
+                  >
+                    {onFile ? t('changeCard') : tc('actions.add')}
                   </Button>
-                ) : null}
+                </div>
+              ) : null}
+
+              {cardSave.error || cardError ? (
+                <p role="alert" className="text-destructive text-sm" data-testid="checkout-card-error">
+                  {cardSave.error || cardError}
+                </p>
+              ) : null}
+
+              <p className="flex items-start gap-1.5 text-sm font-semibold" data-testid="nothing-charged-now">
+                <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                {t('cardNothingNow')}
+              </p>
+              <p className="text-muted-foreground text-xs">{t('cardWhen')}</p>
+            </section>
+          ) : null}
+
+          {method === 'wallet' ? (
+            <div
+              ref={walletRef}
+              className={cn(
+                'flex flex-col gap-2 rounded-[1.25rem] p-5',
+                affordable
+                  ? 'bg-sun/50 text-foreground dark:bg-sun/15'
+                  : 'bg-danger-soft text-danger-soft-foreground ring-destructive/40 ring-2',
+              )}
+              data-testid="wallet-card"
+            >
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-2 text-sm font-medium">
+                  <Wallet className="size-4" aria-hidden="true" />
+                  {t('yourBalance')}
+                </span>
+                <span className="font-display tabular text-2xl font-extrabold">{f.money(wallet)}</span>
               </div>
-            )}
-            <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-              <ShieldCheck className="size-3.5" aria-hidden="true" />
-              {tf('paidFromWallet')}
-            </p>
-          </div>
+              {affordable ? (
+                <p className="text-muted-foreground text-sm">
+                  {tf('balanceAfter', { amount: f.money(wallet - total) })}
+                </p>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2" role="alert">
+                  <p className="text-sm font-medium">
+                    {t('insufficientBalance')} · {tf('shortBy', { amount: f.money(total - wallet) })}
+                  </p>
+                  {canDeposit ? (
+                    <Button asChild size="sm" variant="outline" className="bg-card text-foreground">
+                      <Link href="/wallets/deposit" onClick={() => track('Deposit')}>
+                        {t('depositNow')}
+                      </Link>
+                    </Button>
+                  ) : null}
+                </div>
+              )}
+              <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
+                <ShieldCheck className="size-3.5" aria-hidden="true" />
+                {tf('paidFromWallet')}
+              </p>
+            </div>
+          ) : null}
 
           <div className="hidden md:block">{reviewButton}</div>
         </aside>
@@ -489,7 +673,7 @@ export function Checkout({
       <div className="pb-safe bg-card/95 fixed inset-x-0 bottom-0 z-40 border-t-2 backdrop-blur-md md:hidden">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
           <div className="flex flex-col">
-            <span className="text-muted-foreground text-xs">{tf('total')}</span>
+            <span className="text-muted-foreground text-xs">{byCard ? tf('totalIfSecured') : tf('total')}</span>
             <span className="font-display tabular text-2xl font-extrabold" data-testid="sticky-total">
               {f.money(total)}
             </span>
@@ -504,6 +688,7 @@ export function Checkout({
           if (!open) setConfirming(null);
         }}
         confirming={confirming}
+        card={onFile}
         query={query}
         travelDate={travelDate}
         from={from}
@@ -525,7 +710,7 @@ export function Checkout({
           } catch {
             // storage can be unavailable (private mode); the success page copes
           }
-          const q = new URLSearchParams({ ...query, booking: bookingId });
+          const q = new URLSearchParams({ ...query, booking: bookingId, method: confirming?.method ?? 'wallet' });
           router.push(`/bookings/purchase/success?${q}`);
         }}
       />

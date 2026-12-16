@@ -449,7 +449,9 @@
       "importantBody": "如果您输入了错误的信息，__BRAND__ 概不负责。请在继续购买前核对您的信息（如下）。",
       "passportExpiry": "护照到期日",
       "male": "男",
-      "female": "女"
+      "female": "女",
+      "cardNotice": "现在不会扣款。只有在我们买到您的票时，才会向 {card} 扣款。",
+      "cardTotalLabel": "仅在买到票时支付"
     },
     "terminate": {
       "success": "已成功终止预订",
@@ -594,7 +596,6 @@
       "priorityFree": "免费",
       "totalWithPriority": "含优先总计",
       "insufficientBalance": "余额不足",
-      "walletPurchaseOff": "钱包购票暂时关闭，请稍后再试。",
       "yourBalance": "您的余额",
       "depositNow": "立即充值",
       "fullNameMin": "全名长度至少为 1 个字符",
@@ -603,14 +604,26 @@
       "passportNumberRegex": "护照号码只能包含字母和数字",
       "passportNumberMin": "护照号码长度至少为 1 个字符",
       "passportNumberMax": "护照号码长度最多为 20 个字符",
-      "passportExpiryMin": "护照有效期必须距离车票日期至少 6 个月"
+      "passportExpiryMin": "护照有效期必须距离车票日期至少 6 个月",
+      "payHow": "付款方式",
+      "methodCard": "银行卡",
+      "methodWallet": "钱包",
+      "cardNothingNow": "现在不会扣款。",
+      "cardWhen": "只有在我们的机器人为您抢到座位后，才会向您的卡扣款。如果没有买到票，您无需付款。",
+      "cardDeclined": "您的卡上次被拒绝。请添加新卡，或确认您已解决问题。",
+      "changeCard": "更换银行卡",
+      "cardNeeded": "请添加一张卡以预订此行程。添加时不会扣款。",
+      "cardOnFile": "已保存的卡",
+      "bookingOff": "预订暂时关闭，请稍后再试。"
     },
     "success": {
       "title": "成功！",
       "message": "已成功购买预订",
       "balance": "余额：{amount}",
       "purchaseAnother": "再购买一个预订",
-      "viewBookings": "查看预订"
+      "viewBookings": "查看预订",
+      "queued": "您的预订已进入队列，目前尚未扣款。",
+      "queuedNote": "只有在我们成功买到票时才会向您的卡扣款；如果没有买到，您无需付款。"
     },
     "release": {
       "badge": "等待 KTMB 开放",
@@ -2461,7 +2474,10 @@
     "genderRequired": "请选择 M 或 F",
     "passportExpiryPick": "护照到期日",
     "bookingFor": "预订人",
-    "walletTitle": "钱包"
+    "walletTitle": "钱包",
+    "reviewBook": "检查并预订",
+    "confirmBook": "立即预订",
+    "totalIfSecured": "如成功买到票"
   },
   "system": {
     "errorTitle": "出了点问题",

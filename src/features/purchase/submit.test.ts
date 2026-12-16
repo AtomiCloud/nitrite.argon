@@ -127,6 +127,42 @@ describe('submitPurchase', () => {
   });
 });
 
+describe('submitPurchase with a card', () => {
+  it('asks zinc for a card booking and skips nothing else', async () => {
+    // Arrange
+    const p = port();
+    // Act
+    const r = await submitPurchase(p, { ...req, paymentMethod: 'card' }, msgs);
+    // Assert
+    expect(r).toEqual({ kind: 'ok', bookingId: 'b1', priority: 'none' });
+    expect(p.quote).toHaveBeenCalledTimes(1);
+    expect(p.purchase).toHaveBeenCalledWith(
+      'u1',
+      expect.objectContaining({ paymentMethod: 'card', expectedCost: '12.00' }),
+      'pe',
+    );
+  });
+
+  it('does not name a method for the wallet (zinc default)', async () => {
+    // Arrange
+    const p = port();
+    // Act
+    await submitPurchase(p, { ...req, paymentMethod: 'wallet' }, msgs);
+    // Assert
+    expect(p.purchase.mock.calls[0]?.[1]).not.toHaveProperty('paymentMethod');
+  });
+
+  it('still stops before the card booking when the price moved', async () => {
+    // Arrange
+    const p = port({ quote: vi.fn(() => ok(quote('13.50', 13.5))) });
+    // Act
+    const r = await submitPurchase(p, { ...req, paymentMethod: 'card' }, msgs);
+    // Assert
+    expect(r.kind).toBe('price-changed');
+    expect(p.purchase).not.toHaveBeenCalled();
+  });
+});
+
 describe('canAfford', () => {
   it('includes the priority fee in the balance gate', () => {
     // Arrange: inputs are inline

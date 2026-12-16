@@ -33,12 +33,13 @@ const activeCard = (over = {}) => ({
 /** The reactivation token the mock "emails" (cards/updated?t=...). */
 export const EMAIL_TOKEN = 'mock-email-token';
 
-export function makeRoutes({ json, problem, body }) {
+export function makeRoutes({ json, problem, body, hooks }) {
   let features = { ...DEFAULT_FEATURES };
   let card = activeCard();
   let setups = new Map();
   let consents = new Map();
   let calls = [];
+  let purchases = [];
   let n = 0;
   let pollsBeforeActive = 0;
   let pollsLeft = 0;
@@ -51,6 +52,7 @@ export function makeRoutes({ json, problem, body }) {
     setups = new Map();
     consents = new Map();
     calls = [];
+    purchases = [];
     pollsBeforeActive = b.pollsBeforeActive ?? 0;
     verifyBeforeActive = b.verifyBeforeActive ?? 0;
     pollsLeft = 0;
@@ -66,11 +68,25 @@ export function makeRoutes({ json, problem, body }) {
       traceId: 'mock-trace',
       data: { detail, kind, code },
     });
+  // zinc's rule for a card purchase: both card flags on, and an Active saved card
+  if (hooks) {
+    hooks.card = () => {
+      if (!features.cardEnabled || !features.cardBookings)
+        return { ok: false, status: 404, title: 'Feature disabled', detail: 'cardBookings' };
+      if (!card || card.status !== 'Active')
+        return { ok: false, status: 409, title: 'No active card', detail: 'Add a card before booking by card' };
+      return { ok: true };
+    };
+    hooks.purchased = booking => {
+      if (booking.paymentMethod === 'card')
+        purchases.push({ id: booking.id, paymentMethod: 'card', date: booking.date });
+    };
+  }
   const off = res => problem(res, 404, 'Feature disabled', 'card');
   const log = (req, extra = {}) => calls.push({ method: req.method, path: req.url, ...extra });
 
   return [
-    ['GET', /^\/__mock\/cards$/, res => json(res, 200, { features, card, calls })],
+    ['GET', /^\/__mock\/cards$/, res => json(res, 200, { features, card, calls, purchases })],
     [
       'POST',
       /^\/__mock\/cards\/reset$/,

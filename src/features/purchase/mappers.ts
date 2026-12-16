@@ -61,5 +61,6 @@ export function toCreateBookingReq(o: PurchaseOrder): CreateBookingReq {
     direction: o.direction,
     expectedCost: o.expectedCost,
     passenger: toCreatePassengerReq(o.passenger),
+    ...(o.paymentMethod ? { paymentMethod: o.paymentMethod } : {}),
   };
 }

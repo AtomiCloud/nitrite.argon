@@ -8,6 +8,8 @@ import { requireViewer } from '@/lib/auth/viewer';
 import { formatMoney } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import { getLocale } from 'next-intl/server';
+import { paymentFeatures } from '@/features/cards/gateway';
+import { walletVisible } from '@/features/cards/model';
 import { PassengerEcho } from '@/features/purchase/passenger-echo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,6 +28,9 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
     getTranslations('flow'),
     getLocale(),
   ]);
+  // a card booking is not charged yet: no balance to show, and the queue copy says so
+  const byCard = one(sp.method) === 'card';
+  const showBalance = !byCard && walletVisible(await paymentFeatures());
   const userId = one(sp.userId) || (viewer.user.principal.id ?? viewer.session.userId);
   const again = `/bookings/purchase?${new URLSearchParams({
     date: one(sp.date),
@@ -48,7 +53,14 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
       </div>
       <div className="flex flex-col gap-2">
         <h1 className="text-4xl leading-none font-extrabold md:text-5xl">{t('title')}</h1>
-        <p className="text-muted-foreground">{t('message')}</p>
+        <p className="text-muted-foreground" data-testid="success-message">
+          {byCard ? t('queued') : t('message')}
+        </p>
+        {byCard ? (
+          <p className="text-muted-foreground text-sm" data-testid="success-note">
+            {t('queuedNote')}
+          </p>
+        ) : null}
         <PassengerEcho bookingId={one(sp.booking)} />
       </div>
 
@@ -64,9 +76,11 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
         ))}
       </ol>
 
-      <p className="tabular text-lg font-semibold">
-        {t('balance', { amount: formatMoney(viewer.user.wallet?.usable ?? 0, locale as SupportedLocale) })}
-      </p>
+      {showBalance ? (
+        <p className="tabular text-lg font-semibold" data-testid="success-balance">
+          {t('balance', { amount: formatMoney(viewer.user.wallet?.usable ?? 0, locale as SupportedLocale) })}
+        </p>
+      ) : null}
 
       <div className="flex w-full flex-col gap-3 sm:flex-row">
         <Button asChild size="lg" className="w-full sm:flex-1">

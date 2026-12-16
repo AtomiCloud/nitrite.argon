@@ -17,7 +17,10 @@ import {
 import { useFormat } from '@/hooks/use-format';
 import { track } from '@/lib/analytics';
 import { problemMessage } from '@/lib/api/problem';
+import { brandLabel } from '@/features/cards/display';
+import type { SavedCard } from '@/features/cards/model';
 import type { PassengerInput } from './schema';
+import type { PayMethod } from './payment-options';
 import { purchaseApi, type PurchasePort } from './api';
 import { submitPurchase } from './submit';
 
@@ -25,6 +28,7 @@ export function ConfirmDialog({
   open,
   onOpenChange,
   confirming,
+  card = null,
   query,
   travelDate,
   from,
@@ -38,7 +42,9 @@ export function ConfirmDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  confirming: { passenger: PassengerInput; cost: number; quote: string } | null;
+  confirming: { passenger: PassengerInput; cost: number; quote: string; method: PayMethod } | null;
+  /** the card a card booking will be charged on (shown in the notice) */
+  card?: SavedCard | null;
   query: { date: string; time: string; direction: string; userId: string };
   travelDate: Date;
   from: string;
@@ -56,6 +62,7 @@ export function ConfirmDialog({
   const tb = useTranslations('bookings.purchase');
   const tf = useTranslations('flow');
   const tfields = useTranslations('fields');
+  const tc = useTranslations('cards');
   const f = useFormat();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
@@ -72,6 +79,7 @@ export function ConfirmDialog({
         confirmedQuote: confirming.quote,
         savePassenger: save,
         priority,
+        paymentMethod: confirming.method,
       },
       { purchaseError: t('error'), createPassengerError: t('createPassengerError'), priorityError: tp('error') },
     );
@@ -96,6 +104,10 @@ export function ConfirmDialog({
   }
 
   const p = confirming?.passenger;
+  const byCard = confirming?.method === 'card';
+  const cardLabel = card
+    ? `${brandLabel(card.brand) ?? tc('card.fallbackBrand')} ${tc('card.ending', { last4: card.last4 ?? '••••' })}`
+    : tc('card.fallbackBrand');
   const total = (confirming?.cost ?? 0) + (priority ? priorityFee : 0);
 
   return (
@@ -132,6 +144,15 @@ export function ConfirmDialog({
           </dl>
         ) : null}
 
+        {byCard ? (
+          <p
+            className="bg-success-soft text-success-soft-foreground rounded-xl p-3 text-sm font-medium"
+            data-testid="confirm-card-notice"
+          >
+            {t('cardNotice', { card: cardLabel })}
+          </p>
+        ) : null}
+
         <dl className="tabular flex flex-col gap-1 text-sm">
           <div className="flex justify-between">
             <dt className="text-muted-foreground">{tb('bookingCost')}</dt>
@@ -144,7 +165,7 @@ export function ConfirmDialog({
             </div>
           ) : null}
           <div className="flex justify-between border-t pt-2 text-base font-semibold">
-            <dt>{tf('total')}</dt>
+            <dt>{byCard ? t('cardTotalLabel') : tf('total')}</dt>
             <dd data-testid="confirm-total">{f.money(total)}</dd>
           </div>
         </dl>
@@ -152,7 +173,7 @@ export function ConfirmDialog({
         <DialogFooter>
           <Button size="lg" className="w-full" onClick={pay} disabled={submitting} data-testid="pay">
             {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            {tf('confirmPay', { amount: f.money(total) })}
+            {byCard ? tf('confirmBook') : tf('confirmPay', { amount: f.money(total) })}
           </Button>
         </DialogFooter>
       </DialogContent>
