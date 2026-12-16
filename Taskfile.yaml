@@ -45,6 +45,10 @@ tasks:
     desc: Unit tests
     cmds:
       - pnpm test:unit
+  test:chart:
+    desc: Render the deploy chart (infra/chart), check labels, Secret, probes, settings; kubeconform -strict when installed
+    cmds:
+      - ./tests/chart/check-chart.test.sh
   test:fence:
     desc: Check the local chart never enables ticket/payment effect workers
     cmds:

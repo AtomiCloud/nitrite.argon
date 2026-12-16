@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["serviceTree", "image", "secretName", "settings"],
+  "properties": {
+    "serviceTree": {
+      "type": "object",
+      "required": ["landscape", "platform", "service", "module"],
+      "properties": {
+        "landscape": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9-]+$" },
+        "platform": { "type": "string", "minLength": 1 },
+        "service": { "type": "string", "minLength": 1 },
+        "module": { "type": "string", "minLength": 1 }
+      }
+    },
+    "secretName": { "type": "string", "minLength": 1 },
+    "settings": {
+      "type": "object",
+      "required": ["appBaseUrl", "zincApiUrl", "logtoEndpoint", "logtoApiResource", "errorPortalUrl", "airwallexEnv"],
+      "properties": {
+        "appBaseUrl": { "type": "string", "minLength": 1 },
+        "zincApiUrl": { "type": "string", "minLength": 1 },
+        "logtoEndpoint": { "type": "string", "minLength": 1 },
+        "logtoApiResource": { "type": "string", "minLength": 1 },
+        "errorPortalUrl": { "type": "string", "minLength": 1 },
+        "airwallexEnv": { "type": "string", "enum": ["demo", "prod"] }
+      }
+    }
+  }
+}

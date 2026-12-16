@@ -217,7 +217,12 @@ export const REFUND_STATUS_BADGE: Record<string, string> = {
  * via webhook (`refund.settled`). Anything short of `Completed` is "initiated".
  */
 export type CardRefundTitleStatus =
-  'Pending' | 'Processing' | 'Completed' | 'Cancel' | 'Rejected' | 'RequireManualIntervention';
+  | 'Pending'
+  | 'Processing'
+  | 'Completed'
+  | 'Cancel'
+  | 'Rejected'
+  | 'RequireManualIntervention';
 
 /**
  * The honest card-refund title for a withdrawal row.

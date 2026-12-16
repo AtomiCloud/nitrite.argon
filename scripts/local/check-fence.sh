@@ -4,7 +4,7 @@
 # production, so these stay off in every local landscape.
 set -euo pipefail
 
-chart="${1:-./infra/chart}"
+chart="${1:-./infra/dev-chart}"
 landscape="${2:-lapras}"
 workers=(buyer reserver loginer spawner recoverer withdrawer terminator ktmbcostbackfill)
 bad=0

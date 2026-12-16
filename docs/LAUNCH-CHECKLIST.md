@@ -44,10 +44,10 @@
 
 | #   | What                                                                                  | Where                                                                              |
 | --- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| D1  | EKS cluster, namespace `nitrite`                                                 | owner                                                                              |
+| D1  | EKS cluster, namespace `nitrite`                                                      | owner                                                                              |
 | D2  | Self-hosted Logto on EKS                                                              | `aldehyde.lithium` chart; see zinc `docs/LOGTO.md`                                 |
-| D3  | New Infisical projects + secrets per service (`NITRITE_*`)                       | TODO comments in each repo's Taskfile / `.infisical.json`                          |
-| D4  | Turn on GitHub Actions and publish `ghcr.io/atomicloud/nitrite.*` images         | each repo's settings; then `helm dependency update` for the tin/helium root charts |
+| D3  | New Infisical projects + secrets per service (`NITRITE_*`)                            | TODO comments in each repo's Taskfile / `.infisical.json`                          |
+| D4  | Turn on GitHub Actions and publish `ghcr.io/atomicloud/nitrite.*` images              | each repo's settings; then `helm dependency update` for the tin/helium root charts |
 | D5  | DNS + TLS for the domain (A1)                                                         | owner                                                                              |
 | D6  | KTMB account credentials for the robot (same account as BunnyBooker)                  | tin secrets                                                                        |
 | D7  | Error-docs portal host (zinc error links point to `/docs/...`; nothing serves it yet) | zinc `ErrorPortal` setting; optional                                               |

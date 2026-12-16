@@ -51,10 +51,10 @@ if [ "$fast" = 'false' ]; then
 fi
 
 echo "🔒 Verifying ticket/payment effect workers are fenced off..."
-./scripts/local/check-fence.sh ./infra/chart "$landscape"
+./scripts/local/check-fence.sh ./infra/dev-chart "$landscape"
 
 echo "🔧 Installing Dependency Chart..."
-helm upgrade --install --kube-context "k3d-$landscape" -n "$platform" --atomic "$release" ./infra/chart --values ./infra/chart/values.yaml --values "./infra/chart/values.${landscape}.yaml"
+helm upgrade --install --kube-context "k3d-$landscape" -n "$platform" --atomic "$release" ./infra/dev-chart --values ./infra/dev-chart/values.yaml --values "./infra/dev-chart/values.${landscape}.yaml"
 echo "✅ Dependency Chart installed"
 
 portal="$(yq -r '.errorPortal.url // ""' "$file")"

@@ -74,7 +74,8 @@ export async function loadBookingList(
 }
 
 export type BookingDetailData =
-  { ok: true; booking: BookingWithUser; awaitingRelease: boolean; loadedAt: number } | { ok: false; problem: Failure };
+  | { ok: true; booking: BookingWithUser; awaitingRelease: boolean; loadedAt: number }
+  | { ok: false; problem: Failure };
 
 /**
  * argon routes/bookings/[booking_id]/+page.ts. Non-admins scope the read to

@@ -4,11 +4,11 @@ tasks:
   update:
     desc: Install dependencies
     cmds:
-      - helm dependency update ./infra/chart
+      - helm dependency update ./infra/dev-chart
   build:
     desc: Build dependencies
     cmds:
-      - helm dependency build ./infra/chart
+      - helm dependency build ./infra/dev-chart
   remove:
     desc: Removes the chart
     cmds:
@@ -19,24 +19,24 @@ tasks:
       - dep
     cmds:
       - >-
-        helm upgrade --install  {{.RELEASE}} ./infra/chart
-        --values ./infra/chart/values.yaml
-        --values ./infra/chart/values{{.LANDSCAPE}}.yaml
+        helm upgrade --install  {{.RELEASE}} ./infra/dev-chart
+        --values ./infra/dev-chart/values.yaml
+        --values ./infra/dev-chart/values{{.LANDSCAPE}}.yaml
   template:
     desc: Templates the chart
     deps:
       - update
     cmds:
       - >-
-        helm template {{.RELEASE}} ./infra/chart
-        --values ./infra/chart/values.yaml
-        --values ./infra/chart/values{{.LANDSCAPE}}.yaml
+        helm template {{.RELEASE}} ./infra/dev-chart
+        --values ./infra/dev-chart/values.yaml
+        --values ./infra/dev-chart/values{{.LANDSCAPE}}.yaml
   debug:
     desc: Debugs the chart
     deps:
       - update
     cmds:
       - >-
-        helm template --debug {{.RELEASE}} ./infra/chart
-        --values ./infra/chart/values.yaml
-        --values ./infra/chart/values{{.LANDSCAPE}}.yaml
+        helm template --debug {{.RELEASE}} ./infra/dev-chart
+        --values ./infra/dev-chart/values.yaml
+        --values ./infra/dev-chart/values{{.LANDSCAPE}}.yaml

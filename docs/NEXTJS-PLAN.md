@@ -200,7 +200,7 @@ Results for this scaffold are in the PR description.
 ## 7. Open items / owner decisions
 
 - Logto sign-in experience branding (logo/colours) is configured in Logto, not here.
-- `infra/chart` still pulls `nitroso.*` dependency charts for the old k3d flow (`task cluster`); repoint when the
+- `infra/dev-chart` (was `infra/chart`) still pulls `nitroso.*` dependency charts for the old k3d flow (`task cluster`); repoint when the
   nitrite charts are published.
 - Regenerate `src/lib/api/core` from the fork's zinc once its OpenAPI includes the HAND-ADDED fields.
 - Analytics: provide a Fathom site id (or none).

@@ -158,7 +158,7 @@ Paths: OLD = `/home/kirin/Workspace/atomi/nitroso/argon`, NEW = `/home/kirin/Wor
 - [x] `vPassengerDetail` (admin: all, user: own), `vCostSummaryDetail` for the slot, `vBookingPriorityEligibilityDetail` with slot (failure → `{eligible:false,fee:0}`) — new: `load.ts:68-86`
 - [~] Release notice: `vScheduleRangeDetail(date,date)` now server-side — CHANGED, plan §5.5, `load.ts:76,87`
 - [x] `?userId` = buyer target, default own id (old: null if absent) — new: `app/bookings/purchase/page.tsx:34`
-- [x] Zod rules: fullName 1..512 `/^[a-zA-Z @./',\-\`*]+$/`; gender M|F; passport `/^([a-zA-Z0-9]+)$/`1..20; expiry ≥ travel date + 6 months — new:`features/purchase/schema.ts:17-35`
+- [x] Zod rules: fullName 1..512 `/^[a-zA-Z @./',\-\`\*]+$/`; gender M|F; passport `/^([a-zA-Z0-9]+)$/`1..20; expiry ≥ travel date + 6 months — new:`features/purchase/schema.ts:17-35`
 - [x] Saved-passenger picker fills all fields + marks touched, resets save — new: `checkout.tsx:120-136`
 - [x] Errors only after touch — new: `checkout.tsx:99,114-118`
 - [~] Old disabled Purchase button until valid; new "Review" always enabled, validates and focuses first error on click — CHANGED (UX), `checkout.tsx:138-152`
@@ -274,7 +274,7 @@ Paths below: OLD = `argon/`, NEW = `argon-wt-integration/` (relative to each rep
 - [~] Update/Delete scope: old passed the page's `userId` filter (`''` for unfiltered admin); new passes the passenger's owner `p.userId` for admins, own id for users — new: `passengers-view.tsx:131,166-167`
 - [x] Create `vPassengerCreate(userId,'1.0',{fullName,gender,passportNumber,passportExpiry:'dd-MM-yyyy'})`; update `vPassengerUpdate(id,'1.0',{...},{userId})`; delete `vPassengerDelete(id,'1.0',{userId})` — new: `passenger-form-dialog.tsx:151-161`, `delete-passenger-dialog.tsx:39`
 - [x] Success toast with name + close + refresh; error toast `detail ?? type` — new: `passenger-form-dialog.tsx:163-174`, `delete-passenger-dialog.tsx:43-51` (`problemMessage`)
-- [x] Validation: fullName min1 max512 `/^[a-zA-Z @./',\-\`*]+$/`; passport `/^([a-zA-Z0-9]+)$/`min1 max20; expiry ≥ today+6 months — new:`features/purchase/schema.ts:17-34`, `passenger-form-dialog.tsx:124-126`
+- [x] Validation: fullName min1 max512 `/^[a-zA-Z @./',\-\`\*]+$/`; passport `/^([a-zA-Z0-9]+)$/`min1 max20; expiry ≥ today+6 months — new:`features/purchase/schema.ts:17-34`, `passenger-form-dialog.tsx:124-126`
 - [~] Gender: old create default "M"; new starts empty and requires a pick (`flow.genderRequired`) — new: `passenger-form-dialog.tsx:110,122`
 - [~] Form after submit: old blanked values (even on error); new keeps values on error and re-initialises on open — new: `passenger-form-dialog.tsx:135-143,163-167`
 - [x] Update dialog pre-fills expiry from `dd-MM-yyyy` — new: `passenger-form-dialog.tsx:108`
@@ -726,7 +726,7 @@ Deduplicated across groups. The lead spot-checked every `file:line` below agains
 
 ### Doc fix (not code)
 
-- **`docs/NEXTJS-PLAN.md` §5 item 6 is stale.** It says the error_info endpoints were dropped, but they are ported (`src/app/api/v1/error_info/`). Only argon's own error-portal `type` URLs for _local_ errors were dropped (`src/lib/api/problem.ts:32` uses `type: 'local'`). See §6.
+- **`docs/NEXTJS-PLAN.md` §5 item 6 is stale.** It says the error*info endpoints were dropped, but they are ported (`src/app/api/v1/error_info/`). Only argon's own error-portal `type` URLs for \_local* errors were dropped (`src/lib/api/problem.ts:32` uses `type: 'local'`). See §6.
 - **The §2 table row for `/api/v1/error_info*` says "dropped" too.**
 
 ### Owner to confirm (deliberate-looking, not bugs)

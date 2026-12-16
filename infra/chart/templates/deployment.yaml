@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "argon.name" . }}
+  labels: {{- include "argon.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels: {{- include "argon.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "argon.labels" . | nindent 8 }}
+    spec:
+      securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      containers:
+        - name: argon
+          image: "{{ .Values.image.repository }}:{{ required "image.tag is required" .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext: {{- toYaml .Values.securityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.containerPort }}
+          envFrom:
+            - secretRef:
+                name: {{ required "secretName is required" .Values.secretName }}
+          env:
+            - name: LANDSCAPE
+              value: {{ .Values.serviceTree.landscape | quote }}
+            - name: APP_BASE_URL
+              value: {{ required "settings.appBaseUrl is required" .Values.settings.appBaseUrl | quote }}
+            - name: ZINC_API_URL
+              value: {{ required "settings.zincApiUrl is required" .Values.settings.zincApiUrl | quote }}
+            - name: LOGTO_ENDPOINT
+              value: {{ required "settings.logtoEndpoint is required" .Values.settings.logtoEndpoint | quote }}
+            - name: LOGTO_API_RESOURCE
+              value: {{ required "settings.logtoApiResource is required" .Values.settings.logtoApiResource | quote }}
+            - name: ERROR_PORTAL_URL
+              value: {{ required "settings.errorPortalUrl is required" .Values.settings.errorPortalUrl | quote }}
+            - name: AIRWALLEX_ENV
+              value: {{ if has .Values.settings.airwallexEnv (list "demo" "prod") }}{{ .Values.settings.airwallexEnv | quote }}{{ else }}{{ fail "settings.airwallexEnv must be demo or prod (fake is never allowed in a deployed build)" }}{{ end }}
+            - name: POD_NAME
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            - name: POD_UID
+              valueFrom: { fieldRef: { fieldPath: metadata.uid } }
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "k8s.pod.uid=$(POD_UID),k8s.pod.name=$(POD_NAME),k8s.container.name=argon"
+            {{- range $k, $v := .Values.env }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+          startupProbe:
+            httpGet: { path: {{ .Values.probes.path }}, port: http }
+            {{- toYaml .Values.probes.startup | nindent 12 }}
+          readinessProbe:
+            httpGet: { path: {{ .Values.probes.path }}, port: http }
+            {{- toYaml .Values.probes.readiness | nindent 12 }}
+          livenessProbe:
+            httpGet: { path: {{ .Values.probes.path }}, port: http }
+            {{- toYaml .Values.probes.liveness | nindent 12 }}
+          resources: {{- toYaml .Values.resources | nindent 12 }}

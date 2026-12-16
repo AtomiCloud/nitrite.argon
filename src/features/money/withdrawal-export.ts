@@ -209,7 +209,9 @@ export interface WithdrawalExportMessages {
  * with a dead button and no way back in.
  */
 export type WithdrawalExportResult =
-  { ok: true } | { ok: false; reauth: true } | { ok: false; reauth?: false; message: string };
+  | { ok: true }
+  | { ok: false; reauth: true }
+  | { ok: false; reauth?: false; message: string };
 
 export interface WithdrawalExportRequest {
   baseUrl: string;
