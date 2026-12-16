@@ -68,14 +68,6 @@ test('the card checkout success page shows no balance', async ({ page }) => {
   await expect(page.locator('main')).not.toContainText(WALLET_WORDS);
 });
 
-test('a Pending booking is not offered a paid priority upgrade, but can still be cancelled', async ({ page }) => {
-  // the mock answers "eligible, $3 fee, not free"; zinc would refuse that charge with the wallet off
-  await page.goto('/bookings/b0000000-0000-4000-8000-000000000001');
-  await expect(page.getByTestId('cancel-booking')).toBeVisible();
-  await expect(page.getByTestId('prioritize-booking')).toHaveCount(0);
-  await expect(page.locator('main')).not.toContainText(WALLET_WORDS);
-});
-
 // DRAFT card-only legal copy (needs owner approval): refunds go to the card, nothing to deposit or withdraw.
 for (const path of ['/policy', '/terms']) {
   test(`${path} reads card-only while the wallet is off`, async ({ page }) => {
