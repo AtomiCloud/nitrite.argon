@@ -45,7 +45,7 @@ chmod +x "$tmp/bin/"*
 
 env_base=(PATH="$tmp/bin:$PATH" STUB_LOG="$tmp/log" DOMAIN=ghcr.io GITHUB_REPO_REF=AtomiCloud/nitrite.argon
   GITHUB_SHA=0123456789abcdef DOCKER_USER=bot DOCKER_PASSWORD=tok CI_DOCKER_IMAGE=nitrite-argon
-  CI_DOCKER_CONTEXT=. CI_DOCKERFILE=./Dockerfile "CI_DOCKER_PLATFORM=linux/arm64,linux/amd64" LATEST_BRANCH=main)
+  CI_DOCKER_CONTEXT=. CI_DOCKERFILE=./Dockerfile CI_DOCKER_PLATFORM=linux/amd64 LATEST_BRANCH=main)
 
 run_docker() {
   : >"$tmp/log"
@@ -57,7 +57,7 @@ log="$(cat "$tmp/log")"
 ref=ghcr.io/atomicloud/nitrite.argon/nitrite-argon
 case "$log" in *"-t $ref:latest"*) ok "main pushes :latest" ;; *) bad "main must push :latest" ;; esac
 case "$log" in *"-t $ref:012345-main"*) ok "commit tag is sha-branch" ;; *) bad "commit tag missing" ;; esac
-case "$log" in *"--platform=linux/arm64,linux/amd64"*) ok "multi-arch platforms" ;; *) bad "platforms missing" ;; esac
+case "$log" in *"--platform=linux/amd64"*) ok "amd64 platform" ;; *) bad "platform missing" ;; esac
 case "$log" in *"--push"*) ok "pushes" ;; *) bad "must --push" ;; esac
 if [ "$(cat "$tmp/log.stdin")" = tok ]; then ok "token goes to docker login on stdin"; else bad "token not on stdin"; fi
 case "$log" in *tok*) bad "the token must never appear on a command line" ;; *) ok "token not on any command line" ;; esac

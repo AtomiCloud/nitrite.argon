@@ -14,3 +14,4 @@ fi
 ./tests/ci/check-workflows.test.sh
 ./tests/ci/check-workflows-negative.test.sh
 ./tests/ci/docker.test.sh
+./tests/ci/release.test.sh

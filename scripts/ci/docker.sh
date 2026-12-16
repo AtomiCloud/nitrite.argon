@@ -54,7 +54,7 @@ if [ -n "$version" ]; then
   tags+=(-t "${SEMVER_IMAGE_REF}")
 fi
 
-# A multi-arch build under QEMU has been seen to hang forever (a step that never returns). Bound each
+# A cross-arch build under QEMU has been seen to hang forever (a step that never returns). Bound each
 # attempt and retry once, but only after a TIMEOUT: a build that FAILS is a real failure, not a hang.
 BUILD_TIMEOUT="${CI_DOCKER_BUILD_TIMEOUT:-15m}"
 build() {

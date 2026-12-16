@@ -22,7 +22,7 @@ GitHub Actions only runs `scripts/ci/*.sh` inside `nix develop .#ci`, so every g
 ## Rules every workflow follows
 
 - GitHub-hosted runners only (`ubuntu-22.04`); no self-hosted or Namespace runners.
-- Every runner job has a `timeout-minutes` (1 to 60; the policy check enforces it), and the multi-arch image build is bounded to 15 min per attempt and retried once after a timeout, so a hung step cannot hold a runner for the 6 h default.
+- Every runner job has a `timeout-minutes` (1 to 60; the policy check enforces it), and the image build is bounded to 15 min per attempt and retried once after a timeout, so a hung step cannot hold a runner for the 6 h default.
 - Every `AtomiCloud/actions.*` step sets `namespacelabs: 'false'`.
 - The built-in `GITHUB_TOKEN` is the only secret. No cache credentials, no live keys. Caches use the GitHub Actions cache.
 - Nothing in CI touches real KTMB or money: e2e runs against the mock zinc with fake auth and the fake Airwallex, and
@@ -37,7 +37,7 @@ violation); `task ci:workflows` runs them with `actionlint`.
 
 ## Images and chart
 
-`scripts/ci/docker.sh` builds `linux/amd64,linux/arm64` and pushes `<sha>-<branch>`, `<branch>`, `latest` (on `main`) and,
+`scripts/ci/docker.sh` builds `linux/amd64` only (the cluster NodePool is amd64-only, and an arm64 leg under QEMU hangs; add a native arm runner, not QEMU, if arm64 is ever needed) and pushes `<sha>-<branch>`, `<branch>`, `latest` (on `main`) and,
 for a release, the version tag. `scripts/ci/publish-helm.sh` packages `infra/chart` as `root-chart` (the sibling services'
 name, so it does not share a ghcr package with the image) and pushes it to `oci://ghcr.io/atomicloud/nitrite.argon`.
 
