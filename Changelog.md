@@ -1,3 +1,10 @@
+## [1.1.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.0.1...v1.1.0) (2026-12-16)
+
+
+### 🧪 Tests 🧪
+
+* **e2e:** retry the whole page-picker tap sequence instead of trusting one click ([#33](https://github.com/AtomiCloud/nitrite.argon/issues/33)) ([cf96f8d](https://github.com/AtomiCloud/nitrite.argon/commit/cf96f8d4468a51abc050494cce87f0df81cb2b81))
+
 ## [1.0.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.0.0...v1.0.1) (2026-12-16)
 
 
