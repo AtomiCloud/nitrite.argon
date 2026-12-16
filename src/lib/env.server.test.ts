@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-const { parseServerEnv, parseAirwallexEnv, signInStatus, signInEnabled, resetSignInNotice } =
-  await import('./env.server');
+const { parseServerEnv, parseAirwallexEnv, signInStatus, signInEnabled, resetSignInNotice } = await import(
+  './env.server'
+);
 const { sdkEnv } = await import('./env.shared');
 
 const good = {
