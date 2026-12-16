@@ -60,4 +60,21 @@ describe('navModel payment flags', () => {
     expect(list).toContain('/payment-methods');
     expect(list.indexOf('/payment-methods')).toBeLessThan(list.indexOf('/profile'));
   });
+
+  it('hides wallet Transactions from a customer when every wallet flag is off, and keeps it for an admin', () => {
+    // Arrange
+    const admin = {
+      ...viewer,
+      session: { ...(viewer as { session: object }).session, roles: ['admin'] },
+    } as unknown as ViewerState;
+    const cardOnly = withFlags({ card: true, cardBookings: true });
+    // Act
+    const customerNav = navModel(viewer, cardOnly);
+    const customerWithWallet = navModel(viewer, withFlags({ walletPurchase: true }));
+    const adminNav = navModel(admin, cardOnly);
+    // Assert
+    expect(hrefs(customerNav.account)).not.toContain('/transactions');
+    expect(hrefs(customerWithWallet.account)).toContain('/transactions');
+    expect(hrefs(adminNav.account)).toContain('/transactions');
+  });
 });

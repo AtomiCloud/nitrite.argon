@@ -113,7 +113,16 @@ export function navModel(viewer: ViewerState, features: PaymentFeatures): NavMod
             },
           ]
         : []),
-      { href: mine('/transactions'), label: { ns: 'account', key: 'transactions' }, icon: 'transactions' },
+      // wallet transactions: nothing to show a customer once every wallet flag is off (admins keep the staff view)
+      ...(showWallet || admin
+        ? [
+            {
+              href: mine('/transactions'),
+              label: { ns: 'account' as const, key: 'transactions' },
+              icon: 'transactions' as const,
+            },
+          ]
+        : []),
       ...(features.card
         ? [
             {
