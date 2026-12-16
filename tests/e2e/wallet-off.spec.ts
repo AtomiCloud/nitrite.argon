@@ -75,3 +75,17 @@ test('a Pending booking is not offered a paid priority upgrade, but can still be
   await expect(page.getByTestId('prioritize-booking')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(WALLET_WORDS);
 });
+
+// DRAFT card-only legal copy (needs owner approval): refunds go to the card, nothing to deposit or withdraw.
+for (const path of ['/policy', '/terms']) {
+  test(`${path} reads card-only while the wallet is off`, async ({ page }) => {
+    await expectNoWalletCopy(page, path);
+    await expect(page.locator('article')).toContainText(/refund(ed)? .*card|card refunds?/i);
+  });
+
+  test(`${path} keeps the wallet copy once a wallet feature is back on`, async ({ page, request }) => {
+    await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: { features: { walletPurchase: true } } });
+    await page.goto(path);
+    await expect(page.locator('article')).toContainText(/wallet/i);
+  });
+}

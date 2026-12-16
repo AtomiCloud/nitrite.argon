@@ -1003,7 +1003,15 @@
       "interestsItem5": "Terminate your account at any time without notice.",
       "interestsItem6": "Withhold funds within your account at any time, without notice.",
       "interestsItem7": "Escalate any violation of this policy to the relevant authorities, without notice.",
-      "deliveryItem8": "Withdrawals from your __BRAND__ wallet incur a 4% processing fee, deducted from the withdrawn amount; deposits are free. This fee was introduced to prevent abuse of the wallet system, and the rate may be revised with notice."
+      "deliveryItem8": "Withdrawals from your __BRAND__ wallet incur a 4% processing fee, deducted from the withdrawn amount; deposits are free. This fee was introduced to prevent abuse of the wallet system, and the rate may be revised with notice.",
+      "limitationsBody2CardOnly": "We strive to fulfill all orders. However, in the scenario where we are unable to meet orders due to the KTMB site being down, under maintenance or inaccessible for an extended period of time, full refunds will be provided to the card you paid with. However, we do not accept liabilities outside of providing a full refund for affected tickets.",
+      "feesCancellationBodyCardOnly": "If you cancel a booking before a ticket is secured, or we are unable to secure a ticket for you, the full amount — including any priority boost fee — is returned to the card you paid with.",
+      "feesWithdrawalHeadingCardOnly": "Refunds to your card",
+      "feesWithdrawalBody1CardOnly": "Every refund under these terms is paid back to the bank card you paid with. We do not hold stored funds for you, and no processing fee is deducted from a refund, other than the termination fee described above where it applies.",
+      "feesWithdrawalBody2CardOnly": "Only when a card refund is not possible — for example when the original payment is too old to refund (about 180 days) or has already been fully refunded — will we pay the amount to your PayNow number instead. Card refunds follow Airwallex's refund timeline; how quickly the refund appears on your card depends on your issuing bank.",
+      "deliveryItem2CardOnly": "Tickets that have been secured on KTMB's website successfully are not eligible for free refunds or exchanges. Such bookings may be terminated instead, subject to the termination fee configured at that time and shown before confirmation; the remaining amount is refunded to the card you paid with.",
+      "deliveryItem7CardOnly": "If unsuccessful, you will be refunded in full to the card you paid with.",
+      "fairUseItem2CardOnly": "Using __BRAND__ to pay for anything that is not a train ticket, or as a mechanism to transfer or move funds."
     },
     "privacy": {
       "heading": "Privacy Policy",
@@ -1080,7 +1088,13 @@
       "bookingProcessStep3": "Once a ticket is ordered and our booking service is engaged, our system will actively attempt to secure your ticket.",
       "bookingProcessStep4": "Booking efforts will continue up until 30 minutes before the scheduled departure time in the train direction you ordered.",
       "bookingProcessStep5": "If successful, you will be promptly notified of your confirmed booking details.",
-      "bookingProcessStep6": "If unsuccessful, you will be notified and refunded the full amount of the ticket to your __BRAND__ account wallet."
+      "bookingProcessStep6": "If unsuccessful, you will be notified and refunded the full amount of the ticket to your __BRAND__ account wallet.",
+      "ticketRefundsItem1CardOnly": "If our system has not successfully secured your ticket on KTMB, you will be eligible for a full refund, which will be returned to the card you paid with.",
+      "cardRefundsHeadingCardOnly": "Card Refunds",
+      "cardRefundsBody1CardOnly": "Refunds are paid back to the bank card you paid with. Only when a card refund is not possible — for example when the original payment is too old to refund — do we pay via PayNow instead.",
+      "cardRefundsBody2CardOnly": "Card refunds follow Airwallex's refund timeline — how quickly the refund appears on your card depends on your issuing bank. No processing fee is deducted from a refund. For any conflict, questions or concerns, please contact us via WhatsApp, Telegram, or email.",
+      "bookingProcessStep1CardOnly": "Save a bank card to your __BRAND__ account via our payment gateway.",
+      "bookingProcessStep6CardOnly": "If unsuccessful, you will be notified and the full amount charged for the ticket will be refunded to the card you paid with."
     }
   },
   "passengers": {

@@ -39,74 +39,111 @@ const sec = (id: string, heading: string | null, ...blocks: (Block | Block[])[])
   blocks: blocks.flat(),
 });
 
-export const TERMS: Section[] = [
-  sec('intro', null, ps('intro1', 'intro2')),
-  sec('access', 'accessHeading', p('accessBody')),
-  sec('relying', 'relyingHeading', p('relyingBody')),
-  sec('security', 'securityHeading', p('securityBody')),
-  sec('hyperlinks', 'hyperlinksHeading', ps('hyperlinksBody1', 'hyperlinksBody2')),
-  sec('restrictions', 'restrictionsHeading', ps('restrictionsBody1', 'restrictionsBody2', 'restrictionsBody3')),
-  sec('third-party', 'thirdPartyHeading', p('thirdPartyBody')),
-  sec('non-confidentiality', 'nonConfidentialityHeading', p('nonConfidentialityBody')),
-  sec('modification', 'modificationHeading', p('modificationBody')),
-  sec('privacy', 'privacyHeading', {
-    t: 'link',
-    prefix: 'privacyBodyPrefix',
-    link: 'privacyBodyLink',
-    href: '/privacy',
-    suffix: '.',
-  }),
-  sec('registration', 'registrationHeading', ps('registrationBody1', 'registrationBody2')),
-  sec('accuracy', 'accuracyHeading', ps('accuracyBody1', 'accuracyBody2')),
-  sec('limitations', 'limitationsHeading', ps('limitationsBody1', 'limitationsBody2')),
-  sec(
-    'fees',
-    'feesHeading',
-    p('feesIntro'),
-    { t: 'h3', k: 'feesTicketHeading' },
-    p('feesTicketBody'),
-    { t: 'h3', k: 'feesPriorityHeading' },
-    p('feesPriorityBody'),
-    { t: 'h3', k: 'feesCancellationHeading' },
-    p('feesCancellationBody'),
-    { t: 'h3', k: 'feesTerminationHeading' },
-    p('feesTerminationBody'),
-    { t: 'h3', k: 'feesWithdrawalHeading' },
-    ps('feesWithdrawalBody1', 'feesWithdrawalBody2'),
-  ),
-  sec(
-    'responsibilities',
-    'responsibilitiesHeading',
-    ps('responsibilitiesBody1', 'responsibilitiesBody2', 'responsibilitiesBody3'),
-  ),
-  sec('covid', 'covidHeading', p('covidIntro'), ul('covidItem', 5), { t: 'h3', k: 'clause1Heading' }, p('clause1Body')),
-  sec(
-    'vaccination',
-    'vaccinationHeading',
-    p('vaccinationIntro'),
-    ul('vaccinationItem', 5),
-    ps('vaccinationBody1', 'vaccinationBody2'),
-    {
+/** The Delivery clause list: card-only swaps items 2 and 7 and drops item 8 (the wallet withdrawal fee). */
+const deliveryList = (cardOnly: boolean): Block => ({
+  t: 'ul',
+  ks: cardOnly
+    ? [
+        'deliveryItem1',
+        'deliveryItem2CardOnly',
+        'deliveryItem3',
+        'deliveryItem4',
+        'deliveryItem5',
+        'deliveryItem6',
+        'deliveryItem7CardOnly',
+      ]
+    : Array.from({ length: 8 }, (_, i) => `deliveryItem${i + 1}`),
+});
+
+/** Fair Use items: card-only rewords item 2 (no wallet). */
+const fairUseList = (cardOnly: boolean): Block => ({
+  t: 'ul',
+  ks: ['fairUseItem1', cardOnly ? 'fairUseItem2CardOnly' : 'fairUseItem2', 'fairUseItem3', 'fairUseItem4'],
+});
+
+/**
+ * Terms of Use. `cardOnly` swaps the clauses that describe wallet credit, withdrawals and fees for card-only
+ * wording (`<key>CardOnly` in the catalog); the wallet copy stays in the catalog and renders again when a wallet
+ * feature is switched back on. DRAFT card-only copy: needs owner approval before it goes live.
+ */
+function terms(cardOnly: boolean): Section[] {
+  const c = (k: string) => (cardOnly ? `${k}CardOnly` : k);
+  return [
+    sec('intro', null, ps('intro1', 'intro2')),
+    sec('access', 'accessHeading', p('accessBody')),
+    sec('relying', 'relyingHeading', p('relyingBody')),
+    sec('security', 'securityHeading', p('securityBody')),
+    sec('hyperlinks', 'hyperlinksHeading', ps('hyperlinksBody1', 'hyperlinksBody2')),
+    sec('restrictions', 'restrictionsHeading', ps('restrictionsBody1', 'restrictionsBody2', 'restrictionsBody3')),
+    sec('third-party', 'thirdPartyHeading', p('thirdPartyBody')),
+    sec('non-confidentiality', 'nonConfidentialityHeading', p('nonConfidentialityBody')),
+    sec('modification', 'modificationHeading', p('modificationBody')),
+    sec('privacy', 'privacyHeading', {
       t: 'link',
-      prefix: 'vaccinationConsentPrefix',
-      link: 'vaccinationConsentLink',
+      prefix: 'privacyBodyPrefix',
+      link: 'privacyBodyLink',
       href: '/privacy',
-      suffix: 'vaccinationConsentSuffix',
-    },
-    ps('vaccinationBody3', 'vaccinationBody4', 'vaccinationBody5', 'vaccinationBody6', 'vaccinationBody7'),
-  ),
-  sec('delivery', 'deliveryHeading', p('deliveryIntro'), ul('deliveryItem', 8)),
-  sec(
-    'fair-use',
-    'fairUseHeading',
-    p('fairUseIntro'),
-    ul('fairUseItem', 4),
-    p('fairUseConsequencesIntro'),
-    ul('fairUseConsequence', 4),
-    p('fairUseReserve'),
-  ),
-  sec('interests', 'interestsHeading', p('interestsIntro'), ul('interestsItem', 7)),
-];
+      suffix: '.',
+    }),
+    sec('registration', 'registrationHeading', ps('registrationBody1', 'registrationBody2')),
+    sec('accuracy', 'accuracyHeading', ps('accuracyBody1', 'accuracyBody2')),
+    sec('limitations', 'limitationsHeading', ps('limitationsBody1', c('limitationsBody2'))),
+    sec(
+      'fees',
+      'feesHeading',
+      p('feesIntro'),
+      { t: 'h3', k: 'feesTicketHeading' },
+      p('feesTicketBody'),
+      { t: 'h3', k: 'feesPriorityHeading' },
+      p('feesPriorityBody'),
+      { t: 'h3', k: 'feesCancellationHeading' },
+      p(c('feesCancellationBody')),
+      { t: 'h3', k: 'feesTerminationHeading' },
+      p('feesTerminationBody'),
+      { t: 'h3', k: c('feesWithdrawalHeading') },
+      ps(c('feesWithdrawalBody1'), c('feesWithdrawalBody2')),
+    ),
+    sec(
+      'responsibilities',
+      'responsibilitiesHeading',
+      ps('responsibilitiesBody1', 'responsibilitiesBody2', 'responsibilitiesBody3'),
+    ),
+    sec(
+      'covid',
+      'covidHeading',
+      p('covidIntro'),
+      ul('covidItem', 5),
+      { t: 'h3', k: 'clause1Heading' },
+      p('clause1Body'),
+    ),
+    sec(
+      'vaccination',
+      'vaccinationHeading',
+      p('vaccinationIntro'),
+      ul('vaccinationItem', 5),
+      ps('vaccinationBody1', 'vaccinationBody2'),
+      {
+        t: 'link',
+        prefix: 'vaccinationConsentPrefix',
+        link: 'vaccinationConsentLink',
+        href: '/privacy',
+        suffix: 'vaccinationConsentSuffix',
+      },
+      ps('vaccinationBody3', 'vaccinationBody4', 'vaccinationBody5', 'vaccinationBody6', 'vaccinationBody7'),
+    ),
+    sec('delivery', 'deliveryHeading', p('deliveryIntro'), deliveryList(cardOnly)),
+    sec(
+      'fair-use',
+      'fairUseHeading',
+      p('fairUseIntro'),
+      fairUseList(cardOnly),
+      p('fairUseConsequencesIntro'),
+      ul('fairUseConsequence', 4),
+      p('fairUseReserve'),
+    ),
+    sec('interests', 'interestsHeading', p('interestsIntro'), ul('interestsItem', 7)),
+  ];
+}
 
 const letters = 'ABCDEFGHIJ'.split('');
 
@@ -139,14 +176,33 @@ export const PRIVACY: Section[] = [
   sec('effect', 'effectHeading', ol('effectItem', 2)),
 ];
 
-export const POLICY: Section[] = [
-  sec('ticket-refunds', 'ticketRefundsHeading', ul('ticketRefundsItem', 2)),
-  sec('cancellations', 'cancellationsHeading', p('cancellationsBody')),
-  sec('wallet-withdrawal', 'walletWithdrawalHeading', ps('walletWithdrawalBody1', 'walletWithdrawalBody2')),
-  sec('booking-process', 'bookingProcessHeading', ol('bookingProcessStep', 6)),
-];
+/** Delivery, Cancellation & Refund Policy; same card-only switch as {@link terms}. */
+function policy(cardOnly: boolean): Section[] {
+  const c = (k: string) => (cardOnly ? `${k}CardOnly` : k);
+  return [
+    sec('ticket-refunds', 'ticketRefundsHeading', { t: 'ul', ks: [c('ticketRefundsItem1'), 'ticketRefundsItem2'] }),
+    sec('cancellations', 'cancellationsHeading', p('cancellationsBody')),
+    cardOnly
+      ? sec('card-refunds', 'cardRefundsHeadingCardOnly', ps('cardRefundsBody1CardOnly', 'cardRefundsBody2CardOnly'))
+      : sec('wallet-withdrawal', 'walletWithdrawalHeading', ps('walletWithdrawalBody1', 'walletWithdrawalBody2')),
+    sec('booking-process', 'bookingProcessHeading', {
+      t: 'ol',
+      items: [1, 2, 3, 4, 5, 6].map(n => ({
+        k: n === 1 || n === 6 ? c(`bookingProcessStep${n}`) : `bookingProcessStep${n}`,
+      })),
+    }),
+  ];
+}
 
-export const LEGAL_DOCS: Record<LegalDocName, Section[]> = { terms: TERMS, privacy: PRIVACY, policy: POLICY };
+/** The three documents. `cardOnly` (every wallet flag off) renders the card-only terms and policy; privacy is unchanged. */
+export function legalDocs(cardOnly: boolean): Record<LegalDocName, Section[]> {
+  return { terms: terms(cardOnly), privacy: PRIVACY, policy: policy(cardOnly) };
+}
+
+/** The wallet copy (wallet features on). */
+export const LEGAL_DOCS = legalDocs(false);
+/** The card-only DRAFT copy (needs owner approval). */
+export const LEGAL_DOCS_CARD_ONLY = legalDocs(true);
 
 /** Every catalog key a document uses (for the "no key is missing" unit test). */
 export function keysOf(sections: Section[]): string[] {

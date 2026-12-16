@@ -1003,7 +1003,15 @@
       "interestsItem5": "Menamatkan akaun anda pada bila-bila masa tanpa notis.",
       "interestsItem6": "Menahan dana dalam akaun anda pada bila-bila masa, tanpa notis.",
       "interestsItem7": "Mengeskalasikan sebarang pelanggaran dasar ini kepada pihak berkuasa yang berkaitan, tanpa notis.",
-      "deliveryItem8": "Pengeluaran daripada dompet __BRAND__ anda dikenakan yuran pemprosesan 4% yang ditolak daripada jumlah pengeluaran; deposit adalah percuma. Yuran ini diperkenalkan untuk mencegah penyalahgunaan sistem dompet, dan kadarnya boleh disemak semula dengan notis."
+      "deliveryItem8": "Pengeluaran daripada dompet __BRAND__ anda dikenakan yuran pemprosesan 4% yang ditolak daripada jumlah pengeluaran; deposit adalah percuma. Yuran ini diperkenalkan untuk mencegah penyalahgunaan sistem dompet, dan kadarnya boleh disemak semula dengan notis.",
+      "limitationsBody2CardOnly": "Kami berusaha memenuhi semua pesanan. Walau bagaimanapun, dalam senario di mana kami tidak dapat memenuhi pesanan disebabkan laman KTMB tidak berfungsi, dalam penyelenggaraan atau tidak dapat diakses untuk tempoh yang lama, bayaran balik penuh akan diberikan ke kad yang anda gunakan untuk membayar. Walau bagaimanapun, kami tidak menerima liabiliti selain daripada menyediakan bayaran balik penuh untuk tiket yang terjejas.",
+      "feesCancellationBodyCardOnly": "Jika anda membatalkan tempahan sebelum tiket diperoleh, atau kami tidak dapat memperoleh tiket untuk anda, jumlah penuh — termasuk sebarang yuran rangsangan keutamaan — akan dipulangkan ke kad yang anda gunakan untuk membayar.",
+      "feesWithdrawalHeadingCardOnly": "Bayaran balik ke kad anda",
+      "feesWithdrawalBody1CardOnly": "Setiap bayaran balik di bawah terma ini dibayar semula ke kad bank yang anda gunakan untuk membayar. Kami tidak menyimpan dana untuk anda, dan tiada yuran pemprosesan ditolak daripada bayaran balik, selain fi penamatan yang diterangkan di atas apabila ia terpakai.",
+      "feesWithdrawalBody2CardOnly": "Hanya apabila bayaran balik kad tidak dapat dilakukan — contohnya apabila pembayaran asal terlalu lama untuk dibayar balik (kira-kira 180 hari) atau telah dibayar balik sepenuhnya — barulah kami membayar jumlah tersebut ke nombor PayNow anda. Bayaran balik kad mengikut garis masa bayaran balik Airwallex; kelajuan bayaran balik muncul pada kad anda bergantung pada bank pengeluar anda.",
+      "deliveryItem2CardOnly": "Tiket yang telah berjaya diperoleh di laman web KTMB tidak layak untuk bayaran balik atau pertukaran percuma. Tempahan sedemikian boleh ditamatkan, tertakluk kepada fi penamatan yang dikonfigurasi pada masa itu dan dipaparkan sebelum pengesahan; baki akan dibayar balik ke kad yang anda gunakan untuk membayar.",
+      "deliveryItem7CardOnly": "Jika tidak berjaya, anda akan dibayar balik sepenuhnya ke kad yang anda gunakan untuk membayar.",
+      "fairUseItem2CardOnly": "Menggunakan __BRAND__ untuk membayar apa-apa yang bukan tiket kereta api atau sebagai mekanisme untuk memindahkan atau mengalihkan dana."
     },
     "privacy": {
       "heading": "Dasar Privasi",
@@ -1080,7 +1088,13 @@
       "bookingProcessStep3": "Setelah tiket dipesan dan perkhidmatan tempahan kami digunakan, sistem kami akan secara aktif cuba memperoleh tiket anda.",
       "bookingProcessStep4": "Usaha tempahan akan diteruskan sehingga 30 minit sebelum waktu berlepas yang dijadualkan dalam arah kereta api yang anda pesan.",
       "bookingProcessStep5": "Jika berjaya, anda akan dimaklumkan dengan segera tentang butiran tempahan anda yang disahkan.",
-      "bookingProcessStep6": "Jika tidak berjaya, anda akan dimaklumkan dan dibayar balik jumlah penuh tiket ke dompet akaun __BRAND__ anda."
+      "bookingProcessStep6": "Jika tidak berjaya, anda akan dimaklumkan dan dibayar balik jumlah penuh tiket ke dompet akaun __BRAND__ anda.",
+      "ticketRefundsItem1CardOnly": "Jika sistem kami tidak berjaya memperoleh tiket anda di KTMB, anda layak mendapat bayaran balik penuh, yang akan dikembalikan ke kad yang anda gunakan untuk membayar.",
+      "cardRefundsHeadingCardOnly": "Bayaran Balik ke Kad",
+      "cardRefundsBody1CardOnly": "Bayaran balik dibayar semula ke kad bank yang anda gunakan untuk membayar. Hanya apabila bayaran balik kad tidak dapat dilakukan — contohnya apabila pembayaran asal terlalu lama untuk dibayar balik — barulah kami membayar melalui PayNow.",
+      "cardRefundsBody2CardOnly": "Bayaran balik kad mengikut garis masa bayaran balik Airwallex — kelajuan bayaran balik muncul pada kad anda bergantung pada bank pengeluar anda. Tiada yuran pemprosesan ditolak daripada bayaran balik. Untuk sebarang konflik, soalan atau kebimbangan, sila hubungi kami melalui WhatsApp, Telegram, atau e-mel.",
+      "bookingProcessStep1CardOnly": "Simpan kad bank ke akaun __BRAND__ anda melalui gerbang pembayaran kami.",
+      "bookingProcessStep6CardOnly": "Jika tidak berjaya, anda akan dimaklumkan dan jumlah penuh yang dicaj untuk tiket akan dibayar balik ke kad yang anda gunakan untuk membayar."
     }
   },
   "passengers": {
