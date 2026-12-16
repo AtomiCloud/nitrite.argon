@@ -1,3 +1,10 @@
+## [1.3.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.2.0...v1.3.0) (2026-12-16)
+
+
+### ✨ Features ✨
+
+* **trips:** payment chips on card bookings incl. Paused - update your card (WP10) ([#28](https://github.com/AtomiCloud/nitrite.argon/issues/28)) ([b144414](https://github.com/AtomiCloud/nitrite.argon/commit/b1444140220a5f7d2c1e07a31ab0c862eda0667e))
+
 ## [1.2.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.1.0...v1.2.0) (2026-12-16)
 
 
