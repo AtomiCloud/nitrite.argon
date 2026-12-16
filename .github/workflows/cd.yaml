@@ -1,0 +1,51 @@
+name: CD
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  # The release workflow calls this with the version it just tagged: a tag pushed with the
+  # built-in GITHUB_TOKEN does not trigger the push event above.
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ inputs.version || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  docker:
+    name: Build and Push Docker Image
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/⚡reusable-docker.yaml
+    secrets: inherit
+    with:
+      atomi_platform: nitrite
+      atomi_service: argon
+
+      dockerfile: ./Dockerfile
+      context: .
+      image_name: nitrite-argon
+
+      version: ${{ inputs.version || github.ref_name }}
+  #
+  helm:
+    name: Publish Helm Chart
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/⚡reusable-helm-publish.yaml
+    secrets: inherit
+    with:
+      atomi_platform: nitrite
+      atomi_service: argon
+
+      version: ${{ inputs.version || github.ref_name }}

@@ -54,13 +54,17 @@ tasks:
     cmds:
       - ./tests/fence/check-fence.test.sh
   ci:
-    desc: Local CI gate (typecheck, lint, unit coverage, production build); Actions stay disabled
+    desc: CI gate (typecheck, lint, unit coverage, production build); the same script runs in GitHub Actions
     cmds:
       - ./scripts/ci/build.sh
   ci:e2e:
     desc: Local CI gate for the mock-backed Playwright suite
     cmds:
       - ./scripts/ci/e2e.sh
+  ci:workflows:
+    desc: actionlint plus the workflow policy checks (runners, secrets, pins, permissions) and the docker/helm publish script tests
+    cmds:
+      - ./scripts/ci/workflows.sh
   test:local:
     desc: Check the local startup scripts bind the error portal settings
     cmds:

@@ -19,4 +19,4 @@ tags: [development]
 | `task ci:e2e`            | Local CI gate: Playwright against the mock zinc, V8 coverage to `reports/e2e`. |
 | `task test:fence`        | Chart fence tests.                                                             |
 
-GitHub Actions are disabled; `.github/workflows/ci.yaml` mirrors `task ci` and `task ci:e2e` and is dormant.
+CI runs the same scripts in GitHub Actions (`task ci`, `task ci:e2e`, `task ci:workflows`); see [CI/CD](./ci-cd).

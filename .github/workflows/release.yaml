@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  workflow_run:
+    workflows: ['CI']
+    branches: [main]
+    types:
+      - completed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    name: Semantic Release
+    if: github.event.workflow_run.conclusion == 'success'
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: ./.github/workflows/⚡reusable-release.yaml
+    secrets: inherit
+    with:
+      atomi_platform: nitrite
+      atomi_service: argon
+  #
+  # The release tag is created with GITHUB_TOKEN, which cannot start the tag-push CD run,
+  # so the release hands the new version to CD directly. No new tag: nothing to deploy.
+  cd:
+    name: CD
+    needs: release
+    if: needs.release.outputs.version != ''
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/cd.yaml
+    secrets: inherit
+    with:
+      version: ${{ needs.release.outputs.version }}

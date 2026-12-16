@@ -1,0 +1,56 @@
+name: ⚡ Reusable Helm Publish
+
+on:
+  workflow_call:
+    inputs:
+      atomi_platform:
+        required: true
+        type: string
+      atomi_service:
+        required: true
+        type: string
+
+      # The release version (e.g. v1.2.3)
+      version:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish Helm Chart
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      # Setup: build the chart of the release tag
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.version }}
+      - uses: AtomiCloud/actions.setup-nix@v4
+        with:
+          namespacelabs: 'false'
+          checkout: 'false'
+          fetch-depth: '1'
+
+      - name: Resolve commit
+        id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # Action: package and push to oci://ghcr.io/atomicloud/nitrite.argon (the built-in token only)
+      - name: Package and push the deploy chart
+        run: nix develop .#ci -c ./scripts/ci/publish-helm.sh "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
+
+          # registry
+          DOMAIN: ghcr.io
+          DOCKER_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          DOCKER_USER: ${{ github.actor }}
+
+          # downwards API
+          GITHUB_REPO_REF: ${{ github.repository }}
+          GITHUB_SHA: ${{ steps.head.outputs.sha }}

@@ -1,0 +1,80 @@
+name: ⚡ Reusable Docker
+
+on:
+  workflow_call:
+    inputs:
+      atomi_platform:
+        required: true
+        type: string
+      atomi_service:
+        required: true
+        type: string
+
+      image_name:
+        required: true
+        type: string
+      dockerfile:
+        required: false
+        type: string
+        default: 'Dockerfile'
+      context:
+        required: false
+        type: string
+        default: '.'
+      platform:
+        required: false
+        type: string
+        default: 'linux/arm64,linux/amd64'
+      # A release version (e.g. v1.2.3): also tags the image with it, and builds that tag.
+      version:
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Docker
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      # Setup: checkout is done here so a release build uses the tag, not whatever main has become
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.version }}
+      - uses: AtomiCloud/actions.setup-docker@v2
+        with:
+          namespacelabs: 'false'
+          checkout: 'false'
+
+      # The commit actually built (a release build checks out the tag, which can be behind main)
+      - name: Resolve commit
+        id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # Action
+      - name: Build and Push Docker
+        run: ./scripts/ci/docker.sh "$VERSION"
+        env:
+          LATEST_BRANCH: main
+          VERSION: ${{ inputs.version }}
+
+          # registry (the built-in token only)
+          DOMAIN: ghcr.io
+          DOCKER_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          DOCKER_USER: ${{ github.actor }}
+
+          # downwards API
+          GITHUB_REPO_REF: ${{ github.repository }}
+          GITHUB_SHA: ${{ steps.head.outputs.sha }}
+          GITHUB_BRANCH: ${{ env.GITHUB_REF_SLUG }}
+
+          # build config
+          CI_DOCKER_IMAGE: ${{ inputs.image_name }}
+          CI_DOCKER_CONTEXT: ${{ inputs.context }}
+          CI_DOCKERFILE: ${{ inputs.dockerfile }}
+          CI_DOCKER_PLATFORM: ${{ inputs.platform }}
