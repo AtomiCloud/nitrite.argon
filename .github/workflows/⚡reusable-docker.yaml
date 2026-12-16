@@ -38,6 +38,8 @@ jobs:
   build:
     name: Build Docker
     runs-on: ubuntu-22.04
+    # a hung multi-arch build must not hold a runner for the 6h default (it did, twice)
+    timeout-minutes: 35
     permissions:
       contents: read
       packages: write

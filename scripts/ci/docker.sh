@@ -54,11 +54,25 @@ if [ -n "$version" ]; then
   tags+=(-t "${SEMVER_IMAGE_REF}")
 fi
 
-echo "🔨 Building Dockerfile (${CI_DOCKER_PLATFORM})..."
-docker buildx build \
-  "${CI_DOCKER_CONTEXT}" \
-  -f "${CI_DOCKERFILE}" \
-  --platform="${CI_DOCKER_PLATFORM}" \
-  --push \
-  "${tags[@]}"
+# A multi-arch build under QEMU has been seen to hang forever (a step that never returns). Bound each
+# attempt and retry once, but only after a TIMEOUT: a build that FAILS is a real failure, not a hang.
+BUILD_TIMEOUT="${CI_DOCKER_BUILD_TIMEOUT:-15m}"
+build() {
+  timeout "${BUILD_TIMEOUT}" docker buildx build \
+    "${CI_DOCKER_CONTEXT}" \
+    -f "${CI_DOCKERFILE}" \
+    --platform="${CI_DOCKER_PLATFORM}" \
+    --push \
+    "${tags[@]}"
+}
+
+echo "🔨 Building Dockerfile (${CI_DOCKER_PLATFORM}), up to ${BUILD_TIMEOUT} per attempt..."
+rc=0
+build || rc=$?
+if [ "$rc" = 124 ]; then
+  echo "⚠️ The build timed out after ${BUILD_TIMEOUT}; retrying once"
+  rc=0
+  build || rc=$?
+fi
+[ "$rc" = 0 ] || exit "$rc"
 echo "✅ Pushed image!"
