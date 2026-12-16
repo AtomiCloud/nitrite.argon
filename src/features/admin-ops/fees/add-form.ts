@@ -2,7 +2,13 @@ import type { FeeRes, SetFeeReq } from '@/lib/api/core/data-contracts';
 
 export type AddField = 'percentage' | 'flatAmount' | 'cap' | 'effectiveAt';
 export type AddErrorKey =
-  'percentRange' | 'flatRange' | 'precision' | 'finite' | 'capRange' | 'effectiveInvalid' | 'effectivePast';
+  | 'percentRange'
+  | 'flatRange'
+  | 'precision'
+  | 'finite'
+  | 'capRange'
+  | 'effectiveInvalid'
+  | 'effectivePast';
 
 /** Raw text of the add-change form (all strings, like the inputs). */
 export interface AddDraft {

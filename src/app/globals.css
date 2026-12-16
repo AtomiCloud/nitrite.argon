@@ -196,8 +196,8 @@
 @utility ticket-notch {
   --notch-r: 12px;
   mask:
-    radial-gradient(circle at 0 var(--notch-y, 50%), transparent var(--notch-r), #000 calc(var(--notch-r) + 0.5px))
-      left / 51% 100% no-repeat,
+    radial-gradient(circle at 0 var(--notch-y, 50%), transparent var(--notch-r), #000 calc(var(--notch-r) + 0.5px)) left /
+      51% 100% no-repeat,
     radial-gradient(circle at 100% var(--notch-y, 50%), transparent var(--notch-r), #000 calc(var(--notch-r) + 0.5px))
       right / 51% 100% no-repeat;
 }

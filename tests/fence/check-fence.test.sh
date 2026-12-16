@@ -85,7 +85,10 @@ for f in values.yaml values.lapras.yaml values.tauros.yaml; do
   for w in buyer reserver loginer terminator spawner recoverer withdrawer ktmbcostbackfill; do
     v="$(yq -r ".tin.${w}.enabled" "$root/infra/dev-chart/$f")"
     # Assert
-    if [ "$v" != false ]; then echo "FAIL: $f tin.$w.enabled=$v" >&2; fail=1; fi
+    if [ "$v" != false ]; then
+      echo "FAIL: $f tin.$w.enabled=$v" >&2
+      fail=1
+    fi
   done
 done
 [ "$fail" = 0 ] && echo 'all fence tests passed'

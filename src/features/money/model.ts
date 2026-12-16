@@ -131,4 +131,10 @@ export interface TransferReq {
 export type TransferKind = 'adminIn' | 'adminOut' | 'promo';
 
 export type WithdrawalAction =
-  'approve' | 'cancel' | 'reject' | 'completeManual' | 'reconcile' | 'forceComplete' | 'requeue';
+  | 'approve'
+  | 'cancel'
+  | 'reject'
+  | 'completeManual'
+  | 'reconcile'
+  | 'forceComplete'
+  | 'requeue';

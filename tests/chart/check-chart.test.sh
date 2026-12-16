@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016,SC2317
 # Deploy-chart checks: it renders, validates under kubeconform -strict, carries the where-from
 # labels, reads credentials from a Secret by name, and refuses unsafe or incomplete settings.
 # Needs helm; kubeconform is used when present (CI installs it). KUBECONFORM overrides the binary.
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../.." || exit 1
 chart=infra/chart
 kc="${KUBECONFORM:-$(command -v kubeconform || true)}"
 fail=0
 ok() { printf 'ok   %s\n' "$1"; }
-bad() { printf 'FAIL %s\n' "$1"; fail=1; }
+bad() {
+  printf 'FAIL %s\n' "$1"
+  fail=1
+}
 check() { if "${@:2}"; then ok "$1"; else bad "$1"; fi; }
 
 vals=(--set serviceTree.landscape=raichu --set image.tag=v1.2.3
@@ -17,7 +21,11 @@ vals=(--set serviceTree.landscape=raichu --set image.tag=v1.2.3
   --set settings.errorPortalUrl=https://errors.example)
 render() { helm template argon "$chart" "${vals[@]}" "$@"; }
 
-out="$(render --set ingress.enabled=true --set ingress.host=site.example --set ingress.className=alb 2>&1)" || { echo "$out"; bad "chart renders"; exit 1; }
+out="$(render --set ingress.enabled=true --set ingress.host=site.example --set ingress.className=alb 2>&1)" || {
+  echo "$out"
+  bad "chart renders"
+  exit 1
+}
 ok "chart renders"
 
 has() { grep -Eq -- "$1" <<<"$out"; }
