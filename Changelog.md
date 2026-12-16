@@ -1,3 +1,10 @@
+## [1.4.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.3.0...v1.4.0) (2026-12-16)
+
+
+### ✨ Features ✨
+
+* **checkout:** Idempotency-Key on purchase, approved boost fee, card payment chips (zinc PR 27) ([#34](https://github.com/AtomiCloud/nitrite.argon/issues/34)) ([413653e](https://github.com/AtomiCloud/nitrite.argon/commit/413653e24546e97eff388f8245641bd5364bd17d))
+
 ## [1.3.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.2.0...v1.3.0) (2026-12-16)
 
 
