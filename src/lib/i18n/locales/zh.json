@@ -547,14 +547,8 @@
       "waiting": "排队中 · 尚未扣款",
       "paused": "已暂停 · 请更新您的卡",
       "buying": "已找到座位 · 正在购票",
-      "paid": "已用银行卡支付",
-      "paidAmount": "已支付 {amount}",
-      "paidCard": "已支付 · 卡 ••{last4}",
-      "paidWithCard": "已支付 {amount} · 卡 ••{last4}",
       "notCharged": "未扣款",
-      "refundPending": "退款处理中",
-      "refundSent": "退款已发出",
-      "refundSentTo": "退款已发至 ••{last4}"
+      "card": "银行卡预订"
     }
   },
   "bookings": {

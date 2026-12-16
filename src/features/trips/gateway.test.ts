@@ -8,7 +8,6 @@ const {
   toBooking,
   toBookingListQuery,
   toBookingPassenger,
-  toBookingPayment,
   toBookingUser,
   toBookingWithUser,
   toPassenger,
@@ -72,48 +71,14 @@ describe('trips gateway mappers', () => {
     });
   });
 
-  it('toBooking carries the payment method and the charge zinc reports (CARD-V1 6.5)', () => {
-    // Arrange
-    const res = {
-      ...bookingRes,
-      paymentMethod: 'card',
-      payment: {
-        method: 'card',
-        chargeState: 'Captured',
-        amount: 10.8,
-        card: { brand: 'visa', last4: '4242' },
-        refund: { status: 'Settled', amount: 9 },
-      },
-    };
+  it('toBooking carries the payment method and nothing zinc does not return (CARD-V1 6.5)', () => {
+    // Arrange: a card booking as real zinc sends it: paymentMethod and status, no payment/charge/refund object
+    const res = { ...bookingRes, paymentMethod: 'card' };
     // Act
     const r = toBooking(res);
     // Assert
     expect(r.paymentMethod).toBe('card');
-    expect(r.payment).toEqual({
-      method: 'card',
-      chargeState: 'Captured',
-      amount: 10.8,
-      cardBrand: 'visa',
-      cardLast4: '4242',
-      refundStatus: 'Settled',
-      refundAmount: 9,
-    });
-  });
-
-  it('toBooking prefers a payment sent beside the principal (BookingRes.payment)', () => {
-    // Arrange
-    const beside = { method: 'card', chargeState: 'Authorized' };
-    // Act
-    const r = toBooking({ ...bookingRes, paymentMethod: 'card' }, beside);
-    // Assert
-    expect(r.payment).toMatchObject({ method: 'card', chargeState: 'Authorized' });
-  });
-
-  it('toBookingPayment is absent when zinc sends none, and tolerates a partial payment', () => {
-    // Arrange / Act / Assert
-    expect(toBookingPayment(undefined)).toBeUndefined();
-    expect(toBookingPayment(null)).toBeUndefined();
-    expect(toBookingPayment({ chargeState: 'Voided' })).toMatchObject({ chargeState: 'Voided', cardLast4: undefined });
+    expect(r).not.toHaveProperty('payment');
   });
 
   it('toBooking keeps null/undefined optional fields as they came', () => {

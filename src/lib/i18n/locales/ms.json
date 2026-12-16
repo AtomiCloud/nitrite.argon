@@ -547,14 +547,8 @@
       "waiting": "Menunggu · belum dicaj",
       "paused": "Dijeda · kemas kini kad anda",
       "buying": "Tempat duduk ditemui · membeli tiket anda",
-      "paid": "Dibayar dengan kad",
-      "paidAmount": "Dibayar {amount}",
-      "paidCard": "Dibayar · kad ••{last4}",
-      "paidWithCard": "Dibayar {amount} · kad ••{last4}",
       "notCharged": "Tidak dicaj",
-      "refundPending": "Bayaran balik belum selesai",
-      "refundSent": "Bayaran balik dihantar",
-      "refundSentTo": "Bayaran balik dihantar ke ••{last4}"
+      "card": "Tempahan kad"
     }
   },
   "bookings": {

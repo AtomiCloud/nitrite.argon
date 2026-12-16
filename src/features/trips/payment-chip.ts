@@ -5,15 +5,17 @@ import type { Booking } from './model';
 /** The viewer's own saved card as the lists know it; null = not known (an admin, cards off, or zinc unreachable). */
 export type ViewerCard = CardStatus | 'None' | null;
 
-export type PaymentChipKind = 'waiting' | 'paused' | 'buying' | 'paid' | 'notCharged' | 'refundPending' | 'refundSent';
+/**
+ * `card` is the neutral chip: "this is a card booking" and nothing about money. zinc's booking response carries no
+ * charge, capture or refund state (only `status` and `paymentMethod`), so the lists never say "Paid" or "Refund pending".
+ */
+export type PaymentChipKind = 'waiting' | 'paused' | 'buying' | 'notCharged' | 'card';
 
 export interface PaymentChip {
   kind: PaymentChipKind;
   tone: Tone;
   /** where "Paused" sends the customer to fix it */
   href?: string;
-  amount?: number;
-  last4?: string;
 }
 
 export function isCardBooking(b: Pick<Booking, 'paymentMethod'>): boolean {
@@ -25,17 +27,18 @@ function cardBlocksBooking(card: ViewerCard): boolean {
   return card === 'Invalid' || card === 'Removed' || card === 'None';
 }
 
-const SETTLED = new Set(['settled', 'succeeded', 'success', 'completed', 'refunded']);
-
 /**
- * The payment chip on a booking (CARD-V1 section 1 / 6.5), derived from the booking, the viewer's card and the charge
- * zinc reports. Only card bookings get one: a wallet booking has nothing to say beyond its status. A queued card booking
- * is never "charged yet"; a ticket that was never bought is "Not charged".
+ * The payment chip on a booking (CARD-V1 section 1 / 6.5), derived ONLY from fields zinc really returns: the booking's
+ * `status`, its `paymentMethod`, and the viewer's own card (GET Card). Only card bookings get one: a wallet booking has
+ * nothing to say beyond its status.
+ * - Pending: "Waiting" (nothing is charged until a seat is secured), or "Paused" when the viewer's card is unusable.
+ * - Buying: "Seat found".
+ * - Cancelled: zinc only cancels a Pending booking (and voids the authorisation), so "Not charged" is a safe claim.
+ * - Anything else (Completed, Terminated, Refunded, Duplicate, ...): the neutral "Card booking" chip. zinc does not tell
+ *   the customer whether the capture succeeded or a refund settled, so no "Paid" and no "Refund pending" here.
  */
 export function paymentChip(b: Booking, card: ViewerCard): PaymentChip | null {
   if (!isCardBooking(b)) return null;
-  const pay = b.payment;
-  const last4 = pay?.cardLast4 ?? undefined;
   switch (b.status) {
     case 'Pending':
       return cardBlocksBooking(card)
@@ -43,19 +46,13 @@ export function paymentChip(b: Booking, card: ViewerCard): PaymentChip | null {
         : { kind: 'waiting', tone: 'info' };
     case 'Buying':
       return { kind: 'buying', tone: 'info' };
-    case 'Completed': {
-      // a refused capture is an admin matter (the ticket is still delivered): say nothing wrong rather than "Paid"
-      if (pay?.chargeState != null && pay.chargeState !== 'Captured') return null;
-      return { kind: 'paid', tone: 'success', amount: pay?.amount ?? undefined, last4 };
-    }
     case 'Cancelled':
+      return { kind: 'notCharged', tone: 'neutral' };
+    case 'Completed':
+    case 'Terminated':
     case 'Refunded':
     case 'Duplicate':
-      return { kind: 'notCharged', tone: 'neutral' };
-    case 'Terminated': {
-      const settled = pay?.refundStatus != null && SETTLED.has(pay.refundStatus.toLowerCase());
-      return settled ? { kind: 'refundSent', tone: 'success', last4 } : { kind: 'refundPending', tone: 'warning' };
-    }
+      return { kind: 'card', tone: 'neutral' };
     default:
       return null;
   }

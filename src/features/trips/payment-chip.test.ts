@@ -63,46 +63,44 @@ describe('paymentChip', () => {
     expect(chip).toEqual({ kind: 'buying', tone: 'info' });
   });
 
-  it('shows what was paid and on which card once the charge is captured', () => {
-    // Arrange
-    const b = booking({ status: 'Completed', payment: { chargeState: 'Captured', amount: 10.8, cardLast4: '4242' } });
+  it('says nothing about money on a completed booking: zinc returns no capture state, so never "Paid"', () => {
+    // Arrange: a completed card booking exactly as real zinc sends it (status + paymentMethod only)
+    const b = booking({ status: 'Completed' });
     // Act
     const chip = paymentChip(b, 'Active');
     // Assert
-    expect(chip).toEqual({ kind: 'paid', tone: 'success', amount: 10.8, last4: '4242' });
+    expect(chip).toEqual({ kind: 'card', tone: 'neutral' });
+    expect(chip?.kind).not.toBe('paid');
   });
 
-  it('still says paid (without amount or card) while zinc does not send the charge yet', () => {
-    // Arrange / Act
-    const chip = paymentChip(booking({ status: 'Completed' }), 'Active');
-    // Assert
-    expect(chip).toEqual({ kind: 'paid', tone: 'success', amount: undefined, last4: undefined });
-  });
-
-  it('shows nothing misleading when the capture was refused (the ticket was still delivered)', () => {
-    // Arrange
-    const b = booking({ status: 'Completed', payment: { chargeState: 'CaptureFailed' } });
+  it('ignores an invented payment object: a "captured" or "failed" claim on the booking changes nothing', () => {
+    // Arrange: the shape the old mock invented; real zinc never sends it
+    const captured = { ...booking({ status: 'Completed' }), payment: { chargeState: 'Captured', amount: 10.8 } };
+    const failed = { ...booking({ status: 'Completed' }), payment: { chargeState: 'CaptureFailed' } };
     // Act / Assert
-    expect(paymentChip(b, 'Active')).toBeNull();
+    expect(paymentChip(captured as Booking, 'Active')).toEqual({ kind: 'card', tone: 'neutral' });
+    expect(paymentChip(failed as Booking, 'Active')).toEqual({ kind: 'card', tone: 'neutral' });
   });
 
-  it.each(['Cancelled', 'Refunded', 'Duplicate'])('%s was never charged', status => {
+  it('a cancelled booking was never charged (zinc only cancels a queued booking and voids the hold)', () => {
     // Arrange / Act
-    const chip = paymentChip(booking({ status }), 'Active');
+    const chip = paymentChip(booking({ status: 'Cancelled' }), 'Active');
     // Assert
     expect(chip).toEqual({ kind: 'notCharged', tone: 'neutral' });
   });
 
-  it('terminated: refund pending until zinc says it settled, then which card it went to', () => {
-    // Arrange
-    const pending = booking({ status: 'Terminated' });
-    const stillPending = booking({ status: 'Terminated', payment: { refundStatus: 'Pending', cardLast4: '4242' } });
-    const settled = booking({ status: 'Terminated', payment: { refundStatus: 'Settled', cardLast4: '4242' } });
-    // Act / Assert
-    expect(paymentChip(pending, 'Active')).toEqual({ kind: 'refundPending', tone: 'warning' });
-    expect(paymentChip(stillPending, 'Active')).toEqual({ kind: 'refundPending', tone: 'warning' });
-    expect(paymentChip(settled, 'Active')).toEqual({ kind: 'refundSent', tone: 'success', last4: '4242' });
-  });
+  it.each(['Terminated', 'Refunded', 'Duplicate'])(
+    '%s: a neutral card chip, never "Refund pending" or "Not charged" (zinc sends no refund or charge state)',
+    status => {
+      // Arrange
+      const withRefund = { ...booking({ status }), payment: { refundStatus: 'Pending' } };
+      // Act
+      const chip = paymentChip(booking({ status }), 'Active');
+      // Assert
+      expect(chip).toEqual({ kind: 'card', tone: 'neutral' });
+      expect(paymentChip(withRefund as Booking, 'Active')).toEqual({ kind: 'card', tone: 'neutral' });
+    },
+  );
 
   it('has no payment chip for the other statuses', () => {
     // Arrange / Act / Assert

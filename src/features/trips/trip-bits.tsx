@@ -3,7 +3,6 @@ import { ArrowRight, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { StatusBadge } from '@/components/data/status-badge';
-import { useFormat } from '@/hooks/use-format';
 import { cn } from '@/lib/utils';
 import type { Booking } from './model';
 import { paymentChip, type ViewerCard } from './payment-chip';
@@ -55,29 +54,15 @@ export function PriorityBadge({ className }: { className?: string }) {
 }
 
 /**
- * The payment chip of a card booking (CARD-V1 6.5): waiting, paused, buying, paid, not charged, refund. "Paused" is a
+ * The payment chip of a card booking (CARD-V1 6.5): waiting, paused, buying, not charged, or a neutral "card booking". "Paused" is a
  * link to the manage-card page, the one place the customer can fix it. Wallet bookings have no chip.
  */
 export function PaymentChip({ booking, card, className }: { booking: Booking; card: ViewerCard; className?: string }) {
   const t = useTranslations('bookingActions.paymentChip');
-  const f = useFormat();
   const chip = paymentChip(booking, card);
   if (chip == null) return null;
-  const { kind, last4, amount } = chip;
-  const label =
-    kind === 'paid'
-      ? amount != null && last4
-        ? t('paidWithCard', { amount: f.money(amount), last4 })
-        : amount != null
-          ? t('paidAmount', { amount: f.money(amount) })
-          : last4
-            ? t('paidCard', { last4 })
-            : t('paid')
-      : kind === 'refundSent'
-        ? last4
-          ? t('refundSentTo', { last4 })
-          : t('refundSent')
-        : t(kind);
+  const { kind } = chip;
+  const label = t(kind);
   const badge = (
     <StatusBadge tone={chip.tone} className={className}>
       {label}

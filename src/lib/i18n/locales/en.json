@@ -547,14 +547,8 @@
       "waiting": "Waiting · not charged yet",
       "paused": "Paused · update your card",
       "buying": "Seat found · buying your ticket",
-      "paid": "Paid by card",
-      "paidAmount": "Paid {amount}",
-      "paidCard": "Paid · card ••{last4}",
-      "paidWithCard": "Paid {amount} · card ••{last4}",
       "notCharged": "Not charged",
-      "refundPending": "Refund pending",
-      "refundSent": "Refund sent",
-      "refundSentTo": "Refund sent to ••{last4}"
+      "card": "Card booking"
     }
   },
   "bookings": {
