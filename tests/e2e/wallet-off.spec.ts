@@ -57,13 +57,18 @@ test('the wallet routes are gone', async ({ page }) => {
   }
 });
 
+// the success page only claims a booking zinc returns for the viewer: use a fixture booking of mock-user-0001
+const BOOKING = 'b0000000-0000-4000-8000-000000000001';
+
 test('the card checkout success page shows no balance', async ({ page }) => {
   await page.goto(
-    `/bookings/purchase/success?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001&method=card`,
+    `/bookings/purchase/success?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001&method=card&booking=${BOOKING}`,
   );
   await expect(page.getByTestId('success-message')).toContainText('Nothing is charged yet');
   // an old link without the method must not show a balance either, because the wallet is off
-  await page.goto(`/bookings/purchase/success?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
+  await page.goto(
+    `/bookings/purchase/success?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001&booking=${BOOKING}`,
+  );
   await expect(page.getByTestId('success-balance')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(WALLET_WORDS);
 });
