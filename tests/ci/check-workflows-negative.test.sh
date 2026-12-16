@@ -34,9 +34,20 @@ expect_fail() { if run "$(mk "$1" "$2")"; then
   fail=1
 else echo "ok   $1"; fi; }
 
+atomi_ok='    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - uses: AtomiCloud/actions.cache-npm@v2
+        with:
+          namespacelabs: "false"
+      - run: echo hi'
+
 expect_pass control-good "$good"
 expect_fail nscloud-runner "${good/ubuntu-22.04/nscloud-ubuntu-22.04-amd64-4x8}"
 expect_fail self-hosted-runner "${good/ubuntu-22.04/self-hosted}"
+expect_fail atomi-action-without-namespacelabs-off "${good/actions\/checkout@v7/AtomiCloud/actions.cache-npm@v2}"
+expect_pass atomi-action-namespacelabs-off "$atomi_ok"
 expect_fail extra-secret "${good/secrets.GITHUB_TOKEN/secrets.R2_KEY_SECRET}"
 expect_fail trusted-action-not-major "${good/actions\/checkout@v7/actions/checkout@main}"
 expect_fail third-party-not-sha "${good/actions\/checkout@v7/rlespinasse/github-slug-action@v5.x}"
