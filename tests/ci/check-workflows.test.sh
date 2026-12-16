@@ -97,9 +97,9 @@ if [ -z "${WORKFLOWS_DIR:-}" ]; then
     bad "release.yaml must only release after a successful CI"
   [ "$(yq -r '.name' "$dir/ci.yaml")" = "CI" ] || bad "ci.yaml must be named CI"
   [ "$(yq -r '.on.push.tags[0]' "$dir/cd.yaml")" = "v*.*.*" ] || bad "cd.yaml must run on version tags"
-  # multi-arch images
-  [ "$(yq -r '.on.workflow_call.inputs.platform.default' "$dir/⚡reusable-docker.yaml")" = "linux/arm64,linux/amd64" ] ||
-    bad "the docker workflow must build linux/arm64 and linux/amd64"
+  # amd64 only: the cluster NodePool is amd64-only, and the arm64 leg under QEMU hangs
+  [ "$(yq -r '.on.workflow_call.inputs.platform.default' "$dir/⚡reusable-docker.yaml")" = "linux/amd64" ] ||
+    bad "the docker workflow must build linux/amd64 only (no QEMU arm64 leg)"
 fi
 
 if [ "$fail" = 0 ]; then echo "ok: workflow policy"; fi
