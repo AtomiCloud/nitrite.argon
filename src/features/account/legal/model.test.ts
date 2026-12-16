@@ -87,3 +87,30 @@ describe.each(['terms', 'policy'] as const)('card-only %s', doc => {
     expect(wallet.filter(k => k.endsWith('CardOnly'))).toEqual([]);
   });
 });
+
+describe('card-only terms hold the refund rules (owner direction)', () => {
+  const cardTerms = (locale: string) =>
+    keysOf(LEGAL_DOCS_CARD_ONLY.terms)
+      .map(k => catalogs[locale].terms[k])
+      .join('\n');
+
+  it.each(Object.keys(catalogs))('has exactly one clearly marked placeholder for the 180-day rule in %s', locale => {
+    // Arrange
+    const keys = keysOf(LEGAL_DOCS_CARD_ONLY.terms);
+    // Act
+    const placeholders = keys.filter(k => k.includes('Placeholder'));
+    // Assert
+    expect(placeholders).toEqual(['feesRefundWindowPlaceholderCardOnly']);
+    expect(catalogs[locale].terms.feesRefundWindowPlaceholderCardOnly).toMatch(/^[[【]/);
+  });
+
+  it.each(Object.keys(catalogs))('offers no PayNow fallback in %s', locale => {
+    expect(cardTerms(locale)).not.toMatch(/paynow/i);
+  });
+
+  it('keeps the wallet fair-use wording out of card-only and the card wording out of wallet', () => {
+    expect(keysOf(LEGAL_DOCS_CARD_ONLY.terms)).toContain('fairUseConsequence3CardOnly');
+    expect(keysOf(LEGAL_DOCS_CARD_ONLY.terms)).not.toContain('fairUseConsequence3');
+    expect(keysOf(LEGAL_DOCS.terms)).toContain('fairUseConsequence3');
+  });
+});

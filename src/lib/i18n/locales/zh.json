@@ -1005,13 +1005,16 @@
       "interestsItem7": "将任何违反本政策的行为上报相关当局，恕不另行通知。",
       "deliveryItem8": "从 __BRAND__ 钱包提款将收取 4% 的手续费，从提款金额中扣除；存款免费。该手续费旨在防止钱包系统被滥用，费率可能在另行通知后调整。",
       "limitationsBody2CardOnly": "我们努力完成所有订单。但是，如果由于 KTMB 网站宕机、维护或长时间无法访问而导致我们无法满足订单，我们将向您付款所用的银行卡提供全额退款。但是，除为受影响车票提供全额退款外，我们不承担任何责任。",
-      "feesCancellationBodyCardOnly": "如果您在出票前取消预订，或我们未能为您购得车票，全额款项——包括任何优先加速费——将退回您付款所用的银行卡。",
+      "feesCancellationBodyCardOnly": "如果您在我们购票前取消预订，或我们未能为您购得车票，则不会产生任何扣款：您银行卡上的预授权冻结将被解除，包括任何优先加速费。",
       "feesWithdrawalHeadingCardOnly": "退款至银行卡",
-      "feesWithdrawalBody1CardOnly": "根据本条款的所有退款均退回您付款所用的银行卡。我们不为您保管任何储存的资金，退款不会被扣除手续费，但适用时须扣除上文所述的终止手续费。",
-      "feesWithdrawalBody2CardOnly": "只有当银行卡退款无法进行时——例如原付款时间过久（约 180 天）或已全额退款——我们才会改为将款项支付到您的 PayNow 账号。银行卡退款遵循 Airwallex 的退款时间线；退款到账时间取决于您的发卡银行。",
-      "deliveryItem2CardOnly": "已在 KTMB 网站上成功锁定的车票不可免费退款或换票。此类订单可选择终止，但需支付当时配置并在确认前显示的终止手续费；余额将退回您付款所用的银行卡。",
-      "deliveryItem7CardOnly": "如果不成功，将全额退款至您付款所用的银行卡。",
-      "fairUseItem2CardOnly": "使用 __BRAND__ 支付非火车票的任何款项，或将其作为转移或移动资金的机制。"
+      "feesWithdrawalBody1CardOnly": "根据本条款的所有退款均退回您付款所用的原银行卡。唯一的扣除项是我们的终止费和 KTMB 的取消费用，且仅在我们已购票后您终止预订时适用。我们不收取任何处理费，也不为您保管任何储存的资金。",
+      "feesWithdrawalBody2CardOnly": "银行卡退款遵循 Airwallex 的退款时间线；退款到账时间取决于您的发卡银行。",
+      "deliveryItem2CardOnly": "已在 KTMB 网站上成功锁定的车票不可免费退款或换票。此类订单可选择终止，但需支付我们的终止费及 KTMB 的取消费用（均在确认前显示）；余额将退回您付款所用的原银行卡。",
+      "deliveryItem7CardOnly": "如果不成功，将不会产生任何扣款：您银行卡上的预授权冻结将被解除。",
+      "fairUseItem2CardOnly": "使用 __BRAND__ 支付非火车票的任何款项，或将其作为转移或移动资金的机制。",
+      "feesTerminationBodyCardOnly": "如果您在发车前放弃我们已购得的车票，我们将退还您已支付的金额，并扣除两项费用：我们的终止费——目前为票价的 50%，上限 SGD 5.00——以及 KTMB 收取的取消费用。此阶段优先加速费不予退还，因为加速已被使用。",
+      "feesRefundWindowPlaceholderCardOnly": "【占位 — 待所有者决定：原银行卡付款时间过久而无法退款（约 180 天）时如何处理尚未决定；此句须在上线前替换。】",
+      "fairUseConsequence3CardOnly": "拒绝或取消预订，并扣留应退还给您的款项，直至违规问题解决。"
     },
     "privacy": {
       "heading": "隐私政策",
@@ -1091,10 +1094,11 @@
       "bookingProcessStep6": "如果不成功，您将收到通知，且车票全额退款至您的 __BRAND__ 账户钱包。",
       "ticketRefundsItem1CardOnly": "如果我们的系统未能在 KTMB 上成功锁定您的车票，您将有资格获得全额退款，退款将退回您付款所用的银行卡。",
       "cardRefundsHeadingCardOnly": "银行卡退款",
-      "cardRefundsBody1CardOnly": "退款将退回您付款所用的银行卡。只有当银行卡退款无法进行时——例如原付款时间过久——我们才会改为通过 PayNow 支付。",
-      "cardRefundsBody2CardOnly": "银行卡退款遵循 Airwallex 的退款时间线——退款到账时间取决于您的发卡银行。退款不会被扣除手续费。如有任何冲突、疑问或顾虑，请通过 WhatsApp、Telegram 或电子邮件联系我们。",
+      "cardRefundsBody1CardOnly": "退款退回何处、扣除哪些费用以及需要多长时间，均载于我们的",
+      "cardRefundsBody2CardOnly": "如有任何冲突、疑问或顾虑，请通过 WhatsApp、Telegram 或电子邮件联系我们。",
       "bookingProcessStep1CardOnly": "通过我们的支付网关将银行卡保存到您的 __BRAND__ 账户。",
-      "bookingProcessStep6CardOnly": "如果不成功，您将收到通知，且为车票扣取的全部款项将退回您付款所用的银行卡。"
+      "bookingProcessStep6CardOnly": "如果不成功，您将收到通知，且为车票扣取的全部款项将退回您付款所用的银行卡。",
+      "cardRefundsLinkCardOnly": "使用条款"
     }
   },
   "passengers": {

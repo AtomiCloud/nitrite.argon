@@ -99,9 +99,13 @@ function terms(cardOnly: boolean): Section[] {
       { t: 'h3', k: 'feesCancellationHeading' },
       p(c('feesCancellationBody')),
       { t: 'h3', k: 'feesTerminationHeading' },
-      p('feesTerminationBody'),
+      p(c('feesTerminationBody')),
       { t: 'h3', k: c('feesWithdrawalHeading') },
-      ps(c('feesWithdrawalBody1'), c('feesWithdrawalBody2')),
+      ps(
+        ...(cardOnly
+          ? ['feesWithdrawalBody1CardOnly', 'feesWithdrawalBody2CardOnly', 'feesRefundWindowPlaceholderCardOnly']
+          : ['feesWithdrawalBody1', 'feesWithdrawalBody2']),
+      ),
     ),
     sec(
       'responsibilities',
@@ -138,7 +142,12 @@ function terms(cardOnly: boolean): Section[] {
       p('fairUseIntro'),
       fairUseList(cardOnly),
       p('fairUseConsequencesIntro'),
-      ul('fairUseConsequence', 4),
+      cardOnly
+        ? {
+            t: 'ul',
+            ks: ['fairUseConsequence1', 'fairUseConsequence2', 'fairUseConsequence3CardOnly', 'fairUseConsequence4'],
+          }
+        : ul('fairUseConsequence', 4),
       p('fairUseReserve'),
     ),
     sec('interests', 'interestsHeading', p('interestsIntro'), ul('interestsItem', 7)),
@@ -183,7 +192,18 @@ function policy(cardOnly: boolean): Section[] {
     sec('ticket-refunds', 'ticketRefundsHeading', { t: 'ul', ks: [c('ticketRefundsItem1'), 'ticketRefundsItem2'] }),
     sec('cancellations', 'cancellationsHeading', p('cancellationsBody')),
     cardOnly
-      ? sec('card-refunds', 'cardRefundsHeadingCardOnly', ps('cardRefundsBody1CardOnly', 'cardRefundsBody2CardOnly'))
+      ? sec(
+          'card-refunds',
+          'cardRefundsHeadingCardOnly',
+          {
+            t: 'link',
+            prefix: 'cardRefundsBody1CardOnly',
+            link: 'cardRefundsLinkCardOnly',
+            href: '/terms',
+            suffix: '.',
+          },
+          p('cardRefundsBody2CardOnly'),
+        )
       : sec('wallet-withdrawal', 'walletWithdrawalHeading', ps('walletWithdrawalBody1', 'walletWithdrawalBody2')),
     sec('booking-process', 'bookingProcessHeading', {
       t: 'ol',
