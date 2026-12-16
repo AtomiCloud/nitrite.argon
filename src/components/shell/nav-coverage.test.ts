@@ -47,6 +47,7 @@ const REACHED_FROM_ELSEWHERE: Record<string, string> = {
   '/wallets/deposit/success': 'payment gateway return URL',
   '/wallets/deposit/cancel': 'payment gateway return URL',
   '/wallets/deposit/failed': 'payment gateway return URL',
+  '/sign-in/unavailable': '/sign-in redirects here while the Logto app is not configured',
   '/card/updated': 'declined-card email button (zinc emails /card/updated?t=<token>)',
 };
 

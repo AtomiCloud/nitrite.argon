@@ -2471,6 +2471,8 @@
     "home": "Go home",
     "signInTitle": "Sign in to {brand}",
     "signInBody": "Book KTMB Shuttle Tebrau tickets, track your queue and manage your wallet.",
-    "signInCta": "Continue"
+    "signInCta": "Continue",
+    "signInUnavailableTitle": "Sign-in is not available yet",
+    "signInUnavailableBody": "We are still setting up accounts. You can browse the site, but you cannot sign in right now. Please try again later."
   }
 }

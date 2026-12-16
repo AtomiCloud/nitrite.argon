@@ -1,6 +1,6 @@
 import { getAccessToken } from '@logto/next/server-actions';
 import { NextResponse } from 'next/server';
-import { authMockEnabled } from '@/lib/env.server';
+import { authMockEnabled, signInEnabled } from '@/lib/env.server';
 import { apiResource, logtoConfig } from '@/lib/auth/logto';
 import { edgeProblem } from '@/lib/api/edge-problem';
 
@@ -13,6 +13,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST() {
   if (authMockEnabled()) return NextResponse.json({ ok: true });
+  if (!signInEnabled()) return edgeProblem('session_expired');
   try {
     await getAccessToken(logtoConfig(), apiResource());
     return NextResponse.json({ ok: true });

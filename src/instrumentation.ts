@@ -7,4 +7,7 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs' || process.env.NODE_ENV !== 'production') return;
   const { parsePortalSettings } = await import('@/lib/api/edge-problem');
   parsePortalSettings(process.env);
+  // say once at start when the Logto app is not configured yet
+  const { signInEnabled } = await import('@/lib/env.server');
+  signInEnabled();
 }

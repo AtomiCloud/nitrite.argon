@@ -3,7 +3,7 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { decodeJwt } from 'jose';
 import LogtoClient, { getAccessTokenRSC, getLogtoContext } from '@logto/next/server-actions';
-import { authMockEnabled } from '@/lib/env.server';
+import { authMockEnabled, signInEnabled } from '@/lib/env.server';
 import { apiResource, logtoConfig } from './logto';
 import { rolesFromClaims } from './roles';
 
@@ -59,6 +59,7 @@ const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 
  */
 export const getSession = cache(async (): Promise<Session | null> => {
   if (authMockEnabled()) return await mockSession();
+  if (!signInEnabled()) return null;
 
   const config = logtoConfig();
   const ctx = await getLogtoContext(config);

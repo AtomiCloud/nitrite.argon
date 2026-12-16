@@ -1,6 +1,6 @@
 import { getAccessToken } from '@logto/next/server-actions';
 import { NextResponse, type NextRequest } from 'next/server';
-import { authMockEnabled, zincApiUrl } from '@/lib/env.server';
+import { authMockEnabled, signInEnabled, zincApiUrl } from '@/lib/env.server';
 import { apiResource, logtoConfig } from '@/lib/auth/logto';
 import { edgeProblem } from '@/lib/api/edge-problem';
 
@@ -25,6 +25,7 @@ function sameOrigin(request: NextRequest): boolean {
 
 async function bearer(): Promise<string | null> {
   if (authMockEnabled()) return 'mock-access-token';
+  if (!signInEnabled()) return null;
   try {
     return await getAccessToken(logtoConfig(), apiResource());
   } catch {
