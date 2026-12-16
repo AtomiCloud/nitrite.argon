@@ -42,6 +42,8 @@ let
           # infra
           k3d
           kubectl
+          kubeconform
+          actionlint
           ;
       }
     );

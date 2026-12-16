@@ -1,0 +1,44 @@
+name: ⚡ Reusable E2E
+
+on:
+  workflow_call:
+    inputs:
+      atomi_platform:
+        required: true
+        type: string
+      atomi_service:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: E2E (mock zinc, fake auth)
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      # Setup
+      - uses: AtomiCloud/actions.setup-nix@v4
+        with:
+          namespacelabs: 'false'
+          fetch-depth: '1'
+      - uses: actions/cache@v6
+        with:
+          path: ~/.local/share/pnpm/store
+          key: ${{ runner.os }}-${{ inputs.atomi_platform }}-${{ inputs.atomi_service }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ inputs.atomi_platform }}-${{ inputs.atomi_service }}-pnpm-
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ inputs.atomi_platform }}-${{ inputs.atomi_service }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+
+      # Mock zinc + fake auth + fake Airwallex: no real KTMB, no money, no keys, no secrets.
+      - name: E2E
+        run: nix develop .#ci -c ./scripts/ci/e2e.sh
+        env:
+          CI: 'true'
+          AUTH_MOCK: '1'

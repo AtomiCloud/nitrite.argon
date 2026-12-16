@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Local CI gate: type-check, lint, unit tests (with coverage) and the production build.
-# GitHub Actions stay disabled; run this by hand or from `task ci`.
+# CI gate: type-check, lint, unit tests (with coverage) and the production build.
+# Runs in GitHub Actions (.github/workflows/ci.yaml) and locally via `task ci`.
 set -euo pipefail
 
 pnpm install --frozen-lockfile

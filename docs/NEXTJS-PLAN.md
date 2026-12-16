@@ -204,4 +204,4 @@ Results for this scaffold are in the PR description.
   nitrite charts are published.
 - Regenerate `src/lib/api/core` from the fork's zinc once its OpenAPI includes the HAND-ADDED fields.
 - Analytics: provide a Fathom site id (or none).
-- `.github/workflows` still describe the SvelteKit pipeline; Actions are disabled on the fork. Rewrite when CI is turned on.
+- `.github/workflows` are the standard AtomiCloud CI / CD / release workflows (see docs/contributor/03-development/ci-cd.mdx). Actions are enabled by the owner after merge.

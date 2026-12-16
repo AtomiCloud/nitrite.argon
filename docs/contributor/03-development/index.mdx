@@ -15,10 +15,9 @@ tags: [argon]
 | Dev server with zinc + Logto  | `task dev` (reads `.env.local`)                       |
 | Local k3d dependency cluster  | `task cluster` (runs the effect-worker fence first)   |
 | Typecheck, lint, unit         | `task check`                                          |
-| Full local CI gate            | `task ci` and `task ci:e2e`                           |
+| Full CI gate                  | `task ci`, `task ci:e2e`, `task ci:workflows`         |
 
-GitHub Actions are disabled; the workflow in `.github/workflows` is dormant. Run the gates locally and paste the
-results into the PR.
+CI runs these gates in GitHub Actions (see [CI/CD](./ci-cd)). Run them locally first and paste the results into the PR.
 
 ## Required runtime settings
 

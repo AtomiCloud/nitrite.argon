@@ -1,0 +1,46 @@
+---
+title: CI/CD
+description: 'GitHub Actions for argon: CI, CD and release'
+date: 2026-12-16
+status: stable
+tags: [argon, ci]
+---
+
+# CI/CD
+
+The standard AtomiCloud split ([shared ci-cd standard](https://github.com/AtomiCloud/shared/blob/main/docs/developer/standard/ci-cd.md)):
+GitHub Actions only runs `scripts/ci/*.sh` inside `nix develop .#ci`, so every gate also runs locally.
+
+| Workflow  | Trigger                           | What it does                                                                                            |
+| --------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `CI`      | every push                        | pre-commit, workflow policy, typecheck + lint + unit + build, e2e (mock zinc), helm chart, docker image |
+| `Release` | `CI` succeeded on `main`          | semantic-release: version, `Changelog.md`, tag, GitHub release; then hands the new tag to CD            |
+| `CD`      | a `v*.*.*` tag (or Release calls) | multi-arch image `ghcr.io/atomicloud/nitrite.argon/nitrite-argon:<version>` and the chart to ghcr OCI   |
+
+`Merge Gatekeeper` runs on pull requests to `main`.
+
+## Rules every workflow follows
+
+- GitHub-hosted runners only (`ubuntu-22.04`); no self-hosted or Namespace runners.
+- The built-in `GITHUB_TOKEN` is the only secret. No cache credentials, no live keys. Caches use the GitHub Actions cache.
+- Nothing in CI touches real KTMB or money: e2e runs against the mock zinc with fake auth and the fake Airwallex, and
+  argon never talks to KTMB. The effect-worker fence tests run in the `Helm Chart` job.
+- Permissions are least-privilege per job (`contents: read` by default; `packages: write` only where an image or chart is
+  pushed; `contents`/`issues`/`pull-requests: write` only for the release job).
+- Trusted actions (AtomiCloud, `actions/`, `codecov/`, `docker/`) are pinned to a major tag; any other action to a full SHA.
+- Matrix and workflow inputs reach scripts through `env:`, never inside a `run:` script.
+
+`tests/ci/check-workflows.test.sh` enforces these (and `check-workflows-negative.test.sh` proves it rejects each
+violation); `task ci:workflows` runs them with `actionlint`.
+
+## Images and chart
+
+`scripts/ci/docker.sh` builds `linux/amd64,linux/arm64` and pushes `<sha>-<branch>`, `<branch>`, `latest` (on `main`) and,
+for a release, the version tag. `scripts/ci/publish-helm.sh` packages `infra/chart` as `root-chart` (the sibling services'
+name, so it does not share a ghcr package with the image) and pushes it to `oci://ghcr.io/atomicloud/nitrite.argon`.
+
+## Release and the built-in token
+
+A tag created with `GITHUB_TOKEN` does not start the tag-push `CD` run, so `Release` calls `CD` itself with the tag it
+created. A tag pushed by a person still triggers `CD` directly. If `main` is protected, the release commit
+(`release: <version>`) needs `github-actions[bot]` allowed to push.

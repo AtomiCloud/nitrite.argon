@@ -23,6 +23,7 @@ with packages;
     helm
     kubectl
     mirrord
+    kubeconform
   ];
 
   main = [
@@ -38,6 +39,7 @@ with packages;
     gitlint
     shellcheck
     sg
+    actionlint
   ];
 
   releaser = [

@@ -1,0 +1,32 @@
+name: ⚡ Reusable Workflows
+
+on:
+  workflow_call:
+    inputs:
+      atomi_platform:
+        required: true
+        type: string
+      atomi_service:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  workflows:
+    name: Workflow Policy
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      # Setup
+      - uses: AtomiCloud/actions.setup-nix@v4
+        with:
+          namespacelabs: 'false'
+          fetch-depth: '1'
+
+      # actionlint, plus the policy checks: GitHub-hosted runners, only GITHUB_TOKEN, pin policy,
+      # no workflow input interpolated into a script, explicit permissions on every job.
+      - name: Check workflows
+        run: nix develop .#ci -c ./scripts/ci/workflows.sh

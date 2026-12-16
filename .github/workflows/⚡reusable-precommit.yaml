@@ -1,0 +1,42 @@
+name: ⚡ Reusable Pre-Commit
+
+on:
+  workflow_call:
+    inputs:
+      atomi_platform:
+        required: true
+        type: string
+      atomi_service:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  precommit:
+    name: Pre-Commit
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      # Setup
+      - uses: AtomiCloud/actions.setup-nix@v4
+        with:
+          namespacelabs: 'false'
+          fetch-depth: '1'
+      - uses: actions/cache@v6
+        with:
+          path: ~/.local/share/pnpm/store
+          key: ${{ runner.os }}-${{ inputs.atomi_platform }}-${{ inputs.atomi_service }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ inputs.atomi_platform }}-${{ inputs.atomi_service }}-pnpm-
+
+      # Pre Commit
+      - name: Run pre-commit
+        run: nix develop .#ci -c ./scripts/ci/pre-commit.sh
+
+      # A formatter that rewrote files fails the hook; show what it wanted so the fix is one commit
+      - name: Show formatter changes
+        if: failure()
+        run: git --no-pager diff --stat && git --no-pager diff -- src tests scripts | head -400

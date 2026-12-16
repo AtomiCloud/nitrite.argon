@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local CI gate: mock-zinc + fake-auth Playwright suite (no Logto, no real zinc, no money).
+# CI gate: mock-zinc + fake-auth Playwright suite (no Logto, no real zinc, no money).
 # Writes LCOV for this tier to reports/e2e/lcov.info (separate from reports/unit); the same
 # happens for plain `pnpm test:e2e` / `task test:e2e` (PW_COVERAGE=0 opts out).
 # Set PW_CHROMIUM_PATH on hosts without Playwright's system libraries (e.g. Nix).

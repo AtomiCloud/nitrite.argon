@@ -1,0 +1,52 @@
+name: ⚡ Reusable Release
+
+on:
+  workflow_call:
+    inputs:
+      atomi_platform:
+        required: true
+        type: string
+      atomi_service:
+        required: true
+        type: string
+    outputs:
+      # The tag this run created (e.g. v1.2.3); empty when there was nothing to release.
+      version:
+        description: The new release tag, or empty
+        value: ${{ jobs.release.outputs.version }}
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Semantic Release
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      version: ${{ steps.after.outputs.version }}
+    steps:
+      # Setup: full history and tags for semantic-release; the built-in token is the only credential
+      - uses: AtomiCloud/actions.setup-nix@v4
+        with:
+          namespacelabs: 'false'
+      - uses: AtomiCloud/actions.cache-npm@v2
+
+      - name: Tags before
+        run: git tag --list 'v*.*.*' | sort > "$RUNNER_TEMP/tags-before"
+
+      - name: Release
+        run: nix develop .#releaser -c ./scripts/ci/release.sh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: New tag
+        id: after
+        run: |
+          git fetch --tags --force
+          git tag --list 'v*.*.*' | sort > "$RUNNER_TEMP/tags-after"
+          version="$(comm -13 "$RUNNER_TEMP/tags-before" "$RUNNER_TEMP/tags-after" | sort -V | tail -n 1)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
