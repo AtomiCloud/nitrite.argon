@@ -20,7 +20,7 @@ const PAGES: [name: string, path: string][] = [
   ['landing', '/'],
   ['schedules', `/schedules?date=${date}&direction=WToJ`],
   ['purchase', `/bookings/purchase?${flow}`],
-  ['purchase-success', `/bookings/purchase/success?${flow}`],
+  ['purchase-success', `/bookings/purchase/success?${flow}&booking=${booking(1)}`],
   ['bookings', '/bookings'],
   ['booking-detail', `/bookings/${booking(2)}`],
   ['passengers', '/passengers'],
