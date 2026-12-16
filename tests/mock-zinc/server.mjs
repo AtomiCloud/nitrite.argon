@@ -10,7 +10,8 @@
  *    dates are unreleased (pre-order) and the detail endpoint synthesizes
  *    {confirmed:false} like zinc does;
  *  - 09:30 departures get an "Early bird" 10% discount, 18:00+ a peak-hour +S$2;
- *  - purchases succeed unless expectedCost differs from the current quote.
+ *  - purchases succeed unless expectedCost differs from the current quote;
+ *  - a purchase with paymentMethod "card" needs the card routes' Active card (cards.mjs) and never touches the wallet.
  */
 import { createServer } from 'node:http';
 import { readdirSync } from 'node:fs';
@@ -21,6 +22,8 @@ const PORT = Number(process.env.PORT ?? 9002);
 const USER_ID = 'mock-user-0001';
 let balance = Number(process.env.MOCK_BALANCE ?? 48.5);
 const bookings = [];
+// plugins fill these in (cards.mjs: whether the user may book by card, and a record of card purchases)
+const hooks = { card: () => ({ ok: true }), purchased: () => {} };
 const passengers = [
   {
     id: '6a1f0c1e-0000-4000-8000-000000000001',
@@ -221,10 +224,23 @@ const routes = [
       const current = price(b.date, b.direction, b.time);
       if (b.expectedCost !== current.quote)
         return problem(res, 409, 'Price Changed', 'The price changed, please review again');
-      if (balance < current.final) return problem(res, 400, 'Insufficient Balance', 'Insufficient balance');
-      balance = Math.round((balance - current.final) * 100) / 100;
-      const booking = { id: crypto.randomUUID(), userId, status: 'Pending', ...b };
+      const byCard = b.paymentMethod === 'card';
+      if (byCard) {
+        const e = hooks.card();
+        if (!e.ok) return problem(res, e.status, e.title, e.detail);
+      } else {
+        if (balance < current.final) return problem(res, 400, 'Insufficient Balance', 'Insufficient balance');
+        balance = Math.round((balance - current.final) * 100) / 100;
+      }
+      const booking = {
+        id: crypto.randomUUID(),
+        userId,
+        status: 'Pending',
+        paymentMethod: byCard ? 'card' : 'wallet',
+        ...b,
+      };
       bookings.push(booking);
+      hooks.purchased(booking);
       json(res, 200, booking);
     },
   ],
@@ -234,6 +250,21 @@ const routes = [
     (res, [id]) => {
       balance = Math.round((balance - 3) * 100) / 100;
       json(res, 200, { id, priority: true });
+    },
+  ],
+  [
+    // a booking made through the purchase flow, read back by id (the success page verifies it, like zinc would)
+    'GET',
+    /^\/api\/v1(?:\.0)?\/Booking\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/,
+    (res, [id], q) => {
+      const b = bookings.find(x => x.id === id);
+      if (!b) return problem(res, 404, 'Not Found', 'booking not found');
+      const uid = q.get('userId');
+      if (uid && b.userId !== uid) return problem(res, 403, 'Forbidden', 'not your booking');
+      json(res, 200, {
+        principal: { priority: false, recoveryRetries: 0, createdAt: new Date().toISOString(), ...b },
+        user: { id: b.userId, username: 'traveller', email: 'traveller@example.com' },
+      });
     },
   ],
   ['GET', /^\/api\/v1\/Milestone$/, res => json(res, 200, [])],
@@ -250,7 +281,8 @@ for (const file of readdirSync(here)
   .filter(n => n.endsWith('.mjs') && n !== 'server.mjs')
   .sort()) {
   const mod = await import(pathToFileURL(join(here, file)).href);
-  const extra = typeof mod.makeRoutes === 'function' ? mod.makeRoutes({ json, problem, body, USER_ID }) : mod.routes;
+  const extra =
+    typeof mod.makeRoutes === 'function' ? mod.makeRoutes({ json, problem, body, USER_ID, hooks }) : mod.routes;
   if (Array.isArray(extra)) {
     routes.unshift(...extra);
     console.log(`mock zinc: mounted ${extra.length} routes from ${file}`);

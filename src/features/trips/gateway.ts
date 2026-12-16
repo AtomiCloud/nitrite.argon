@@ -61,6 +61,7 @@ export function toBooking(res: BookingPrincipalRes): Booking {
     priority: res.priority,
     recoveryRetries: res.recoveryRetries,
     firstRecoveringAt: res.firstRecoveringAt,
+    paymentMethod: res.paymentMethod,
   };
 }
 

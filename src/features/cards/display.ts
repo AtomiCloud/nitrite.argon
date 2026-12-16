@@ -37,3 +37,13 @@ export const STATUS_TONE: Record<CardStatus, Tone> = {
 export function isOnFile(card: SavedCard | null): card is SavedCard {
   return card != null && (card.status === 'Active' || card.status === 'Invalid');
 }
+
+/**
+ * True when the card's expiry month is before the month of `date` (a card is good through the end of its expiry
+ * month). A card with no expiry on record is not treated as expired. Used to stop a booking being offered on a card
+ * that will not be valid when we buy the ticket.
+ */
+export function cardExpiresBefore(card: Pick<SavedCard, 'expMonth' | 'expYear'>, date: Date): boolean {
+  if (card.expMonth == null || card.expYear == null) return false;
+  return card.expYear * 12 + (card.expMonth - 1) < date.getFullYear() * 12 + date.getMonth();
+}

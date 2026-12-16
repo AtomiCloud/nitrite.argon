@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandLabel, expiryLabel, isOnFile } from './display';
+import { brandLabel, cardExpiresBefore, expiryLabel, isOnFile } from './display';
 import type { SavedCard } from './model';
 
 const card = (status: SavedCard['status']): SavedCard => ({
@@ -69,5 +69,22 @@ describe('isOnFile', () => {
     const onFile = isOnFile(null);
     // Assert
     expect(onFile).toBe(false);
+  });
+});
+
+describe('cardExpiresBefore', () => {
+  const trip = new Date(2027, 2, 11); // 11 Mar 2027
+
+  it.each([
+    ['expired months before the trip', { expMonth: 12, expYear: 2026 }, true],
+    ['expired the month before the trip', { expMonth: 2, expYear: 2027 }, true],
+    ['expires in the trip month (good through its end)', { expMonth: 3, expYear: 2027 }, false],
+    ['expires after the trip', { expMonth: 1, expYear: 2028 }, false],
+    ['no expiry on record is not treated as expired', { expMonth: null, expYear: null }, false],
+  ])('%s', (_n, card, expected) => {
+    // Arrange / Act
+    const expired = cardExpiresBefore(card, trip);
+    // Assert
+    expect(expired).toBe(expected);
   });
 });

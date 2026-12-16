@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { CheckCircle2, ShoppingBasket, Ticket } from 'lucide-react';
+import { CheckCircle2, SearchX, ShoppingBasket, Ticket } from 'lucide-react';
 import { Mascot } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
 import { requireViewer } from '@/lib/auth/viewer';
 import { formatMoney } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import { getLocale } from 'next-intl/server';
+import { paymentFeatures } from '@/features/cards/gateway';
+import { walletVisible } from '@/features/cards/model';
 import { PassengerEcho } from '@/features/purchase/passenger-echo';
+import { loadBookingDetail } from '@/features/trips/load';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('bookings.success');
@@ -35,6 +38,48 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
   })}`;
   const bookings = `/bookings?${new URLSearchParams({ userId })}`;
 
+  // anyone can open this URL: only claim a booking when zinc confirms it exists and is the viewer's own
+  const bookingId = one(sp.booking);
+  const found =
+    bookingId === ''
+      ? null
+      : await loadBookingDetail(viewer.session.accessToken, bookingId, {
+          isAdmin: viewer.isAdmin,
+          userId: viewer.user.principal.id ?? viewer.session.userId,
+        });
+  const booking = found?.ok ? found.booking.booking : null;
+  // only a booking that is still on its way to a ticket gets the "booked" page; a cancelled or refunded one does not
+  const ACTIVE = ['Pending', 'Buying', 'Recovering', 'Completed'];
+  const live = booking != null && ACTIVE.includes(booking.status ?? '');
+
+  if (booking == null || !live) {
+    return (
+      <div
+        className="page-enter mx-auto flex max-w-lg flex-col items-center gap-6 px-4 py-12 text-center md:py-20"
+        data-testid="success-unverified"
+      >
+        <SearchX className="text-muted-foreground size-12" aria-hidden="true" />
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl leading-none font-extrabold md:text-4xl">
+            {booking == null ? t('unverifiedTitle') : t('notActiveTitle')}
+          </h1>
+          <p className="text-muted-foreground">{booking == null ? t('unverifiedBody') : t('notActiveBody')}</p>
+        </div>
+        <Button asChild size="lg" className="w-full sm:w-auto">
+          <Link href={bookings}>
+            <Ticket />
+            {t('viewBookings')}
+          </Link>
+        </Button>
+      </div>
+    );
+  }
+
+  // what was really booked decides the copy, not the link: a card booking is not charged yet (queue copy, no
+  // balance); anything else is the wallet's
+  const byCard = booking.paymentMethod === 'card';
+  const showBalance = !byCard && walletVisible(await paymentFeatures());
+
   return (
     <div className="page-enter mx-auto flex max-w-lg flex-col items-center gap-8 px-4 py-12 text-center md:py-20">
       <div className="relative w-44 md:w-52" data-big-seal>
@@ -48,8 +93,15 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
       </div>
       <div className="flex flex-col gap-2">
         <h1 className="text-4xl leading-none font-extrabold md:text-5xl">{t('title')}</h1>
-        <p className="text-muted-foreground">{t('message')}</p>
-        <PassengerEcho bookingId={one(sp.booking)} />
+        <p className="text-muted-foreground" data-testid="success-message">
+          {byCard ? t('queued') : t('message')}
+        </p>
+        {byCard ? (
+          <p className="text-muted-foreground text-sm" data-testid="success-note">
+            {t('queuedNote')}
+          </p>
+        ) : null}
+        <PassengerEcho bookingId={bookingId} />
       </div>
 
       <ol className="surface flex w-full flex-col gap-3 p-5 text-left">
@@ -64,9 +116,11 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
         ))}
       </ol>
 
-      <p className="tabular text-lg font-semibold">
-        {t('balance', { amount: formatMoney(viewer.user.wallet?.usable ?? 0, locale as SupportedLocale) })}
-      </p>
+      {showBalance ? (
+        <p className="tabular text-lg font-semibold" data-testid="success-balance">
+          {t('balance', { amount: formatMoney(viewer.user.wallet?.usable ?? 0, locale as SupportedLocale) })}
+        </p>
+      ) : null}
 
       <div className="flex w-full flex-col gap-3 sm:flex-row">
         <Button asChild size="lg" className="w-full sm:flex-1">

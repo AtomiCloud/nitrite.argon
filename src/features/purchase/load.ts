@@ -7,6 +7,11 @@ import { indexSchedule, isAwaitingRelease } from '@/lib/release';
 import { filterTimesAtOrAfterBookingCutoff } from '@/lib/time/singapore';
 import { isDirection, parseQueryDate, type Direction } from '@/features/schedules/query';
 
+/** When this page was rendered: a new value on every server render, so the client can tell a refresh from a re-render. */
+export function renderStamp(): number {
+  return Date.now();
+}
+
 export interface PurchaseQuery {
   date: string;
   time: string;

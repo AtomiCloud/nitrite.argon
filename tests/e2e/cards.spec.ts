@@ -222,14 +222,22 @@ test('Payment methods is reachable from the account menu', async ({ page }, info
 test('checkout does not offer a wallet purchase while zinc has it switched off (ARGON-R9-03)', async ({ page }) => {
   await reset(page.request, { features: { walletPurchase: false } });
   await page.goto(`/bookings/purchase?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
-  await expect(page.getByTestId('wallet-purchase-off')).toBeVisible();
+  // card bookings are on, so the card is the only way to pay
+  await expect(page.getByTestId('card-payment')).toBeVisible();
+  await expect(page.getByTestId('wallet-card')).toHaveCount(0);
+  await expect(page.getByTestId('method-wallet')).toHaveCount(0);
+  // with the card off too there is nothing to pay with
+  await reset(page.request, { features: { walletPurchase: false, cardBookings: false } });
+  await page.goto(`/bookings/purchase?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
+  await expect(page.getByTestId('booking-off')).toBeVisible();
   await expect(page.getByTestId('review').filter({ visible: true })).toBeDisabled();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('checkout still offers the wallet purchase while the flag is on', async ({ page }) => {
   await page.goto(`/bookings/purchase?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
-  await expect(page.getByTestId('wallet-purchase-off')).toHaveCount(0);
+  await expect(page.getByTestId('booking-off')).toHaveCount(0);
+  await expect(page.getByTestId('method-wallet')).toBeVisible();
   await expect(page.getByTestId('review').filter({ visible: true })).toBeEnabled();
 });
 
@@ -265,7 +273,8 @@ test.describe('decline email landing /card/updated (ARGON-R9-02)', () => {
   test('a link zinc no longer accepts shows the problem, not a confirm button', async ({ page }) => {
     await reset(page.request, declined);
     await page.goto('/card/updated?t=stale');
-    await expect(page.getByRole('alert')).toContainText('not valid any more');
+    // the Next.js route announcer is also role=alert, and is briefly present: pick the page's own alert
+    await expect(page.getByRole('alert').filter({ hasText: 'not valid any more' })).toBeVisible();
     await expect(page.getByTestId('landing-confirm')).toHaveCount(0);
     expect((await state(page)).card?.status).toBe('Invalid');
   });

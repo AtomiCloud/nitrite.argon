@@ -449,7 +449,14 @@
       "importantBody": "__BRAND__ tidak bertanggungjawab jika anda memasukkan maklumat yang salah. Sila semak maklumat anda (di bawah) sebelum meneruskan pembelian anda.",
       "passportExpiry": "Tamat Tempoh Pasport",
       "male": "Lelaki",
-      "female": "Perempuan"
+      "female": "Perempuan",
+      "cardNotice": "Tiada caj dikenakan sekarang. Kami mengecaj kad yang anda simpan pada masa kami mendapatkan tiket anda.",
+      "cardTotalLabel": "Anda bayar hanya jika berjaya",
+      "unconfirmedTitle": "Kami tidak dapat mengesahkan tempahan anda",
+      "unconfirmedBody": "Sambungan terputus sebelum kami menerima jawapan, jadi tempahan mungkin berjaya atau tidak. Sila semak Tempahan saya sebelum mencuba lagi supaya anda tidak ditempah dua kali.",
+      "unconfirmedLink": "Semak tempahan saya",
+      "unconfirmedReset": "Saya sudah semak Tempahan saya dan tiada di sana: mula semula",
+      "confirmStale": "Sesuatu telah berubah sejak anda menyemak ini (kad anda atau pilihan bayaran). Tutup dan semak semula."
     },
     "terminate": {
       "success": "Berjaya menamatkan tempahan",
@@ -594,7 +601,6 @@
       "priorityFree": "Percuma",
       "totalWithPriority": "Jumlah dengan keutamaan",
       "insufficientBalance": "Baki tidak mencukupi",
-      "walletPurchaseOff": "Pembelian dengan dompet dimatikan buat masa ini. Sila cuba lagi nanti.",
       "yourBalance": "Baki Anda",
       "depositNow": "Deposit Sekarang",
       "fullNameMin": "Nama penuh mestilah sekurang-kurangnya 1 aksara",
@@ -603,14 +609,31 @@
       "passportNumberRegex": "Nombor pasport hanya boleh mengandungi huruf dan nombor",
       "passportNumberMin": "Nombor pasport mestilah sekurang-kurangnya 1 aksara",
       "passportNumberMax": "Nombor pasport mestilah tidak melebihi 20 aksara",
-      "passportExpiryMin": "Tarikh luput pasport mestilah sekurang-kurangnya 6 bulan dari tarikh tiket"
+      "passportExpiryMin": "Tarikh luput pasport mestilah sekurang-kurangnya 6 bulan dari tarikh tiket",
+      "payHow": "Cara bayaran",
+      "methodCard": "Kad",
+      "methodWallet": "Dompet",
+      "cardNothingNow": "Tiada caj dikenakan sekarang.",
+      "cardWhen": "Kami hanya mengecaj kad anda apabila robot kami telah mendapatkan tempat duduk anda. Jika kami tidak mendapat tiket, anda tidak membayar apa-apa.",
+      "cardDeclined": "Kad anda ditolak kali lepas. Tambah kad baharu, atau sahkan anda sudah membetulkannya.",
+      "changeCard": "Tukar kad",
+      "cardNeeded": "Tambah kad untuk menempah perjalanan ini. Tiada caj dikenakan apabila anda menambahnya.",
+      "cardOnFile": "Kad dalam fail",
+      "bookingOff": "Tempahan dimatikan buat masa ini. Sila cuba lagi nanti.",
+      "cardExpiresBeforeTrip": "Kad tersimpan anda tamat tempoh sebelum perjalanan ini. Tambah kad baharu untuk menempahnya."
     },
     "success": {
       "title": "Berjaya!",
       "message": "Tempahan berjaya dibeli",
       "balance": "Baki: {amount}",
       "purchaseAnother": "Beli Tempahan Lain",
-      "viewBookings": "Lihat Tempahan"
+      "viewBookings": "Lihat Tempahan",
+      "queued": "Tempahan anda berada dalam baris gilir. Tiada caj dikenakan lagi.",
+      "queuedNote": "Kami hanya mengecaj kad anda apabila tiket anda berjaya diperoleh. Jika tidak, anda tidak membayar apa-apa.",
+      "unverifiedTitle": "Kami tidak menjumpai tempahan ini",
+      "unverifiedBody": "Buka Tempahan saya untuk melihat apa yang telah ditempah. Jika tiada di sana, tiada tempahan dibuat.",
+      "notActiveTitle": "Tempahan ini tidak lagi aktif",
+      "notActiveBody": "Buka Tempahan saya untuk melihat status semasa."
     },
     "release": {
       "badge": "Menunggu pelepasan KTMB",
@@ -2461,7 +2484,10 @@
     "genderRequired": "Pilih M atau F",
     "passportExpiryPick": "Tarikh luput pasport",
     "bookingFor": "Tempahan untuk",
-    "walletTitle": "Dompet"
+    "walletTitle": "Dompet",
+    "reviewBook": "Semak & tempah",
+    "confirmBook": "Tempah sekarang",
+    "totalIfSecured": "Jika kami dapatkan tiket anda"
   },
   "system": {
     "errorTitle": "Sesuatu tidak kena",

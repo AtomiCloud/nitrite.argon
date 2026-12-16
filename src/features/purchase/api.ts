@@ -1,6 +1,6 @@
 import { browserApi } from '@/lib/api/browser';
 import type { Api } from '@/lib/api/core/Api';
-import { callApi, type ApiResult } from '@/lib/api/problem';
+import { callApi, localProblem, type ApiResult } from '@/lib/api/problem';
 import { toCostSummary, toCreateBookingReq, toCreatePassengerReq } from './mappers';
 import type { CostSummary, PassengerDetails, PurchaseOrder, SlotKey } from './model';
 
@@ -33,7 +33,13 @@ export function purchaseApi(client: PurchaseClient = browserApi()): PurchasePort
     },
     async purchase(userId, order, failure) {
       const r = await callApi(() => client.vBookingPurchaseCreate(userId, '1', toCreateBookingReq(order)), failure);
-      return r.ok ? { ok: true, data: { bookingId: r.data.id } } : r;
+      if (!r.ok) return r;
+      // a 200 that is not a booking (invalid JSON, no id): the booking may exist, so this is an UNKNOWN outcome
+      // (a local failure, which the caller treats as unconfirmed), not a crash and not a success
+      const id: unknown = (r.data as { id?: unknown } | null | undefined)?.id;
+      return typeof id === 'string' && id !== ''
+        ? { ok: true, data: { bookingId: id } }
+        : { ok: false, problem: localProblem(failure) };
     },
     async prioritize(userId, bookingId, failure) {
       const r = await callApi(() => client.vBookingPrioritizeCreate(bookingId, '1', { userId }), failure);

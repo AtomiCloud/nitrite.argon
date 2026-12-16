@@ -47,6 +47,20 @@ describe('purchaseApi', () => {
     expect(client.vPassengerCreate).toHaveBeenCalledWith('u1', '1.0', passenger);
   });
 
+  it.each([
+    ['a body that is not JSON (the client hands back null)', null],
+    ['a body without an id', {}],
+    ['an id that is not a string', { id: 7 }],
+    ['an empty id', { id: '' }],
+  ])('a 200 with %s is an unknown outcome, not a booking and not a crash', async (_n, data) => {
+    // Arrange
+    const client = { vBookingPurchaseCreate: vi.fn(() => ok(data)) };
+    // Act
+    const r = await purchaseApi(client as never).purchase('u1', { ...slot, expectedCost: '10.00', passenger }, 'fail');
+    // Assert: a local failure (status 0), which the purchase sequence treats as UNCONFIRMED
+    expect(r).toMatchObject({ ok: false, problem: { kind: 'client', code: 'local', status: 0, message: 'fail' } });
+  });
+
   it('purchases with the mapped request and returns only the booking id', async () => {
     // Arrange
     const client = { vBookingPurchaseCreate: vi.fn(() => ok({ id: 'b1', status: 'Pending' })) };

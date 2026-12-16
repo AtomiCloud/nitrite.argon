@@ -119,6 +119,8 @@ export interface BookingPrincipalRes {
   recoveryRetries?: number | null;
   /** @format date-time */
   firstRecoveringAt?: string | null;
+  /** HAND-ADDED (zinc CARD-V1): "wallet" (default) or "card"; re-apply after `task sdk-gen` until the OpenAPI has it */
+  paymentMethod?: string | null;
 }
 
 export interface BookingKtmbCheckRes {
@@ -885,6 +887,8 @@ export interface CreateBookingReq {
   direction?: string | null;
   passenger: BookingPassengerReq;
   expectedCost: string;
+  /** HAND-ADDED (zinc CARD-V1): "wallet" (default) or "card"; re-apply after `task sdk-gen` until the OpenAPI has it */
+  paymentMethod?: string | null;
 }
 
 export interface CreateCostReq {

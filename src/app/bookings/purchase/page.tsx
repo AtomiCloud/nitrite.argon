@@ -1,14 +1,15 @@
-import { canPayFromWallet } from '@/features/purchase/wallet-policy';
+import { paymentOptions } from '@/features/purchase/payment-options';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ProblemState } from '@/components/problem-state';
-import { paymentFeatures } from '@/features/cards/gateway';
+import { paymentFeatures, zincCardGateway } from '@/features/cards/gateway';
 import { requireViewer } from '@/lib/auth/viewer';
+import { airwallexEnv } from '@/lib/env.server';
 import { one, type SearchParams } from '@/lib/search-params';
 import { LivePricingRefresh } from '@/features/pricing/live-refresh';
 import { Checkout } from '@/features/purchase/checkout';
-import { loadPurchase, purchaseRedirect } from '@/features/purchase/load';
+import { loadPurchase, purchaseRedirect, renderStamp } from '@/features/purchase/load';
 import type { Direction } from '@/features/schedules/query';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,6 +38,11 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
     userId: one(sp.userId) || ownUserId,
   };
   const data = await loadPurchase(viewer.session.accessToken, query, { isAdmin: viewer.isAdmin, ownUserId });
+  // card-only fork: the card is the way to pay unless zinc still has the wallet on (or an admin buys for a user)
+  const options = paymentOptions({ features, isAdmin: viewer.isAdmin, forSelf: query.userId === ownUserId });
+  const saved = options.card
+    ? await zincCardGateway(viewer.session.accessToken, 'Card unavailable').current()
+    : { ok: true as const, data: null };
 
   return (
     <>
@@ -50,7 +56,10 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
           awaitingRelease={data.awaitingRelease}
           wallet={viewer.user.wallet?.usable ?? 0}
           canDeposit={features.walletTopUp}
-          walletPurchase={canPayFromWallet(features, viewer.isAdmin)}
+          options={options}
+          card={saved.ok ? saved.data : null}
+          airwallexEnv={airwallexEnv()}
+          loadedAt={renderStamp()}
         />
       ) : (
         <ProblemState problem={data.problem} />

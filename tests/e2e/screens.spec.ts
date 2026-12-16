@@ -35,8 +35,10 @@ for (const s of sizes) {
     await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
     await shot(page, `docs/screens/checkout-${s.name}.png`, s.full);
     if (!s.full) {
-      await page.getByRole('switch', { name: /priority queue/i }).click();
-      await page.getByTestId('wallet-card').scrollIntoViewIfNeeded();
+      // a card checkout offers only a free priority boost (a paid one is a wallet debit)
+      const boost = page.getByRole('switch', { name: /priority queue/i });
+      if ((await boost.count()) > 0) await boost.click();
+      await page.getByTestId('card-payment').scrollIntoViewIfNeeded();
       await page.evaluate(() => window.scrollBy(0, 160));
       await shot(page, `docs/screens/checkout-${s.name}-bottom.png`, false);
     }

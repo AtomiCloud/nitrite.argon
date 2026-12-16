@@ -449,7 +449,14 @@
       "importantBody": "__BRAND__ is not responsible if you enter incorrect information. Please check your information (below) before proceeding to your purchase.",
       "passportExpiry": "Passport Expiry",
       "male": "Male",
-      "female": "Female"
+      "female": "Female",
+      "cardNotice": "Nothing is charged now. We charge the card you have saved at the moment we secure your ticket.",
+      "cardTotalLabel": "You pay only if secured",
+      "unconfirmedTitle": "We could not confirm your booking",
+      "unconfirmedBody": "The connection dropped before we heard back, so the booking may or may not have gone through. Please check My bookings before you try again, so you are not booked twice.",
+      "unconfirmedLink": "Check my bookings",
+      "unconfirmedReset": "I checked My bookings and it is not there: start over",
+      "confirmStale": "Something changed since you reviewed this (your card or the payment options). Close this and review again."
     },
     "terminate": {
       "success": "Successfully terminated booking",
@@ -594,7 +601,6 @@
       "priorityFree": "Free",
       "totalWithPriority": "Total with priority",
       "insufficientBalance": "Insufficient balance",
-      "walletPurchaseOff": "Buying with your wallet is switched off right now. Please try again later.",
       "yourBalance": "Your Balance",
       "depositNow": "Deposit Now",
       "fullNameMin": "Full name must be at least 1 character long",
@@ -603,14 +609,31 @@
       "passportNumberRegex": "Passport number must only contain letters and numbers",
       "passportNumberMin": "Passport number must be at least 1 character long",
       "passportNumberMax": "Passport number must be at most 20 characters long",
-      "passportExpiryMin": "Passport expiry must at least 6 months from ticket date"
+      "passportExpiryMin": "Passport expiry must at least 6 months from ticket date",
+      "payHow": "How you pay",
+      "methodCard": "Card",
+      "methodWallet": "Wallet",
+      "cardNothingNow": "Nothing is charged now.",
+      "cardWhen": "We charge your card only when our robot has secured your seat. If we don’t get the ticket, you pay nothing.",
+      "cardDeclined": "Your card was declined last time. Add a new card, or confirm you’ve fixed it.",
+      "changeCard": "Change card",
+      "cardNeeded": "Add a card to book this trip. Nothing is charged when you add it.",
+      "cardOnFile": "Card on file",
+      "bookingOff": "Booking is switched off right now. Please try again later.",
+      "cardExpiresBeforeTrip": "Your saved card expires before this trip. Add a new card to book it."
     },
     "success": {
       "title": "Success!",
       "message": "Successfully purchased booking",
       "balance": "Balance: {amount}",
       "purchaseAnother": "Purchase Another Booking",
-      "viewBookings": "View Bookings"
+      "viewBookings": "View Bookings",
+      "queued": "Your booking is in the queue. Nothing is charged yet.",
+      "queuedNote": "We charge your card only when we secure your ticket. If we don’t get it, you pay nothing.",
+      "unverifiedTitle": "We could not find this booking",
+      "unverifiedBody": "Open My bookings to see what has been booked. If it is not there, nothing was booked.",
+      "notActiveTitle": "This booking is no longer active",
+      "notActiveBody": "Open My bookings to see its current status."
     },
     "release": {
       "badge": "Waiting for KTMB release",
@@ -2461,7 +2484,10 @@
     "genderRequired": "Choose M or F",
     "passportExpiryPick": "Passport expiry date",
     "bookingFor": "Booking for",
-    "walletTitle": "Wallet"
+    "walletTitle": "Wallet",
+    "reviewBook": "Review & book",
+    "confirmBook": "Book now",
+    "totalIfSecured": "If we secure your ticket"
   },
   "system": {
     "errorTitle": "Something went wrong",

@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { PurchasePort } from './api';
 import type { CostSummary } from './model';
-import { canAfford, submitPurchase, type PurchaseRequest } from './submit';
+import { canAfford, isAmbiguous, submitPurchase, type PurchaseRequest } from './submit';
+import type { Failure } from '@/lib/api/problem';
 
 const ok = <T>(data: T) => Promise.resolve({ ok: true as const, data });
 const fail = (kind: 'invalid' | 'unavailable', message: string) =>
@@ -109,6 +110,37 @@ describe('submitPurchase', () => {
     expect(r).toMatchObject({ kind: 'purchase-failed', problem: { message: 'Insufficient balance', kind: 'invalid' } });
   });
 
+  it.each([
+    ['the connection dropped (local, no status)', { kind: 'client', code: 'local', status: 0 }],
+    ['the proxy could not reach zinc (502)', { kind: 'unavailable', code: 'upstream_unreachable', status: 502 }],
+    ['zinc timed out (504)', { kind: 'unavailable', code: 'unknown', status: 504 }],
+    ['zinc answered 500', { kind: 'server', code: 'unknown', status: 500 }],
+  ] as const)('does not call a purchase failed when %s: the booking may exist', async (_name, f) => {
+    // Arrange
+    const problem: Failure = { ...f, title: 'x', message: 'lost' };
+    const p = port({ purchase: vi.fn(() => Promise.resolve({ ok: false as const, problem })) });
+    // Act
+    const r = await submitPurchase(p, req, msgs);
+    // Assert
+    expect(r).toMatchObject({ kind: 'purchase-unconfirmed', problem: { message: 'lost' } });
+    expect(isAmbiguous(problem)).toBe(true);
+  });
+
+  it.each([
+    ['invalid', 400],
+    ['invalid', 422],
+    ['conflict', 409],
+    ['forbidden', 403],
+    ['unauthenticated', 401],
+  ] as const)('a definite %s (%i) from zinc means nothing was created', (kind, status) => {
+    // Arrange
+    const problem: Failure = { kind, code: 'x', status, title: 't', message: 'm' };
+    // Act
+    const ambiguous = isAmbiguous(problem);
+    // Assert
+    expect(ambiguous).toBe(false);
+  });
+
   it('prioritizes after purchase and keeps the booking if that fails', async () => {
     // Arrange
     const good = port();
@@ -124,6 +156,42 @@ describe('submitPurchase', () => {
     const kept = await submitPurchase(bad, { ...req, priority: true }, msgs);
     // Assert
     expect(kept).toEqual({ kind: 'ok', bookingId: 'b1', priority: 'failed' });
+  });
+});
+
+describe('submitPurchase with a card', () => {
+  it('asks zinc for a card booking and skips nothing else', async () => {
+    // Arrange
+    const p = port();
+    // Act
+    const r = await submitPurchase(p, { ...req, paymentMethod: 'card' }, msgs);
+    // Assert
+    expect(r).toEqual({ kind: 'ok', bookingId: 'b1', priority: 'none' });
+    expect(p.quote).toHaveBeenCalledTimes(1);
+    expect(p.purchase).toHaveBeenCalledWith(
+      'u1',
+      expect.objectContaining({ paymentMethod: 'card', expectedCost: '12.00' }),
+      'pe',
+    );
+  });
+
+  it('does not name a method for the wallet (zinc default)', async () => {
+    // Arrange
+    const p = port();
+    // Act
+    await submitPurchase(p, { ...req, paymentMethod: 'wallet' }, msgs);
+    // Assert
+    expect(p.purchase.mock.calls[0]?.[1]).not.toHaveProperty('paymentMethod');
+  });
+
+  it('still stops before the card booking when the price moved', async () => {
+    // Arrange
+    const p = port({ quote: vi.fn(() => ok(quote('13.50', 13.5))) });
+    // Act
+    const r = await submitPurchase(p, { ...req, paymentMethod: 'card' }, msgs);
+    // Assert
+    expect(r.kind).toBe('price-changed');
+    expect(p.purchase).not.toHaveBeenCalled();
   });
 });
 
