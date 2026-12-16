@@ -1,3 +1,10 @@
+## [1.2.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.1.0...v1.2.0) (2026-12-16)
+
+
+### ✨ Features ✨
+
+* **checkout:** pay a single trip by card, with inline save-card (WP13a) ([#27](https://github.com/AtomiCloud/nitrite.argon/issues/27)) ([2592c90](https://github.com/AtomiCloud/nitrite.argon/commit/2592c90f6bb21afc4f8f7d757b2f9086432f0eff))
+
 ## [1.1.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.0.1...v1.1.0) (2026-12-16)
 
 
