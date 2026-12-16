@@ -51,10 +51,10 @@ for f in "${files[@]}"; do
     owner="${u%%/*}"
     case "$owner" in
     AtomiCloud | actions | codecov | docker)
-      [[ "$u" =~ @v[0-9]+$ ]] || bad "$name: trusted action '$u' must be pinned to a major tag (@vN)"
+      [[ $u =~ @v[0-9]+$ ]] || bad "$name: trusted action '$u' must be pinned to a major tag (@vN)"
       ;;
     *)
-      [[ "$u" =~ @[0-9a-f]{40}$ ]] || bad "$name: action '$u' is not trusted, pin it to a full commit SHA"
+      [[ $u =~ @[0-9a-f]{40}$ ]] || bad "$name: action '$u' is not trusted, pin it to a full commit SHA"
       ;;
     esac
   done < <(yq -r '.jobs[]? | ((.uses // ""), (.steps[]?.uses // ""))' "$f")
