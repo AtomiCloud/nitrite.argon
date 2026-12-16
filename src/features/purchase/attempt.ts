@@ -1,12 +1,12 @@
 /**
  * A purchase attempt that has no known outcome, kept in sessionStorage so a reload or a navigation cannot hand
- * the customer a fresh Book button for a booking that may already exist. zinc's purchase has no idempotency key
- * yet, so until it does the only safe thing is to make the customer look at My bookings first.
+ * the customer a fresh Book button for a booking that may already exist.
  *
- * The stored record is { key, at }: `key` is a fresh random id for the attempt, ready to be sent as the
- * Idempotency-Key once zinc accepts one, and the storage slot is named by a digest of what is being bought, so a
- * DIFFERENT passenger or trip is a different attempt and stays bookable. Nothing personal is stored (the passport
- * only goes into the digest).
+ * The stored record is { key, at, quote }: `key` is a fresh random id for the attempt and is sent as zinc's
+ * Idempotency-Key, so re-sending the attempt with the same key (and the same quote) can never book twice: zinc
+ * returns the booking the first call made, or makes it once. The storage slot is named by a digest of what is being
+ * bought, so a DIFFERENT passenger or trip is a different attempt and stays bookable. Nothing personal is stored (the
+ * passport only goes into the digest).
  */
 export interface PurchaseAttemptBody {
   userId: string;
@@ -21,6 +21,8 @@ export interface PurchaseAttemptBody {
 export interface PendingAttempt {
   key: string;
   at: number;
+  /** the quote the customer confirmed: a replay must send the same body, or zinc answers 409 */
+  quote?: string;
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -53,15 +55,17 @@ export function readPending(hash: string, s: Store | null = store()): PendingAtt
     const raw = s?.getItem(PREFIX + hash);
     if (!raw) return null;
     const v = JSON.parse(raw) as Partial<PendingAttempt>;
-    return typeof v.key === 'string' && typeof v.at === 'number' ? { key: v.key, at: v.at } : null;
+    return typeof v.key === 'string' && typeof v.at === 'number'
+      ? { key: v.key, at: v.at, ...(typeof v.quote === 'string' ? { quote: v.quote } : {}) }
+      : null;
   } catch {
     return null;
   }
 }
 
 /** Record that an attempt is in flight. Called BEFORE the request goes out, so a reload mid-request is covered. */
-export function markPending(hash: string, s: Store | null = store(), now = Date.now()): PendingAttempt {
-  const attempt = { key: crypto.randomUUID(), at: now };
+export function markPending(hash: string, s: Store | null = store(), now = Date.now(), quote?: string): PendingAttempt {
+  const attempt: PendingAttempt = { key: crypto.randomUUID(), at: now, ...(quote === undefined ? {} : { quote }) };
   try {
     s?.setItem(PREFIX + hash, JSON.stringify(attempt));
   } catch {

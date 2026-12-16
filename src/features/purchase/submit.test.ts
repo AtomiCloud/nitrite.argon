@@ -62,6 +62,7 @@ describe('submitPurchase', () => {
         passenger: { fullName: 'Tan', gender: 'M', passportNumber: 'K1', passportExpiry: '05-01-2030' },
       },
       'pe',
+      undefined,
     );
   });
 
@@ -148,7 +149,7 @@ describe('submitPurchase', () => {
     const prioritized = await submitPurchase(good, { ...req, priority: true }, msgs);
     // Assert
     expect(prioritized).toEqual({ kind: 'ok', bookingId: 'b1', priority: 'ok' });
-    expect(good.prioritize).toHaveBeenCalledWith('u1', 'b1', 'pr');
+    expect(good.prioritize).toHaveBeenCalledWith('u1', 'b1', 'pr', undefined);
 
     // Arrange
     const bad = port({ prioritize: vi.fn(() => fail('invalid', 'full')) });
@@ -172,6 +173,7 @@ describe('submitPurchase with a card', () => {
       'u1',
       expect.objectContaining({ paymentMethod: 'card', expectedCost: '12.00' }),
       'pe',
+      undefined,
     );
   });
 
@@ -206,5 +208,105 @@ describe('canAfford', () => {
     expect(exactBalance).toBe(true);
     expect(exactBalanceWithPriorityFee).toBe(false);
     expect(oneCentShort).toBe(false);
+  });
+});
+
+describe('submitPurchase with an Idempotency-Key', () => {
+  const keyed: PurchaseRequest = { ...req, idempotencyKey: 'key-1', paymentMethod: 'card' };
+  const conflict = Promise.resolve({
+    ok: false as const,
+    problem: { kind: 'conflict', code: 'booking_submission_problem', status: 409, title: 'Conflict', message: 'used' },
+  });
+
+  it('sends the key with the purchase', async () => {
+    // Arrange
+    const p = port();
+    // Act
+    await submitPurchase(p, keyed, msgs);
+    // Assert
+    expect(p.purchase).toHaveBeenCalledWith('u1', expect.anything(), 'pe', 'key-1');
+  });
+
+  it('a replay re-sends with the stored key and quote, without a new quote, a price check or a passenger save', async () => {
+    // Arrange: the price moved since, and the customer asked to save the passenger on the first try
+    const p = port({ quote: vi.fn(() => ok(quote('99.00', 99))) });
+    // Act
+    const r = await submitPurchase(p, { ...keyed, replay: true, savePassenger: true }, msgs);
+    // Assert: zinc answers a replay before it checks the price, so the old quote is the right one to send
+    expect(r).toEqual({ kind: 'ok', bookingId: 'b1', priority: 'none' });
+    expect(p.quote).not.toHaveBeenCalled();
+    expect(p.savePassenger).not.toHaveBeenCalled();
+    expect(p.purchase).toHaveBeenCalledWith('u1', expect.objectContaining({ expectedCost: '12.00' }), 'pe', 'key-1');
+  });
+
+  it('a lost answer on a replay stays unconfirmed, and can be replayed again', async () => {
+    // Arrange
+    const p = port({ purchase: vi.fn(() => fail('unavailable', 'down')) });
+    // Act
+    const r = await submitPurchase(p, { ...keyed, replay: true }, msgs);
+    // Assert
+    expect(r).toMatchObject({ kind: 'purchase-unconfirmed' });
+  });
+
+  it('zinc 409 for the key is a key conflict: never a blind retry, never a generic failure', async () => {
+    // Arrange
+    const p = port({ purchase: vi.fn(() => conflict) });
+    // Act
+    const r = await submitPurchase(p, { ...keyed, replay: true }, msgs);
+    // Assert
+    expect(r).toMatchObject({ kind: 'key-conflict' });
+  });
+
+  it('a price change (409 booking_price_changed) is a definite failure, not a key conflict', async () => {
+    // Arrange
+    const changed = Promise.resolve({
+      ok: false as const,
+      problem: { kind: 'conflict', code: 'booking_price_changed', status: 409, title: 'Changed', message: 'x' },
+    });
+    const p = port({ purchase: vi.fn(() => changed) });
+    // Act
+    const r = await submitPurchase(p, keyed, msgs);
+    // Assert
+    expect(r).toMatchObject({ kind: 'purchase-failed' });
+  });
+});
+
+describe('submitPurchase with a boost', () => {
+  const boosted: PurchaseRequest = { ...req, priority: true, paymentMethod: 'card' };
+
+  it.each([
+    [0, '0'],
+    [3, '3'],
+    [2.5, '2.5'],
+    [2.1, '2.1'],
+  ])('sends the approved fee %s as zinc canonical %s', async (fee, canonical) => {
+    // Arrange
+    const p = port();
+    // Act
+    await submitPurchase(p, { ...boosted, priorityFee: fee }, msgs);
+    // Assert
+    expect(p.prioritize).toHaveBeenCalledWith('u1', 'b1', 'pr', canonical);
+  });
+
+  it('keeps the booking and says so when the boost fee changed (booking_price_changed)', async () => {
+    // Arrange
+    const changed = Promise.resolve({
+      ok: false as const,
+      problem: { kind: 'conflict', code: 'booking_price_changed', status: 409, title: 'Changed', message: 'x' },
+    });
+    const p = port({ prioritize: vi.fn(() => changed) });
+    // Act
+    const r = await submitPurchase(p, { ...boosted, priorityFee: 0 }, msgs);
+    // Assert
+    expect(r).toEqual({ kind: 'ok', bookingId: 'b1', priority: 'price-changed' });
+  });
+
+  it('sends no expected fee when none was approved (old behaviour)', async () => {
+    // Arrange
+    const p = port();
+    // Act
+    await submitPurchase(p, boosted, msgs);
+    // Assert
+    expect(p.prioritize).toHaveBeenCalledWith('u1', 'b1', 'pr', undefined);
   });
 });

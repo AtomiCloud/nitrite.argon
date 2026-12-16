@@ -1061,6 +1061,8 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
     version: string,
     query?: {
       userId?: string;
+      /** HAND-ADDED (zinc PR 27): the boost fee the customer approved, canonical ("0" for a free boost); a different fee is 409 booking_price_changed */
+      expectedPriorityFee?: string;
     },
     params: RequestParams = {},
   ) =>

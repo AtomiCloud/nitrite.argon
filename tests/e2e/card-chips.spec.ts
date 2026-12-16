@@ -7,8 +7,10 @@ import { ZINC_URL } from './ports';
  * Booking payment chips (CARD-V1 section 1 / 6.5) for card bookings, against the trips mock (card fixtures b2 queued,
  * b3 buying, b5 completed, b6 cancelled, b10 terminated; b1 is a wallet booking; b4 is a completed card booking that
  * trips.spec terminates, so only the desktop project uses it, before trips.spec runs) and the cards mock
- * (the viewer's card). The mock sends only what real zinc sends for a booking (status, paymentMethod): no charge or refund
- * state, so a completed or terminated card booking shows the neutral "Card booking" chip, never "Paid" or "Refund pending".
+ * (the viewer's card). The mock sends what zinc sends for a card booking: status, paymentMethod and the payment summary
+ * (paymentState / paymentAmount / cardBrand / cardLast4 / refundState / refundAmount), so the chips say Held, Paid,
+ * Payment issue, Not charged and Refund pending / sent. Without a payment summary (an older zinc) the chip is the
+ * neutral "Card booking" (unit-tested).
  * "Paused - update your card" links to /payment-methods.
  * Screenshots: docs/screens/card-chips/ (desktop + phone).
  */
@@ -45,35 +47,43 @@ test('the list shows a chip per card booking and none on a wallet booking', asyn
   await expect(chipOf(page, 2)).toHaveText('Waiting · not charged yet');
   await expect(chipOf(page, 2)).toHaveAttribute('data-kind', 'waiting');
   await expect(chipOf(page, 3)).toHaveText('Seat found · buying your ticket');
-  // completed: zinc returns no capture state, so the chip makes no money claim
-  await expect(chipOf(page, 5)).toHaveText('Card booking');
-  await expect(chipOf(page, 5)).toHaveAttribute('data-kind', 'card');
-  await expect(chipOf(page, 6)).toHaveText('Not charged');
+  // completed: the money was taken, and zinc names the card it was taken from
+  await expect(chipOf(page, 5)).toHaveText(/^Paid · .*10\.80 · Visa ending 4242$/);
+  await expect(chipOf(page, 5)).toHaveAttribute('data-kind', 'paid');
+  // cancelled: the hold was released
+  await expect(chipOf(page, 6)).toHaveText(/^Not charged · Visa ending 4242$/);
+  // the ticket came but the capture failed: zinc is chasing it
+  await expect(chipOf(page, 8)).toHaveText(/^Payment issue · we are retrying/);
+  await expect(chipOf(page, 8)).toHaveAttribute('data-kind', 'paymentIssue');
+  // terminated: the remainder is on its way back; refunded: all of it went back
+  await expect(chipOf(page, 10)).toHaveText(/^Refund pending · .*5\.80 · Visa ending 4242$/);
+  await expect(chipOf(page, 10)).toHaveAttribute('data-kind', 'refundPending');
+  await expect(chipOf(page, 9)).toHaveText(/^Refund sent · .*10\.80/);
+  await expect(chipOf(page, 9)).toHaveAttribute('data-kind', 'refundSent');
   // b1 is a wallet booking: status only
   await expect(chipOf(page, 1)).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText('MISSING_MESSAGE');
   await shot(page, info, 'list-active-card');
 });
 
-test('a terminated card booking makes no refund claim on the detail page', async ({ page }) => {
+test('a terminated card booking shows its refund on the detail page', async ({ page }) => {
   await page.goto(`/bookings/${id(10)}`);
-  await expect(detailChip(page)).toHaveText('Card booking');
-  await expect(page.getByTestId('booking-summary')).not.toContainText(/refund pending|refund sent/i);
+  await expect(detailChip(page)).toHaveText(/^Refund pending · .*5\.80 · Visa ending 4242$/);
+  await expect(page.locator('body')).not.toContainText('MISSING_MESSAGE');
 });
 
-test('detail page: neutral chip, and terminating promises no card refund until zinc can pay one', async ({
+test('detail page: the card is paid, and terminating tells the customer the refund goes to the card', async ({
   page,
 }, info) => {
   // trips.spec terminates b4 in the desktop project; the mobile project runs after it
   test.skip(info.project.name !== 'desktop', 'b4 is terminated by trips.spec before the mobile project runs');
   await page.goto(`/bookings/${id(4)}`);
-  await expect(detailChip(page)).toHaveText('Card booking');
-  await expect(page.locator('body')).not.toContainText(/\bPaid\b/);
+  await expect(detailChip(page)).toHaveText(/^Paid · .*10\.80 · Visa ending 4242$/);
   await page.getByTestId('terminate-booking').click();
   const dialog = page.getByRole('dialog');
-  // zinc main rejects terminating a card booking and has no card refund yet (zinc WP7): no refund is promised
-  await expect(dialog).toContainText('termination fee');
-  await expect(dialog).not.toContainText(/refund/i);
+  // zinc WP7 refunds the remainder to the card once KTMB confirms the cancellation
+  await expect(dialog).toContainText('refunded to your card once KTMB confirms the cancellation');
+  await expect(dialog).not.toContainText(/wallet/i);
   await expect(dialog).not.toContainText(/wallet/i);
 });
 

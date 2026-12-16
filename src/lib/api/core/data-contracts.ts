@@ -121,6 +121,18 @@ export interface BookingPrincipalRes {
   firstRecoveringAt?: string | null;
   /** HAND-ADDED (zinc CARD-V1): "wallet" (default) or "card"; re-apply after `task sdk-gen` until the OpenAPI has it */
   paymentMethod?: string | null;
+  /** HAND-ADDED (zinc PR 27): card bookings only, on the booking list and the single read. Authorized | Captured | CaptureFailed | Voided, or null when nothing is held or taken. Re-apply after `task sdk-gen` until the OpenAPI has it */
+  paymentState?: string | null;
+  /** HAND-ADDED (zinc PR 27): SGD held (Authorized, Voided, CaptureFailed) or taken (Captured) */
+  paymentAmount?: number | null;
+  /** HAND-ADDED (zinc PR 27): the card actually charged or held (not the user's current card) */
+  cardBrand?: string | null;
+  /** HAND-ADDED (zinc PR 27): last four digits of that card */
+  cardLast4?: string | null;
+  /** HAND-ADDED (zinc PR 27): None | Pending | Settled | Failed; null for a wallet booking */
+  refundState?: string | null;
+  /** HAND-ADDED (zinc PR 27): SGD refunded or on its way to the card */
+  refundAmount?: number | null;
 }
 
 export interface BookingKtmbCheckRes {

@@ -81,6 +81,31 @@ describe('trips gateway mappers', () => {
     expect(r).not.toHaveProperty('payment');
   });
 
+  it('toBooking carries the card payment summary field by field', () => {
+    // Arrange
+    const res = {
+      ...bookingRes,
+      paymentMethod: 'card',
+      paymentState: 'Captured',
+      paymentAmount: 10.8,
+      cardBrand: 'Visa',
+      cardLast4: '4242',
+      refundState: 'Pending',
+      refundAmount: 5.8,
+    };
+    // Act
+    const r = toBooking(res);
+    // Assert
+    expect(r).toMatchObject({
+      paymentState: 'Captured',
+      paymentAmount: 10.8,
+      cardBrand: 'Visa',
+      cardLast4: '4242',
+      refundState: 'Pending',
+      refundAmount: 5.8,
+    });
+  });
+
   it('toBooking keeps null/undefined optional fields as they came', () => {
     // Arrange
     const res = { id: 'b2', passenger: {}, createdAt: 'c', priority: false, status: null };

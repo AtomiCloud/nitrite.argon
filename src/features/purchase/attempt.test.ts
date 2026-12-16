@@ -64,6 +64,17 @@ describe('pending attempts', () => {
     expect(readPending(hash, s)).toBeNull();
   });
 
+  it('keep the confirmed quote with the key, so a re-send is the same body', () => {
+    // Arrange
+    const s2 = new MemoryStore();
+    const hash = attemptHash(body);
+    // Act
+    const marked = markPending(hash, s2, 5, '10.80');
+    // Assert
+    expect(marked.quote).toBe('10.80');
+    expect(readPending(hash, s2)).toEqual({ key: marked.key, at: 5, quote: '10.80' });
+  });
+
   it('are per attempt: another passenger is not blocked', () => {
     // Arrange
     const s = new MemoryStore();

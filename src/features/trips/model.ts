@@ -38,6 +38,16 @@ export interface Booking {
   firstRecoveringAt?: string | null;
   /** "wallet" or "card" (zinc's default is the wallet) */
   paymentMethod?: string | null;
+  /** card bookings only: Authorized | Captured | CaptureFailed | Voided; null/absent = nothing held or taken (or an older zinc) */
+  paymentState?: string | null;
+  /** SGD held or taken on the card */
+  paymentAmount?: number | null;
+  /** the card actually charged (not the viewer's current one) */
+  cardBrand?: string | null;
+  cardLast4?: string | null;
+  /** None | Pending | Settled | Failed */
+  refundState?: string | null;
+  refundAmount?: number | null;
 }
 
 /** The owner of a booking, shown to admins. */

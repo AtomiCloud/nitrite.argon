@@ -22,7 +22,7 @@ import type { PassengerInput } from './schema';
 import type { PayMethod } from './payment-options';
 import { purchaseApi, type PurchasePort } from './api';
 import { submitPurchase } from './submit';
-import { attemptHash, clearPending, markPending, readPending } from './attempt';
+import { attemptHash, clearPending, markPending, readPending, type PendingAttempt } from './attempt';
 
 export function ConfirmDialog({
   open,
@@ -51,7 +51,7 @@ export function ConfirmDialog({
   priority: boolean;
   priorityFee: number;
   onPriceChanged: () => void;
-  onDone: (bookingId: string, priority: 'none' | 'ok' | 'failed') => void;
+  onDone: (bookingId: string, priority: 'none' | 'ok' | 'failed' | 'price-changed') => void;
   /** false when what was approved no longer holds (the card is gone, the method switched off): Book is disabled */
   valid?: boolean;
   /** injectable for tests; defaults to the browser adapter */
@@ -67,8 +67,12 @@ export function ConfirmDialog({
   const [submitting, setSubmitting] = useState(false);
   // a ref, not state: two taps in the same frame both read the state as false before React re-renders
   const inFlight = useRef(false);
-  // the purchase got no definite answer, so the booking may exist: no second attempt from this dialog
+  // the purchase got no definite answer, so the booking may exist: only a re-send with the SAME key may follow
   const [unconfirmed, setUnconfirmed] = useState(false);
+  // zinc says the key was used for a different request: this attempt cannot be replayed, the customer must look
+  const [conflict, setConflict] = useState(false);
+  // the attempt in flight on this page (its key and quote), for when storage is blocked
+  const attemptRef = useRef<PendingAttempt | null>(null);
   // bumped when the customer clears an unresolved attempt, so the stored marker is read again
   const [, setEpoch] = useState(0);
   // booked: the dialog stays up while the page navigates, and must not book again meanwhile
@@ -92,13 +96,19 @@ export function ConfirmDialog({
   // (not while this very attempt is still in flight: its own marker is not an answer yet)
   const blocked = unconfirmed || (pending != null && !submitting && !done);
 
-  async function pay() {
-    if (confirming == null || hash == null || inFlight.current || blocked || !valid) return;
+  // 'fresh': a new attempt with a new key. 'again': re-send the unresolved attempt with ITS key and quote, so zinc
+  // returns the booking the first call made (or makes it once): never a second booking.
+  async function run(mode: 'fresh' | 'again') {
+    if (confirming == null || hash == null || inFlight.current || !valid) return;
+    if (mode === 'fresh' && blocked) return;
+    const earlier = mode === 'again' ? (readPending(hash) ?? attemptRef.current) : null;
+    if (mode === 'again' && earlier == null) return;
     inFlight.current = true;
     setSubmitting(true);
     track('Buy');
     // written BEFORE the request leaves, so a reload mid-request is still an unresolved attempt
-    markPending(hash);
+    const attempt = earlier ?? markPending(hash, undefined, undefined, confirming.quote);
+    attemptRef.current = attempt;
     let r: Awaited<ReturnType<typeof submitPurchase>>;
     try {
       r = await submitPurchase(
@@ -106,24 +116,35 @@ export function ConfirmDialog({
         {
           ...query,
           passenger: confirming.passenger,
-          confirmedQuote: confirming.quote,
+          confirmedQuote: attempt.quote ?? confirming.quote,
           savePassenger: save,
           priority,
+          priorityFee: priority ? priorityFee : undefined,
           paymentMethod: confirming.method,
+          idempotencyKey: attempt.key,
+          replay: earlier != null,
         },
         { purchaseError: t('error'), createPassengerError: t('createPassengerError'), priorityError: tp('error') },
       );
     } catch {
       // anything unexpected after the request may have left: the booking may exist
       setSubmitting(false);
+      inFlight.current = false;
       setUnconfirmed(true);
       return;
     }
     setSubmitting(false);
     switch (r.kind) {
       case 'purchase-unconfirmed':
-        // the marker stays: nothing here may book this again until the customer has looked at My bookings
+        // the marker stays: only a re-send with the same key ("try again") may follow, never a fresh booking
+        inFlight.current = false;
         setUnconfirmed(true);
+        return;
+      case 'key-conflict':
+        // zinc has this key for a different request: nothing may be re-sent until the customer looked
+        inFlight.current = false;
+        setUnconfirmed(true);
+        setConflict(true);
         return;
       case 'ok':
         // booked: the marker goes, but the in-flight latch STAYS set, so a tap during the navigation to the
@@ -152,11 +173,16 @@ export function ConfirmDialog({
     }
   }
 
+  const pay = () => run('fresh');
+  const tryAgain = () => run('again');
+
   // the customer has looked at My bookings and it is not there: the attempt is resolved, booking is open again
   function startOver() {
     if (hash != null) clearPending(hash);
+    attemptRef.current = null;
     inFlight.current = false;
     setUnconfirmed(false);
+    setConflict(false);
     setEpoch(n => n + 1);
   }
 
@@ -232,23 +258,38 @@ export function ConfirmDialog({
             <AlertTriangle className="text-warning-soft-foreground" />
             <AlertTitle>{t('unconfirmedTitle')}</AlertTitle>
             <AlertDescription className="text-warning-soft-foreground/90">
-              <p>{t('unconfirmedBody')}</p>
+              <p>{conflict ? t('unconfirmedConflictBody') : t('unconfirmedBody')}</p>
               <Link
                 href={`/bookings?${new URLSearchParams({ userId: query.userId })}`}
                 className="mt-2 inline-block font-semibold underline underline-offset-4"
               >
                 {t('unconfirmedLink')}
               </Link>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="mt-3 block"
-                onClick={startOver}
-                data-testid="unconfirmed-reset"
-              >
-                {t('unconfirmedReset')}
-              </Button>
+              {conflict ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-3 block"
+                  onClick={startOver}
+                  disabled={submitting}
+                  data-testid="unconfirmed-reset"
+                >
+                  {t('unconfirmedReset')}
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  className="mt-3 block"
+                  onClick={tryAgain}
+                  disabled={submitting || !valid}
+                  data-testid="purchase-retry"
+                >
+                  {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+                  {t('unconfirmedRetry')}
+                </Button>
+              )}
             </AlertDescription>
           </Alert>
         ) : null}

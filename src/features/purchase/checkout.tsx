@@ -201,11 +201,10 @@ export function Checkout({
   const shownError = (k: PassengerField) => (touched[k] ? errors[k] : undefined);
 
   // a null fee (percent rule, unknowable pre-booking) hides the opt-in
-  // no boost on a card checkout: zinc snapshots the boost fee at submit and adds it to the card charge, and it cannot
-  // yet refuse a fee other than the one the customer approved (a free boost can turn paid in between). Back on once
-  // zinc checks the approved amount.
+  // a boost is offered on a card checkout too: the purchase sends the fee the customer approved and zinc refuses the
+  // boost (nothing charged) if the fee is different by then, e.g. a free boost that turned paid
   const byCard = method === 'card';
-  const priorityOffered = eligibility.eligible && eligibility.fee != null && !byCard;
+  const priorityOffered = eligibility.eligible && eligibility.fee != null;
   const priorityFee = priorityOptIn && priorityOffered ? (eligibility.fee ?? 0) : 0;
   const total = cost.final + priorityFee;
   // the wallet gate only applies to a wallet purchase: a card is charged later, when the seat is secured
@@ -769,6 +768,7 @@ export function Checkout({
         }}
         onDone={(bookingId, priority) => {
           if (priority === 'failed') toast.error(tp('failedAfterPurchase'));
+          if (priority === 'price-changed') toast.warning(tp('priceChangedAfterPurchase'));
           try {
             sessionStorage.setItem(
               `purchase:${bookingId}`,
