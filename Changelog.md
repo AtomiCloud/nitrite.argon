@@ -1,3 +1,10 @@
+## [1.4.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.4.0...v1.4.1) (2026-12-16)
+
+
+### 🐛 Bug Fixes 🐛
+
+* **ci:** pull base and buildkit images from mirror.gcr.io, not Docker Hub ([#35](https://github.com/AtomiCloud/nitrite.argon/issues/35)) ([87bff99](https://github.com/AtomiCloud/nitrite.argon/commit/87bff9910b6990f0a5cc52f486b3655a7c283303))
+
 ## [1.4.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.3.0...v1.4.0) (2026-12-16)
 
 
