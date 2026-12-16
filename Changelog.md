@@ -1,3 +1,11 @@
+## [1.0.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.0.0...v1.0.1) (2026-12-16)
+
+
+### 🐛 Bug Fixes 🐛
+
+* **ci:** do not format the generated CommitConventions.md; the release rewrites it ([#32](https://github.com/AtomiCloud/nitrite.argon/issues/32)) ([fc4e1b7](https://github.com/AtomiCloud/nitrite.argon/commit/fc4e1b74cc5edb9bfe9a21e10fe6f4a048f6c5d0))
+* **auth:** start with sign-in disabled when the Logto app id or secret is empty (G13) ([#25](https://github.com/AtomiCloud/nitrite.argon/issues/25)) ([235f535](https://github.com/AtomiCloud/nitrite.argon/commit/235f5352ff059542a92b4ffbfca1d36a1e022ca8))
+
 ## 1.0.0 (2026-12-16)
 
 
