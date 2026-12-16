@@ -50,8 +50,16 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
   });
 
   const bookings = [
-    mk(1, { date: day(2), time: '09:30:00', status: 'Pending', paymentMethod: 'card' }),
-    mk(2, { date: day(45), time: '18:00:00', direction: 'JToW', passenger: LIM, status: 'Pending', priority: true }),
+    mk(1, { date: day(2), time: '09:30:00', status: 'Pending' }),
+    mk(2, {
+      date: day(45),
+      time: '18:00:00',
+      direction: 'JToW',
+      passenger: LIM,
+      status: 'Pending',
+      priority: true,
+      paymentMethod: 'card',
+    }),
     mk(3, {
       date: day(1),
       time: '07:30:00',
@@ -77,6 +85,8 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       time: '10:45:00',
       status: 'Completed',
       completedAt: iso(-8, 11, 0),
+      paymentMethod: 'card',
+      payment: { method: 'card', chargeState: 'Captured', amount: 14, card: { brand: 'visa', last4: '4242' } },
       ticketLink: 'https://example.com/ticket/b5.pdf',
       ticketNo: 'T-1122334',
       bookingNo: 'BK-4410922',

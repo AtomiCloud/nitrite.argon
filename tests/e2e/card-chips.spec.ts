@@ -4,8 +4,9 @@ import { test } from './coverage';
 import { ZINC_URL } from './ports';
 
 /**
- * Booking payment chips (CARD-V1 section 1 / 6.5) for card bookings, against the trips mock (card fixtures b1 queued,
- * b3 buying, b4 paid, b6 cancelled, b10 terminated with a refund pending; b5 is a wallet booking) and the cards mock
+ * Booking payment chips (CARD-V1 section 1 / 6.5) for card bookings, against the trips mock (card fixtures b2 queued,
+ * b3 buying, b5 paid, b6 cancelled, b10 terminated with a refund pending; b1 is a wallet booking; b4 is a paid card booking that
+ * trips.spec terminates, so only the desktop project uses it, before trips.spec runs) and the cards mock
  * (the viewer's card). "Paused - update your card" links to /payment-methods.
  * Screenshots: docs/screens/card-chips/ (desktop + phone).
  */
@@ -39,14 +40,13 @@ async function shot(page: Page, info: TestInfo, name: string) {
 test('the list shows a chip per card booking and none on a wallet booking', async ({ page }, info) => {
   await page.goto('/bookings');
   await expect(page.getByTestId('booking-card').first()).toBeVisible();
-  await expect(chipOf(page, 1)).toHaveText('Waiting · not charged yet');
-  await expect(chipOf(page, 1)).toHaveAttribute('data-kind', 'waiting');
+  await expect(chipOf(page, 2)).toHaveText('Waiting · not charged yet');
+  await expect(chipOf(page, 2)).toHaveAttribute('data-kind', 'waiting');
   await expect(chipOf(page, 3)).toHaveText('Seat found · buying your ticket');
-  await expect(chipOf(page, 4)).toContainText(/Paid .*14\.00 · card ••4242/);
+  await expect(chipOf(page, 5)).toContainText(/Paid .*14\.00 · card ••4242/);
   await expect(chipOf(page, 6)).toHaveText('Not charged');
-  // b2 and b5 are wallet bookings: status only
-  await expect(chipOf(page, 2)).toHaveCount(0);
-  await expect(chipOf(page, 5)).toHaveCount(0);
+  // b1 is a wallet booking: status only
+  await expect(chipOf(page, 1)).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText('MISSING_MESSAGE');
   await shot(page, info, 'list-active-card');
 });
@@ -56,7 +56,11 @@ test('a terminated card booking shows its refund state on the detail page', asyn
   await expect(detailChip(page)).toHaveText('Refund pending');
 });
 
-test('detail page: paid chip, and terminating tells the customer the refund goes to the card', async ({ page }) => {
+test('detail page: paid chip, and terminating tells the customer the refund goes to the card', async ({
+  page,
+}, info) => {
+  // trips.spec terminates b4 in the desktop project; the mobile project runs after it
+  test.skip(info.project.name !== 'desktop', 'b4 is terminated by trips.spec before the mobile project runs');
   await page.goto(`/bookings/${id(4)}`);
   await expect(detailChip(page)).toContainText(/Paid .*14\.00 · card ••4242/);
   await page.getByTestId('terminate-booking').click();
@@ -73,7 +77,7 @@ test('with a declined card a queued booking is paused, and the chip leads to the
     card: { status: 'Invalid', last4: '0002', canReactivate: true },
   });
   await page.goto('/bookings');
-  const chip = chipOf(page, 1);
+  const chip = chipOf(page, 2);
   await expect(chip).toHaveText('Paused · update your card');
   await expect(chip).toHaveAttribute('data-kind', 'paused');
   // bookings that are not waiting for a seat do not turn "Paused"
@@ -88,6 +92,6 @@ test('with no card on file a queued booking is paused too', async ({ page }) => 
     features: { walletTopUp: false, walletWithdrawal: false, walletPurchase: false },
     card: null,
   });
-  await page.goto(`/bookings/${id(1)}`);
+  await page.goto(`/bookings/${id(2)}`);
   await expect(detailChip(page)).toHaveText('Paused · update your card');
 });
