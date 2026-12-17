@@ -92,12 +92,15 @@
 }
 
 @theme inline {
-  /* The Latin fonts are bundled; Chinese falls back to the device's own Han font (no webfont), listed so it is
-     picked on every OS instead of whatever the browser guesses. Latin glyphs never reach these entries. */
+  /* The Latin fonts are bundled. Chinese uses the device's own Han font (no webfont is shipped), named per OS so
+     it is picked deliberately: iOS/macOS PingFang SC (older macOS Hiragino Sans GB), Windows Microsoft YaHei,
+     Android and most Linux Noto Sans CJK SC / Noto Sans SC, Linux without Noto WenQuanYi, Adobe/Google builds
+     Source Han Sans SC. Latin glyphs are found earlier in the stack and never reach these entries. */
   --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
-    'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+    'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Micro Hei', sans-serif;
   --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', ui-sans-serif, system-ui, 'PingFang SC',
-    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', 'Source Han Sans SC',
+    'WenQuanYi Micro Hei', sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --radius-sm: calc(var(--radius) - 6px);

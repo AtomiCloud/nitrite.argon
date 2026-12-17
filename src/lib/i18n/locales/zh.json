@@ -899,7 +899,7 @@
           "privacyAfter": "了解更多有关 __BRAND__ 个人数据处理的信息。",
           "ktmbBefore": "如果您想了解 KTMB 网站如何处理您的个人数据，可以访问",
           "ktmbLinkText": "这里",
-          "lead": "__BRAND__ 如何处理您的个人数据。以下仅适用于 __BRAND__；KTMB 有其自己的政策。",
+          "lead": "以下仅适用于 __BRAND__（KTMB 有其自己的政策）。这是 __BRAND__ 处理您个人数据的方式。",
           "tilesLabel": "我们如何处理您的数据",
           "privacyCta": "阅读我们的隐私政策",
           "ktmbCta": "KTMB 的隐私政策"
@@ -983,9 +983,9 @@
             "corner": "项目",
             "train": "火车",
             "other": "其他交通方式",
-            "trafficRow": "难以预料的交通拥堵",
+            "trafficRow": "难以预料的道路交通",
             "trafficTrain": "可避开",
-            "trafficOther": "—",
+            "trafficOther": "可能",
             "customsRow": "海关",
             "customsTrain": "专属检查，仅限火车乘客",
             "customsOther": "可能延误长达 4 小时"

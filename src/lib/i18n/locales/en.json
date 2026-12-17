@@ -899,7 +899,7 @@
           "privacyAfter": "to read more about __BRAND__'s personal data handling.",
           "ktmbBefore": "If you would like to find out how your personal data is handled on the KTMB website, you may visit",
           "ktmbLinkText": "here",
-          "lead": "How __BRAND__ handles your personal data. This covers __BRAND__ only; KTMB has its own policy.",
+          "lead": "This covers __BRAND__ only (KTMB has its own policy). Here is how __BRAND__ handles your personal data.",
           "tilesLabel": "How we handle your data",
           "privacyCta": "Read our privacy policy",
           "ktmbCta": "KTMB's privacy policy"
@@ -983,9 +983,9 @@
             "corner": "What",
             "train": "Train",
             "other": "Other modes",
-            "trafficRow": "Unpredictable traffic",
+            "trafficRow": "Unpredictable road traffic",
             "trafficTrain": "Avoided",
-            "trafficOther": "—",
+            "trafficOther": "Possible",
             "customsRow": "Customs",
             "customsTrain": "Dedicated check, train passengers only",
             "customsOther": "Potential 4-hour delays"

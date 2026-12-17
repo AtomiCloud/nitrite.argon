@@ -12,7 +12,8 @@ import { loadLazy } from './helpers';
  *     <phase>-dark-<size>.png       the same, dark theme
  *     qNN-<slug>-<phase>-<size>.png each question on its own
  *     state-*-after-<size>.png      interactive states (toggle both ways, More detail open, focus ring)
- *     after-ms|zh-<size>.png        other languages
+ *     after-ms|zh-<size>.png        other languages. This host has no Han font: give the browser one at the OS level
+ *                                   FONTCONFIG_FILE=$(bun tests/support/capture-fonts.ts) (see that file); no CSS is injected
  *   FAQ_RECORD=1 ...               phone recordings (.webm) of the interactive bits, motion on
  *   FAQ_COMPARE=1 ...              BB | before | after composites (needs BB shots in bb-<size>.png)
  * Motion stays off (config default) for stills so before and after compare like with like.
@@ -79,27 +80,6 @@ async function shotEl(page: Page, el: Locator, path: string, pad = 12) {
       width: Math.min(vw - x, box.width + pad * 2),
       height: box.height + pad * 2,
     },
-  });
-}
-
-/**
- * This host has no CJK font, so Chinese would screenshot as empty squares. For stills only, load Noto Sans SC
- * (the @fontsource dev dependency) behind the app's own fonts; real visitors use their device's Han font.
- */
-async function withZhFont(page: Page) {
-  const pkg = 'node_modules/@fontsource/noto-sans-sc';
-  await page.route('**/__zhfont/*', route =>
-    route.fulfill({
-      path: `${pkg}/files/${new URL(route.request().url()).pathname.split('/').pop()}`,
-      contentType: 'font/woff2',
-    }),
-  );
-  const faces = (await Promise.all([400, 700].map(w => readFile(`${pkg}/${w}.css`, 'utf8')))).join('\n');
-  await page.addStyleTag({
-    content: `${faces.replaceAll('url(./files/', 'url(/__zhfont/')}
-      .font-display{font-family:'Bricolage Grotesque Variable','Noto Sans SC',ui-sans-serif,system-ui,sans-serif !important}
-      body{font-family:'Figtree Variable','Noto Sans SC',ui-sans-serif,system-ui,sans-serif}
-      :root{--font-sans:'Figtree Variable','Noto Sans SC',ui-sans-serif,system-ui,sans-serif;--font-display:'Bricolage Grotesque Variable','Noto Sans SC',ui-sans-serif,system-ui,sans-serif}`,
   });
 }
 
@@ -188,7 +168,7 @@ if (phase === 'after') {
         // More detail open (how it works, personal data, refunds)
         for (const [i, name] of [
           [0, 'how-it-works'],
-          [4, 'refunds'],
+          [3, 'change-order'],
         ] as const) {
           const q = d.nth(i);
           await q.locator(':scope > summary').click();
@@ -221,10 +201,9 @@ if (phase === 'after') {
         test(`whole FAQ in ${locale}`, async ({ page, baseURL }) => {
           await page.context().addCookies([{ name: 'locale', value: locale, url: baseURL! }]);
           await page.goto('/');
-          if (locale === 'zh') await withZhFont(page);
           await settle(page);
           await setTop(page, true);
-          await page.waitForTimeout(locale === 'zh' ? 8000 : 1500);
+          await page.waitForTimeout(1500);
           await page.locator('#faq').screenshot({ path: `${OUT}/after-${locale}-${size.name}.png` });
         });
       }

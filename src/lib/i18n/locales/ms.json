@@ -899,7 +899,7 @@
           "privacyAfter": "untuk membaca lebih lanjut tentang pengendalian data peribadi __BRAND__.",
           "ktmbBefore": "Jika anda ingin mengetahui bagaimana data peribadi anda dikendalikan di laman web KTMB, anda boleh melawati",
           "ktmbLinkText": "di sini",
-          "lead": "Cara __BRAND__ mengendalikan data peribadi anda. Ini hanya untuk __BRAND__; KTMB mempunyai dasar sendiri.",
+          "lead": "Ini hanya untuk __BRAND__ (KTMB mempunyai dasar sendiri). Beginilah cara __BRAND__ mengendalikan data peribadi anda.",
           "tilesLabel": "Cara kami mengendalikan data anda",
           "privacyCta": "Baca dasar privasi kami",
           "ktmbCta": "Dasar privasi KTMB"
@@ -983,9 +983,9 @@
             "corner": "Perkara",
             "train": "Kereta api",
             "other": "Mod lain",
-            "trafficRow": "Trafik yang tidak dapat diramal",
+            "trafficRow": "Trafik jalan raya yang tidak dapat diramal",
             "trafficTrain": "Dielakkan",
-            "trafficOther": "—",
+            "trafficOther": "Mungkin",
             "customsRow": "Kastam",
             "customsTrain": "Pemeriksaan khas, hanya untuk penumpang kereta api",
             "customsOther": "Kemungkinan kelewatan 4 jam"

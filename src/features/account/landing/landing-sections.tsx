@@ -454,11 +454,11 @@ export async function FaqSection() {
             <RefundToggle labels={refundLabels} />
             {policyLink}
           </Faq>
-          <Faq q={t('bb.q5.question')} lead={t('bb.q5.lead')} detail={<p>{t('bb.q5.answer')}</p>}>
+          <Faq q={t('bb.q5.question')} lead={t('bb.q5.lead')}>
             <RefundTable />
             {policyLink}
           </Faq>
-          <Faq q={t('bb.q6.question')} lead={t('bb.q6.lead')} detail={<p>{t('bb.q6.answer')}</p>} />
+          <Faq q={t('bb.q6.question')} lead={t('bb.q6.lead')} />
           <Faq q={t('bb.q7.question')} lead={t('bb.q7.lead')}>
             <DataTiles />
           </Faq>

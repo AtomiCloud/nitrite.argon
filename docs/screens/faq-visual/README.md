@@ -7,7 +7,7 @@ Whole FAQ section (`#faq`), 1440x1000 and 390x844. "Before" is a clean `origin/m
 - `compare-qNN-<topic>-*.png`: the same, one question at a time (BB opened).
 - `state-toggle-{unsecured,secured,focus}-after-*.png`: the cancel/refund toggle, both ways, and its keyboard focus ring.
 - `state-more-detail-*-after-*.png`: "More detail" open (the original wording).
-- `after-ms-*.png`, `after-zh-*.png`: Malay and Chinese (the host has no Han font, so the zh stills load Noto Sans SC from the `@fontsource` dev dependency, tests only).
+- `after-ms-*.png`, `after-zh-*.png`: Malay and Chinese (the zh stills use a capture-only OS font, see `tests/support/capture-fonts.ts`).
 - `phone-toggle.webm`, `phone-tour.webm`: phone recordings with motion on.
 
 Regenerate: see the header of `tests/e2e/faq-visual.screens.spec.ts`.

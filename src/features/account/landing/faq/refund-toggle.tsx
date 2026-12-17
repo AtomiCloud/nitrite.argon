@@ -59,27 +59,28 @@ export function RefundToggle({ labels }: { labels: RefundToggleLabels }) {
       </div>
 
       <div
-        key={state}
+        role="status"
+        aria-live="polite"
         data-testid="refund-diagram"
         data-state={state}
         className={cn(
-          'faq-pop border-ink flex flex-col gap-1 rounded-xl border-2 px-3.5 py-3',
+          'border-ink rounded-xl border-2 px-3.5 py-3',
           full ? 'bg-success-soft text-success-soft-foreground' : 'bg-danger-soft text-danger-soft-foreground',
         )}
       >
-        <span className="text-sm font-semibold opacity-80">{labels.refundRow}</span>
-        <span className="font-display flex items-center gap-2 text-lg leading-tight font-extrabold">
-          {full ? (
-            <Check className="size-5 shrink-0" aria-hidden="true" />
-          ) : (
-            <X className="size-5 shrink-0" aria-hidden="true" />
-          )}
-          {full ? labels.refundFull : labels.refundNone}
-        </span>
+        <div key={state} className="faq-pop flex flex-col gap-1">
+          <span className="text-sm font-semibold opacity-80">{labels.refundRow}</span>
+          <span className="font-display flex items-center gap-2 text-lg leading-tight font-extrabold">
+            {full ? (
+              <Check className="size-5 shrink-0" aria-hidden="true" />
+            ) : (
+              <X className="size-5 shrink-0" aria-hidden="true" />
+            )}
+            {full ? labels.refundFull : labels.refundNone}
+          </span>
+          <p className="text-[15px] leading-snug font-semibold">{result}</p>
+        </div>
       </div>
-      <p role="status" aria-live="polite" className="text-[15px] leading-snug font-semibold">
-        {result}
-      </p>
     </div>
   );
 }

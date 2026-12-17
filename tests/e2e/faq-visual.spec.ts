@@ -116,24 +116,30 @@ test.describe('FAQ: one-line answers and visuals', () => {
     await expect(q.getByText('Purchased')).toBeVisible();
   });
 
-  test('refund wording survives: full refund when not secured, none once secured, nothing dropped', async ({
+  test('refund wording survives: the original cancel sentence is in More detail, the policy link stays', async ({
     page,
   }) => {
     // arrange
     await page.goto('/');
-    const q = await open(page, Q.refunds);
+    const change = await open(page, Q.change);
     // act
-    await q.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
-    // assert: the original sentence is still there, word for word
+    await change.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
+    // assert: Q4 keeps the original sentence word for word
     await expect(
-      q.getByText('Full refunds are provided for tickets that have not been secured by our system.'),
+      change.getByText(
+        'You can cancel tickets at any time. However, if the tickets have been secured by our system, you will not be refunded for the cancelled ticket.',
+      ),
     ).toBeVisible();
-    await expect(
-      q.getByText('tickets secured by our system can be cancelled, but will not be eligible for refunds.'),
-    ).toBeVisible();
-    await expect(q.getByRole('link', { name: 'Delivery, cancellation and refund policy' })).toHaveAttribute(
+    // Q5 has no nested detail repeating the lead and the table, only the direct policy link
+    await change.locator(':scope > summary').click();
+    const refunds = await open(page, Q.refunds);
+    await expect(refunds.locator('details')).toHaveCount(0);
+    await expect(refunds.getByRole('link', { name: 'Delivery, cancellation and refund policy' })).toHaveAttribute(
       'href',
       '/policy',
+    );
+    await expect(refunds.getByTestId('faq-lead')).toHaveText(
+      'Full refund while a ticket is not secured. Secured tickets can be cancelled but are not refunded.',
     );
   });
 
@@ -273,6 +279,7 @@ test.describe('FAQ: one-line answers and visuals', () => {
     const tiles = q.getByRole('list', { name: 'How we handle your data' }).getByRole('listitem');
     // assert: the scope is visible and the qualifiers are intact
     await expect(q.getByTestId('faq-lead')).toContainText('This covers SnatcherSeal only');
+    expect((await q.getByTestId('faq-lead').innerText()).startsWith('This covers')).toBe(true);
     await expect(q.getByTestId('faq-lead')).toContainText('KTMB has its own policy');
     await expect(tiles).toHaveCount(5);
     await expect(tiles.nth(0)).toHaveText('All personal data are encrypted at rest in the database');
@@ -298,8 +305,8 @@ test.describe('FAQ: one-line answers and visuals', () => {
     await expect(q.getByTestId('faq-lead')).toContainText(
       'Other modes of transport can face potential 4-hour customs delays',
     );
-    await expect(table.getByRole('rowheader').first()).toHaveText('Unpredictable traffic');
-    await expect(table.getByRole('cell').nth(1)).toContainText('—');
+    await expect(table.getByRole('rowheader').first()).toHaveText('Unpredictable road traffic');
+    await expect(table.getByRole('cell').nth(1)).toContainText('Possible');
     await expect(table.getByText('Dedicated check, train passengers only')).toBeVisible();
     await expect(q.getByText('Limited train seats and a dedicated customs check keep it quick')).toBeVisible();
     await expect(q.getByText('30 min', { exact: true })).toBeVisible();
@@ -321,7 +328,7 @@ test.describe('FAQ: charged-vs-refunded toggle', () => {
     await expect(secured).toHaveAttribute('aria-pressed', 'false');
     await expect(result).toHaveCount(1);
     await expect(result).toContainText('Full refund');
-    await expect(q.getByRole('status')).toHaveText('Cancel now and you get a full refund.');
+    await expect(q.getByRole('status')).toContainText('Cancel now and you get a full refund.');
     // act: secured
     await secured.click();
     // assert
@@ -330,7 +337,7 @@ test.describe('FAQ: charged-vs-refunded toggle', () => {
     await expect(result).toHaveCount(1);
     await expect(result).toContainText('Not eligible');
     await expect(result).not.toContainText('Full refund');
-    await expect(q.getByRole('status')).toHaveText('Cancel now and the ticket is cancelled, but not refunded.');
+    await expect(q.getByRole('status')).toContainText('Cancel now and the ticket is cancelled, but not refunded.');
     // act: and back
     await unsecured.click();
     await expect(result).toContainText('Full refund');
@@ -602,7 +609,7 @@ test.describe('FAQ: languages', () => {
     // act
     await q.getByRole('button', { name: '已锁定', exact: true }).click();
     // assert
-    await expect(q.getByRole('status')).toHaveText('现在取消，车票会被取消，但不予退款。');
+    await expect(q.getByRole('status')).toContainText('现在取消，车票会被取消，但不予退款。');
     await expect(q.getByTestId('refund-diagram')).toContainText('不予退款');
   });
 });
