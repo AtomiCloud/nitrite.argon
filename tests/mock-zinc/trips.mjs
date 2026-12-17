@@ -8,7 +8,7 @@
  * e2e tests can target them; bookings created through the purchase flow stay
  * in the base mock and are not listed here.
  */
-export function makeRoutes({ json, problem, body, USER_ID, hooks }) {
+export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks }) {
   const OTHER_USER = 'mock-user-0002';
   const sgtToday = () => {
     const s = new Date(Date.now() + 8 * 3600_000);
@@ -241,6 +241,18 @@ export function makeRoutes({ json, problem, body, USER_ID, hooks }) {
   const U = '([^/]+)';
   return [
     ['GET', /^\/api\/v1(?:\.0)?\/__trips$/, res => json(res, 200, { ok: true, bookings: bookings.length })],
+    // test hook: put back the fields a desktop-only admin action changed, so the mobile project (and the specs after
+    // it) see the fixture again, e.g. { status: 'Buying' } after "Revert to Pending"
+    [
+      'POST',
+      new RegExp(`^/__mock/trips/booking/(${mine.source})$`),
+      async (res, [bid], _q, req) => {
+        const b = find(bid);
+        if (!b) return notFound(res);
+        Object.assign(b, await body(req));
+        json(res, 200, b);
+      },
+    ],
 
     // ---- bookings: list / count / detail / queue
     [
@@ -288,7 +300,7 @@ export function makeRoutes({ json, problem, body, USER_ID, hooks }) {
       new RegExp(`^/api/v1(?:\\.0)?/Booking/(${mine.source})/ktmb-check$`),
       (res, [bid]) => {
         const c = ktmbChecks.get(bid);
-        return c ? json(res, 200, c) : problem(res, 404, 'Not Found', 'never checked');
+        return c ? json(res, 200, c) : zincProblem(res, 404, 'entity_not_found', 'Not Found', 'never checked');
       },
     ],
     [

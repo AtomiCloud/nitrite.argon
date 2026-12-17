@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
-import { sgtDate } from './helpers';
+import { ADMIN_RUN, sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -243,6 +243,7 @@ test('the card page is a 404 while cards are switched off', async ({ page }) => 
 });
 
 test('wallet nav and pages disappear when the wallet flags are off', async ({ page }, info) => {
+  test.skip(ADMIN_RUN, 'customer view: admins keep the staff wallet tools');
   await page.goto('/profile');
   const mobile = info.project.name === 'mobile';
   const nav = mobile
@@ -290,6 +291,7 @@ test('Payment methods is reachable from the account menu', async ({ page }, info
 });
 
 test('checkout does not offer a wallet purchase while zinc has it switched off (ARGON-R9-03)', async ({ page }) => {
+  test.skip(ADMIN_RUN, 'customer view: an admin keeps the assisted wallet purchase');
   await reset(page.request, { features: { walletPurchase: false } });
   await page.goto(`/bookings/purchase?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
   // card bookings are on, so the card is the only way to pay

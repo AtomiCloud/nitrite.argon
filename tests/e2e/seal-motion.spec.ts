@@ -151,9 +151,12 @@ test.describe('motion on', () => {
 
     // act
     const activeRunning = await running(page, active);
+    // keyframe loops only: the stage's opacity fade-in (a CSS transition, src/app/motion.css) runs whenever its lazy
+    // layers finish decoding, live or not, and a mobile run sometimes catches it mid-fade
     const belowBefore = await below.evaluate(el => ({
       live: el.hasAttribute('data-live'),
-      running: el.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length,
+      running: el.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation && a.playState === 'running')
+        .length,
     }));
     await below.scrollIntoViewIfNeeded();
 

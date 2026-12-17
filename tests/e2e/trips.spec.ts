@@ -377,6 +377,9 @@ test.describe('booking actions (change mock data)', () => {
 
 test.describe('admin actions (change mock data)', () => {
   test.skip(!ADMIN);
+  test.afterEach(async ({ request }) => {
+    await request.post(`${ZINC_URL}/__mock/trips/booking/${id(3)}`, { data: { status: 'Buying' } });
+  });
   test('revert a stuck Buying booking to Pending', async ({ page }, info) => {
     mutating(info);
     await page.goto('/bookings?status=Buying');

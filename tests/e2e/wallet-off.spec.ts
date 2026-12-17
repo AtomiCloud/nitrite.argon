@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './coverage';
-import { sgtDate } from './helpers';
+import { ADMIN_RUN, sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -40,6 +40,7 @@ for (const path of [
 }
 
 test('the account menu has no Transactions or Withdrawals', async ({ page }) => {
+  test.skip(ADMIN_RUN, 'customer view: admins keep the staff wallet tools');
   await page.goto('/profile');
   await page
     .getByRole('button', { name: /open menu|account/i })
@@ -51,9 +52,25 @@ test('the account menu has no Transactions or Withdrawals', async ({ page }) => 
 });
 
 test('the wallet routes are gone', async ({ page }) => {
+  test.skip(ADMIN_RUN, 'customer view: admins keep the staff wallet tools');
   for (const path of ['/transactions', '/transactions/tx-deposit', '/wallets/deposit', '/withdrawals']) {
     await page.goto(path);
     await expect(page.getByText('404', { exact: true }), path).toBeVisible();
+  }
+});
+
+test('admins keep the wallet screens and the Transactions link (staff tools)', async ({ page }) => {
+  test.skip(!ADMIN_RUN, 'needs AUTH_MOCK_ROLES=admin');
+  await page.goto('/profile');
+  await page
+    .getByRole('button', { name: /open menu|account/i })
+    .first()
+    .click();
+  await expect(page.getByRole('link', { name: 'Transactions' })).toBeVisible();
+  for (const path of ['/transactions', '/withdrawals']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 }), path).toBeVisible();
+    await expect(page.getByText('404', { exact: true }), path).toHaveCount(0);
   }
 });
 

@@ -311,7 +311,7 @@ test('staff adjustments, pool-shrank errors and missing-fee receipt gate', async
       status: 409,
       contentType: 'application/problem+json',
       body: JSON.stringify({
-        type: 'insufficient_refundable_pool',
+        type: 'https://mock.zinc/docs/mock/nitrite/zinc/api/v1/insufficient_refundable_pool',
         title: 'Pool shrank',
         status: 409,
         data: { required: 10, available: 2 },

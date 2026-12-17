@@ -73,6 +73,12 @@ tasks:
     desc: Playwright e2e + screenshots (mock zinc, fake auth). Set PW_CHROMIUM_PATH on Nix hosts.
     cmds:
       - pnpm test:e2e
+  test:e2e:admin:
+    desc: The same suite with the fake viewer as admin+owner (CI runs both passes)
+    env:
+      AUTH_MOCK_ROLES: admin,owner
+    cmds:
+      - pnpm test:e2e
   add:
     desc: Add a shadcn/ui component, e.g. task add -- table
     cmds:

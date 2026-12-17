@@ -119,14 +119,17 @@ function json(res, status, body) {
 const problem = (res, status, title, detail) =>
   json(res, status, { type: `https://mock.zinc/${status}`, title, status, detail, traceId: 'mock-trace' });
 
-// a known zinc Problem (the type URI argon classifies by), e.g. booking_price_changed
-const zincProblem = (res, status, id, title, detail) =>
+// a known zinc Problem (the type URI argon classifies by), e.g. booking_price_changed. argon only reads a typed
+// payload (`data`) or classifies the status of a Problem whose identity it declares (src/lib/api/problem-ids.ts):
+// `problem()` above stays the unknown path, so a route a screen reacts to must answer with this one.
+const zincProblem = (res, status, id, title, detail, data) =>
   json(res, status, {
     type: `https://mock.zinc/docs/mock/nitrite/zinc/api/v1/${id}`,
     title,
     status,
     detail,
     traceId: 'mock-trace',
+    ...(data === undefined ? {} : { data }),
   });
 
 // what the boost costs now; a test changes it to move the price under an open confirmation (0 = a free boost)
@@ -358,7 +361,7 @@ const routes = [
 
 // Page-group plugins: every other tests/mock-zinc/*.mjs that exports
 // `routes` (same [method, regex, handler] shape, handler gets
-// (res, params, searchParams, req) and may use the `json`/`problem`/`body`
+// (res, params, searchParams, req) and may use the `json`/`problem`/`zincProblem`/`body`
 // helpers passed via `helpers`) is mounted BEFORE the base routes, so a
 // group owns its own file and never edits this one.
 const here = dirname(fileURLToPath(import.meta.url));
@@ -367,7 +370,9 @@ for (const file of readdirSync(here)
   .sort()) {
   const mod = await import(pathToFileURL(join(here, file)).href);
   const extra =
-    typeof mod.makeRoutes === 'function' ? mod.makeRoutes({ json, problem, body, USER_ID, hooks }) : mod.routes;
+    typeof mod.makeRoutes === 'function'
+      ? mod.makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
+      : mod.routes;
   if (Array.isArray(extra)) {
     routes.unshift(...extra);
     console.log(`mock zinc: mounted ${extra.length} routes from ${file}`);

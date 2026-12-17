@@ -1,6 +1,7 @@
 import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
+import { ADMIN_RUN } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -90,6 +91,7 @@ test('detail page: the card is paid, and terminating tells the customer the refu
 test('with a declined card a queued booking is paused, and the chip leads to the manage-card page', async ({
   page,
 }, info) => {
+  test.skip(ADMIN_RUN, "customer view: an admin's own card is never asked, so no booking turns Paused");
   await reset(page.request, {
     features: { walletTopUp: false, walletWithdrawal: false, walletPurchase: false },
     card: { status: 'Invalid', last4: '0002', canReactivate: true },
@@ -106,6 +108,7 @@ test('with a declined card a queued booking is paused, and the chip leads to the
 });
 
 test('with no card on file a queued booking is paused too', async ({ page }) => {
+  test.skip(ADMIN_RUN, "customer view: an admin's own card is never asked, so no booking turns Paused");
   await reset(page.request, {
     features: { walletTopUp: false, walletWithdrawal: false, walletPurchase: false },
     card: null,
