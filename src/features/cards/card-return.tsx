@@ -1,11 +1,13 @@
 'use client';
-import { CheckCircle2, Loader2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Mascot } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
+import { CardLoadingScreen } from './card-loading-screen';
 import { safeNext } from './hosted';
 import type { SetupOutcome } from './save-flow';
+import { returnPhase } from './save-phase';
 
 /** Where the customer stands after coming back from Airwallex's hosted page. */
 export type ReturnState = { kind: 'working' } | { kind: 'cancelled' } | SetupOutcome;
@@ -31,19 +33,8 @@ export function CardReturn({
     </Button>
   );
 
-  if (state.kind === 'working') {
-    return (
-      <p
-        role="status"
-        data-testid="card-return"
-        data-state="working"
-        className="surface text-muted-foreground flex items-center gap-3 p-5 text-sm font-medium"
-      >
-        <Loader2 className="size-5 shrink-0 animate-spin" aria-hidden="true" />
-        {t('confirming')}
-      </p>
-    );
-  }
+  // saving: the whole screen is the loading state until the result is known
+  if (returnPhase(state) === 'saving') return <CardLoadingScreen kind="saving" />;
 
   if (state.kind === 'saved') {
     return (

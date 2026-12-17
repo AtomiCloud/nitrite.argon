@@ -39,7 +39,6 @@
     },
     "form": {
       "title": "Card details",
-      "preparing": "Getting the card form ready…",
       "secure": "Your bank may ask you to confirm with 3-D Secure. We never see your card number.",
       "save": "Save card",
       "saving": "Saving…",
@@ -59,8 +58,12 @@
           "0119": "0119 is slow, then approves",
           "0341": "0341 refuses the capture"
         }
-      },
-      "redirecting": "Taking you to our secure payment partner…"
+      }
+    },
+    "loading": {
+      "opening": "Opening secure card page…",
+      "saving": "Saving your card…",
+      "secured": "Secured by Airwallex"
     },
     "remove": {
       "title": "Remove this card?",
@@ -94,7 +97,6 @@
       "remove": "We couldn’t remove the card. Try again."
     },
     "return": {
-      "confirming": "Confirming your card with your bank…",
       "stillConfirming": "Still confirming…",
       "stillBody": "Your bank is taking a little longer. You can wait a moment, or try again.",
       "savedTitle": "Card saved",
