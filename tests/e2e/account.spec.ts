@@ -346,3 +346,29 @@ test.describe('legal', () => {
     await expect(page.getByText('To be provided').first()).toBeVisible();
   });
 });
+
+test.describe('profile polish (Mobbin)', () => {
+  test('a Preferences group regroups language and theme, nothing new', async ({ page }) => {
+    await page.goto('/profile');
+    const prefs = page.getByTestId('profile-preferences');
+    await expect(prefs.getByRole('heading', { name: 'Preferences' })).toBeVisible();
+    await expect(prefs.getByRole('radio', { name: 'English' })).toBeVisible();
+    await expect(prefs.getByRole('radio', { name: 'Dark' })).toBeVisible();
+  });
+
+  test('the avatar shows first plus last initial and only the editable row keeps a helper line', async ({ page }) => {
+    await page.goto('/profile');
+    await expect(page.getByText('MT', { exact: true })).toBeVisible();
+    await expect(page.getByText('Changing your name is not supported yet.')).toBeVisible();
+    await expect(page.getByText('This value cannot be changed.')).toHaveCount(0);
+    await expect(page.getByText('This is associated with your login method')).toHaveCount(0);
+  });
+
+  test('the user ID copy target is at least 44px', async ({ page }) => {
+    await page.goto('/profile');
+    const copy = page.getByRole('button', { name: /Copy/ }).first();
+    const box = await copy.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+  });
+});

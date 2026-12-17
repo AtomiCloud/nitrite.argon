@@ -587,3 +587,55 @@ test.describe('screenshots', () => {
     await snap(page, 'ktmb-check-found', { full: true });
   });
 });
+
+test.describe('one status, then words (Mobbin polish)', () => {
+  test('a Pending priority booking shows ONE status pill, a 24px priority bolt and one sentence', async ({ page }) => {
+    // arrange + act
+    await page.goto(`/bookings/${id(2)}`);
+    const summary = page.getByTestId('booking-summary');
+    // assert: the header holds the pill and the bolt only
+    await expect(summary.getByText('Pending', { exact: true })).toHaveCount(1);
+    const bolt = summary.getByTestId('priority-badge');
+    await expect(bolt).toBeVisible();
+    const box = await bolt.boundingBox();
+    expect(box?.width).toBe(24);
+    expect(box?.height).toBe(24);
+    // the rest is one tinted sentence under the route
+    const note = summary.getByTestId('payment-chip');
+    await expect(note).toHaveCount(1);
+    await expect(note).toContainText('Waiting for KTMB release');
+    await expect(note).toContainText('not charged yet');
+  });
+
+  test('the booking row folds status, payment and release into the same single note', async ({ page }) => {
+    await page.goto('/bookings');
+    const row = card(page, 2);
+    await expect(row.getByTestId('payment-chip')).toHaveCount(1);
+    await expect(row.getByTestId('priority-badge')).toBeVisible();
+    // a plain wallet booking that is not waiting for release has no note at all
+    await expect(card(page, 5).getByTestId('status-note')).toHaveCount(0);
+  });
+
+  test('on a phone "View Details" is a quiet 44px ghost row and the whole row opens the trip', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'phone layout');
+    await page.goto('/bookings');
+    const row = card(page, 5);
+    const details = row.getByRole('link', { name: 'View Details' });
+    const box = await details.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    // quiet: no fill behind it (the old tan secondary bar is gone)
+    const bg = await details.evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(bg).toBe('rgba(0, 0, 0, 0)');
+    // the row's own link is stretched over the whole row: tapping the passenger area opens the trip
+    const who = row.getByText('TAN AH KOW');
+    await who.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    const at = await who.boundingBox();
+    await page.mouse.click(at!.x + at!.width / 2, at!.y + at!.height / 2);
+    await expect(page).toHaveURL(new RegExp(`/bookings/${id(5)}`));
+  });
+
+  test('the queue card says when it was last refreshed', async ({ page }) => {
+    await page.goto(`/bookings/${id(2)}`);
+    await expect(page.getByTestId('queue-updated')).toHaveText(/^Updated /);
+  });
+});

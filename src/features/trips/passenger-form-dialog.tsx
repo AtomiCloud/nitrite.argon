@@ -210,6 +210,8 @@ export function PassengerFormDialog({
             <Input
               id={`${ids}-name`}
               autoComplete="off"
+              autoCapitalize="characters"
+              enterKeyHint="next"
               placeholder={t('create.fullNamePlaceholder')}
               value={draft.fullName}
               aria-invalid={shown('fullName') ? true : undefined}
@@ -225,6 +227,7 @@ export function PassengerFormDialog({
               autoCapitalize="characters"
               autoCorrect="off"
               spellCheck={false}
+              enterKeyHint="next"
               placeholder={tf('passportNumber')}
               value={draft.passportNumber}
               aria-invalid={shown('passportNumber') ? true : undefined}

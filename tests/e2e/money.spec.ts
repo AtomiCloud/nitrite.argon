@@ -390,3 +390,23 @@ test('320px short viewport keeps receipt and staff actions reachable above phone
   await expect(create.getByRole('button', { name: 'Review withdrawal' })).toBeInViewport();
   await screen(page, 'small-create-dialog', info.project.name);
 });
+
+test('transactions: credits are green with a plus, debits have a true minus, buckets use plain words', async ({
+  page,
+}) => {
+  // arrange + act
+  await page.goto('/transactions');
+  // desktop is a table, a phone is a list: find the rows by their text either way
+  const deposit = page.locator('tr, li').filter({ hasText: 'Wallet top-up' }).first();
+  const booking = page.locator('tr, li').filter({ hasText: 'Train booking' }).first();
+  // assert
+  const plus = deposit.locator('[data-direction=credit]');
+  await expect(plus).toContainText('+$50.00');
+  await expect(plus).toHaveClass(/text-success/);
+  const minus = booking.locator('[data-direction=debit]');
+  await expect(minus).toContainText('−$12.00');
+  await expect(deposit).toContainText('Card');
+  await expect(deposit).toContainText('Wallet');
+  await expect(booking).toContainText('Held for booking');
+  await expect(page.locator('body')).not.toContainText('BookingReserve');
+});

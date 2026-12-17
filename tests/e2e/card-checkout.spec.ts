@@ -619,3 +619,75 @@ test('zinc refusing a second booking of the same passenger (already_booked) is a
   await expect(again.getByTestId('purchase-unconfirmed')).toHaveCount(0);
   await expect(again.getByTestId('pay')).toBeEnabled();
 });
+
+test.describe('checkout polish (Mobbin): radio chips, price sheet, inline change, valid marks', () => {
+  test('Card and Wallet are radio chips with a detail line saying what each one is', async ({ page }) => {
+    // arrange
+    await reset(page.request, {});
+    // act
+    await page.goto(checkoutUrl);
+    const card = page.getByTestId('method-card');
+    const wallet = page.getByTestId('method-wallet');
+    // assert: detail lines, a radio dot on the chosen one only, and a thumb-sized chip
+    await expect(page.getByTestId('method-card-detail')).toContainText('Visa');
+    await expect(page.getByTestId('method-card-detail')).toContainText('4242');
+    await expect(page.getByTestId('method-wallet-detail')).toHaveText('$48.50 balance');
+    await expect(card.getByTestId('method-card-radio').locator('span')).toHaveCount(1);
+    await expect(wallet.getByTestId('method-wallet-radio').locator('span')).toHaveCount(0);
+    for (const chip of [card, wallet]) expect((await chip.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await wallet.click();
+    await expect(wallet.getByTestId('method-wallet-radio').locator('span')).toHaveCount(1);
+    await expect(card.getByTestId('method-card-radio').locator('span')).toHaveCount(0);
+  });
+
+  test('card row: brand mark, masked number, expiry and an inline Change button', async ({ page }) => {
+    await page.goto(checkoutUrl);
+    const row = page.getByTestId('checkout-card');
+    await expect(row.locator('[data-brand=visa]')).toBeVisible();
+    await expect(row).toContainText('Expires 12/31');
+    const change = row.getByTestId('checkout-add-card');
+    await expect(change).toContainText('Change');
+    expect((await change.boundingBox())?.height).toBeGreaterThanOrEqual(36);
+  });
+
+  test('a valid name and passport number get a green check inside the field', async ({ page }) => {
+    await page.goto(checkoutUrl);
+    await expect(page.getByTestId('field-valid')).toHaveCount(0);
+    await page.getByLabel('Full Name').fill('TAN AH KOW');
+    await page.getByLabel('Passport Number').fill('K1234567A');
+    await expect(page.getByTestId('field-valid')).toHaveCount(2);
+    await page.getByLabel('Full Name').fill('12 34');
+    await expect(page.getByTestId('field-valid')).toHaveCount(1);
+  });
+
+  test('the name field asks the keyboard for the right thing', async ({ page }) => {
+    await page.goto(checkoutUrl);
+    await expect(page.getByLabel('Full Name')).toHaveAttribute('enterkeyhint', 'next');
+    await expect(page.getByLabel('Full Name')).toHaveAttribute('autocapitalize', 'characters');
+    await expect(page.getByLabel('Passport Number')).toHaveAttribute('autocorrect', 'off');
+  });
+
+  test('phone: the sticky total opens the price summary as a sheet, then closes', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'phone only');
+    await page.goto(checkoutUrl);
+    const trigger = page.getByTestId('price-summary-trigger');
+    expect((await trigger.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await expect(page.getByTestId('sticky-total')).toHaveText('$10.80');
+    await trigger.click();
+    const sheet = page.getByTestId('price-summary-sheet');
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toContainText('Booking Cost');
+    await expect(sheet.getByTestId('price-final')).toHaveText('$10.80');
+    await expect(sheet.getByTestId('you-save')).toContainText('$1.20');
+    // the same maths as the page: the card on the page shows the same total
+    await sheet.getByRole('button', { name: 'Close' }).click();
+    await expect(sheet).toHaveCount(0);
+  });
+
+  test('"You save" leads with a tag and a bold amount', async ({ page }) => {
+    await page.goto(checkoutUrl);
+    const save = page.getByTestId('you-save').filter({ visible: true });
+    await expect(save).toContainText('You save $1.20');
+    await expect(save.locator('b')).toHaveText('$1.20');
+  });
+});
