@@ -34,6 +34,7 @@ export default async function BookingPage({ params }: { params: Promise<{ bookin
       return (
         <PageContainer className="max-w-3xl">
           <EmptyState
+            mood="worried"
             icon={SearchX}
             title={t('notFound')}
             titleAs="h1"

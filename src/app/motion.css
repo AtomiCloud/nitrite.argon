@@ -3,64 +3,415 @@
  * on hover/press). The full list with intent is in docs/DESIGN-REFS.md#motion.
  *
  * Rules:
+ *  - One timing system: the tokens below (mirrored in src/lib/motion.ts for JS;
+ *    src/lib/motion.test.ts fails if they drift). Springs are real damped
+ *    springs baked into `linear()` easings: one soft overshoot, then still.
  *  - Everything is wrapped in `prefers-reduced-motion: no-preference`; with
  *    reduce set, nothing moves (and the catch-all below kills any stragglers).
  *  - Only transform / opacity are animated (compositor-only, no layout shift).
+ *  - The seal only animates while it is on screen in a visible tab
+ *    (`data-live`, set by src/components/brand/seal.tsx); otherwise paused.
  *  - Scroll reveals use CSS scroll-driven animations (no JS); browsers without
  *    them simply show the content.
  */
 
-/* Mascot eyelids: hidden by default; shut for sleepy. Colour = the art's head grey. */
-.mascot-lid {
-  background: #e0dfe4;
-  border-bottom: 3px solid #0b1a3a;
-  transform: scaleY(0);
-  transform-origin: 50% 0;
+:root {
+  /* one-shots */
+  --motion-quick: 160ms;
+  --motion-base: 240ms;
+  --motion-gentle: 420ms;
+  --motion-slow: 900ms;
+  /* loops: deliberately not multiples of each other, so layers never sync up */
+  --loop-breathe: 4800ms;
+  --loop-sleep-breathe: 6400ms;
+  --loop-look: 9600ms;
+  --loop-tail: 6800ms;
+  --loop-wave: 5200ms;
+  --loop-watch: 5600ms;
+  --loop-fret: 3400ms;
+  /* easings */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-sine: cubic-bezier(0.37, 0, 0.63, 1);
+  /* springs (src/lib/motion.ts `SPRING`): settle = arrivals, soft = following the cursor, squish = tap rebound */
+  --ease-spring-settle: linear(
+    0,
+    0.0221,
+    0.0799,
+    0.1621,
+    0.259,
+    0.363,
+    0.4678,
+    0.5688,
+    0.6628,
+    0.7475,
+    0.8216,
+    0.8847,
+    0.937,
+    0.9788,
+    1.011,
+    1.0347,
+    1.051,
+    1.0611,
+    1.0661,
+    1.0671,
+    1.0649,
+    1.0606,
+    1.0548,
+    1.0482,
+    1.0411,
+    1.0341,
+    1.0274,
+    1.0213,
+    1.0157,
+    1.0109,
+    1.0069,
+    1.0035,
+    1.0009,
+    0.9988,
+    0.9974,
+    0.9964,
+    0.9958,
+    0.9955,
+    0.9955,
+    0.9957,
+    0.996,
+    0.9964,
+    0.9969,
+    0.9973,
+    0.9978,
+    0.9983,
+    0.9987,
+    0.999,
+    1
+  );
+  --motion-spring-settle: 813ms;
+  --ease-spring-soft: linear(
+    0,
+    0.0176,
+    0.0639,
+    0.1301,
+    0.2089,
+    0.2947,
+    0.3827,
+    0.4695,
+    0.5524,
+    0.6297,
+    0.7,
+    0.7629,
+    0.818,
+    0.8655,
+    0.9056,
+    0.9388,
+    0.9658,
+    0.9872,
+    1.0037,
+    1.0159,
+    1.0245,
+    1.0302,
+    1.0334,
+    1.0347,
+    1.0345,
+    1.0332,
+    1.0311,
+    1.0285,
+    1.0256,
+    1.0225,
+    1.0195,
+    1.0165,
+    1.0138,
+    1.0112,
+    1.009,
+    1.0069,
+    1.0052,
+    1.0037,
+    1.0025,
+    1.0015,
+    1.0007,
+    1,
+    0.9996,
+    0.9992,
+    0.999,
+    0.9989,
+    0.9988,
+    0.9988,
+    1
+  );
+  --motion-spring-soft: 863ms;
+  --ease-spring-squish: linear(
+    0,
+    0.0332,
+    0.1195,
+    0.24,
+    0.3786,
+    0.5219,
+    0.6597,
+    0.7846,
+    0.8919,
+    0.9793,
+    1.0461,
+    1.0933,
+    1.1227,
+    1.1371,
+    1.1391,
+    1.1318,
+    1.118,
+    1.1001,
+    1.0804,
+    1.0605,
+    1.0417,
+    1.025,
+    1.0109,
+    0.9996,
+    0.9912,
+    0.9854,
+    0.982,
+    0.9806,
+    0.9808,
+    0.9821,
+    0.9843,
+    0.9869,
+    0.9897,
+    0.9924,
+    0.995,
+    0.9972,
+    0.999,
+    1.0005,
+    1.0015,
+    1.0022,
+    1.0026,
+    1.0027,
+    1.0026,
+    1.0024,
+    1.0021,
+    1.0017,
+    1.0013,
+    1.0009,
+    1
+  );
+  --motion-spring-squish: 727ms;
 }
-.mascot[data-mood='sleepy'] .mascot-lid {
-  transform: scaleY(0.62);
+
+/* ── The seal (src/components/brand/seal.tsx) ───────────────────────────────
+ * Three layers sliced from the owner's art (scripts/brand/slice-seal.mjs):
+ * tail (behind), body, head; eyelids drawn over the eyes. Static poses here,
+ * so a mood still reads with motion off; the motion is in the media block. */
+/* position, isolation and aspect ratio are Tailwind classes on the element (seal.tsx) so a caller's
+   `absolute`, `-top-24` etc. still win through cn(): an unlayered rule here would beat every utility */
+.seal {
+  --look-x: 0;
+  --look-y: 0;
+  /* the art's own outline ink and skin (sampled, not theme colours) */
+  --seal-ink: #0f1c3b;
+}
+.seal-stage,
+.seal-lift,
+.seal-squish,
+.seal-breathe,
+.seal-head-look,
+.seal-head {
+  position: absolute;
+  inset: 0;
+}
+.seal-lift,
+.seal-squish,
+.seal-breathe {
+  transform-origin: 50% 98%;
+}
+.seal-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+.seal-tail {
+  transform-origin: var(--tail-x) var(--tail-y);
+}
+.seal-head-look,
+.seal-head {
+  transform-origin: var(--head-x) var(--head-y);
+}
+/* the eye box is a little bigger than the eye; its edge is feathered so a lid melts into the skin */
+.seal-eye {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 50%;
+  mask-image: radial-gradient(closest-side, #000 80%, transparent 100%);
+}
+/* lids (SVG, see Lids in seal.tsx): open = slid out of the clipped eye box, closed = none */
+.seal-lid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.seal-lid-top {
+  transform: translateY(-82%);
+}
+.seal-lid-bottom {
+  transform: translateY(48%);
+}
+/* until all three layers have decoded (lazy images can arrive body-first), show none of them */
+.seal[data-pending] .seal-stage {
+  opacity: 0;
+}
+.seal-mouth {
+  pointer-events: none;
+}
+.seal-fx {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* sleepy: eyes shut, head drooped */
+.seal[data-mood='sleepy'] .seal-lid {
+  transform: none;
+}
+.seal[data-mood='sleepy'] .seal-head {
+  transform: rotate(-3deg) translateY(1.2%);
+}
+/* worried: lids lowered and slanted up at the inner corners, head bowed, tail tucked */
+.seal[data-mood='worried'] .seal-eye:first-of-type .seal-lid-top {
+  transform: translateY(-42%) rotate(-12deg);
+}
+.seal[data-mood='worried'] .seal-eye:last-of-type .seal-lid-top {
+  transform: translateY(-42%) rotate(12deg);
+}
+.seal[data-mood='worried'] .seal-head {
+  transform: rotate(3deg) translateY(0.8%);
+}
+.seal[data-mood='worried'] .seal-tail {
+  transform: rotate(5deg);
+}
+/* loading: a watchful seal, lids a touch lower (concentrating) */
+.seal[data-mood='loading'] .seal-lid-top {
+  transform: translateY(-60%);
+}
+/* cheer: the sparkles rest at full size (motion bursts them in once) */
+.seal-spark {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* ── Mascot (src/components/brand/mascot.tsx) ─────────────────────────── */
-  .mascot .mascot-body {
-    transform-origin: 50% 96%;
-    animation: mascot-breathe 3.6s ease-in-out infinite;
+  /* ── Seal ─────────────────────────────────────────────────────────────────
+   * Paused (at its first frame = the rest pose) until on screen in a visible tab. */
+  .seal:not([data-live]) :is(.seal-stage, .seal-breathe, .seal-tail, .seal-head, .seal-lid, .seal-fx, .seal-fx *) {
+    animation-play-state: paused !important; /* beats every mood rule below */
   }
-  .mascot .mascot-lid {
-    transform-origin: 50% 0;
-    animation: mascot-blink 5.4s infinite;
+  .seal[data-live] :is(.seal-breathe, .seal-tail, .seal-head) {
+    will-change: transform;
   }
-  .mascot[data-mood='wave'] .mascot-body {
-    animation: mascot-sway 3.2s ease-in-out infinite;
+  /* entrance: only for a seal that was off screen when the page loaded (no pop on a painted one) */
+  .seal[data-enter] .seal-stage {
+    animation: seal-enter var(--motion-spring-settle) var(--ease-spring-settle) both;
   }
-  .mascot[data-mood='cheer'] .mascot-body {
-    animation: mascot-hop 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 0.2s 3 both;
+  /* cursor: the head turns toward the pointer (fine pointers only; set by seal.tsx) */
+  .seal-head-look {
+    transform: translate(calc(var(--look-x) * 1.4%), calc(var(--look-y) * 0.5%)) rotate(calc(var(--look-x) * 3.5deg));
+    transition: transform var(--motion-spring-soft) var(--ease-spring-soft);
   }
-  .mascot[data-mood='cheer'] .mascot-spark {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: spark 1.6s ease-out infinite;
-    animation-delay: calc(var(--i, 0) * 0.22s);
+  /* hover: perks up a little */
+  .seal-lift {
+    transition: transform var(--motion-spring-soft) var(--ease-spring-soft);
   }
-  .mascot[data-mood='worried'] .mascot-body {
-    animation: mascot-fret 2.6s ease-in-out infinite;
+  .seal-stage {
+    transition: opacity var(--motion-base) var(--ease-out);
   }
-  .mascot[data-mood='worried'] .mascot-drop {
-    animation: mascot-drop 2.6s ease-in infinite;
+  .seal[data-hover] .seal-lift {
+    transform: translateY(-1.6%) scale(1.012);
   }
-  .mascot[data-mood='sleepy'] .mascot-lid {
+
+  /* idle: breathes, looks around now and then, tail drifts */
+  .seal-breathe {
+    animation: seal-breathe var(--loop-breathe) var(--ease-sine) infinite;
+  }
+  .seal-head {
+    animation: seal-look var(--loop-look) var(--ease-in-out) infinite;
+  }
+  .seal-tail {
+    animation: seal-tail-drift var(--loop-tail) var(--ease-sine) infinite;
+  }
+
+  /* wave: a friendly head tilt and a two-beat flick of the tail flipper, then a rest */
+  .seal[data-mood='wave'] .seal-head {
+    animation: seal-wave-head var(--loop-wave) var(--ease-in-out) infinite;
+  }
+  .seal[data-mood='wave'] .seal-tail {
+    animation: seal-wave-tail var(--loop-wave) var(--ease-out) infinite;
+  }
+
+  /* cheer: ONE satisfying settle (squash, rise, spring back), happy eyes, a sparkle burst;
+     then it just breathes */
+  .seal[data-mood='cheer'] .seal-breathe {
+    animation:
+      seal-cheer-body var(--motion-slow) var(--ease-out) 120ms both,
+      seal-breathe var(--loop-breathe) var(--ease-sine) 1200ms infinite;
+  }
+  .seal[data-mood='cheer'] .seal-head {
+    animation:
+      seal-cheer-head 1100ms var(--ease-out) 120ms both,
+      seal-look var(--loop-look) var(--ease-in-out) 1400ms infinite;
+  }
+  .seal[data-mood='cheer'] .seal-tail {
+    animation:
+      seal-cheer-tail 1100ms var(--ease-out) 200ms both,
+      seal-tail-drift var(--loop-tail) var(--ease-sine) 1400ms infinite;
+  }
+  .seal[data-mood='cheer'] .seal-lid-bottom {
+    animation: seal-happy-eyes 1300ms var(--ease-in-out) 200ms both;
+  }
+  .seal[data-mood='cheer'] .seal-spark {
+    animation: seal-spark 1100ms var(--ease-out) both;
+    animation-delay: calc(260ms + var(--i, 0) * 70ms);
+  }
+
+  /* worried: a small anxious fidget, a sweat drop now and then */
+  .seal[data-mood='worried'] .seal-head {
+    animation: seal-fret var(--loop-fret) var(--ease-in-out) infinite;
+  }
+  .seal[data-mood='worried'] .seal-tail {
     animation: none;
   }
-  .mascot[data-mood='sleepy'] .mascot-body {
-    animation: mascot-breathe 5s ease-in-out infinite;
+  .seal[data-mood='worried'] .seal-drop {
+    animation: seal-drop 4800ms var(--ease-in-out) 600ms infinite both;
   }
-  .mascot[data-mood='sleepy'] .mascot-z {
-    animation: mascot-z 3.2s ease-out infinite;
+
+  /* sleepy: slow deep breaths, the head nods with them, z's drift up */
+  .seal[data-mood='sleepy'] .seal-breathe {
+    animation: seal-breathe-deep var(--loop-sleep-breathe) var(--ease-sine) infinite;
   }
-  .mascot[data-mood='sleepy'] .mascot-z + .mascot-z {
-    animation-delay: 1.2s;
+  .seal[data-mood='sleepy'] .seal-head {
+    animation: seal-doze var(--loop-sleep-breathe) var(--ease-sine) infinite;
   }
+  .seal[data-mood='sleepy'] .seal-tail {
+    animation: none;
+  }
+  .seal[data-mood='sleepy'] .seal-z {
+    animation: seal-z var(--loop-sleep-breathe) var(--ease-out) infinite both;
+  }
+  .seal[data-mood='sleepy'] .seal-z + .seal-z {
+    animation-delay: calc(var(--loop-sleep-breathe) / -2);
+  }
+
+  /* loading: keeping watch, patiently: looks one way, then the other; the tail taps slowly */
+  .seal[data-mood='loading'] .seal-head {
+    animation: seal-watch var(--loop-watch) var(--ease-in-out) infinite;
+  }
+  .seal[data-mood='loading'] .seal-tail {
+    animation: seal-tap calc(var(--loop-watch) / 2) var(--ease-in-out) infinite;
+  }
+
+  /* full-page loading seal (seal-loader.tsx): fades in only if loading takes a moment */
+  .seal-loader {
+    animation: seal-loader-in var(--motion-base) var(--ease-out) 300ms both;
+  }
+
   /* step art floats gently once revealed */
   .step-float {
     animation: step-float 6s ease-in-out infinite;
@@ -274,110 +625,6 @@
   }
 }
 
-@keyframes mascot-breathe {
-  0%,
-  100% {
-    transform: scale(1, 1);
-  }
-  50% {
-    transform: scale(1.012, 0.985) translateY(1px);
-  }
-}
-/* eyelids are hidden (scaleY 0) except for a quick blink */
-@keyframes mascot-blink {
-  0%,
-  91%,
-  97%,
-  100% {
-    transform: scaleY(0);
-  }
-  94% {
-    transform: scaleY(1);
-  }
-}
-@keyframes mascot-sway {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(-4deg);
-  }
-  60% {
-    transform: rotate(3deg);
-  }
-}
-@keyframes mascot-hop {
-  0%,
-  100% {
-    transform: translateY(0) scale(1, 1);
-  }
-  18% {
-    transform: translateY(0) scale(1.06, 0.92);
-  }
-  50% {
-    transform: translateY(-14%) scale(0.97, 1.04);
-  }
-  80% {
-    transform: translateY(0) scale(1.04, 0.96);
-  }
-}
-@keyframes mascot-fret {
-  0%,
-  100% {
-    transform: rotate(0deg) translateX(0);
-  }
-  20% {
-    transform: rotate(-2.5deg) translateX(-1%);
-  }
-  40% {
-    transform: rotate(2deg) translateX(1%);
-  }
-  60% {
-    transform: rotate(0deg);
-  }
-}
-@keyframes mascot-drop {
-  0%,
-  35% {
-    opacity: 0;
-    transform: translateY(-20%);
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(60%);
-  }
-}
-@keyframes mascot-z {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) scale(0.6);
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(40%, -120%) scale(1.15);
-  }
-}
-@keyframes spark {
-  0% {
-    opacity: 0;
-    transform: scale(0.2) rotate(0deg);
-  }
-  30% {
-    opacity: 1;
-    transform: scale(1.2) rotate(30deg);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.6) rotate(90deg);
-  }
-}
 @keyframes step-float {
   0%,
   100% {
@@ -385,5 +632,261 @@
   }
   50% {
     transform: translateY(-8px);
+  }
+}
+
+/* ── Seal keyframes. Every loop starts and ends on its mood's rest pose (seamless, and the paused
+ *    first frame is what a visitor sees before it comes on screen). ── */
+@keyframes seal-loader-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes seal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(7%) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* body rises and widens a hair on the in-breath (origin: the base) */
+@keyframes seal-breathe {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.012, 0.986);
+  }
+}
+@keyframes seal-breathe-deep {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: scale(1.018, 0.98);
+  }
+}
+/* idle: a slow look to one side, a pause, the other side, back */
+@keyframes seal-look {
+  0%,
+  12%,
+  100% {
+    transform: none;
+  }
+  24%,
+  38% {
+    transform: rotate(-2deg);
+  }
+  54%,
+  70% {
+    transform: rotate(1.6deg);
+  }
+  84% {
+    transform: none;
+  }
+}
+@keyframes seal-tail-drift {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes seal-wave-head {
+  0%,
+  58%,
+  100% {
+    transform: none;
+  }
+  10%,
+  40% {
+    transform: rotate(3deg);
+  }
+}
+/* two flicks: up, settle back a bit, up again, home */
+@keyframes seal-wave-tail {
+  0%,
+  36%,
+  100% {
+    transform: none;
+  }
+  7% {
+    transform: rotate(-10deg);
+  }
+  14% {
+    transform: rotate(-2deg);
+  }
+  21% {
+    transform: rotate(-9deg);
+  }
+  30% {
+    transform: rotate(1deg);
+  }
+}
+/* the success settle: a little squash (anticipation), rise, then a spring back to rest */
+@keyframes seal-cheer-body {
+  0% {
+    transform: none;
+  }
+  16% {
+    transform: scale(1.035, 0.955);
+  }
+  38% {
+    transform: scale(0.985, 1.035) translateY(-2.5%);
+    animation-timing-function: var(--ease-spring-settle);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes seal-cheer-head {
+  0% {
+    transform: none;
+  }
+  34% {
+    transform: rotate(-3.5deg) translateY(-0.6%);
+    animation-timing-function: var(--ease-spring-settle);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes seal-cheer-tail {
+  0%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: rotate(-9deg);
+  }
+  28% {
+    transform: rotate(-1deg);
+  }
+  42% {
+    transform: rotate(-8deg);
+  }
+  62% {
+    transform: none;
+  }
+}
+/* lower lids rise into smiling eyes, then relax */
+@keyframes seal-happy-eyes {
+  0%,
+  100% {
+    transform: translateY(48%);
+  }
+  25%,
+  70% {
+    transform: translateY(12%);
+  }
+}
+@keyframes seal-spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-30deg);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.15) rotate(10deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1) rotate(20deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.7) rotate(45deg);
+  }
+}
+/* worried rest pose = rotate(3deg) translateY(0.8%) */
+@keyframes seal-fret {
+  0%,
+  100% {
+    transform: rotate(3deg) translateY(0.8%);
+  }
+  30% {
+    transform: rotate(4.2deg) translateY(1%);
+  }
+  62% {
+    transform: rotate(2deg) translateY(0.7%);
+  }
+}
+@keyframes seal-drop {
+  0%,
+  20% {
+    opacity: 0;
+    transform: translateY(-30%) scale(0.6);
+  }
+  32% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(60%);
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: translateY(110%);
+  }
+}
+/* sleepy rest pose = rotate(-3deg) translateY(1.2%): nods a little deeper on each breath */
+@keyframes seal-doze {
+  0%,
+  100% {
+    transform: rotate(-3deg) translateY(1.2%);
+  }
+  50% {
+    transform: rotate(-4.6deg) translateY(1.9%);
+  }
+}
+@keyframes seal-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: translate(30%, -90%) scale(1.1);
+  }
+}
+/* loading: watch left … watch right … */
+@keyframes seal-watch {
+  0%,
+  100% {
+    transform: none;
+  }
+  16%,
+  40% {
+    transform: rotate(-5deg) translateX(-1.8%);
+  }
+  58%,
+  82% {
+    transform: rotate(5deg) translateX(1.8%);
+  }
+}
+@keyframes seal-tap {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: rotate(-4deg);
   }
 }

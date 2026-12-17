@@ -139,9 +139,11 @@ export function BookingDetail({
       ? 'cheer'
       : b.status === 'RequireManualIntervention' || b.status === 'Recovering'
         ? 'worried'
-        : ended
-          ? 'sleepy'
-          : 'idle';
+        : live
+          ? 'loading' // we are watching KTMB for this one
+          : ended
+            ? 'sleepy'
+            : 'idle';
 
   return (
     <div className="flex flex-col gap-4">
