@@ -1,5 +1,3 @@
-'use client';
-
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Loader2 } from 'lucide-react';
@@ -69,11 +67,30 @@ type ButtonProps = React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
     /**
-     * Busy: shows a spinner in place of the leading icon, keeps the button's width, sets `disabled` + `aria-busy`.
-     * Ignored with `asChild` (a Slot takes exactly one child).
+     * Pass a boolean (even `false`) to make the button loading-capable: it renders its idle AND busy content
+     * stacked in one grid cell, so the button is as wide as the wider of the two before anything is tapped and
+     * never moves its neighbours. Busy shows a spinner in place of the leading icon (a trailing icon stays), sets
+     * `disabled` + `aria-busy`, and hides the idle content from assistive tech (and the other way round).
+     * Ignored with `asChild` (a Slot takes exactly one child). Leave it undefined for a plain button.
      */
     loading?: boolean;
+    /** What the busy state says instead of the label ("Saving…"). Defaults to the idle label. */
+    loadingLabel?: React.ReactNode;
   };
+
+/**
+ * The busy content: the spinner takes the leading icon's place, so a first child that is an icon (an <svg> or a
+ * component such as a lucide icon) is dropped; a trailing icon stays.
+ */
+function withoutLeadingIcon(children: React.ReactNode): React.ReactNode {
+  const kids = React.Children.toArray(children);
+  const first = kids[0];
+  const isIcon = React.isValidElement(first) && (first.type === 'svg' || typeof first.type !== 'string');
+  return isIcon ? kids.slice(1) : kids;
+}
+
+/** One of the two stacked states of a loading-capable button. */
+const LAYER = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-[inherit]';
 
 function Button({
   className,
@@ -81,58 +98,48 @@ function Button({
   size = 'default',
   asChild = false,
   loading,
+  loadingLabel,
   disabled,
-  ref,
   children,
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot.Root : 'button';
+  const capable = loading !== undefined && !asChild;
   const busy = Boolean(loading) && !asChild;
-  const own = React.useRef<HTMLButtonElement | null>(null);
-  // The idle width is remembered, and held while busy (the icon is swapped and the label may change to
-  // "Saving…"), so the button never jumps. Done on the DOM node: refs are not read while rendering.
-  const idleWidth = React.useRef(0);
-  React.useLayoutEffect(() => {
-    const node = own.current;
-    if (loading === undefined || !node) return;
-    if (busy) node.style.minWidth = `${idleWidth.current}px`;
-    else {
-      node.style.minWidth = '';
-      idleWidth.current = node.offsetWidth;
-    }
-  });
-  const setRef = React.useCallback(
-    (node: HTMLButtonElement | null) => {
-      own.current = node;
-      if (typeof ref === 'function') ref(node);
-      else if (ref) ref.current = node;
-    },
-    [ref],
-  );
 
   return (
     <Comp
-      ref={setRef}
       data-slot="button"
       data-variant={variant}
       data-size={size}
       data-loading={busy ? 'true' : undefined}
       aria-busy={busy ? true : undefined}
       disabled={disabled || busy}
-      className={cn(
-        buttonVariants({ variant, size, className }),
-        // the spinner replaces the leading icon; the label stays
-        busy && '[&>svg:not([data-slot=button-spinner])]:hidden',
-      )}
+      className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     >
-      {asChild ? (
-        children
+      {capable ? (
+        <span className="inline-grid items-center justify-items-center gap-[inherit]">
+          <span
+            data-slot="button-idle"
+            aria-hidden={busy || undefined}
+            inert={busy}
+            className={cn(LAYER, busy && 'invisible')}
+          >
+            {children}
+          </span>
+          <span
+            data-slot="button-busy"
+            aria-hidden={!busy || undefined}
+            inert={!busy}
+            className={cn(LAYER, !busy && 'invisible')}
+          >
+            <Loader2 data-slot="button-spinner" aria-hidden="true" className="animate-spin" />
+            {loadingLabel ?? withoutLeadingIcon(children)}
+          </span>
+        </span>
       ) : (
-        <>
-          {busy ? <Loader2 data-slot="button-spinner" aria-hidden="true" className="animate-spin" /> : null}
-          {children}
-        </>
+        children
       )}
     </Comp>
   );

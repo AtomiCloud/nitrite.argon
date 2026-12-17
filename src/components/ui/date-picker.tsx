@@ -52,7 +52,7 @@ type TriggerProps = {
   labelId?: string;
   id?: string;
   /** `md` = 44px (filters, rows), `lg` = 48px (form fields). */
-  size?: 'md' | 'lg';
+  size?: 'md' | 'lg' | 'compact';
   disabled?: boolean;
   /** Layout only (width / flex); the look never varies. */
   className?: string;
@@ -222,7 +222,10 @@ function PickerShell({
             data-empty={empty ? 'true' : undefined}
             className={cn(
               'min-w-0 flex-1 justify-start gap-2 font-normal has-[>svg]:px-3',
-              size === 'lg' ? 'h-(--field-h) text-base md:text-sm' : 'h-11',
+              // md and lg are THE field height (48px phone / 44px desktop); `compact` is a fixed 44px for dense filter bars
+              size === 'compact' ? 'h-11' : 'h-(--field-h) text-base md:text-sm',
+              // it is a field, not a button: no lift on hover / press (the same hover edge as Input and SelectTrigger)
+              'hover:shadow-field active:shadow-field hover:translate-y-0 active:translate-y-0',
               // open = focused: a thick primary edge while the popover is up (Booking.com ref)
               'aria-expanded:border-primary aria-expanded:ring-primary/15 aria-expanded:ring-4',
               empty && 'text-muted-foreground',
@@ -237,10 +240,10 @@ function PickerShell({
           side="bottom"
           align="start"
           sideOffset={6}
-          collisionPadding={8}
+          collisionPadding={4}
           aria-label={labelId ? undefined : name}
           aria-labelledby={labelId}
-          className="border-ink/25 w-auto max-w-[calc(100vw-1rem)] rounded-2xl border p-3 shadow-[0_12px_32px_-10px_color-mix(in_oklab,var(--ink)_40%,transparent)]"
+          className="border-ink/25 w-auto max-w-[calc(100vw-0.5rem)] rounded-2xl border p-3 shadow-[0_12px_32px_-10px_color-mix(in_oklab,var(--ink)_40%,transparent)] max-[340px]:p-px"
           // land on the chosen day (or today) instead of the first control, so arrows/Enter work at once
           onOpenAutoFocus={e => {
             e.preventDefault();
@@ -259,7 +262,7 @@ function PickerShell({
           type="button"
           variant="ghost"
           size="icon"
-          className={size === 'lg' ? 'size-(--field-h)' : 'size-11'}
+          className={size === 'compact' ? 'size-11' : 'size-(--field-h)'}
           aria-label={`${t('clear')}: ${name}`}
           data-slot="date-picker-clear"
           disabled={disabled}
@@ -277,7 +280,7 @@ const navButton =
   'border-input bg-card text-foreground hover:bg-secondary focus-visible:ring-ring/50 inline-flex size-11 shrink-0 items-center justify-center rounded-xl border-2 outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-35 sm:size-9';
 
 const selectClass =
-  'border-input bg-card text-foreground focus-visible:ring-ring/50 hover:border-ink/40 h-11 w-full cursor-pointer appearance-none rounded-xl border-2 pr-7 pl-2.5 text-sm font-semibold outline-none focus-visible:ring-[3px] sm:h-9';
+  'border-input bg-card text-foreground focus-visible:ring-ring/50 hover:border-ink/40 h-11 w-full cursor-pointer appearance-none rounded-xl border-2 pr-7 pl-2.5 text-base font-semibold sm:text-sm outline-none focus-visible:ring-[3px] sm:h-9';
 
 /** The calendar itself. Mounted only while the popover is open, so it re-opens on the chosen month every time. */
 function DatePanel({
@@ -333,7 +336,7 @@ function DatePanel({
   return (
     <div
       data-slot="date-picker-panel"
-      className="flex w-[min(22rem,calc(100vw-2rem))] max-w-full flex-col gap-1.5 sm:w-[18.5rem]"
+      className="flex w-[min(22rem,calc(100vw-0.75rem))] max-w-full flex-col gap-1.5 sm:w-[18.5rem]"
     >
       <div className="flex items-center gap-1.5">
         <button
@@ -467,7 +470,7 @@ export function DateTimePicker({
       <label
         className={cn(
           // the same face as the date trigger, so the pair reads as one control
-          'border-input bg-card text-foreground focus-within:border-ring focus-within:ring-ring/50 inline-flex h-11 w-full items-center gap-2 rounded-xl border-2 px-3 text-sm shadow-[0_2px_0_0_var(--input)] focus-within:ring-[3px] sm:w-36',
+          'border-input bg-card text-foreground focus-within:border-ring focus-within:ring-ring/50 inline-flex h-(--field-h) w-full items-center gap-2 rounded-xl border-2 px-3 text-base shadow-[0_2px_0_0_var(--input)] focus-within:ring-[3px] sm:w-36 md:text-sm',
           !day && 'text-muted-foreground opacity-60',
         )}
       >

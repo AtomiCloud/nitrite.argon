@@ -36,6 +36,16 @@ describe('CopyButton', () => {
     expect(render({ value: 'x' }, 'zh')).toContain('aria-label="复制"');
   });
 
+  it('has a copy-failed message in every language (no English in ms/zh)', () => {
+    // Arrange
+    const msgs = [en.ui.copyFailed, ms.ui.copyFailed, zh.ui.copyFailed];
+    // Act
+    const unique = new Set(msgs);
+    // Assert
+    expect(unique.size).toBe(3);
+    expect(msgs.every(m => m.length > 5)).toBe(true);
+  });
+
   it('has the ui strings in every language (no English in ms/zh)', () => {
     // Arrange
     const copied = [en.ui.copied, ms.ui.copied, zh.ui.copied];

@@ -2646,6 +2646,7 @@
   },
   "ui": {
     "copy": "Salin",
-    "copied": "Disalin"
+    "copied": "Disalin",
+    "copyFailed": "Tidak dapat menyalin. Pilih dan salin teks ini secara manual."
   }
 }

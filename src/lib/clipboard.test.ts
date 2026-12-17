@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { copyText } from './clipboard';
 
 /** A just-enough `document` for the textarea fallback. */
-function fakeDoc(execResult: boolean | 'throws') {
+function fakeDoc(execResult: boolean | 'throws', active: { focus: ReturnType<typeof vi.fn> } | null = null) {
   const area = {
     value: '',
     style: {} as Record<string, string>,
@@ -11,6 +11,7 @@ function fakeDoc(execResult: boolean | 'throws') {
     remove: vi.fn(),
   };
   const doc = {
+    activeElement: active,
     body: { appendChild: vi.fn() },
     createElement: vi.fn(() => area),
     execCommand: vi.fn(() => {
@@ -80,5 +81,20 @@ describe('copyText', () => {
     const ok = await copyText('x', undefined, undefined);
     // Assert
     expect(ok).toBe(false);
+  });
+
+  it('puts keyboard focus back where it was after the textarea fallback (success and failure)', async () => {
+    // Arrange
+    class FakeEl {
+      focus = vi.fn();
+    }
+    for (const result of [true, false] as const) {
+      const button = new FakeEl();
+      const { doc } = fakeDoc(result, button);
+      // Act
+      await copyText('x', {}, doc);
+      // Assert
+      expect(button.focus).toHaveBeenCalledWith({ preventScroll: true });
+    }
   });
 });

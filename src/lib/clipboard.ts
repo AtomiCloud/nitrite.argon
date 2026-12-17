@@ -20,6 +20,8 @@ export async function copyText(
     }
   }
   if (!doc?.body || typeof doc.execCommand !== 'function') return false;
+  // select() moves focus into the textarea: remember where it was (the copy button) and put it back after
+  const previous = doc.activeElement as { focus?: (options?: FocusOptions) => void } | null;
   const area = doc.createElement('textarea');
   area.value = text;
   area.setAttribute('readonly', '');
@@ -33,5 +35,6 @@ export async function copyText(
     return false;
   } finally {
     area.remove();
+    previous?.focus?.({ preventScroll: true });
   }
 }

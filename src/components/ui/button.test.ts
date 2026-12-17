@@ -7,7 +7,7 @@ const render = (props: Record<string, unknown>, label = 'Save') =>
   renderToStaticMarkup(createElement(Button, props, label));
 
 describe('Button loading', () => {
-  it('is busy and disabled, with a spinner before the label', () => {
+  it('is busy and disabled, and shows its busy layer with the spinner', () => {
     // Arrange / Act
     const html = render({ loading: true });
     // Assert
@@ -15,19 +15,54 @@ describe('Button loading', () => {
     expect(html).toContain('disabled=""');
     expect(html).toContain('data-loading="true"');
     expect(html).toContain('data-slot="button-spinner"');
-    expect(html.indexOf('button-spinner')).toBeLessThan(html.indexOf('Save'));
   });
 
-  it('is a normal button without the prop or with loading={false}', () => {
+  it('renders idle and busy content stacked in one cell, so the width is the larger of the two', () => {
     // Arrange / Act
-    const plain = render({});
-    const off = render({ loading: false });
+    const html = render({ loading: false, loadingLabel: 'Saving…' });
     // Assert
-    for (const html of [plain, off]) {
-      expect(html).not.toContain('aria-busy');
-      expect(html).not.toContain('button-spinner');
-      expect(html).not.toContain('disabled=""');
-    }
+    expect(html).toContain('data-slot="button-idle"');
+    expect(html).toContain('data-slot="button-busy"');
+    expect(html).toContain('inline-grid');
+    expect(html).toContain('Saving…');
+    expect(html).toContain('Save');
+  });
+
+  it('hides the inactive layer from assistive tech and from tab order', () => {
+    // Arrange / Act
+    const idle = render({ loading: false });
+    const busy = render({ loading: true });
+    // Assert: idle state hides the busy layer; busy state hides the idle layer
+    expect(idle).toMatch(/data-slot="button-busy"[^>]*aria-hidden="true"/);
+    expect(idle).not.toMatch(/data-slot="button-idle"[^>]*aria-hidden/);
+    expect(busy).toMatch(/data-slot="button-idle"[^>]*aria-hidden="true"/);
+    expect(busy).toMatch(/data-slot="button-idle"[^>]*inert/);
+    expect(busy).not.toMatch(/data-slot="button-busy"[^>]*aria-hidden/);
+  });
+
+  it('swaps a leading icon for the spinner in the busy layer and keeps a trailing icon', () => {
+    // Arrange
+    const lead = createElement('svg', { 'data-testid': 'lead' });
+    const trail = createElement('svg', { 'data-testid': 'trail' });
+    // Act
+    const html = renderToStaticMarkup(createElement(Button, { loading: true }, lead, 'Go', trail));
+    const busy = html.slice(html.indexOf('data-slot="button-busy"'));
+    const idle = html.slice(html.indexOf('data-slot="button-idle"'), html.indexOf('data-slot="button-busy"'));
+    // Assert
+    expect(idle).toContain('data-testid="lead"');
+    expect(busy).not.toContain('data-testid="lead"');
+    expect(busy).toContain('data-testid="trail"');
+    expect(busy).toContain('button-spinner');
+  });
+
+  it('is a plain button when the prop is left out (no stacked layers)', () => {
+    // Arrange / Act
+    const html = render({});
+    // Assert
+    expect(html).not.toContain('button-busy');
+    expect(html).not.toContain('button-spinner');
+    expect(html).not.toContain('aria-busy');
+    expect(html).not.toContain('disabled=""');
   });
 
   it('stays disabled when the caller disables it, even if it is not loading', () => {

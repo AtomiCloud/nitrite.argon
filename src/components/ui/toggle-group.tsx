@@ -37,7 +37,7 @@ function ToggleGroup({
       style={{ '--gap': spacing } as React.CSSProperties}
       className={cn(
         // a segmented control (spacing 0) is a pill TRACK holding a raised thumb (Timeleft ref)
-        'group/toggle-group data-[spacing=0]:bg-secondary flex w-fit items-center gap-[--spacing(var(--gap))] rounded-md data-[spacing=0]:min-h-11 data-[spacing=0]:rounded-full data-[spacing=0]:p-1',
+        'group/toggle-group data-[spacing=0]:bg-secondary flex w-fit items-center gap-[--spacing(var(--gap))] rounded-md data-[spacing=0]:min-h-11 data-[spacing=0]:rounded-full',
         className,
       )}
       {...props}
@@ -67,8 +67,13 @@ function ToggleGroupItem({
           variant: context.variant || variant,
           size: context.size || size,
         }),
-        'w-auto min-w-0 shrink-0 px-3 focus:z-10 focus-visible:z-10',
-        'data-[spacing=0]:text-foreground/60 data-[spacing=0]:hover:bg-card/60 data-[spacing=0]:hover:text-foreground data-[spacing=0]:data-[state=on]:border-ink data-[spacing=0]:data-[state=on]:bg-card data-[spacing=0]:data-[state=on]:text-foreground data-[spacing=0]:data-[state=on]:shadow-pop-sm data-[spacing=0]:h-9 data-[spacing=0]:rounded-full data-[spacing=0]:border-transparent data-[spacing=0]:bg-transparent data-[spacing=0]:shadow-none',
+        'w-auto shrink-0 px-3 focus:z-10 focus-visible:z-10',
+        // A segment is a full 44px target (the toggle's default size). The raised thumb is a ::before drawn 4px inside it,
+        // so the visible pill stays inset in the track while the whole cell takes the tap.
+        'data-[spacing=0]:text-foreground/60 data-[spacing=0]:relative data-[spacing=0]:isolate data-[spacing=0]:rounded-full data-[spacing=0]:border-0 data-[spacing=0]:bg-transparent data-[spacing=0]:shadow-none',
+        'data-[spacing=0]:hover:text-foreground data-[spacing=0]:data-[state=on]:text-foreground data-[spacing=0]:hover:bg-transparent data-[spacing=0]:data-[state=on]:border-0 data-[spacing=0]:data-[state=on]:bg-transparent data-[spacing=0]:data-[state=on]:shadow-none',
+        "data-[spacing=0]:before:absolute data-[spacing=0]:before:inset-1 data-[spacing=0]:before:-z-10 data-[spacing=0]:before:rounded-full data-[spacing=0]:before:border-2 data-[spacing=0]:before:border-transparent data-[spacing=0]:before:transition-[background-color,box-shadow] data-[spacing=0]:before:content-['']",
+        'data-[spacing=0]:hover:before:bg-card/60 data-[spacing=0]:data-[state=on]:before:border-ink data-[spacing=0]:data-[state=on]:before:bg-card data-[spacing=0]:data-[state=on]:before:shadow-pop-sm',
         className,
       )}
       {...props}

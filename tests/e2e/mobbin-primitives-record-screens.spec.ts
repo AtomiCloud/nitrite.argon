@@ -11,7 +11,9 @@ import { sgtDate } from './helpers';
 test.skip(!process.env.MBPRIM_RECORD, 'set MBPRIM_RECORD=1');
 test.use({ actionTimeout: 15_000 });
 
-const DIR = 'docs/screens/mobbin-primitives/recordings';
+/** MBPRIM_REC_DIR / MBPRIM_REC_ONLY (comma list) re-record only some clips somewhere else */
+const DIR = process.env.MBPRIM_REC_DIR ?? 'docs/screens/mobbin-primitives/recordings';
+const only = process.env.MBPRIM_REC_ONLY?.split(',');
 const date = sgtDate(3);
 
 type Clip = { name: string; path: string; run: (page: Page) => Promise<void> };
@@ -41,6 +43,21 @@ const CLIPS: Clip[] = [
     },
   },
   {
+    name: 'copy-failed',
+    path: '/ui-gallery',
+    run: async p => {
+      await p.getByTestId('g-copy').scrollIntoViewIfNeeded();
+      await p.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+        document.execCommand = () => false;
+      });
+      await p.waitForTimeout(600);
+      await p.getByRole('button', { name: 'Copy ticket number' }).tap();
+      await expect(p.getByTestId('g-copy').getByRole('status')).not.toHaveText('');
+      await p.waitForTimeout(2400);
+    },
+  },
+  {
     name: 'segmented-thumb',
     path: '/ui-gallery',
     run: async p => {
@@ -51,7 +68,7 @@ const CLIPS: Clip[] = [
       await p.waitForTimeout(900);
       await group.getByRole('radio', { name: 'M', exact: true }).tap();
       await p.waitForTimeout(900);
-      await group.getByRole('tab', { name: 'Pending' }).tap();
+      await p.getByTestId('g-tabs').getByRole('tab', { name: 'Pending' }).tap();
       await p.waitForTimeout(900);
     },
   },
@@ -85,7 +102,7 @@ const CLIPS: Clip[] = [
 test('record primitives micro-interactions on a phone', async ({ browser }) => {
   test.setTimeout(300_000);
   await mkdir(DIR, { recursive: true });
-  for (const clip of CLIPS) {
+  for (const clip of CLIPS.filter(c => !only || only.includes(c.name))) {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       isMobile: true,
