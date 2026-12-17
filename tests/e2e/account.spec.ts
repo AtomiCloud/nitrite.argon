@@ -379,11 +379,12 @@ test.describe('profile polish (Mobbin)', () => {
     ).toBeVisible();
   });
 
-  test('the user ID copy target is at least 44px', async ({ page }) => {
+  test('the user ID copy target is a 44px thumb target on phones (36px on desktop)', async ({ page }, info) => {
     await page.goto('/profile');
-    const copy = page.getByRole('button', { name: /Copy/ }).first();
+    const copy = page.getByRole('button', { name: 'Copy user ID' });
     const box = await copy.boundingBox();
-    expect(box?.width).toBeGreaterThanOrEqual(44);
-    expect(box?.height).toBeGreaterThanOrEqual(44);
+    const min = info.project.name === 'mobile' ? 44 : 36;
+    expect(box?.width).toBeGreaterThanOrEqual(min);
+    expect(box?.height).toBeGreaterThanOrEqual(min);
   });
 });

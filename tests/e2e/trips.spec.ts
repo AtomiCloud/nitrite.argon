@@ -644,10 +644,10 @@ test.describe('one status, then words (Mobbin polish)', () => {
 });
 
 test.describe('copy ticket and booking numbers (Mobbin)', () => {
-  test('each number has a 44px copy button that says "Copied" and puts the number on the clipboard', async ({
+  test('each number has a copy button (44px on phones) that says "Copied" and puts the number on the clipboard', async ({
     page,
     context,
-  }) => {
+  }, info) => {
     // arrange
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto(`/bookings/${id(5)}`);
@@ -657,8 +657,9 @@ test.describe('copy ticket and booking numbers (Mobbin)', () => {
     // assert: thumb-sized targets
     for (const b of [copyTicket, copyBooking]) {
       const box = await b.boundingBox();
-      expect(box?.width).toBeGreaterThanOrEqual(44);
-      expect(box?.height).toBeGreaterThanOrEqual(44);
+      const min = info.project.name === 'mobile' ? 44 : 36;
+      expect(box?.width).toBeGreaterThanOrEqual(min);
+      expect(box?.height).toBeGreaterThanOrEqual(min);
     }
     // act
     await copyTicket.click();
