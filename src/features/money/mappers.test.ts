@@ -100,7 +100,15 @@ describe('money mappers', () => {
     // Arrange
     const wire = {
       principal: wireWallet,
-      user: { id: 'u1', username: 'tan', email: 'tan@example.com', roles: ['Admin'], emailVerified: true },
+      user: {
+        id: 'u1',
+        username: 'tan',
+        email: 'tan@example.com',
+        roles: ['Admin'],
+        emailVerified: true,
+        marketingConsent: false,
+        marketingConsentAt: null,
+      },
     };
     // Act
     const wallet = toWallet(wire);
@@ -167,8 +175,8 @@ describe('money mappers', () => {
     // Arrange
     const wire = {
       principal: wireWithdrawal,
-      user: { id: 'u1', username: 'tan', email: 'x@y.z' },
-      completer: { id: 'a1', username: 'admin' },
+      user: { id: 'u1', username: 'tan', email: 'x@y.z', marketingConsent: false, marketingConsentAt: null },
+      completer: { id: 'a1', username: 'admin', marketingConsent: false, marketingConsentAt: null },
       wallet: wireWallet,
       refunds: [wireRefund],
     };

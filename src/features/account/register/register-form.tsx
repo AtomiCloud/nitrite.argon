@@ -183,7 +183,7 @@ export function RegisterForm({ identity }: { identity: string | null }) {
         />
       </fieldset>
 
-      <MarketingConsent id={`${id}-marketing`} checked={marketing} onChange={setMarketing} />
+      <MarketingConsent id={`${id}-marketing`} checked={marketing} onChange={setMarketing} locked={submitting} />
 
       {createError ? (
         <Alert variant="destructive">
@@ -255,9 +255,22 @@ function ConsentRow({
 /**
  * The optional DurianCloud-marketing box: its own box, label and note, visually apart from the Terms rows, off by
  * default, and never part of what lets the form submit. The whole sentence is the label, so it is a big tap target.
+ * `locked` (the signup request is in flight) freezes it, box and both labels, so the choice on screen is always the
+ * choice zinc is saving; it unlocks again if the signup fails.
  */
-function MarketingConsent({ id, checked, onChange }: { id: string; checked: boolean; onChange: (v: boolean) => void }) {
+function MarketingConsent({
+  id,
+  checked,
+  onChange,
+  locked,
+}: {
+  id: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  locked: boolean;
+}) {
   const tr = useTranslations('accountPages.register');
+  const lock = locked ? 'pointer-events-none opacity-70' : '';
   return (
     <section
       aria-labelledby={`${id}-heading`}
@@ -268,16 +281,20 @@ function MarketingConsent({ id, checked, onChange }: { id: string; checked: bool
         {tr('marketingHeading')}
       </h2>
       <div className="flex items-start gap-1">
-        <label htmlFor={id} className="-my-2 -ml-2 flex size-11 shrink-0 cursor-pointer items-center justify-center">
+        <label
+          htmlFor={id}
+          className={`-my-2 -ml-2 flex size-11 shrink-0 cursor-pointer items-center justify-center ${lock}`}
+        >
           <Checkbox
             id={id}
             checked={checked}
+            disabled={locked}
             aria-describedby={`${id}-note`}
             onCheckedChange={v => onChange(v === true)}
             className="border-muted-foreground/70 size-6 rounded-md border-2"
           />
         </label>
-        <label htmlFor={id} className="min-h-11 cursor-pointer pt-0.5 text-sm leading-6 font-medium">
+        <label htmlFor={id} className={`min-h-11 cursor-pointer pt-0.5 text-sm leading-6 font-medium ${lock}`}>
           {tr('marketingLabel')}
         </label>
       </div>

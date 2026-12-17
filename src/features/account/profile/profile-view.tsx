@@ -2,7 +2,7 @@
 import { BellRing, Info, Loader2, Megaphone, ShieldCheck, SlidersHorizontal, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Mascot } from '@/components/brand/mascot';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -249,9 +249,11 @@ function EmailNotificationsRow({ userId, initial }: { userId: string; initial: b
 }
 
 /**
- * DurianCloud marketing opt-in (off by default, stored on the SnatcherSeal account). Same shape as the booking-email
- * row: flip at once, revert on error, ignore taps while saving, then show what zinc stored. A failure is shown inline
- * (a toast is only for passive success), and the helper text says where the choice lives.
+ * DurianCloud marketing opt-in (off by default, stored on the SnatcherSeal account). Flip at once, revert on error,
+ * then show what zinc stored. While the save is in flight the switch stays focusable (aria-disabled + aria-busy, NOT
+ * the native disabled attribute, which would drop keyboard focus to the page body) and an in-flight ref ignores every
+ * further pointer or key activation, so one save is one write. A "Saving…" status (and the inline error, which is not a
+ * toast) lives in a reserved line, so nothing jumps; the helper text says where the choice lives.
  */
 function MarketingConsentRow({
   userId,
@@ -269,32 +271,38 @@ function MarketingConsentRow({
   const [at, setAt] = useState(initialAt);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+  const inFlight = useRef(false);
   const labelId = useId();
   const descId = useId();
   const storedId = useId();
 
   async function change(next: boolean) {
-    if (saving) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     const previous = on;
     setOn(next);
     setSaving(true);
     setFailed(false);
-    const r = await callApi(
-      () => browserApi().vUserMarketingConsentUpdate(userId, '1', { enabled: next }),
-      t('marketingError'),
-    );
-    setSaving(false);
-    if (r.ok) {
-      const saved = marketingConsentOn(r.data?.marketingConsent);
-      setOn(saved);
-      setAt(r.data?.marketingConsentAt ?? null);
-      toast.success(t(saved ? 'marketingOn' : 'marketingOff'));
-      router.refresh();
-    } else if (r.problem.status === 401) {
-      signInAgain('/profile');
-    } else {
-      setOn(previous);
-      setFailed(true);
+    try {
+      const r = await callApi(
+        () => browserApi().vUserMarketingConsentUpdate(userId, '1', { enabled: next }),
+        t('marketingError'),
+      );
+      if (r.ok) {
+        const saved = marketingConsentOn(r.data?.marketingConsent);
+        setOn(saved);
+        setAt(r.data?.marketingConsentAt ?? null);
+        toast.success(t(saved ? 'marketingOn' : 'marketingOff'));
+        router.refresh();
+      } else if (r.problem.status === 401) {
+        signInAgain('/profile');
+      } else {
+        setOn(previous);
+        setFailed(true);
+      }
+    } finally {
+      inFlight.current = false;
+      setSaving(false);
     }
   }
 
@@ -311,24 +319,33 @@ function MarketingConsentRow({
             {t('marketingDesc')}
           </span>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {saving ? <Loader2 className="text-muted-foreground size-4 animate-spin" aria-hidden="true" /> : null}
-          <Switch
-            checked={on}
-            disabled={saving}
-            aria-labelledby={labelId}
-            aria-describedby={`${descId} ${storedId}`}
-            onCheckedChange={v => void change(v === true)}
-            className="data-[state=unchecked]:bg-muted-foreground/70"
-            data-testid="marketing-consent-switch"
-          />
-        </div>
+        {/* the track stays 48x28; the ::after pad makes the real hit area 48x44 (WCAG 2.2 target size, thumb reach) */}
+        <Switch
+          checked={on}
+          aria-disabled={saving || undefined}
+          aria-busy={saving}
+          aria-labelledby={labelId}
+          aria-describedby={`${descId} ${storedId}`}
+          onCheckedChange={v => void change(v === true)}
+          className="data-[state=unchecked]:bg-muted-foreground/70 relative shrink-0 after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] aria-disabled:cursor-progress aria-disabled:opacity-70"
+          data-testid="marketing-consent-switch"
+        />
       </div>
-      {failed ? (
-        <p role="alert" className="text-destructive text-sm" data-testid="marketing-consent-error">
-          {t('marketingError')}
+      <div className="min-h-5 text-sm" data-testid="marketing-consent-status-line">
+        <p role="status" className="text-muted-foreground flex items-center gap-2">
+          {saving ? (
+            <>
+              <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              {t('marketingSaving')}
+            </>
+          ) : null}
         </p>
-      ) : null}
+        {failed ? (
+          <p role="alert" className="text-destructive" data-testid="marketing-consent-error">
+            {t('marketingError')}
+          </p>
+        ) : null}
+      </div>
       <div
         id={storedId}
         className="bg-secondary text-secondary-foreground flex flex-col gap-1 rounded-lg px-3 py-2 text-xs"

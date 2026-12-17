@@ -9,7 +9,7 @@
       "consentRequired": "创建账户所必需",
       "marketingHeading": "可选",
       "marketingLabel": "向我发送 DurianCloud 及其合作网络其他产品的营销信息。",
-      "marketingNote": "不勾选则不会发送。您的 __BRAND__ 预订邮件和车票邮件与此无关：车票邮件始终会发送。您可随时在个人资料中更改。"
+      "marketingNote": "不勾选则不会发送。您的 __BRAND__ 邮件与此无关：车票邮件始终会发送，预订邮件则按您个人资料中的“预订邮件”开关发送。您可随时在个人资料中更改。"
     },
     "profile": {
       "notifications": "通知",
@@ -25,7 +25,8 @@
       "marketingNever": "您尚未做出选择。",
       "marketingOn": "已开启营销信息",
       "marketingOff": "已关闭营销信息",
-      "marketingError": "无法保存您的营销选择，请重试。"
+      "marketingError": "无法保存您的营销选择，请重试。",
+      "marketingSaving": "正在保存…"
     },
     "legal": {
       "onThisPage": "本页目录",

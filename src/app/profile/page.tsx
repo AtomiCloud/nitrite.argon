@@ -26,6 +26,7 @@ export default async function ProfilePage() {
         picture: session.picture,
         roles: session.roles,
         emailNotifications: p.emailNotifications ?? null,
+        // zinc always sends a boolean; an older zinc (before PR 35) sends nothing: read that as "never decided"
         marketingConsent: p.marketingConsent ?? null,
         marketingConsentAt: p.marketingConsentAt ?? null,
       }}

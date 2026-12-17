@@ -1263,9 +1263,9 @@ export interface UserPrincipalRes {
   // HAND-ADDED to match AtomiCloud/nitrite.zinc PR #35 (UserPrincipalRes.MarketingConsent / MarketingConsentAt)
   // until the next swagger regeneration — opt-in to marketing about OTHER products from DurianCloud and its
   // network (default false), separate from the Terms and from booking emails
-  marketingConsent?: boolean | null;
+  marketingConsent: boolean;
   /** @format date-time — UTC time the choice last changed; null = never decided */
-  marketingConsentAt?: string | null;
+  marketingConsentAt: string | null;
 }
 
 /** HAND-ADDED (zinc PR #35) — body of PUT /api/v{version}/User/{id}/marketing-consent. */

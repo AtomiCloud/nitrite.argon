@@ -13,12 +13,18 @@ type Mock = {
   created: string[];
   createdConsent: Record<string, boolean>;
   createBodies: { username?: string; marketingConsent?: boolean }[];
-  marketingConsent: boolean;
-  marketingConsentAt: string | null;
+  auto: Record<string, string>;
+  consents: Record<string, { marketingConsent: boolean; marketingConsentAt: string | null }>;
   marketingConsentCalls: number;
   emailNotifications: boolean;
 };
 const mockState = async (page: Page) => (await (await page.request.get(`${ZINC_URL}/__mock/account`)).json()) as Mock;
+const ME = 'mock-user-0001';
+/** What the mock zinc holds for one user (the pair is per user id; untouched = never decided). */
+const consentOf = async (page: Page, id = ME) =>
+  (await mockState(page)).consents[id] ?? { marketingConsent: false, marketingConsentAt: null };
+const hook = (page: Page, name: string, data: object) =>
+  page.request.post(`${ZINC_URL}/__mock/account/${name}`, { data });
 
 test.beforeEach(async ({ page }) => {
   await page.request.post(`${ZINC_URL}/__mock/account/reset`);
@@ -133,8 +139,8 @@ test.describe('profile', () => {
 
     // assert: stored server-side, survives a reload, booking emails untouched
     let s = await mockState(page);
-    expect(s.marketingConsent).toBe(true);
-    expect(s.marketingConsentAt).not.toBeNull();
+    expect((await consentOf(page)).marketingConsent).toBe(true);
+    expect((await consentOf(page)).marketingConsentAt).not.toBeNull();
     expect(s.emailNotifications).toBe(true);
     await page.reload();
     await expect(sw(page)).toBeChecked();
@@ -148,7 +154,7 @@ test.describe('profile', () => {
     await expect(sw(page)).not.toBeChecked();
     await expect(page.getByText('Marketing turned off')).toBeVisible();
     s = await mockState(page);
-    expect(s.marketingConsent).toBe(false);
+    expect((await consentOf(page)).marketingConsent).toBe(false);
     expect(s.marketingConsentCalls).toBe(2);
     await page.reload();
     await expect(sw(page)).not.toBeChecked();
@@ -164,7 +170,7 @@ test.describe('profile', () => {
       'Could not save your marketing choice. Please try again.',
     );
     await expect(sw(page)).not.toBeChecked();
-    expect((await mockState(page)).marketingConsent).toBe(false);
+    expect((await consentOf(page)).marketingConsent).toBe(false);
   });
 
   test('the booking-email switch and the marketing switch are independent', async ({ page }) => {
@@ -172,7 +178,7 @@ test.describe('profile', () => {
     await page.getByRole('switch', { name: 'Booking emails' }).click();
     await expect(page.getByRole('switch', { name: 'Booking emails' })).not.toBeChecked();
     await expect(sw(page)).not.toBeChecked();
-    expect((await mockState(page)).marketingConsent).toBe(false);
+    expect((await consentOf(page)).marketingConsent).toBe(false);
     await expect.poll(async () => (await mockState(page)).emailNotifications).toBe(false);
     await page.getByRole('switch', { name: 'Booking emails' }).click(); // restore for later specs
     await expect.poll(async () => (await mockState(page)).emailNotifications).toBe(true);
@@ -207,4 +213,211 @@ test.describe('three locales', () => {
       }
     });
   }
+});
+
+test.describe('register: the choice on screen is the choice being saved', () => {
+  const box = (page: Page) => page.getByRole('checkbox', { name: /marketing about other products/i });
+
+  test('the box and its labels are locked while signup is pending, and the saved value is what was shown', async ({
+    page,
+    baseURL,
+  }, info) => {
+    // arrange: a slow signup, marketing ticked
+    const name = `seal-lock-${info.project.name}`;
+    await startRegister(page, baseURL, name);
+    await page.getByRole('checkbox', { name: /terms and conditions/i }).click();
+    await page.getByRole('checkbox', { name: /privacy policy/i }).click();
+    await box(page).click();
+    await hook(page, 'delay', { create: 1500 });
+
+    // act: submit, then try to untick by the box, by the sentence and by keyboard while it is pending
+    await page.getByRole('button', { name: /create account|processing/i }).click();
+    await expect(box(page)).toBeDisabled();
+    await box(page)
+      .click({ force: true })
+      .catch(() => undefined);
+    await page.getByText('Send me marketing about other products').click({ force: true });
+    await page.keyboard.press('Space');
+
+    // assert: still ticked on screen while pending, and that is what zinc stored
+    await expect(box(page)).toBeChecked();
+    await expect.poll(async () => (await mockState(page)).created, { timeout: 8000 }).toContain(name);
+    expect((await mockState(page)).createdConsent[name]).toBe(true);
+  });
+
+  test('a failed signup unlocks the box and keeps the choice', async ({ page, baseURL }, info) => {
+    await startRegister(page, baseURL, `seal-fail-${info.project.name}`);
+    await page.getByRole('checkbox', { name: /terms and conditions/i }).click();
+    await page.getByRole('checkbox', { name: /privacy policy/i }).click();
+    await box(page).click();
+    await hook(page, 'fail-create', { status: 500 });
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(box(page)).toBeEnabled();
+    await expect(box(page)).toBeChecked();
+    await box(page).click(); // the user can change it again
+    await expect(box(page)).not.toBeChecked();
+  });
+});
+
+test.describe('profile switch: target, focus and one write per save', () => {
+  const sw = (page: Page) => page.getByRole('switch', { name: 'Marketing from DurianCloud and its network' });
+
+  test('the hit area is at least 48x44 (the 48x28 track is padded), on the switch itself', async ({ page }) => {
+    await page.goto('/profile');
+    const b = (await sw(page).boundingBox())!;
+    const hit = (x: number, y: number) =>
+      page.evaluate(
+        ([px, py]) => document.elementFromPoint(px, py)?.closest('[data-testid="marketing-consent-switch"]') != null,
+        [x, y] as const,
+      );
+    // the track is 28 tall: 6px above and below it (the pad is 8) still land on the switch, 12px away does not
+    expect(await hit(b.x + b.width / 2, b.y - 6)).toBe(true);
+    expect(await hit(b.x + b.width / 2, b.y + b.height + 6)).toBe(true);
+    expect(await hit(b.x + b.width / 2, b.y - 12)).toBe(false);
+    expect(b.width).toBeGreaterThanOrEqual(48);
+    expect(b.height + 16).toBeGreaterThanOrEqual(44);
+  });
+
+  test('keeps keyboard focus while saving, shows Saving…, and a second press is ignored (one write)', async ({
+    page,
+  }) => {
+    await page.goto('/profile');
+    await hook(page, 'delay', { marketing: 1200 });
+    await sw(page).focus();
+    await page.keyboard.press('Space');
+
+    // pending: still focused (aria-disabled, not native disabled), busy, with a status in the reserved line
+    await expect(sw(page)).toBeFocused();
+    await expect(sw(page)).toHaveAttribute('aria-disabled', 'true');
+    await expect(sw(page)).toHaveAttribute('aria-busy', 'true');
+    await expect(sw(page)).not.toHaveAttribute('disabled', /.*/);
+    await expect(page.getByRole('status').filter({ hasText: 'Saving…' })).toBeVisible();
+    const spinner = page.getByRole('status').locator('svg');
+    expect(await spinner.evaluate(el => getComputedStyle(el).animationName)).toBe('none'); // reduced motion
+    await page.keyboard.press('Space');
+    await sw(page).click({ force: true });
+
+    // settled: one write, still focused, on
+    await expect(page.getByText('Marketing turned on')).toBeVisible();
+    await expect(sw(page)).toBeFocused();
+    await expect(sw(page)).toBeChecked();
+    await expect(sw(page)).toHaveAttribute('aria-busy', 'false');
+    expect((await mockState(page)).marketingConsentCalls).toBe(1);
+  });
+
+  test('the status line is reserved: the page does not move while saving', async ({ page }) => {
+    await page.goto('/profile');
+    await hook(page, 'delay', { marketing: 1000 });
+    const stored = page.getByTestId('marketing-consent-when');
+    const before = (await stored.boundingBox())!.y;
+    await sw(page).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Saving…' })).toBeVisible();
+    expect((await stored.boundingBox())!.y).toBe(before);
+    await expect(page.getByText('Marketing turned on')).toBeVisible();
+    expect((await stored.boundingBox())!.y).toBe(before);
+  });
+
+  test('after a failed save the switch keeps focus and the keyboard can retry', async ({ page }) => {
+    await page.goto('/profile');
+    await hook(page, 'fail-marketing', { status: 500 });
+    await sw(page).focus();
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('marketing-consent-error')).toBeVisible();
+    await expect(sw(page)).toBeFocused();
+    await expect(sw(page)).not.toBeChecked();
+
+    // retry from the keyboard once zinc is back
+    await hook(page, 'fail-marketing', { status: 0 });
+    await page.keyboard.press('Space');
+    await expect(sw(page)).toBeChecked();
+    await expect(page.getByTestId('marketing-consent-error')).toHaveCount(0);
+    expect((await mockState(page)).marketingConsentCalls).toBe(2);
+    expect((await consentOf(page)).marketingConsent).toBe(true);
+  });
+});
+
+test.describe('mock zinc keeps consent per user', () => {
+  /** A signed-in visitor with no profile: the mock-auto-* ids exist in the mock only once something created them. */
+  async function signupAs(page: Page, baseURL: string | undefined, id: string, username: string, tick: boolean) {
+    await page.context().clearCookies();
+    await page.context().addCookies([{ name: 'ss-mock-user', value: id, url: baseURL! }]);
+    await page.goto('/register');
+    await page.getByLabel('Username').fill(username);
+    await expect(page.getByTestId('username-status')).toHaveText('Username has not been taken');
+    await page.getByRole('checkbox', { name: /terms and conditions/i }).click();
+    await page.getByRole('checkbox', { name: /privacy policy/i }).click();
+    if (tick) await page.getByRole('checkbox', { name: /marketing about other products/i }).click();
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect.poll(async () => (await mockState(page)).auto[id]).toBe(username);
+  }
+
+  test('an opted-in signup is read back on the profile, and a second account is not affected', async ({
+    page,
+    baseURL,
+  }, info) => {
+    const a = `mock-auto-opt-in-${info.project.name}`;
+    const b = `mock-auto-opt-out-${info.project.name}`;
+    await signupAs(page, baseURL, a, `in-${info.project.name}`, true);
+    await signupAs(page, baseURL, b, `out-${info.project.name}`, false);
+
+    // zinc state: A on with a stamp, B off with none
+    const s = await mockState(page);
+    expect(s.consents[a].marketingConsent).toBe(true);
+    expect(s.consents[a].marketingConsentAt).not.toBeNull();
+    expect(s.consents[b]).toEqual({ marketingConsent: false, marketingConsentAt: null });
+
+    // B (signed in now) sees off and never decided, even though A opted in
+    await page.goto('/profile');
+    await expect(page.getByRole('switch', { name: /Marketing from DurianCloud/ })).not.toBeChecked();
+    await expect(page.getByTestId('marketing-consent-when')).toHaveText('You have not made a choice yet.');
+
+    // A (signed in again) reads their signup choice back
+    await page.context().clearCookies();
+    await page.context().addCookies([{ name: 'ss-mock-user', value: a, url: baseURL! }]);
+    await page.goto('/profile');
+    await expect(page.getByRole('switch', { name: /Marketing from DurianCloud/ })).toBeChecked();
+    await expect(page.getByTestId('marketing-consent-when')).toContainText('Last changed');
+
+    // a PUT for A moves A only, and is idempotent for the stamp
+    const put = (id: string, enabled: boolean) =>
+      page.request.put(`${ZINC_URL}/api/v1/User/${id}/marketing-consent`, { data: { enabled } });
+    const stamp = (await consentOf(page, a)).marketingConsentAt;
+    expect((await put(a, true)).ok()).toBe(true);
+    expect((await consentOf(page, a)).marketingConsentAt).toBe(stamp);
+    expect((await put(a, false)).ok()).toBe(true);
+    expect((await consentOf(page, a)).marketingConsent).toBe(false);
+    expect((await consentOf(page, b)).marketingConsent).toBe(false);
+  });
+
+  test('zinc answers 404 to a consent save for a missing or wiped user', async ({ page, baseURL }, info) => {
+    const put = (id: string) =>
+      page.request.put(`${ZINC_URL}/api/v1/User/${id}/marketing-consent`, { data: { enabled: true } });
+    expect((await put('mock-auto-nobody')).status()).toBe(404);
+    expect((await put(ME)).status()).toBe(200);
+    await hook(page, 'wipe', { id: ME });
+    expect((await put(ME)).status()).toBe(404);
+    expect((await page.request.get(`${ZINC_URL}/api/v1/User/${ME}`)).status()).toBe(404);
+    void baseURL;
+    void info;
+  });
+
+  test('auto-onboarding omits the field: off, no stamp, no consent PUT', async ({ page, baseURL }, info) => {
+    const id = `mock-auto-onboard-${info.project.name}`;
+    await page.context().addCookies([
+      { name: 'ss-mock-user', value: id, url: baseURL! },
+      { name: 'ss-mock-auto-onboard', value: '1', url: baseURL! },
+    ]);
+    await page.goto('/');
+    await expect.poll(async () => (await mockState(page)).auto[id]).toBeTruthy();
+
+    const s = await mockState(page);
+    const body = s.createBodies.at(-1)!;
+    expect(Object.hasOwn(body, 'marketingConsent')).toBe(false); // nothing ticked, nothing sent
+    expect(s.consents[id]).toEqual({ marketingConsent: false, marketingConsentAt: null });
+    expect(s.marketingConsentCalls).toBe(0);
+    await page.goto('/profile');
+    await expect(page.getByRole('switch', { name: /Marketing from DurianCloud/ })).not.toBeChecked();
+    expect((await mockState(page)).marketingConsentCalls).toBe(0);
+  });
 });

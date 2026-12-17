@@ -9,7 +9,7 @@
       "consentRequired": "Diperlukan untuk mencipta akaun anda",
       "marketingHeading": "Pilihan",
       "marketingLabel": "Hantar kepada saya pemasaran tentang produk lain daripada DurianCloud dan rangkaiannya.",
-      "marketingNote": "Tidak aktif kecuali anda menandakannya. E-mel tempahan dan tiket __BRAND__ anda adalah berasingan: e-mel tiket sentiasa dihantar. Anda boleh mengubahnya bila-bila masa dalam profil anda."
+      "marketingNote": "Tidak aktif kecuali anda menandakannya. E-mel __BRAND__ anda adalah berasingan: e-mel tiket sentiasa dihantar, dan e-mel tempahan mengikut suis E-mel tempahan dalam profil anda. Anda boleh mengubahnya bila-bila masa dalam profil anda."
     },
     "profile": {
       "notifications": "Pemberitahuan",
@@ -25,7 +25,8 @@
       "marketingNever": "Anda belum membuat pilihan.",
       "marketingOn": "Pemasaran dihidupkan",
       "marketingOff": "Pemasaran dimatikan",
-      "marketingError": "Tidak dapat menyimpan pilihan pemasaran anda. Sila cuba lagi."
+      "marketingError": "Tidak dapat menyimpan pilihan pemasaran anda. Sila cuba lagi.",
+      "marketingSaving": "Menyimpan…"
     },
     "legal": {
       "onThisPage": "Dalam halaman ini",
