@@ -17,3 +17,20 @@ export async function loadLazy(page: import('@playwright/test').Page) {
   });
   await page.waitForLoadState('networkidle').catch(() => undefined);
 }
+
+/**
+ * Pick a day in the shared DatePicker: open the trigger, jump with the year/month dropdowns,
+ * click the day. `zincDay` is dd-MM-yyyy.
+ */
+export async function pickDay(
+  page: import('@playwright/test').Page,
+  trigger: import('@playwright/test').Locator,
+  zincDay: string,
+) {
+  const [d, m, y] = zincDay.split('-').map(Number);
+  await trigger.click();
+  const panel = page.locator('[data-slot=date-picker-panel]');
+  await panel.getByRole('combobox', { name: /year/i }).selectOption(String(y));
+  await panel.getByRole('combobox', { name: /month/i }).selectOption(String(m));
+  await panel.locator('td:not([data-outside]) button').getByText(String(d), { exact: true }).click();
+}
