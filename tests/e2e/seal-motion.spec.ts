@@ -142,12 +142,15 @@ test.describe('motion on', () => {
   test('the seal on screen animates; one far below the fold waits, paused, until scrolled to', async ({ page }) => {
     // arrange
     await page.goto('/');
-    const hero = '.seal[data-mood=wave]:visible';
-    const below = page.locator('.seal[data-mood=cheer]').first();
-    await expect(page.locator(hero).first()).toHaveAttribute('data-live', '');
+    const active = '.seal[data-mood=idle]:visible';
+    const below = page.locator('.seal[data-mood=sleepy]').first();
+    // The hero and CTA use their own illustrated scenes. Exercise the shared
+    // rig at its remaining Facts and FAQ placements instead.
+    await page.locator(active).first().scrollIntoViewIfNeeded();
+    await expect(page.locator(active).first()).toHaveAttribute('data-live', '');
 
     // act
-    const heroRunning = await running(page, hero);
+    const activeRunning = await running(page, active);
     const belowBefore = await below.evaluate(el => ({
       live: el.hasAttribute('data-live'),
       running: el.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length,
@@ -155,7 +158,7 @@ test.describe('motion on', () => {
     await below.scrollIntoViewIfNeeded();
 
     // assert
-    expect(heroRunning).toBeGreaterThan(0);
+    expect(activeRunning).toBeGreaterThan(0);
     expect(belowBefore).toEqual({ live: false, running: 0 });
     await expect(below).toHaveAttribute('data-live', '');
     await expect(below).toHaveAttribute('data-enter', ''); // it was off screen at load, so it gets an entrance
@@ -164,7 +167,8 @@ test.describe('motion on', () => {
   test('a hidden tab pauses it, coming back resumes', async ({ page }) => {
     // arrange
     await page.goto('/');
-    const seal = page.locator('.seal[data-mood=wave]:visible').first();
+    const seal = page.locator('.seal[data-mood=idle]:visible').first();
+    await seal.scrollIntoViewIfNeeded();
     await expect(seal).toHaveAttribute('data-live', '');
 
     // act
@@ -175,7 +179,7 @@ test.describe('motion on', () => {
 
     // assert
     await expect(seal).not.toHaveAttribute('data-live', '');
-    expect(await running(page, '.seal[data-mood=wave]:visible')).toBe(0);
+    expect(await running(page, '.seal[data-mood=idle]:visible')).toBe(0);
 
     // act: back
     await page.evaluate(() => {
@@ -200,11 +204,11 @@ test.describe('motion on', () => {
             if (s.node instanceof Element && s.node.closest('.seal')) w.__shifts.push(s.node.className.toString());
       }).observe({ type: 'layout-shift', buffered: true });
     });
-    // pages whose seal does not depend on mock state: the 404 (worried loop) and the landing's closing CTA
-    // (cheer: the one-shot squash-and-settle + sparkle burst, the biggest move the seal makes)
+    // The 404 worried loop and a completed fixture booking's cheer exercise
+    // both continuous motion and the shared rig's largest squash-and-settle.
     const cases = [
       { path: '/this-page-does-not-exist', seal: '.seal[data-mood=worried]' },
-      { path: '/', seal: '.seal[data-mood=cheer]' },
+      { path: `/bookings/${booking(4)}`, seal: '.seal[data-mood=cheer]' },
     ];
     for (const c of cases) {
       await page.goto(c.path);
@@ -229,7 +233,8 @@ test.describe('motion on', () => {
   test('blinks on its own (randomised, within a few seconds)', async ({ page }) => {
     // arrange
     await page.goto('/');
-    const seal = page.locator('.seal[data-mood=wave]:visible').first();
+    const seal = page.locator('.seal[data-mood=idle]:visible').first();
+    await seal.scrollIntoViewIfNeeded();
     await expect(seal).toHaveAttribute('data-live', '');
 
     // act: watch for a lid animation (Web Animations, started by the blink timer)
@@ -256,7 +261,8 @@ test.describe('motion on', () => {
   test('a tap gives a soft squish', async ({ page }) => {
     // arrange
     await page.goto('/');
-    const seal = page.locator('.seal[data-mood=wave]:visible').first();
+    const seal = page.locator('.seal[data-mood=idle]:visible').first();
+    await seal.scrollIntoViewIfNeeded();
     await expect(seal).toHaveAttribute('data-live', '');
 
     // act
@@ -277,7 +283,8 @@ test.describe('motion on', () => {
     test.skip(isMobile, 'no fine pointer on a phone');
     // arrange
     await page.goto('/');
-    const seal = page.locator('.seal[data-mood=wave]:visible').first();
+    const seal = page.locator('.seal[data-mood=idle]:visible').first();
+    await seal.scrollIntoViewIfNeeded();
     await expect(seal).toHaveAttribute('data-live', '');
     const box = (await seal.boundingBox())!;
 
