@@ -20,7 +20,7 @@ export async function GateRails() {
         const at = gateMarkerPercent(r.minutes);
         return (
           <li key={r.key} className="flex flex-col gap-2">
-            <p className="text-[15px] leading-snug">
+            <p className="text-base leading-snug">
               <b className="font-bold">{t(`ktmb.q3.${r.key}`)}</b> {r.text} {t('ktmb.q3.beforeDeparture')}
             </p>
             <div aria-hidden="true" data-testid="gate-track" className="relative mr-4 ml-3 h-9">

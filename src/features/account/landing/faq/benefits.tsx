@@ -1,6 +1,6 @@
 import { ListChecks, ShieldCheck, Ticket, Timer, Users, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Chip, faqT, panel, type T } from './ui';
+import { Chip, faqT, IconTile, panel, type T } from './ui';
 
 const ROWS = [
   { key: 'convenience', icon: Timer },
@@ -63,12 +63,19 @@ export async function WhyBuyList() {
       {ROWS.map(({ key, icon: Icon }) => (
         <li key={key} className="flex flex-col gap-3 p-4">
           <div className="flex gap-3.5">
-            <span className="bg-sun text-sun-foreground border-ink flex size-11 shrink-0 items-center justify-center rounded-xl border-2">
+            <IconTile className="size-11">
               <Icon className="size-5" aria-hidden="true" />
-            </span>
+            </IconTile>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <p className="font-display text-lg leading-tight font-extrabold">{t(`bb.q2.${key}Title`)}</p>
-              <p className="text-[15px] leading-snug">{t(`bb.q2.${key}Short`)}</p>
+              <p className="text-base leading-snug">{t(`bb.q2.${key}Short`)}</p>
+              {key === 'queue' ? <p className="text-base leading-snug">{t('bb.q2.queueScope')}</p> : null}
+              {key === 'safe' ? (
+                <>
+                  <p className="text-base leading-snug">{t('bb.q2.safeKeep')}</p>
+                  <p className="text-base leading-snug">{t('bb.q2.safeMarketing')}</p>
+                </>
+              ) : null}
               {key === 'status' ? (
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   <Chip tone="success">{t('bb.status.purchased')}</Chip>

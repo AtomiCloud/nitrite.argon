@@ -23,7 +23,7 @@ const record = !!process.env.FAQ_RECORD;
 const compare = !!process.env.FAQ_COMPARE;
 test.skip(!phase && !record && !compare, 'set FAQ_SHOTS=before|after, FAQ_RECORD=1 or FAQ_COMPARE=1');
 
-const OUT = 'docs/screens/faq-visual';
+const OUT = process.env.FAQ_OUT ?? 'docs/screens/faq-visual';
 const SIZES = [
   { name: 'desktop', width: 1440, height: 1000 },
   { name: 'phone', width: 390, height: 844 },
@@ -372,6 +372,34 @@ if (compare) {
     await page.locator('.row').screenshot({ path: out });
   };
 
+  /** The whole open FAQ on a phone as a filmstrip: the tall screenshot cut into side-by-side columns. */
+  test('filmstrip', async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const k of ['before', 'after'] as const) {
+      const file = `${OUT}/${k}-phone.png`;
+      if (!existsSync(file)) continue;
+      const img = (await readFile(file)).toString('base64');
+      await page.setViewportSize({ width: 1800, height: 1200 });
+      await page.setContent(
+        `<style>body{margin:0;background:#15295A;font:700 16px system-ui;color:#FFFDF9}
+          .wrap{padding:14px;width:max-content}
+          .cols{height:1500px;column-width:300px;column-gap:14px;column-fill:auto;width:max-content;columns:auto 300px}
+          .cols img{width:300px;display:block;border-radius:6px}
+          h2{margin:0 0 10px;font-size:18px}</style>
+          <div class="wrap"><h2>${k === 'before' ? 'Before (main)' : 'After'}: the whole FAQ on a phone, every question open</h2>
+          <div class="cols" id="c"><img src="data:image/png;base64,${img}"></div></div>`,
+      );
+      await page.waitForTimeout(600);
+      // as many 300px columns as the image needs
+      const h = await page.evaluate(() => (document.querySelector('.cols img') as HTMLImageElement).height);
+      await page.evaluate(
+        n => ((document.getElementById('c') as HTMLElement).style.width = `${n * 314}px`),
+        Math.ceil(h / 1500),
+      );
+      await page.waitForTimeout(300);
+      await page.locator('.wrap').screenshot({ path: `${OUT}/filmstrip-${k}-phone.png` });
+    }
+  });
   /** BB | before | after: the whole FAQ (shut and open) and every question. */
   test('comparisons', async ({ page }) => {
     test.setTimeout(300_000);

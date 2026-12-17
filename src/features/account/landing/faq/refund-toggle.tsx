@@ -44,7 +44,7 @@ export function RefundToggle({ labels }: { labels: RefundToggleLabels }) {
                 data-state={s}
                 onClick={() => setState(s)}
                 className={cn(
-                  'border-ink focus-visible:outline-ink flex min-h-12 items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-[15px] leading-tight font-bold transition-[transform,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-px motion-reduce:transition-none',
+                  'border-ink focus-visible:outline-ink flex min-h-12 items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-base leading-tight font-bold transition-[transform,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-px motion-reduce:transition-none',
                   on
                     ? 'bg-block text-block-foreground shadow-pop-sm'
                     : 'bg-secondary text-secondary-foreground hover:bg-accent',
@@ -78,7 +78,7 @@ export function RefundToggle({ labels }: { labels: RefundToggleLabels }) {
             )}
             {full ? labels.refundFull : labels.refundNone}
           </span>
-          <p className="text-[15px] leading-snug font-semibold">{result}</p>
+          <p className="text-base leading-snug font-semibold">{result}</p>
         </div>
       </div>
     </div>

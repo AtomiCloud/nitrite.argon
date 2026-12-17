@@ -24,7 +24,7 @@ export function FaqTable({
 }) {
   return (
     <div className={cn(panel, 'overflow-hidden', className)}>
-      <table role="table" className="w-full text-left text-[15px] max-sm:block">
+      <table role="table" className="w-full text-left text-base max-sm:block">
         <caption className="bg-secondary border-ink/20 border-b-2 px-4 py-3 text-left text-sm font-bold max-sm:block">
           {caption}
         </caption>
