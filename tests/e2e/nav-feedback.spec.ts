@@ -192,6 +192,119 @@ test.describe('toasts', () => {
 test.describe('states', () => {
   test.skip(ADMIN_RUN, 'customer pass');
 
+  test('an error toast never covers the sheet own actions, and tapping it does not close the sheet', async ({
+    page,
+  }) => {
+    // Arrange: cancelling fails (500); the cancel sheet stays open with its destructive button
+    await page.request.post(`${ZINC_URL}/__mock/delay`, {
+      data: { ms: 0, match: '/api/v1/Booking/cancel|/api/v1.0/Booking/cancel', fail: 500 },
+    });
+    try {
+      await page.goto(`/bookings/${booking(2)}`);
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(500);
+      await page.getByTestId('cancel-booking').click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('button', { name: 'Still Cancel' }).click();
+      await dialog.getByRole('textbox').fill('LIM MEI LING');
+      const confirm = dialog.getByTestId('confirm-cancel');
+      await expect(confirm).toBeEnabled();
+      // Act
+      await confirm.click();
+      const toast = page.locator('[data-sonner-toast][data-type=error]').first();
+      await expect(toast).toBeVisible();
+      await page.waitForTimeout(600);
+      // Assert: no overlap with the destructive button, and a press on that button still lands on it
+      const t = (await toast.boundingBox())!;
+      const c = (await confirm.boundingBox())!;
+      const overlap = t.x < c.x + c.width && c.x < t.x + t.width && t.y < c.y + c.height && c.y < t.y + t.height;
+      expect(overlap).toBe(false);
+      const hit = await page.evaluate(
+        ({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-testid=confirm-cancel]') !== null,
+        { x: c.x + c.width / 2, y: c.y + c.height / 2 },
+      );
+      expect(hit).toBe(true);
+      // the toast itself is tappable while the sheet is open, and tapping its close leaves the sheet open
+      await toast.locator('[data-close-button]').click();
+      await expect(toast).toBeHidden();
+      await expect(dialog).toBeVisible();
+    } finally {
+      await page.request.post(`${ZINC_URL}/__mock/delay`, { data: { ms: 0, match: '' } });
+    }
+  });
+
+  test('Clear search hands keyboard focus to the search field', async ({ page }) => {
+    // Arrange
+    await page.goto('/passengers?search=zzzzzz');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(500);
+    // Act
+    await page.getByRole('button', { name: 'Clear search' }).focus();
+    await page.keyboard.press('Enter');
+    // Assert
+    await expect(page.getByRole('textbox', { name: 'Search passenger' })).toBeFocused();
+    await expect(page.getByText('Nothing matches')).toHaveCount(0);
+  });
+
+  test('a long unbroken search term stays inside the empty-state card', async ({ page }) => {
+    // Arrange / Act
+    await page.goto(`/passengers?search=${'x'.repeat(90)}`);
+    await expect(page.getByText('Nothing matches')).toBeVisible();
+    // Assert
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('inactive phone tab labels keep 4.5:1 contrast, over the footer too, in light and dark', async ({ page }) => {
+    test.skip(!phone(page), 'phone only');
+    for (const scheme of ['light', 'dark'] as const) {
+      // Arrange: the bar floats over the footer's navy when scrolled to the bottom: the worst case
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto('/bookings');
+      await page.waitForLoadState('networkidle');
+      // Act
+      const ratio = await page.evaluate(() => {
+        const rgba = (css: string): [number, number, number, number] => {
+          const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+          c.clearRect(0, 0, 1, 1);
+          c.fillStyle = css;
+          c.fillRect(0, 0, 1, 1);
+          const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data;
+          return [r, g, b, a / 255];
+        };
+        const over = (top: number[], below: number[]) =>
+          [0, 1, 2].map(i => top[i]! * top[3]! + below[i]! * (1 - top[3]!));
+        const lum = (rgb: number[]) => {
+          const [r, g, b] = rgb.map(v => {
+            const x = v / 255;
+            return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+          }) as [number, number, number];
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const bar = document.querySelector('nav[class*="fixed"]') as HTMLElement;
+        const link = bar.querySelector('a:not([aria-current])') as HTMLElement;
+        const footer = document.querySelector('footer') as HTMLElement;
+        const below = rgba(getComputedStyle(footer).backgroundColor);
+        const fill = rgba(getComputedStyle(bar).backgroundColor);
+        const fillOver = [...over(fill, below), 1];
+        const text = rgba(getComputedStyle(link).color);
+        const textOver = over(text, fillOver);
+        const [hi, lo] = [lum(textOver), lum(fillOver)].sort((a, b) => b - a) as [number, number];
+        return (hi + 0.05) / (lo + 0.05);
+      });
+      // Assert
+      expect(ratio, `${scheme} contrast`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test('the toast region is announced in the page language', async ({ page, baseURL }) => {
+    // Arrange
+    await page.context().addCookies([{ name: 'locale', value: 'ms', url: baseURL! }]);
+    await page.goto('/bookings');
+    // Assert
+    await expect(page.locator('section[aria-label^="Pemberitahuan"]')).toBeAttached();
+  });
+
   test('a list route shows rows in the list frame while its data loads', async ({ page }) => {
     // Arrange: slow the passengers API so loading.tsx stays on screen
     await page.request.post(`${ZINC_URL}/__mock/delay`, { data: { ms: 4000, match: '/api/v1/Passenger' } });

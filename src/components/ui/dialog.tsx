@@ -8,6 +8,7 @@ import { Dialog as DialogPrimitive } from 'radix-ui';
 
 import { Button } from '@/components/ui/button';
 import { SheetHandle, useSheetDrag } from '@/components/ui/sheet-handle';
+import { ignoreToastPress } from '@/components/ui/toast-guard';
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -48,6 +49,8 @@ function DialogContent({
   children,
   showCloseButton = true,
   style,
+  onPointerDownOutside,
+  onInteractOutside,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
@@ -67,6 +70,14 @@ function DialogContent({
           className,
         )}
         style={{ ...style, ...dragStyle }}
+        onPointerDownOutside={e => {
+          ignoreToastPress(e);
+          onPointerDownOutside?.(e);
+        }}
+        onInteractOutside={e => {
+          ignoreToastPress(e);
+          onInteractOutside?.(e);
+        }}
         {...props}
       >
         <SheetHandle {...handle} />

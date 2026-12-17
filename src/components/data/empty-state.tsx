@@ -38,7 +38,9 @@ export function EmptyState({
         {Icon ? <Icon className="text-muted-foreground size-5" aria-hidden="true" /> : null}
         <Title className="font-display font-bold">{title}</Title>
         {body ? (
-          <p className="text-muted-foreground max-w-[19rem] text-[15px] text-pretty sm:max-w-sm">{body}</p>
+          <p className="text-muted-foreground max-w-[19rem] text-[15px] text-pretty [overflow-wrap:anywhere] sm:max-w-sm">
+            {body}
+          </p>
         ) : null}
         {action || secondaryAction ? (
           <div className="flex flex-wrap gap-2">
@@ -57,10 +59,14 @@ export function EmptyState({
       )}
     >
       <Mascot mood={mood} className="w-32 shrink-0 sm:w-40" sizes="160px" />
-      <div className="flex flex-col items-center gap-2.5 sm:items-start">
-        <Title className="font-display text-xl font-extrabold tracking-tight text-balance md:text-2xl">{title}</Title>
+      <div className="flex max-w-full min-w-0 flex-col items-center gap-2.5 sm:items-start">
+        <Title className="font-display text-xl font-extrabold tracking-tight text-balance [overflow-wrap:anywhere] md:text-2xl">
+          {title}
+        </Title>
         {body ? (
-          <p className="text-muted-foreground max-w-[19rem] text-[15px] text-pretty sm:max-w-md">{body}</p>
+          <p className="text-muted-foreground max-w-[19rem] text-[15px] text-pretty [overflow-wrap:anywhere] sm:max-w-md">
+            {body}
+          </p>
         ) : null}
         {action || secondaryAction ? (
           <div className="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">

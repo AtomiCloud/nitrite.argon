@@ -27,11 +27,13 @@ function DebouncedSearch({
   onCommit,
   label,
   placeholder,
+  inputRef,
 }: {
   value: string;
   onCommit: (v: string) => void;
   label: string;
   placeholder: string;
+  inputRef?: React.Ref<HTMLInputElement>;
 }) {
   const [text, setText] = useState(value);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -51,6 +53,7 @@ function DebouncedSearch({
         aria-hidden="true"
       />
       <Input
+        ref={inputRef}
         aria-label={label}
         placeholder={placeholder}
         value={text}
@@ -91,6 +94,7 @@ export function PassengersView({
   const router = useRouter();
   const [pending, start] = useTransition();
   // non-admins keep their own id in the URL, as the nav links do
+  const searchRef = useRef<HTMLInputElement>(null);
   const keep = actor.isAdmin ? {} : { userId: filters.userId || actor.userId };
   const go = (next: { userId: string; search: string }) =>
     start(() => router.replace(passengersHref({ ...next, ...keep }), { scroll: false }));
@@ -99,6 +103,7 @@ export function PassengersView({
     <div className="flex flex-col gap-5">
       <div className={`grid gap-3 ${actor.isAdmin ? 'sm:grid-cols-2' : ''}`}>
         <DebouncedSearch
+          inputRef={searchRef}
           value={filters.search}
           onCommit={v => go({ ...filters, search: v })}
           label={tps('label')}
@@ -122,7 +127,14 @@ export function PassengersView({
           action={<PassengerFormDialog userId={filters.userId || actor.userId} />}
           secondaryAction={
             filters.search ? (
-              <Button variant="outline" onClick={() => go({ ...filters, search: '' })}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  go({ ...filters, search: '' });
+                  // the button is about to leave the page: hand focus to the search field, which stays
+                  searchRef.current?.focus();
+                }}
+              >
                 {ts('clearSearch')}
               </Button>
             ) : undefined

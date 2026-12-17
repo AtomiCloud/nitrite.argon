@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { XIcon } from 'lucide-react';
 import { Dialog as SheetPrimitive } from 'radix-ui';
 import { SheetHandle, useSheetDrag } from '@/components/ui/sheet-handle';
+import { ignoreToastPress } from '@/components/ui/toast-guard';
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -42,6 +43,8 @@ function SheetContent({
   side = 'right',
   showCloseButton = true,
   style,
+  onPointerDownOutside,
+  onInteractOutside,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: 'top' | 'right' | 'bottom' | 'left';
@@ -68,6 +71,14 @@ function SheetContent({
           className,
         )}
         style={{ ...style, ...dragStyle }}
+        onPointerDownOutside={e => {
+          ignoreToastPress(e);
+          onPointerDownOutside?.(e);
+        }}
+        onInteractOutside={e => {
+          ignoreToastPress(e);
+          onInteractOutside?.(e);
+        }}
         {...props}
       >
         {side === 'bottom' ? (
