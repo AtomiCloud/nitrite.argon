@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { rowCellClass, type RowArea } from './row-layout';
+
+export type { RowArea };
 
 /**
  * Row-based lists (BunnyBooker's single-column lists, in SnatcherSeal ink).
@@ -22,19 +25,6 @@ import { cn } from '@/lib/utils';
  * (desktop-only detail). Give a cell a `label` to show "Label value" on phones
  * (on desktop the header names the column; the label stays for screen readers).
  */
-
-export type RowArea = 'lead' | 'title' | 'sub' | 'meta' | 'tags' | 'value' | 'actions' | 'none';
-
-const AREA: Record<RowArea, string> = {
-  lead: 'max-lg:[grid-area:lead] max-lg:mr-3 max-lg:self-start',
-  title: 'max-lg:[grid-area:title] max-lg:self-center',
-  sub: 'max-lg:[grid-area:sub] max-lg:mt-0.5',
-  meta: 'max-lg:[grid-area:meta] max-lg:mt-1',
-  tags: 'max-lg:[grid-area:tags] max-lg:mt-2',
-  value: 'max-lg:[grid-area:value] max-lg:ml-3 max-lg:self-start max-lg:text-right',
-  actions: 'max-lg:[grid-area:actions] max-lg:mt-3',
-  none: 'max-lg:hidden',
-};
 
 /** Phone areas / desktop `--row-cols` template: the `row-grid` utility in globals.css. */
 const ROW_GRID = 'row-grid';
@@ -157,18 +147,7 @@ export function RowCell({
   className?: string;
 } & Omit<React.ComponentProps<'div'>, 'children' | 'className'>) {
   return (
-    <div
-      className={cn(
-        'min-w-0',
-        AREA[area],
-        align === 'end' && 'tabular lg:justify-self-end lg:text-right',
-        area === 'actions' &&
-          'flex flex-wrap items-center gap-2 lg:justify-end max-lg:[&>*]:min-h-11 max-lg:[&>*]:flex-1',
-        interactive && 'relative z-[1]',
-        className,
-      )}
-      {...rest}
-    >
+    <div className={cn(rowCellClass({ area, align, interactive }), className)} {...rest}>
       {label ? (
         <span className="text-muted-foreground text-xs font-semibold lg:sr-only">
           {label}
