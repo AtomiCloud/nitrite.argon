@@ -1,3 +1,10 @@
+## [1.6.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.5.0...v1.6.0) (2026-12-17)
+
+
+### ✨ Features ✨
+
+* **cards:** save a card on Airwallex's hosted page (redirectToCheckout), finish on the return page ([#39](https://github.com/AtomiCloud/nitrite.argon/issues/39)) ([0751ecb](https://github.com/AtomiCloud/nitrite.argon/commit/0751ecb86d9b416513c9ab68b68941f958429032))
+
 ## [1.5.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.4.1...v1.5.0) (2026-12-17)
 
 
