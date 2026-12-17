@@ -1,3 +1,10 @@
+## [1.10.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.10.0...v1.10.1) (2026-12-17)
+
+
+### 🐛 Bug Fixes 🐛
+
+* **e2e:** make the admin e2e pass green and run it in CI ([#45](https://github.com/AtomiCloud/nitrite.argon/issues/45)) ([e80dde3](https://github.com/AtomiCloud/nitrite.argon/commit/e80dde33c4980dfb067619d41e70d9658d61c196))
+
 ## [1.10.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.9.0...v1.10.0) (2026-12-17)
 
 
