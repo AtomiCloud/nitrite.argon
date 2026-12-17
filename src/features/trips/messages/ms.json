@@ -6,7 +6,12 @@
       "emptyFiltered": "Tiada perjalanan sepadan dengan penapis ini",
       "emptyBody": "Tempah perjalanan pertama anda dan ia akan muncul di sini.",
       "bookCta": "Tempah perjalanan",
-      "clearFilters": "Kosongkan penapis"
+      "clearFilters": "Kosongkan penapis",
+      "colDate": "Tarikh",
+      "colDeparture": "Bertolak",
+      "colPassenger": "Penumpang",
+      "colStatus": "Status",
+      "colActions": "Tindakan"
     },
     "filters": {
       "toggle": "Penapis",
@@ -50,7 +55,12 @@
       "expires": "Pasport tamat tempoh {date}",
       "editLabel": "Edit {name}",
       "deleteLabel": "Padam {name}",
-      "emptyBody": "Simpan orang yang anda lazimnya bersama, kemudian pilih mereka dengan satu ketik semasa pembayaran."
+      "emptyBody": "Simpan orang yang anda lazimnya bersama, kemudian pilih mereka dengan satu ketik semasa pembayaran.",
+      "colName": "Nama",
+      "colPassport": "Pasport",
+      "colGender": "Jantina",
+      "colExpiry": "Tamat pasport",
+      "colActions": "Tindakan"
     }
   }
 }

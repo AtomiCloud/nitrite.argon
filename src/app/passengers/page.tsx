@@ -27,7 +27,7 @@ export default async function PassengersPage({ searchParams }: { searchParams: S
   const data = await loadPassengers(viewer.session.accessToken, filters);
 
   return (
-    <PageContainer className="max-w-3xl">
+    <PageContainer className="max-w-5xl">
       <PageHeader
         title={t('pageTitle')}
         actions={

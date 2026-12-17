@@ -19,6 +19,11 @@
     "advancedFilters": "More filters",
     "depositReturned": "Checkout complete. Your balance updates after the payment is confirmed.",
     "refreshBalance": "Refresh balance",
-    "handPaidInstructions": "Use this only after the FULL net amount has reached the user by hand, for example a card refund plus a PayNow transfer. No money is sent here. Upload one receipt file combining the evidence for every payment (an image or PDF is recommended). The server checks the file format. Unsent refund slices are cancelled; completion is refused if any slice is still live at Airwallex."
+    "handPaidInstructions": "Use this only after the FULL net amount has reached the user by hand, for example a card refund plus a PayNow transfer. No money is sent here. Upload one receipt file combining the evidence for every payment (an image or PDF is recommended). The server checks the file format. Unsent refund slices are cancelled; completion is refused if any slice is still live at Airwallex.",
+    "colWithdrawal": "Withdrawal",
+    "colStatus": "Status",
+    "colPayout": "Payout",
+    "colActions": "Actions",
+    "colWallet": "Wallet"
   }
 }

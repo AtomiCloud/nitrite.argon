@@ -6,7 +6,12 @@
       "emptyFiltered": "没有符合筛选条件的行程",
       "emptyBody": "预订你的第一趟行程后，它会显示在这里。",
       "bookCta": "预订行程",
-      "clearFilters": "清除筛选"
+      "clearFilters": "清除筛选",
+      "colDate": "日期",
+      "colDeparture": "出发",
+      "colPassenger": "乘客",
+      "colStatus": "状态",
+      "colActions": "操作"
     },
     "filters": {
       "toggle": "筛选",
@@ -50,7 +55,12 @@
       "expires": "护照有效期至 {date}",
       "editLabel": "编辑 {name}",
       "deleteLabel": "删除 {name}",
-      "emptyBody": "保存常同行的人，结账时一键选择。"
+      "emptyBody": "保存常同行的人，结账时一键选择。",
+      "colName": "姓名",
+      "colPassport": "护照",
+      "colGender": "性别",
+      "colExpiry": "护照到期",
+      "colActions": "操作"
     }
   }
 }

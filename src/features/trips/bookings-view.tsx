@@ -6,7 +6,8 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { EmptyState } from '@/components/data/empty-state';
 import { Button } from '@/components/ui/button';
-import { BookingCard } from './booking-card';
+import { RowList } from '@/components/data/row-list';
+import { BOOKING_COLS, BookingListHead, BookingRow } from './booking-row';
 import { bookingApi } from './api';
 import { ListFilters } from './list-filters';
 import {
@@ -112,21 +113,17 @@ export function BookingsView({
           }
         />
       ) : (
-        <ul
-          className={`grid gap-3 transition-opacity lg:grid-cols-2 lg:gap-4 ${pending ? 'opacity-60' : ''}`}
+        <RowList
+          cols={BOOKING_COLS}
+          head={<BookingListHead />}
+          label={t('title')}
+          busy={pending}
           data-testid="booking-list"
         >
-          {data.bookings.map((b, index) => (
-            <BookingCard
-              key={b.id}
-              index={index}
-              booking={b}
-              actor={actor}
-              awaitingRelease={awaiting.has(b.id)}
-              now={now}
-            />
+          {data.bookings.map(b => (
+            <BookingRow key={b.id} booking={b} actor={actor} awaitingRelease={awaiting.has(b.id)} now={now} />
           ))}
-        </ul>
+        </RowList>
       )}
 
       {data.bookings.length > 0 || filters.page > 1 ? (

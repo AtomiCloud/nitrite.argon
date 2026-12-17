@@ -8,6 +8,9 @@ import { Button } from '@/components/ui/button';
 import { DatePicker, DateRangePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ListFilter, Search } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import { StatusBadge, type Tone } from '@/components/data/status-badge';
 import { formatMoney, formatDateTime } from '@/lib/i18n/format';
 import { parseZincDay } from '@/lib/time/date-picker';
@@ -115,6 +118,35 @@ export interface FilterField {
   options?: { value: string; label: string }[];
 }
 
+const ALL = '__all__';
+
+/** A themed select (the trips / discounts filter look). No filter ('') shows the field name; its "any" item is a sentinel. */
+function FilterSelect({
+  field,
+  value,
+  onChange,
+}: {
+  field: FilterField;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <Select value={value} onValueChange={v => onChange(v === ALL ? '' : v)}>
+      <SelectTrigger id={`filter-${field.name}`} className="bg-card h-11 w-full">
+        <ListFilter className="text-muted-foreground" aria-hidden="true" />
+        <SelectValue placeholder={field.label} />
+      </SelectTrigger>
+      <SelectContent>
+        {field.options!.map(o => (
+          <SelectItem key={o.value || ALL} value={o.value || ALL}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 /** Back/forward re-seeds from URL; text is debounced, dates/selects apply immediately. */
 export function Filters({
   fields,
@@ -158,8 +190,14 @@ export function Filters({
     else timer.current = setTimeout(apply, 400);
   }
   const renderFields = (items: FilterField[]) =>
-    items.map(f => (
-      <div key={f.name} className="grid min-w-0 gap-1.5">
+    items.map((f, i) => (
+      <div
+        key={f.name}
+        className={cn(
+          'grid min-w-0 gap-1.5',
+          i === 0 && items.length <= 3 && !f.options && !f.type?.startsWith('date') && 'lg:col-span-2',
+        )}
+      >
         <Label id={`filter-${f.name}-label`} htmlFor={`filter-${f.name}`}>
           {f.label}
         </Label>
@@ -179,18 +217,11 @@ export function Filters({
             }
           />
         ) : f.options ? (
-          <select
-            id={`filter-${f.name}`}
-            className="bg-card h-11 min-w-0 rounded-xl border-2 px-3 text-sm"
+          <FilterSelect
+            field={f}
             value={draft[f.name] ?? sp.get(f.name) ?? ''}
-            onChange={e => change(f.name, e.target.value, true)}
-          >
-            {f.options.map(o => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+            onChange={v => change(f.name, v, true)}
+          />
         ) : f.type === 'date' ? (
           <DatePicker
             id={`filter-${f.name}`}
@@ -201,12 +232,21 @@ export function Filters({
             onChange={day => change(f.name, day ? toZincDate(day) : '', true)}
           />
         ) : (
-          <Input
-            id={`filter-${f.name}`}
-            className="h-11"
-            value={draft[f.name] ?? sp.get(f.name) ?? ''}
-            onChange={e => change(f.name, e.target.value, false)}
-          />
+          <div className="relative">
+            <Search
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+              aria-hidden="true"
+            />
+            <Input
+              id={`filter-${f.name}`}
+              placeholder={f.label}
+              autoComplete="off"
+              spellCheck={false}
+              className="h-11 pl-9"
+              value={draft[f.name] ?? sp.get(f.name) ?? ''}
+              onChange={e => change(f.name, e.target.value, false)}
+            />
+          </div>
         )}
       </div>
     ));

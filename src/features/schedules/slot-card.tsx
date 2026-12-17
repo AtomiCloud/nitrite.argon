@@ -2,6 +2,7 @@
 import { ChevronRight, Info, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { RowCell, RowHead, RowHeadCell, RowItem } from '@/components/data/row-list';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useFormat } from '@/hooks/use-format';
 import { track } from '@/lib/analytics';
@@ -46,19 +47,21 @@ export function SlotCard({
   const discounted = price != null && price.final < price.subtotal;
 
   return (
-    <li
-      className="group pop-in hover:bg-secondary/50 relative flex items-stretch gap-4 border-t-2 border-dashed px-4 py-4 transition-colors first:rounded-t-[1.25rem] first:border-t-0 last:rounded-b-[1.25rem] md:px-6 md:py-5"
+    <RowItem
+      className="pop-in lg:py-4"
       style={{ '--i': index } as React.CSSProperties}
       data-testid="slot"
       data-time={slot.time}
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex items-baseline gap-2">
-          <span className="font-display tabular text-[1.9rem] leading-none font-extrabold tracking-tight md:text-4xl">
+      <RowCell area="title">
+        <div className="flex items-baseline gap-2 lg:flex-col lg:gap-1">
+          <span className="font-display tabular text-[1.9rem] leading-none font-extrabold tracking-tight whitespace-nowrap md:text-4xl">
             {f.clock(slot.time, { hourCycle: 'h12' })}
           </span>
-          <span className="text-muted-foreground hidden text-xs font-medium sm:inline">{dateLabel}</span>
+          <span className="text-foreground/70 hidden text-sm font-medium sm:inline">{dateLabel}</span>
         </div>
+      </RowCell>
+      <RowCell area="sub" className="flex flex-col items-start gap-2 max-lg:mt-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={cn(
@@ -73,7 +76,7 @@ export function SlotCard({
           </span>
           {slot.count.priority != null && slot.count.normal != null ? (
             <span
-              className="text-muted-foreground text-xs"
+              className="text-foreground/75 text-[13px]"
               aria-label={t('queueSplitAria', { priority: slot.count.priority, normal: slot.count.normal })}
             >
               {t('queueSplit', { priority: slot.count.priority, normal: slot.count.normal })}
@@ -82,9 +85,13 @@ export function SlotCard({
           {slot.awaitingRelease ? <ReleaseBadge /> : null}
         </div>
         {odds}
-      </div>
+      </RowCell>
 
-      <div className="flex shrink-0 flex-col items-end justify-between gap-2">
+      <RowCell
+        area="value"
+        interactive
+        className="flex flex-col items-end gap-2 max-lg:self-stretch lg:flex-row lg:items-center lg:justify-end lg:gap-4"
+      >
         {price != null ? (
           <Popover>
             <PopoverTrigger
@@ -114,7 +121,21 @@ export function SlotCard({
             <ChevronRight className="size-4" aria-hidden="true" />
           </Link>
         ) : null}
-      </div>
-    </li>
+      </RowCell>
+    </RowItem>
+  );
+}
+
+/** Desktop columns of the departures list: time · queue · price + Buy. */
+export const SLOT_COLS = 'minmax(10rem,auto) minmax(0,1fr) minmax(14rem,auto)';
+
+export function SlotListHead() {
+  const tf = useTranslations('flow');
+  return (
+    <RowHead>
+      <RowHeadCell>{tf('colDeparture')}</RowHeadCell>
+      <RowHeadCell>{tf('colQueue')}</RowHeadCell>
+      <RowHeadCell align="end">{tf('colPrice')}</RowHeadCell>
+    </RowHead>
   );
 }

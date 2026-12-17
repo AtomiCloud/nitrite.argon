@@ -2532,7 +2532,10 @@
     "walletTitle": "Dompet",
     "reviewBook": "Semak & tempah",
     "confirmBook": "Tempah sekarang",
-    "totalIfSecured": "Jika kami dapatkan tiket anda"
+    "totalIfSecured": "Jika kami dapatkan tiket anda",
+    "colDeparture": "Bertolak",
+    "colQueue": "Giliran",
+    "colPrice": "Harga"
   },
   "system": {
     "errorTitle": "Sesuatu tidak kena",

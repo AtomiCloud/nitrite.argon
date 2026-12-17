@@ -30,7 +30,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
   const card = data.ok ? await loadViewerCard(viewer.session.accessToken, viewer.isAdmin, data.bookings) : null;
 
   return (
-    <PageContainer className="max-w-5xl">
+    <PageContainer>
       <PageHeader
         title={(await getTranslations('bookings.list'))('title')}
         description={viewer.isAdmin ? t('subtitleAdmin') : t('subtitle')}

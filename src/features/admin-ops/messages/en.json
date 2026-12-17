@@ -56,7 +56,10 @@
       "createdToast": "Created discount “{name}”",
       "updatedToast": "Updated discount “{name}”",
       "deletedToast": "Deleted discount “{name}”",
-      "matchTypeUserId": "User ID"
+      "matchTypeUserId": "User ID",
+      "colDiscount": "Discount",
+      "colAmount": "Amount",
+      "colStatus": "Status"
     },
     "costs": {
       "pageTitle": "Costs",

@@ -2532,7 +2532,10 @@
     "walletTitle": "钱包",
     "reviewBook": "检查并预订",
     "confirmBook": "立即预订",
-    "totalIfSecured": "如成功买到票"
+    "totalIfSecured": "如成功买到票",
+    "colDeparture": "出发",
+    "colQueue": "排队",
+    "colPrice": "价格"
   },
   "system": {
     "errorTitle": "出了点问题",

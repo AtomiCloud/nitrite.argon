@@ -2532,7 +2532,10 @@
     "walletTitle": "Wallet",
     "reviewBook": "Review & book",
     "confirmBook": "Book now",
-    "totalIfSecured": "If we secure your ticket"
+    "totalIfSecured": "If we secure your ticket",
+    "colDeparture": "Departure",
+    "colQueue": "Queue",
+    "colPrice": "Price"
   },
   "system": {
     "errorTitle": "Something went wrong",
