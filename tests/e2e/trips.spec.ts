@@ -616,7 +616,9 @@ test.describe('one status, then words (Mobbin polish)', () => {
     await expect(card(page, 5).getByTestId('status-note')).toHaveCount(0);
   });
 
-  test('on a phone "View Details" is a quiet 44px ghost row and the whole row opens the trip', async ({ page }, info) => {
+  test('on a phone "View Details" is a quiet 44px ghost row and the whole row opens the trip', async ({
+    page,
+  }, info) => {
     test.skip(info.project.name !== 'mobile', 'phone layout');
     await page.goto('/bookings');
     const row = card(page, 5);

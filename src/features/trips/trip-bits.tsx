@@ -128,7 +128,11 @@ export function StatusNote({
   );
   return (
     <p
-      className={cn('flex items-start gap-2 rounded-xl px-3 py-2 text-sm leading-snug font-medium', NOTE_TONE[tone], className)}
+      className={cn(
+        'flex items-start gap-2 rounded-xl px-3 py-2 text-sm leading-snug font-medium',
+        NOTE_TONE[tone],
+        className,
+      )}
       data-testid={chip ? 'payment-chip' : 'status-note'}
       data-kind={chip?.kind ?? 'release'}
     >

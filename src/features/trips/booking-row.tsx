@@ -62,7 +62,12 @@ export function BookingRow({
   const gone = b.status === 'Cancelled' || b.status === 'Refunded' || b.status === 'Terminated';
 
   return (
-    <RowItem className="active:bg-secondary/70" data-testid="booking-card" data-status={b.status} data-booking-id={b.id}>
+    <RowItem
+      className="active:bg-secondary/70"
+      data-testid="booking-card"
+      data-status={b.status}
+      data-booking-id={b.id}
+    >
       {/* calendar stub (Klook trips ref) */}
       <RowCell area="lead">
         <div
@@ -134,7 +139,12 @@ export function BookingRow({
           <StatusPill status={b.status} className="whitespace-normal" />
           {b.priority ? <PriorityBadge /> : null}
         </div>
-        <StatusNote booking={b} card={actor.card ?? null} awaitingRelease={awaitingRelease} className="w-fit max-w-full" />
+        <StatusNote
+          booking={b}
+          card={actor.card ?? null}
+          awaitingRelease={awaitingRelease}
+          className="w-fit max-w-full"
+        />
         {showQueue ? (
           <div className="bg-sky-soft text-sky-foreground w-fit max-w-full rounded-xl px-3 py-1 text-sm">
             <QueuePosition bookingId={b.id} priority={b.priority} actor={actor} />

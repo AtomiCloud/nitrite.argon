@@ -45,7 +45,7 @@ function ScrollFade({ children, className, ...rest }: React.ComponentProps<'div'
       onScroll={measure}
       data-fade={fade}
       className={cn(
-        'data-[fade=end]:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] data-[fade=start]:[mask-image:linear-gradient(to_right,transparent,black_2.5rem)] data-[fade=both]:[mask-image:linear-gradient(to_right,transparent,black_2.5rem,black_calc(100%-2.5rem),transparent)]',
+        'data-[fade=both]:[mask-image:linear-gradient(to_right,transparent,black_2.5rem,black_calc(100%-2.5rem),transparent)] data-[fade=end]:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] data-[fade=start]:[mask-image:linear-gradient(to_right,transparent,black_2.5rem)]',
         'sm:[mask-image:none]!',
         className,
       )}

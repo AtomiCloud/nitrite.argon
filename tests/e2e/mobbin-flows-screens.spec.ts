@@ -81,7 +81,11 @@ test(`mobbin flows screens (${phase})`, async ({ page }) => {
         await page.waitForTimeout(600);
         if (shot.act) await shot.act(page, s);
         await page.waitForTimeout(500);
-        await page.screenshot({ path: `${dir}/${phase}-${s.name}.png`, fullPage: shot.full ?? false, animations: 'disabled' });
+        await page.screenshot({
+          path: `${dir}/${phase}-${s.name}.png`,
+          fullPage: shot.full ?? false,
+          animations: 'disabled',
+        });
       } catch (e) {
         problems.push(`${s.name} ${shot.name}: ${(e as Error).message.split('\n')[0]}`);
       }

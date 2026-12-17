@@ -1,5 +1,16 @@
 'use client';
-import { ArrowLeft, CircleCheck, CreditCard, Loader2, Plus, ShieldCheck, TrainFront, UserRound, Wallet, Zap } from 'lucide-react';
+import {
+  ArrowLeft,
+  CircleCheck,
+  CreditCard,
+  Loader2,
+  Plus,
+  ShieldCheck,
+  TrainFront,
+  UserRound,
+  Wallet,
+  Zap,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -200,7 +211,9 @@ export function Checkout({
   const summary = (
     <PriceSummary
       cost={cost}
-      priority={priorityOptIn && priorityOffered ? { free: eligibility.free === true, fee: eligibility.fee ?? 0 } : null}
+      priority={
+        priorityOptIn && priorityOffered ? { free: eligibility.free === true, fee: eligibility.fee ?? 0 } : null
+      }
       total={total}
       bookingCostLabel={t('bookingCost')}
     />
@@ -526,7 +539,9 @@ export function Checkout({
                 active={method === 'card'}
                 onPick={() => pick('card')}
                 testId="method-card"
-                icon={onFile ? <CardBrand brand={onFile.brand} /> : <CreditCard className="size-5" aria-hidden="true" />}
+                icon={
+                  onFile ? <CardBrand brand={onFile.brand} /> : <CreditCard className="size-5" aria-hidden="true" />
+                }
                 label={t('methodCard')}
                 detail={
                   onFile ? (
@@ -864,7 +879,10 @@ function MethodChip({
 /** A green check inside a field whose value passes the rules; the word is for screen readers. */
 function ValidMark({ show, label }: { show: boolean; label: string }) {
   return show ? (
-    <span className="text-success pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" data-testid="field-valid">
+    <span
+      className="text-success pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
+      data-testid="field-valid"
+    >
       <CircleCheck className="size-4" aria-hidden="true" />
       <span className="sr-only">{label}</span>
     </span>
