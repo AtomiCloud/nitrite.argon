@@ -80,14 +80,17 @@ export function AuditView({ page, filters }: { page: AuditPage; filters: AuditFi
     {
       key: 'customer',
       header: t('colCustomer'),
+      // an unknown or malformed id arrives as 'ref:<hex>': nothing to link to
       cell: r =>
-        r.subjectUserId ? (
+        r.subjectUserId && !r.subjectUserId.startsWith('ref:') ? (
           <Link
             href={`/users/${r.subjectUserId}`}
             className="font-mono text-xs break-all underline-offset-2 hover:underline"
           >
             {r.subjectUserId}
           </Link>
+        ) : r.subjectUserId ? (
+          <span className="text-muted-foreground font-mono text-xs break-all">{r.subjectUserId}</span>
         ) : (
           <span className="text-muted-foreground">{t('unknown')}</span>
         ),
@@ -109,7 +112,16 @@ export function AuditView({ page, filters }: { page: AuditPage; filters: AuditFi
       header: t('colOutcome'),
       cell: r => <StatusBadge tone={OUTCOME_TONE[r.outcome]}>{t(`outcome.${r.outcome}`)}</StatusBadge>,
     },
-    { key: 'reason', header: t('colReason'), cell: r => <span className="break-words">{r.reason || '—'}</span> },
+    {
+      key: 'reason',
+      header: t('colReason'),
+      // zinc sends a reason CODE, never free text; an unknown code shows as it came
+      cell: r => (
+        <span className="break-words">
+          {r.reason ? (t.has(`reasonCodes.${r.reason}`) ? t(`reasonCodes.${r.reason}`) : r.reason) : '—'}
+        </span>
+      ),
+    },
   ];
 
   const clearButton = (

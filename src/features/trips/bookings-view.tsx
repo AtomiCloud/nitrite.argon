@@ -44,6 +44,7 @@ export function BookingsView({
 }) {
   const t = useTranslations('bookings.list');
   const tt = useTranslations('trips.list');
+  const tp = useTranslations('adminOps.pii');
   const router = useRouter();
   const [pending, start] = useTransition();
   const [count, setCount] = useState<{ sig: string; total: number | null } | null>(null);
@@ -95,9 +96,15 @@ export function BookingsView({
 
   return (
     <div className="flex flex-col gap-5">
+      {actor.isAdmin && filters.userId !== actor.userId ? (
+        <p className="text-muted-foreground max-w-prose text-xs" data-testid="masked-search-hint">
+          {tp('searchHint')}
+        </p>
+      ) : null}
       <ListFilters
         filters={filters}
         isAdmin={actor.isAdmin}
+        maskedSearch={actor.isAdmin && filters.userId !== actor.userId}
         timings={data.timings}
         pending={pending}
         onChange={patch => go(withFilter(filters, patch))}

@@ -1450,8 +1450,12 @@ export interface WithdrawalStatusRes {
  * request, and why staff need the details (5..500 characters).
  */
 export interface PiiRevealReq {
+  /** exactly as typed: zinc compares it with no trimming or case folding */
   username: string;
+  /** support_request | refund_or_payout | ticket_issue | fraud_review | legal_request */
   reason: string;
+  /** optional, up to 200 characters, never listed */
+  note?: string;
 }
 
 /** HAND-ADDED (zinc PII masking, contract v1): one passenger's unmasked details. */

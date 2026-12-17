@@ -21,7 +21,9 @@ export default async function PassengersPage({ searchParams }: { searchParams: S
   const viewer = await requireViewer(passengersHref(requested));
   const userId = viewer.user.principal.id ?? viewer.session.userId;
   // Non-admins only see their own passengers; admins may filter by any user id.
-  const filters = viewer.isAdmin ? requested : { ...requested, userId };
+  // Staff cannot search another user's passengers by name (masked for them; zinc answers 400): search by user id.
+  const masked = viewer.isAdmin && requested.userId !== userId;
+  const filters = viewer.isAdmin ? { ...requested, search: masked ? '' : requested.search } : { ...requested, userId };
   if (filters.userId !== requested.userId) redirect(passengersHref(filters));
   const t = await getTranslations('passengers.list');
   const data = await loadPassengers(viewer.session.accessToken, filters);

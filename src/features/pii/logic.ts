@@ -1,9 +1,19 @@
 import type { Failure } from '@/lib/api/problem';
 import type { PiiBookingPurpose } from '@/lib/api/core/data-contracts';
 
-/** The reason staff give for a reveal: 5..500 characters (zinc re-checks). */
-export const REASON_MIN = 5;
-export const REASON_MAX = 500;
+/**
+ * Why staff reveal: a CODE from zinc's fixed list (never free text; zinc rejects anything else) plus an optional
+ * note of up to 200 characters that is never listed.
+ */
+export const REASON_CODES = [
+  'support_request',
+  'refund_or_payout',
+  'ticket_issue',
+  'fraud_review',
+  'legal_request',
+] as const;
+export type ReasonCode = (typeof REASON_CODES)[number];
+export const NOTE_MAX = 200;
 
 /**
  * Who may see masked values: staff looking at somebody else's data. The owner of the data (a customer, or staff
@@ -14,19 +24,22 @@ export function isMaskedFor(actor: { isAdmin: boolean; userId: string }, subject
   return actor.isAdmin && !!subjectUserId && subjectUserId !== actor.userId;
 }
 
-export type RevealField = 'username' | 'reason';
-export type RevealFieldError = 'usernameRequired' | 'reasonShort' | 'reasonLong';
+export type RevealField = 'username' | 'reason' | 'note';
+export type RevealFieldError = 'usernameRequired' | 'reasonRequired' | 'noteLong';
 
-/** Live validation of the reveal form. Only the ends are trimmed (zinc compares the username exactly). */
+/**
+ * Live validation of the reveal form. The username is checked only for being empty: zinc compares it EXACTLY as
+ * typed (no trimming, no case folding), so what is typed is what is sent.
+ */
 export function validateReveal(input: {
   username: string;
   reason: string;
+  note?: string;
 }): Partial<Record<RevealField, RevealFieldError>> {
   const errors: Partial<Record<RevealField, RevealFieldError>> = {};
-  if (input.username.trim() === '') errors.username = 'usernameRequired';
-  const reason = input.reason.trim().length;
-  if (reason < REASON_MIN) errors.reason = 'reasonShort';
-  else if (reason > REASON_MAX) errors.reason = 'reasonLong';
+  if (input.username === '') errors.username = 'usernameRequired';
+  if (!(REASON_CODES as readonly string[]).includes(input.reason)) errors.reason = 'reasonRequired';
+  if ((input.note ?? '').length > NOTE_MAX) errors.note = 'noteLong';
   return errors;
 }
 

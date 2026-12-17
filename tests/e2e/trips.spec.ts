@@ -92,7 +92,8 @@ test.describe('bookings list', () => {
   });
 
   test('sorting by passenger name orders the list', async ({ page }) => {
-    await page.goto('/bookings?sortBy=PassengerName&status=Cancelled');
+    // own bookings: staff may sort by name there (on other users' bookings it is masked, so zinc refuses)
+    await page.goto('/bookings?userId=mock-user-0001&sortBy=PassengerName&status=Cancelled');
     await expect(page.getByTestId('filter-sort')).toContainText('Passenger name');
   });
 
@@ -166,7 +167,8 @@ test.describe('bookings list: admin', () => {
   test('admins see every user, the text filters and an owner link; no queue positions', async ({ page }) => {
     await page.goto('/bookings?status=Buying');
     await expect(card(page, 13)).toBeVisible();
-    await expect(card(page, 13).getByRole('link', { name: /WONG KAI XIN/ })).toHaveAttribute(
+    // another user's passenger shows masked to staff (src/features/pii)
+    await expect(card(page, 13).getByRole('link', { name: /WONG K\*\* X\*\*/ })).toHaveAttribute(
       'href',
       '/users/mock-user-0002',
     );
@@ -174,13 +176,24 @@ test.describe('bookings list: admin', () => {
     await expect(card(page, 13).getByRole('button', { name: 'Revert to Pending' })).toBeVisible();
   });
 
-  test('passenger name filter is debounced into the URL', async ({ page }) => {
+  test('staff filter by user id (debounced into the URL); name and passport search are masked fields, so absent', async ({
+    page,
+  }) => {
     await page.goto('/bookings');
-    await openFilters(page, page.getByPlaceholder('Filter by passenger name...'));
-    await page.getByPlaceholder('Filter by passenger name...').fill('wong');
-    await expect(page).toHaveURL(/passengerName=wong/);
-    await expect(page.getByTestId('booking-card')).toHaveCount(2);
-    await expect(page.getByTestId('pagination')).toContainText('2 results');
+    await openFilters(page, page.getByPlaceholder('Filter by user ID...'));
+    await expect(page.getByPlaceholder('Filter by passenger name...')).toHaveCount(0);
+    await expect(page.getByPlaceholder('Filter by passport number...')).toHaveCount(0);
+    await page.getByPlaceholder('Filter by user ID...').fill('mock-user-0002');
+    await expect(page).toHaveURL(/userId=mock-user-0002/);
+    // that user's four bookings, two of them only listed when asked for by user id
+    await expect(page.getByTestId('booking-card')).toHaveCount(4);
+    await expect(page.getByTestId('pagination')).toContainText('4 results');
+  });
+
+  test('an old link that searches by passenger name is ignored for staff instead of failing', async ({ page }) => {
+    await page.goto('/bookings?passengerName=wong&sortBy=PassportNumber');
+    await expect(page.getByTestId('booking-card').first()).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
   });
 
   test('manual-intervention rows offer refund, revert and complete', async ({ page }) => {
@@ -390,7 +403,8 @@ test.describe('admin actions (change mock data)', () => {
 
 test.describe('passengers', () => {
   test('lists saved passengers with search and edit/delete on every card', async ({ page }) => {
-    await page.goto('/passengers');
+    // own passengers: staff may search them by name (another user's are masked, so zinc refuses that search)
+    await page.goto('/passengers?userId=mock-user-0001');
     await expect(page.getByRole('heading', { level: 1, name: 'Passengers' })).toBeVisible();
     await expect(page.getByTestId('passenger-card').filter({ hasText: 'TAN AH KOW' })).toContainText('K1234567A');
     await expect(
@@ -416,7 +430,7 @@ test.describe('passengers', () => {
     await page.goto('/passengers');
     await page.getByPlaceholder('Filter by user ID...').fill('mock-user-0002');
     await expect(page.getByTestId('passenger-card')).toHaveCount(1);
-    await expect(page.getByRole('link', { name: 'WONG KAI XIN' })).toHaveAttribute('href', '/users/mock-user-0002');
+    await expect(page.getByRole('link', { name: 'WONG K** X**' })).toHaveAttribute('href', '/users/mock-user-0002');
   });
 
   test('create validates like checkout, then saves; delete needs the exact name', async ({ page }, info) => {

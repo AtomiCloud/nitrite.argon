@@ -18,6 +18,7 @@ type BookingClient = Pick<
   | 'vBookingPrioritizeCreate'
   | 'vBookingCompleteCreate'
   | 'vBookingCompleteNoCollectCreate'
+  | 'vAdminBookingTicketRepairCreate'
   | 'vBookingQueueDetail'
   | 'vBookingKtmbCheckDetail'
   | 'vBookingKtmbCheckCreate'
@@ -102,6 +103,19 @@ export function bookingApi(client: BookingClient = browserApi()) {
     async prioritize(id: string, scope: OwnerScope, failure: string, expectedFee?: string): Promise<ApiResult<null>> {
       const query = expectedFee === undefined ? scope : { ...scope, expectedPriorityFee: expectedFee };
       return discard(await callApi(() => client.vBookingPrioritizeCreate(id, '1', query), failure));
+    },
+    /** Replace a Completed booking's ticket (admin; audited by zinc as ticket_repair). */
+    async repairTicket(
+      id: string,
+      r: { file: File | null; bookingNo: string; ticketNo: string },
+      failure: string,
+    ): Promise<ApiResult<null>> {
+      const body = {
+        file: r.file ?? undefined,
+        ...(r.bookingNo.trim() ? { bookingNo: r.bookingNo.trim() } : {}),
+        ...(r.ticketNo.trim() ? { ticketNo: r.ticketNo.trim() } : {}),
+      };
+      return discard(await callApi(() => client.vAdminBookingTicketRepairCreate(id, '1', body), failure));
     },
     /** Complete by hand; `collect` also takes the held reserve, otherwise it stays held. */
     async complete(id: string, c: ManualCompletion, collect: boolean, failure: string): Promise<ApiResult<null>> {

@@ -2200,6 +2200,36 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
       ...params,
     });
   /**
+   * HAND-ADDED (zinc PII masking, contract v1) pending swagger regeneration — repair a Completed booking's ticket
+   * as an admin, without the Tin machine: upload the replacement ticket (and optionally its numbers). Audited as
+   * 'ticket_repair'; 409 'pii_scope_not_applicable' unless the booking is Completed. Returns the (masked) booking.
+   *
+   * @tags Admin
+   * @name VAdminBookingTicketRepairCreate
+   * @request POST:/api/v{version}/Admin/booking/{id}/ticket-repair
+   * @secure
+   */
+  vAdminBookingTicketRepairCreate = (
+    id: string,
+    version: string,
+    data: {
+      /** @format binary */
+      file?: File;
+      bookingNo?: string;
+      ticketNo?: string;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<BookingPrincipalRes, any>({
+      path: `/api/v${version}/Admin/booking/${id}/ticket-repair`,
+      method: 'POST',
+      body: data,
+      secure: true,
+      type: ContentType.FormData,
+      format: 'json',
+      ...params,
+    });
+  /**
    * HAND-ADDED (zinc PII masking, contract v1) pending swagger regeneration — the real PayNow number of a
    * withdrawal while a manual payout is due (PayNow, Pending or RequireManualIntervention). No username; audited
    * ('manual payout'). 409 'pii_scope_not_applicable' once it is no longer due. Admin only.

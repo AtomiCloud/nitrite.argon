@@ -98,23 +98,24 @@
         "description": "Only when the customer asked us for help. Type their username exactly as they gave it in their request. Every attempt is logged with your name and reason.",
         "usernameLabel": "Customer's username",
         "usernameHelp": "Exactly as the customer gave it in their request.",
-        "reasonLabel": "Reason",
-        "reasonHelp": "Why you need the details ({min}–{max} characters).",
+        "reasonLabel": "Why do you need the details?",
         "cancel": "Cancel",
         "submit": "Reveal details",
-        "submitting": "Revealing…"
+        "submitting": "Revealing…",
+        "noteLabel": "Note (optional)",
+        "noteHelp": "Up to {max} characters. It is never shown in the log."
       },
       "errors": {
         "summaryTitle": "Fix this to continue",
         "usernameRequired": "Enter the customer's username",
-        "reasonShort": "Give a reason of at least 5 characters",
-        "reasonLong": "Keep the reason under 500 characters",
         "mismatchTitle": "That username doesn't match",
         "mismatch": "Check it against the customer's request. It must match exactly.",
         "rateLimitedTitle": "Too many attempts",
         "rateLimited": "You can try 5 times every 10 minutes. Wait a little, then try again.",
         "otherTitle": "Couldn't reveal the details",
-        "other": "Nothing was shown. Try again; if it keeps failing, send support the trace id."
+        "other": "Nothing was shown. Try again; if it keeps failing, send support the trace id.",
+        "reasonRequired": "Pick why you need the details",
+        "noteLong": "Keep the note under 200 characters"
       },
       "banner": {
         "showing": "{count, plural, one {Full details showing for # customer.} other {Full details showing for # customers.}}",
@@ -155,6 +156,18 @@
           "UsernameReveal": "Username reveal",
           "ManualPayout": "Manual payout",
           "BookingAccess": "Booking task"
+        },
+        "reasonCodes": {
+          "support_request": "Customer support request",
+          "refund_or_payout": "Refund or payout",
+          "ticket_issue": "Ticket problem",
+          "fraud_review": "Fraud review",
+          "legal_request": "Legal request",
+          "manual_payout": "Manual payout",
+          "manual_intervention": "Manual intervention",
+          "ticket_repair": "Ticket repair",
+          "terminate_refund": "Terminate / refund",
+          "invalid_request": "Invalid request"
         }
       },
       "access": {
@@ -164,7 +177,15 @@
         "working": "Showing…",
         "failed": "Couldn't show the details. Nothing was shown. Try again.",
         "notApplicable": "Not available while the booking is in this status."
-      }
+      },
+      "reasons": {
+        "support_request": "Customer support request",
+        "refund_or_payout": "Refund or payout",
+        "ticket_issue": "Ticket problem",
+        "fraud_review": "Fraud review",
+        "legal_request": "Legal request"
+      },
+      "searchHint": "Names, passport numbers and emails are masked for staff, so they can't be searched. Search by username or user ID."
     }
   }
 }

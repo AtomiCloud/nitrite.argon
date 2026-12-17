@@ -168,24 +168,29 @@ export function PassengersView({
   const tn = useTranslations('trips.passengers');
   const tps = useTranslations('trips.passengerSearch');
   const ts = useTranslations('system');
+  const tpii = useTranslations('adminOps.pii');
   const router = useRouter();
   const [pending, start] = useTransition();
   // non-admins keep their own id in the URL, as the nav links do
   const searchRef = useRef<HTMLInputElement>(null);
   const keep = actor.isAdmin ? {} : { userId: filters.userId || actor.userId };
+  // staff cannot search another user's passengers by name: it is masked for them (zinc answers 400)
+  const nameSearch = !actor.isAdmin || filters.userId === actor.userId;
   const go = (next: { userId: string; search: string }) =>
     start(() => router.replace(passengersHref({ ...next, ...keep }), { scroll: false }));
 
   return (
     <div className="flex flex-col gap-5">
-      <div className={`grid gap-3 ${actor.isAdmin ? 'sm:grid-cols-2' : ''}`}>
-        <DebouncedSearch
-          inputRef={searchRef}
-          value={filters.search}
-          onCommit={v => go({ ...filters, search: v })}
-          label={tps('label')}
-          placeholder={tps('placeholder')}
-        />
+      <div className={`grid gap-3 ${actor.isAdmin && nameSearch ? 'sm:grid-cols-2' : ''}`}>
+        {nameSearch ? (
+          <DebouncedSearch
+            inputRef={searchRef}
+            value={filters.search}
+            onCommit={v => go({ ...filters, search: v })}
+            label={tps('label')}
+            placeholder={tps('placeholder')}
+          />
+        ) : null}
         {actor.isAdmin ? (
           <DebouncedSearch
             value={filters.userId}
@@ -195,6 +200,12 @@ export function PassengersView({
           />
         ) : null}
       </div>
+
+      {!nameSearch ? (
+        <p className="text-muted-foreground max-w-prose text-xs" data-testid="masked-search-hint">
+          {tpii('searchHint')}
+        </p>
+      ) : null}
 
       {passengers.length === 0 ? (
         <EmptyState

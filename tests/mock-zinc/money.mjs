@@ -222,7 +222,7 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
             auditScoped({
               kind: 'ManualPayout',
               subjectUserId: subject,
-              reason: 'manual payout',
+              reason: 'manual_payout',
               outcome: 'NotApplicable',
               withdrawalId: id,
             });
@@ -232,7 +232,7 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
           auditScoped({
             kind: 'ManualPayout',
             subjectUserId: subject,
-            reason: 'manual payout',
+            reason: 'manual_payout',
             outcome: 'Success',
             withdrawalId: id,
           });

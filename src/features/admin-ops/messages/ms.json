@@ -98,23 +98,24 @@
         "description": "Hanya apabila pelanggan meminta bantuan kami. Taip nama pengguna mereka tepat seperti yang diberikan dalam permintaan. Setiap percubaan direkodkan dengan nama dan sebab anda.",
         "usernameLabel": "Nama pengguna pelanggan",
         "usernameHelp": "Tepat seperti yang diberikan pelanggan dalam permintaan mereka.",
-        "reasonLabel": "Sebab",
-        "reasonHelp": "Mengapa anda perlukan butiran ({min}–{max} aksara).",
+        "reasonLabel": "Mengapa anda perlukan butiran?",
         "cancel": "Batal",
         "submit": "Dedahkan butiran",
-        "submitting": "Mendedahkan…"
+        "submitting": "Mendedahkan…",
+        "noteLabel": "Nota (pilihan)",
+        "noteHelp": "Sehingga {max} aksara. Ia tidak pernah dipaparkan dalam log."
       },
       "errors": {
         "summaryTitle": "Baiki ini untuk teruskan",
         "usernameRequired": "Masukkan nama pengguna pelanggan",
-        "reasonShort": "Beri sebab sekurang-kurangnya 5 aksara",
-        "reasonLong": "Pastikan sebab kurang daripada 500 aksara",
         "mismatchTitle": "Nama pengguna tidak sepadan",
         "mismatch": "Semak dengan permintaan pelanggan. Ia mesti sepadan tepat.",
         "rateLimitedTitle": "Terlalu banyak percubaan",
         "rateLimited": "Anda boleh mencuba 5 kali setiap 10 minit. Tunggu sebentar, kemudian cuba lagi.",
         "otherTitle": "Tidak dapat mendedahkan butiran",
-        "other": "Tiada apa dipaparkan. Cuba lagi; jika terus gagal, hantar id jejak kepada sokongan."
+        "other": "Tiada apa dipaparkan. Cuba lagi; jika terus gagal, hantar id jejak kepada sokongan.",
+        "reasonRequired": "Pilih mengapa anda perlukan butiran",
+        "noteLong": "Pastikan nota kurang daripada 200 aksara"
       },
       "banner": {
         "showing": "{count, plural, other {Butiran penuh dipaparkan untuk # pelanggan.}}",
@@ -155,6 +156,18 @@
           "UsernameReveal": "Pendedahan nama pengguna",
           "ManualPayout": "Bayaran manual",
           "BookingAccess": "Tugas tempahan"
+        },
+        "reasonCodes": {
+          "support_request": "Permintaan sokongan pelanggan",
+          "refund_or_payout": "Bayaran balik atau pembayaran",
+          "ticket_issue": "Masalah tiket",
+          "fraud_review": "Semakan penipuan",
+          "legal_request": "Permintaan undang-undang",
+          "manual_payout": "Bayaran manual",
+          "manual_intervention": "Campur tangan manual",
+          "ticket_repair": "Pembaikan tiket",
+          "terminate_refund": "Tamat / bayaran balik",
+          "invalid_request": "Permintaan tidak sah"
         }
       },
       "access": {
@@ -164,7 +177,15 @@
         "working": "Memaparkan…",
         "failed": "Tidak dapat memaparkan butiran. Tiada apa dipaparkan. Cuba lagi.",
         "notApplicable": "Tidak tersedia semasa tempahan berada dalam status ini."
-      }
+      },
+      "reasons": {
+        "support_request": "Permintaan sokongan pelanggan",
+        "refund_or_payout": "Bayaran balik atau pembayaran",
+        "ticket_issue": "Masalah tiket",
+        "fraud_review": "Semakan penipuan",
+        "legal_request": "Permintaan undang-undang"
+      },
+      "searchHint": "Nama, nombor pasport dan e-mel disembunyikan untuk kakitangan, jadi tidak boleh dicari. Cari mengikut nama pengguna atau ID pengguna."
     }
   }
 }

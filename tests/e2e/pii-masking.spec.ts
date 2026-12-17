@@ -25,10 +25,10 @@ async function openReveal(page: Page) {
   return dialog;
 }
 
-async function submitReveal(page: Page, username: string, reason = 'Customer asked for help by email') {
+async function submitReveal(page: Page, username: string, reason = 'support_request') {
   const dialog = await openReveal(page);
   await dialog.getByLabel("Customer's username").fill(username);
-  await dialog.getByLabel('Reason').fill(reason);
+  await dialog.getByTestId(`reason-${reason}`).check();
   await dialog.getByTestId('reveal-submit').click();
   return dialog;
 }
@@ -63,7 +63,7 @@ test.describe('staff', () => {
     const summary = dialog.getByTestId('reveal-errors');
     await expect(summary).toBeFocused();
     await expect(summary).toContainText("Enter the customer's username");
-    await expect(summary).toContainText('Give a reason of at least 5 characters');
+    await expect(summary).toContainText('Pick why you need the details');
   });
 
   test('a wrong username says so, hints nothing, and nothing is revealed', async ({ page }) => {
@@ -160,6 +160,38 @@ test.describe('staff', () => {
     await expect(dialog).toContainText('91234567');
   });
 
+  test('ticket repair: staff replace a completed booking\u2019s ticket without the Tin machine, audited', async ({
+    page,
+  }) => {
+    await page.goto('/bookings/b0000000-0000-4000-8000-000000000014');
+    await page.getByTestId('repair-ticket').click();
+    const dialog = page.getByRole('dialog', { name: 'Repair this ticket' });
+    await dialog.getByRole('button', { name: 'Replace ticket' }).click();
+    await expect(dialog).toContainText('Choose the replacement ticket PDF.');
+    await dialog.getByLabel('Ticket PDF').setInputFiles({
+      name: 'ticket.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4 mock'),
+    });
+    await dialog.getByRole('button', { name: 'Replace ticket' }).click();
+    await expect(dialog).toBeHidden();
+    await page.goto('/pii-access-log?kind=BookingAccess');
+    await expect(page.getByText('Ticket repair').locator('visible=true').first()).toBeVisible();
+  });
+
+  test('a reveal carries only a reason code and an optional note, never free text in the log', async ({ page }) => {
+    await page.goto(OTHER);
+    const dialog = await openReveal(page);
+    await dialog.getByLabel("Customer's username").fill('wong-kx');
+    await dialog.getByTestId('reason-fraud_review').check();
+    await dialog.getByLabel('Note (optional)').fill('private detail that must not be listed');
+    await dialog.getByTestId('reveal-submit').click();
+    await expect(page.getByTestId('reveal-banner')).toBeVisible();
+    await page.goto('/pii-access-log');
+    await expect(page.getByText('Fraud review').locator('visible=true').first()).toBeVisible();
+    await expect(page.locator('body')).not.toContainText('private detail');
+  });
+
   test('booking detail: masked passenger and owner email, revealed on request', async ({ page }) => {
     await page.goto('/bookings/b0000000-0000-4000-8000-000000000012');
     await expect(page.getByTestId('passenger-name')).toContainText(WONG_MASKED);
@@ -211,7 +243,7 @@ test.describe('staff', () => {
     await page.goto('/pii-access-log');
     await expect(page.getByText('Wrong username').locator('visible=true').first()).toBeVisible();
     await expect(page.getByText('Revealed', { exact: true }).locator('visible=true').first()).toBeVisible();
-    await expect(page.getByText('Customer asked for help by email').locator('visible=true').first()).toBeVisible();
+    await expect(page.getByText('Customer support request').locator('visible=true').first()).toBeVisible();
     await expect(page.locator('body')).not.toContainText(WONG);
     await page.getByLabel('Customer user ID').fill('somebody-else');
     await expect(page.getByText('Nothing matches these filters')).toBeVisible();

@@ -32,6 +32,21 @@
       "copyTicketNo": "Salin nombor tiket",
       "copyBookingNo": "Salin nombor tempahan"
     },
+    "repair": {
+      "trigger": "Baiki tiket",
+      "title": "Baiki tiket ini",
+      "body": "Muat naik tiket KTMB pengganti. Nombor tempahan adalah pilihan. Ini direkodkan.",
+      "ticketPdf": "PDF tiket",
+      "bookingNo": "No Tempahan (pilihan)",
+      "ticketNo": "No Tiket (pilihan)",
+      "fileRequired": "Pilih PDF tiket pengganti.",
+      "cancel": "Batal",
+      "submitting": "Menggantikan…",
+      "submit": "Gantikan tiket",
+      "done": "Tiket diganti",
+      "error": "Tidak dapat menggantikan tiket. Tiada perubahan. Cuba lagi.",
+      "notApplicable": "Hanya tiket tempahan yang selesai boleh dibaiki."
+    },
     "manual": {
       "cancelRefund": "Batal (Bayaran balik)",
       "cancelled": "Tempahan dibatalkan dan dibayar balik",

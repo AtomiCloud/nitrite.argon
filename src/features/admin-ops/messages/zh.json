@@ -98,23 +98,24 @@
         "description": "仅限客户向我们求助时使用。请输入客户在求助中提供的用户名，必须完全一致。每次尝试都会连同你的姓名和原因被记录。",
         "usernameLabel": "客户用户名",
         "usernameHelp": "必须与客户在求助中提供的完全一致。",
-        "reasonLabel": "原因",
-        "reasonHelp": "说明为什么需要这些详情（{min}–{max} 个字符）。",
+        "reasonLabel": "为什么需要这些详情？",
         "cancel": "取消",
         "submit": "显示详情",
-        "submitting": "正在显示…"
+        "submitting": "正在显示…",
+        "noteLabel": "备注（可选）",
+        "noteHelp": "最多 {max} 个字符，不会显示在日志中。"
       },
       "errors": {
         "summaryTitle": "请先修正以下问题",
         "usernameRequired": "请输入客户用户名",
-        "reasonShort": "原因至少需要 5 个字符",
-        "reasonLong": "原因请控制在 500 个字符以内",
         "mismatchTitle": "用户名不匹配",
         "mismatch": "请对照客户的求助内容检查，必须完全一致。",
         "rateLimitedTitle": "尝试次数过多",
         "rateLimited": "每 10 分钟最多尝试 5 次。请稍等片刻再试。",
         "otherTitle": "无法显示详情",
-        "other": "没有显示任何内容。请重试；如果持续失败，请把追踪编号发给支持团队。"
+        "other": "没有显示任何内容。请重试；如果持续失败，请把追踪编号发给支持团队。",
+        "reasonRequired": "请选择需要这些详情的原因",
+        "noteLong": "备注请控制在 200 个字符以内"
       },
       "banner": {
         "showing": "{count, plural, other {正在显示 # 位客户的完整详情。}}",
@@ -155,6 +156,18 @@
           "UsernameReveal": "用户名显示",
           "ManualPayout": "手动打款",
           "BookingAccess": "预订任务"
+        },
+        "reasonCodes": {
+          "support_request": "客户求助",
+          "refund_or_payout": "退款或打款",
+          "ticket_issue": "车票问题",
+          "fraud_review": "欺诈审查",
+          "legal_request": "法律要求",
+          "manual_payout": "手动打款",
+          "manual_intervention": "人工介入",
+          "ticket_repair": "车票修复",
+          "terminate_refund": "终止 / 退款",
+          "invalid_request": "无效请求"
         }
       },
       "access": {
@@ -164,7 +177,15 @@
         "working": "正在显示…",
         "failed": "无法显示详情。没有显示任何内容，请重试。",
         "notApplicable": "预订处于当前状态时不可用。"
-      }
+      },
+      "reasons": {
+        "support_request": "客户求助",
+        "refund_or_payout": "退款或打款",
+        "ticket_issue": "车票问题",
+        "fraud_review": "欺诈审查",
+        "legal_request": "法律要求"
+      },
+      "searchHint": "姓名、护照号码和电子邮件对员工隐藏，因此无法搜索。请按用户名或用户 ID 搜索。"
     }
   }
 }

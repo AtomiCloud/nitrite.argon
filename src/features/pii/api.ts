@@ -29,7 +29,7 @@ export function piiApi(client: RevealClient = browserApi()) {
     /** One fresh POST per reveal; nothing is cached anywhere. */
     async reveal(
       userId: string,
-      body: { username: string; reason: string },
+      body: { username: string; reason: string; note?: string },
       failure: string,
     ): Promise<ApiResult<RevealBundle>> {
       const r = await callApi(() => client.vUserPiiRevealCreate(userId, '1', body), failure);

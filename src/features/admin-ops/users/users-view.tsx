@@ -19,7 +19,6 @@ import { isWipedUser } from './wipe';
 const FIELDS = [
   { key: 'username', label: 'searchByUsername', placeholder: 'usernamePlaceholder', autoComplete: 'off' },
   { key: 'userId', label: 'searchByUserId', placeholder: 'userIdPlaceholder', autoComplete: 'off' },
-  { key: 'email', label: 'searchByEmail', placeholder: 'emailPlaceholder', autoComplete: 'off' },
 ] as const;
 
 const DEBOUNCE_MS = 300;
@@ -78,6 +77,7 @@ export function UsersView({
   const t = useTranslations('admin.users');
   const ta = useTranslations('adminOps.users');
   const tf = useTranslations('fields');
+  const tpii = useTranslations('adminOps.pii');
   const router = useRouter();
   const pathname = usePathname();
   const [draft, setDraft] = useState<UserFilters>(filters);
@@ -173,6 +173,9 @@ export function UsersView({
 
   return (
     <>
+      <p className="text-muted-foreground max-w-prose text-xs" data-testid="masked-search-hint">
+        {tpii('searchHint')}
+      </p>
       <form
         role="search"
         onSubmit={e => {
@@ -194,7 +197,7 @@ export function UsersView({
                   id={`user-${fl.key}`}
                   name={fl.key}
                   type="search"
-                  inputMode={fl.key === 'email' ? 'email' : 'text'}
+                  inputMode="text"
                   autoComplete={fl.autoComplete}
                   autoCapitalize="none"
                   spellCheck={false}

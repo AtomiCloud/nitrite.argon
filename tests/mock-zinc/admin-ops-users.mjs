@@ -3,7 +3,7 @@
 // user (mock-user-0001) is served by the base mock; these cover every other id.
 
 import { users, resetUsers } from './_shared.mjs';
-import { emailFor, registerPiiSource } from './pii.mjs';
+import { emailFor, registerPiiSource, staffSearchRefused, viewerIsStaff } from './pii.mjs';
 
 const SELF = 'mock-user-0001';
 
@@ -56,6 +56,8 @@ export function makeRoutes({ json, problem, zincProblem }) {
       'GET',
       /^\/api\/v1\/User$/,
       (res, _p, sp) => {
+        // staff cannot search by the masked email (search by username or user id)
+        if (sp.get('Email') && viewerIsStaff()) return staffSearchRefused(res, problem, 'email');
         const limit = Number(sp.get('Limit') ?? 100);
         const out = users
           .filter(u => (sp.get('Username') ? has(u.username, sp.get('Username')) : true))

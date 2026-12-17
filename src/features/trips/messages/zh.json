@@ -32,6 +32,21 @@
       "copyTicketNo": "复制车票号码",
       "copyBookingNo": "复制预订号码"
     },
+    "repair": {
+      "trigger": "修复车票",
+      "title": "修复此车票",
+      "body": "上传替换用的 KTMB 车票。订单号为可选项。此操作会被记录。",
+      "ticketPdf": "车票 PDF",
+      "bookingNo": "订单号（可选）",
+      "ticketNo": "车票号（可选）",
+      "fileRequired": "请选择替换用的车票 PDF。",
+      "cancel": "取消",
+      "submitting": "正在替换…",
+      "submit": "替换车票",
+      "done": "车票已替换",
+      "error": "无法替换车票，未作任何更改。请重试。",
+      "notApplicable": "只有已完成订单的车票才能修复。"
+    },
     "manual": {
       "cancelRefund": "取消（退款）",
       "cancelled": "预订已取消并退款",

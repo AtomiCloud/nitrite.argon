@@ -32,6 +32,21 @@
       "copyTicketNo": "Copy ticket number",
       "copyBookingNo": "Copy booking number"
     },
+    "repair": {
+      "trigger": "Repair ticket",
+      "title": "Repair this ticket",
+      "body": "Upload the replacement KTMB ticket. The booking numbers are optional. This is logged.",
+      "ticketPdf": "Ticket PDF",
+      "bookingNo": "Booking No (optional)",
+      "ticketNo": "Ticket No (optional)",
+      "fileRequired": "Choose the replacement ticket PDF.",
+      "cancel": "Cancel",
+      "submitting": "Replacing…",
+      "submit": "Replace ticket",
+      "done": "Ticket replaced",
+      "error": "Could not replace the ticket. Nothing changed. Try again.",
+      "notApplicable": "Only a completed booking's ticket can be repaired."
+    },
     "manual": {
       "cancelRefund": "Cancel (Refund)",
       "cancelled": "Booking cancelled and refunded",

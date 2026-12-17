@@ -17,13 +17,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { piiApi } from './api';
-import { REASON_MAX, REASON_MIN, revealFailureKind, validateReveal, type RevealField } from './logic';
+import { NOTE_MAX, REASON_CODES, revealFailureKind, validateReveal, type RevealField } from './logic';
 import { useReveals } from './reveal-provider';
 
 /**
- * "Reveal details": staff type the customer's username EXACTLY as the customer gave it in their support request,
- * and why. zinc compares it and audits the attempt; only on a match does this ONE user's data come back. The
- * dialog never shows, prefills or hints at the real username. Nothing typed here is stored anywhere.
+ * "Reveal details": staff type the customer's username EXACTLY as the customer gave it in their support request
+ * (sent as typed: zinc compares it with no trimming or case folding) and pick why. zinc audits the attempt; only
+ * on a match does this ONE user's data come back. The dialog never shows, prefills or hints at the real username.
+ * Nothing typed here is stored anywhere.
  */
 export function RevealDialog({
   userId,
@@ -40,6 +41,7 @@ export function RevealDialog({
   const ids = useId();
   const [username, setUsername] = useState('');
   const [reason, setReason] = useState('');
+  const [note, setNote] = useState('');
   const [touched, setTouched] = useState<Partial<Record<RevealField, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -53,16 +55,17 @@ export function RevealDialog({
     if (focusTick > 0) summary.current?.focus();
   }, [focusTick]);
 
-  const errors = validateReveal({ username, reason });
+  const errors = validateReveal({ username, reason, note });
   // An untouched or empty field is only flagged by a submit: a blur must never grow the form under a pointer that is
   // about to press "Reveal" (the click would land on the moved layout). Typed-but-wrong text is flagged live.
-  const filled: Record<RevealField, boolean> = { username: username !== '', reason: reason !== '' };
+  const filled: Record<RevealField, boolean> = { username: username !== '', reason: reason !== '', note: note !== '' };
   const shown = (f: RevealField) => (submitted || (touched[f] && filled[f]) ? errors[f] : undefined);
   const mismatch = failure?.kind === 'mismatch';
 
   function reset() {
     setUsername('');
     setReason('');
+    setNote('');
     setTouched({});
     setSubmitted(false);
     setFailure(null);
@@ -85,7 +88,7 @@ export function RevealDialog({
       return;
     }
     setBusy(true);
-    const r = await piiApi().reveal(userId, { username, reason: reason.trim() }, te('other'));
+    const r = await piiApi().reveal(userId, { username, reason, ...(note !== '' ? { note } : {}) }, te('other'));
     setBusy(false);
     if (!r.ok) {
       setFailure({ kind: revealFailureKind(r.problem), trace: r.problem.traceId });
@@ -104,6 +107,7 @@ export function RevealDialog({
       : [
           ...(shown('username') ? [{ field: 'username' as const, text: te(shown('username')!) }] : []),
           ...(shown('reason') ? [{ field: 'reason' as const, text: te(shown('reason')!) }] : []),
+          ...(shown('note') ? [{ field: 'note' as const, text: te(shown('note')!) }] : []),
           ...(failure ? [{ field: mismatch ? ('username' as const) : null, text: te(failure.kind) }] : []),
         ];
 
@@ -179,30 +183,60 @@ export function RevealDialog({
             </div>
           </div>
 
+          {/* why: tap-only choices (the keyboard is for free text), one fixed list from zinc */}
+          <fieldset id={`${ids}-reason`} className="flex flex-col gap-2" aria-describedby={`${ids}-reason-err`}>
+            <legend className="mb-1 text-sm leading-none font-medium">{t('dialog.reasonLabel')}</legend>
+            <div role="radiogroup" aria-label={t('dialog.reasonLabel')} className="grid gap-2 sm:grid-cols-2">
+              {REASON_CODES.map(code => (
+                <label
+                  key={code}
+                  className={cn(
+                    'border-input bg-card has-[:focus-visible]:outline-ink flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border-2 px-3 py-2 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
+                    reason === code && 'border-primary bg-primary-soft text-primary-soft-foreground',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name={`${ids}-reason`}
+                    value={code}
+                    checked={reason === code}
+                    onChange={() => setReason(code)}
+                    className="accent-primary size-4 shrink-0"
+                    data-testid={`reason-${code}`}
+                  />
+                  {t(`reasons.${code}`)}
+                </label>
+              ))}
+            </div>
+            <div className="min-h-5">
+              <FieldError id={`${ids}-reason-err`}>{shown('reason') ? te(shown('reason')!) : undefined}</FieldError>
+            </div>
+          </fieldset>
+
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${ids}-reason`}>{t('dialog.reasonLabel')}</Label>
+            <Label htmlFor={`${ids}-note`}>{t('dialog.noteLabel')}</Label>
             <textarea
-              id={`${ids}-reason`}
-              name="reason"
-              rows={3}
+              id={`${ids}-note`}
+              name="note"
+              rows={2}
               enterKeyHint="done"
-              value={reason}
-              onChange={e => setReason(e.target.value)}
-              onBlur={() => setTouched(s => ({ ...s, reason: true }))}
+              value={note}
+              onChange={e => setNote(e.target.value)}
+              onBlur={() => setTouched(s => ({ ...s, note: true }))}
               className={cn(
-                'border-input bg-card shadow-field min-h-24 w-full rounded-xl border-2 px-3.5 py-2.5 text-base outline-none md:text-sm',
+                'border-input bg-card shadow-field min-h-16 w-full rounded-xl border-2 px-3.5 py-2.5 text-base outline-none md:text-sm',
                 'focus-visible:border-primary focus-visible:ring-primary/15 focus-visible:ring-4',
                 'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
               )}
-              {...fieldErrorProps(`${ids}-reason-err`, shown('reason'))}
-              aria-describedby={`${ids}-reason-help${shown('reason') ? ` ${ids}-reason-err` : ''}`}
+              {...fieldErrorProps(`${ids}-note-err`, shown('note'))}
+              aria-describedby={`${ids}-note-help${shown('note') ? ` ${ids}-note-err` : ''}`}
             />
-            <p id={`${ids}-reason-help`} className="text-muted-foreground flex justify-between gap-2 text-xs">
-              <span>{t('dialog.reasonHelp', { min: REASON_MIN, max: REASON_MAX })}</span>
-              <span className="tabular shrink-0">{`${reason.trim().length}/${REASON_MAX}`}</span>
+            <p id={`${ids}-note-help`} className="text-muted-foreground flex justify-between gap-2 text-xs">
+              <span>{t('dialog.noteHelp', { max: NOTE_MAX })}</span>
+              <span className="tabular shrink-0">{`${note.length}/${NOTE_MAX}`}</span>
             </p>
             <div className="min-h-5">
-              <FieldError id={`${ids}-reason-err`}>{shown('reason') ? te(shown('reason')!) : undefined}</FieldError>
+              <FieldError id={`${ids}-note-err`}>{shown('note') ? te(shown('note')!) : undefined}</FieldError>
             </div>
           </div>
 

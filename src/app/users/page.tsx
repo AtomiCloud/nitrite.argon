@@ -18,7 +18,8 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
   const filters: UserFilters = {
     username: one(sp.username) ?? '',
     userId: one(sp.userId) ?? '',
-    email: one(sp.email) ?? '',
+    // staff cannot search users by email: it is masked for them (zinc answers 400); search by username or user id
+    email: '',
   };
   // admin only (404 for everyone else, argon's guardAdmin)
   const viewer = await requireAdmin(`/users${filtersToQuery(filters)}`);
@@ -28,7 +29,11 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
   return (
     <PageContainer>
       <PageHeader title={ta('title')} description={ta('subtitle')} />
-      {data.ok ? <UsersView users={data.data} filters={filters} viewerId={viewer.user.principal.id ?? viewer.session.userId} /> : <ProblemState problem={data.problem} />}
+      {data.ok ? (
+        <UsersView users={data.data} filters={filters} viewerId={viewer.user.principal.id ?? viewer.session.userId} />
+      ) : (
+        <ProblemState problem={data.problem} />
+      )}
     </PageContainer>
   );
 }

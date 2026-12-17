@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { auditHref, dayRange, parseAuditFilters } from './audit-query';
-import { clock, isMaskedFor, isMaskedNumber, purposeForStatus, revealFailureKind, validateReveal } from './logic';
+import {
+  REASON_CODES,
+  clock,
+  isMaskedFor,
+  isMaskedNumber,
+  purposeForStatus,
+  revealFailureKind,
+  validateReveal,
+} from './logic';
 import { MAX_TTL_MS, toAuditPage, toBookingAccess, toPayoutAccess, toRevealBundle } from './model';
 
 describe('isMaskedFor', () => {
@@ -23,9 +31,9 @@ describe('isMaskedFor', () => {
 });
 
 describe('validateReveal', () => {
-  it('accepts a username and a reason of 5..500 characters', () => {
+  it('accepts a username and one of the fixed reason codes', () => {
     // Arrange
-    const input = { username: 'wong-kx', reason: 'Customer emailed for help' };
+    const input = { username: 'wong-kx', reason: 'support_request', note: 'asked by email' };
     // Act
     const errors = validateReveal(input);
     // Assert
@@ -33,15 +41,26 @@ describe('validateReveal', () => {
   });
 
   it.each([
-    [{ username: '   ', reason: 'long enough' }, { username: 'usernameRequired' }],
-    [{ username: 'a', reason: '  abc  ' }, { reason: 'reasonShort' }],
-    [{ username: 'a', reason: 'x'.repeat(501) }, { reason: 'reasonLong' }],
+    [{ username: '', reason: 'support_request' }, { username: 'usernameRequired' }],
+    [{ username: 'a', reason: '' }, { reason: 'reasonRequired' }],
+    [{ username: 'a', reason: 'because I said so' }, { reason: 'reasonRequired' }],
+    [{ username: 'a', reason: 'fraud_review', note: 'x'.repeat(201) }, { note: 'noteLong' }],
   ])('reports %j', (input, expected) => {
     expect(validateReveal(input)).toEqual(expected);
   });
 
-  it('does not trim away the characters of the typed username (zinc compares it exactly)', () => {
-    expect(validateReveal({ username: ' a b ', reason: 'long enough' })).toEqual({});
+  it('never trims or folds the typed username: zinc compares it exactly as typed', () => {
+    expect(validateReveal({ username: ' Wong-KX ', reason: 'ticket_issue' })).toEqual({});
+  });
+
+  it('offers exactly the five reason codes zinc accepts', () => {
+    expect([...REASON_CODES]).toEqual([
+      'support_request',
+      'refund_or_payout',
+      'ticket_issue',
+      'fraud_review',
+      'legal_request',
+    ]);
   });
 });
 

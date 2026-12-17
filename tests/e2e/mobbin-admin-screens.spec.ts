@@ -59,7 +59,7 @@ const ADMIN: Shot[] = [
     name: 'users-focus',
     path: '/users',
     act: async p => {
-      await p.getByLabel('Search by Email').focus();
+      await p.getByLabel('Search by User ID').focus();
       await p.keyboard.press('Tab');
     },
   },

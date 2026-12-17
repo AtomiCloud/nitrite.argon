@@ -84,6 +84,10 @@ export const masksFor = subjectUserId => viewerIsStaff() && subjectUserId !== VI
 export const bookingFor = b =>
   masksFor(b.userId) ? { ...b, passenger: maskPassenger(b.passenger), ticketLink: null } : b;
 
+/** Staff cannot search or sort on masked fields: zinc answers 400 (search by username / user id instead). */
+export const staffSearchRefused = (res, problem, what) =>
+  problem(res, 400, 'Bad Request', `staff cannot search or sort by ${what}: it is masked`);
+
 export const maskPassenger = p => ({
   ...p,
   fullName: maskName(p.fullName),
@@ -140,6 +144,7 @@ export const scopeProblem = (json, res, scope, status) =>
     data: { code: 'pii_scope_not_applicable', scope, status },
   });
 
+export const REASON_CODES = ['support_request', 'refund_or_payout', 'ticket_issue', 'fraud_review', 'legal_request'];
 export const REVEAL_WINDOW_MS = 10 * 60_000;
 export const REVEAL_LIMIT = 5;
 /** how long a reveal stays valid; a test can shorten it to watch the page re-mask */
@@ -194,16 +199,17 @@ export function makeRoutes({ json, body, USER_ID }) {
       async (res, [subjectUserId], _q, req) => {
         if (!viewerIsStaff()) return typed(res, 403, 'unauthorized', 'Forbidden', 'admin only');
         const b = (await body(req)) ?? {};
-        const own = subjectUserId === viewerId;
-        const username = typeof b.username === 'string' ? b.username.trim() : '';
-        const reason = typeof b.reason === 'string' ? b.reason.trim() : '';
-        if (username === '' || reason.length < 5 || reason.length > 500)
-          return typed(res, 400, 'validation_error', 'Invalid', 'username and a reason of 5 to 500 characters');
-        // revealing your OWN data is a plain 200 with nothing audited or counted (it is never masked for you)
-        // rate limit: 5 attempts per admin per 10 minutes (the 6th is refused and still audited)
+        // the username is compared EXACTLY as typed (no trim, no case folding)
+        const username = typeof b.username === 'string' ? b.username : '';
+        const reason = typeof b.reason === 'string' ? b.reason : '';
+        const note = typeof b.note === 'string' ? b.note : '';
+        if (username === '' || !REASON_CODES.includes(reason) || note.length > 200)
+          return typed(res, 400, 'validation_error', 'Invalid', 'username, a reason code and an optional short note');
+        // rate limit: 5 attempts per admin per 10 minutes (the 6th is refused and still audited); revealing your OWN
+        // data needs the exact username too and counts the same
         const now = Date.now();
         while (attempts.length > 0 && now - attempts[0] > REVEAL_WINDOW_MS) attempts.shift();
-        if (!own && attempts.length >= REVEAL_LIMIT) {
+        if (attempts.length >= REVEAL_LIMIT) {
           record('RateLimited', subjectUserId, reason);
           return typed(res, 429, 'reveal_rate_limited', 'Too many attempts', 'try again later', {
             code: 'reveal_rate_limited',
@@ -212,16 +218,16 @@ export function makeRoutes({ json, body, USER_ID }) {
             windowMinutes: 10,
           });
         }
-        if (!own) attempts.push(now);
+        attempts.push(now);
         const subject = subjectOf(subjectUserId);
         // an unknown user answers exactly like a wrong username: no user enumeration
-        if (!own && (!subject || subject.username !== username)) {
+        if (!subject || subject.username !== username) {
           record('Mismatch', subjectUserId, reason);
           return typed(res, 403, 'reveal_username_mismatch', 'Username mismatch', 'username does not match', {
             code: 'reveal_username_mismatch',
           });
         }
-        if (!own) record('Success', subjectUserId, reason);
+        record('Success', subjectUserId, reason);
         json(res, 200, {
           subjectUserId,
           revealedAt: new Date(now).toISOString(),

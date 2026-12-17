@@ -14,6 +14,7 @@ import { useRevealedBooking, useRevealedEmail } from '@/features/pii/overlay';
 import { PiiText } from '@/features/pii/pii-text';
 import { RevealButton } from '@/features/pii/reveal-button';
 import { ScopedAccessButton } from '@/features/pii/scoped-access';
+import { TicketRepairDialog } from './ticket-repair';
 import { isKtmbCheckProminent } from '@/lib/ktmb_check';
 import { cn } from '@/lib/utils';
 import { ManualInterventionActions, RevertButton } from './admin-actions';
@@ -351,6 +352,7 @@ export function BookingDetail({
               // zinc sends staff no ticket link: ticket repair (audited, no username) is how they get it
               <ScopedAccessButton bookingId={b.id} status={b.status} className="h-11 w-full" />
             ) : null}
+            {actor.isAdmin ? <TicketRepairDialog bookingId={b.id} className="h-11 w-full" /> : null}
             {b.completedAt ? (
               <p className="text-muted-foreground text-sm">
                 {t('completedOn', { datetime: f.dateTime(b.completedAt) })}
