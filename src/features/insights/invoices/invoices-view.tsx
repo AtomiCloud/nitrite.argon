@@ -464,6 +464,7 @@ export function InvoicesView({
               {
                 key: 'actions',
                 header: t('stored.colActions'),
+                mobile: 'footer',
                 align: 'right',
                 cell: r => (
                   <div className="flex flex-wrap justify-end gap-2">

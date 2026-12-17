@@ -134,6 +134,7 @@ export function CostsView({
     {
       key: 'enabled',
       header: tp('colEnabled'),
+      mobile: 'footer',
       cell: p => (
         <span className="inline-flex min-h-11 items-center md:min-h-0">
           <Switch
@@ -149,6 +150,7 @@ export function CostsView({
     {
       key: 'actions',
       header: tp('colActions'),
+      mobile: 'footer',
       align: 'right',
       cell: p => (
         <span className="inline-flex items-center justify-end">
