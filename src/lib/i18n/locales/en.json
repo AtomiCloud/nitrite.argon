@@ -2646,6 +2646,7 @@
   },
   "ui": {
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy. Select and copy the text by hand."
   }
 }

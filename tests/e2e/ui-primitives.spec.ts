@@ -1,11 +1,13 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { test } from './coverage';
 
 /**
  * The shared UI primitives (buttons, fields, segmented controls, badges, copy) in their real states, on the
  * AUTH_MOCK-only /ui-gallery page. Sizes differ by project: phone targets are 44px, desktop stays compact.
  */
-const css = (loc: Locator, prop: string) => loc.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
+const css = (loc: Locator, prop: string, pseudo?: string) =>
+  loc.evaluate((el, [p, ps]) => getComputedStyle(el, ps || undefined).getPropertyValue(p), [prop, pseudo ?? '']);
 const px = async (loc: Locator, prop: string) => parseFloat(await css(loc, prop));
 const box = async (loc: Locator) => {
   const b = await loc.boundingBox();
@@ -13,6 +15,7 @@ const box = async (loc: Locator) => {
   return b!;
 };
 const section = (page: Page, id: string) => page.getByTestId(id);
+const catalog = (locale: string) => JSON.parse(readFileSync(`src/lib/i18n/locales/${locale}.json`, 'utf8'));
 /** Tailwind composes `shadow-none` as a stack of transparent zero shadows. */
 const isFlat = (shadow: string) => shadow === 'none' || /^(rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, )?)+$/.test(shadow);
 
@@ -84,28 +87,46 @@ test.describe('buttons', () => {
     expect(await css(first, 'outline-color')).toBe(ink);
   });
 
-  test('loading: spinner replaces the icon, the button is busy and does not change width', async ({ page }) => {
+  test('loading: the button is as wide busy as idle and its neighbours do not move', async ({ page }) => {
     // Arrange
     const save = page.getByTestId('g-load');
-    const idle = await box(save);
+    const reset = page.getByTestId('g-load-reset');
+    const [idle, resetIdle] = [await box(save), await box(reset)];
     // Act
     await save.click();
     // Assert
     await expect(save).toHaveAttribute('aria-busy', 'true');
     await expect(save).toBeDisabled();
-    await expect(save.locator('[data-slot=button-spinner]')).toBeVisible();
-    await expect(save).toContainText('Saving…');
-    expect((await box(save)).width).toBeGreaterThanOrEqual(idle.width - 0.5);
+    await expect(save.locator('[data-slot=button-busy] [data-slot=button-spinner]')).toBeVisible();
+    await expect(save.locator('[data-slot=button-busy]')).toContainText('Saving…');
+    expect(Math.abs((await box(save)).width - idle.width)).toBeLessThan(0.5);
+    expect(Math.abs((await box(reset)).x - resetIdle.x)).toBeLessThan(0.5);
+    // the inactive state is hidden from assistive tech, the active one is not
+    await expect(save.locator('[data-slot=button-idle]')).toHaveAttribute('aria-hidden', 'true');
+    await expect(save.locator('[data-slot=button-busy]')).not.toHaveAttribute('aria-hidden', 'true');
     // a busy button keeps its colour: it is working, not unavailable
     expect(await css(save, 'background-color')).not.toBe(
       await css(page.locator('button[disabled][data-variant=default]:not([data-loading])').first(), 'background-color'),
     );
     // Act: reset
-    await page.getByTestId('g-load-reset').click();
+    await reset.click();
     // Assert
     await expect(save).not.toHaveAttribute('aria-busy', 'true');
     await expect(save).toBeEnabled();
-    await expect(save.locator('[data-slot=button-spinner]')).toHaveCount(0);
+    expect(Math.abs((await box(save)).width - idle.width)).toBeLessThan(0.5);
+    await expect(save.locator('[data-slot=button-busy]')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('loading replaces a leading icon with the spinner; a trailing icon stays', async ({ page }) => {
+    // Arrange
+    const visibleIcons = (id: string) =>
+      page
+        .getByTestId(id)
+        .locator('[data-slot=button-busy] svg')
+        .evaluateAll(svgs => svgs.filter(s => getComputedStyle(s).display !== 'none').length);
+    // Act / Assert
+    expect(await visibleIcons('g-load-lead')).toBe(1); // spinner only: the + is swapped out
+    expect(await visibleIcons('g-load-trail')).toBe(2); // spinner + the trailing icon
   });
 });
 
@@ -118,7 +139,7 @@ test.describe('fields', () => {
     const fields = section(page, 'g-fields');
     const input = fields.locator('#g-name');
     const select = fields.locator('#g-select');
-    const date = fields.locator('[data-slot=date-picker-trigger]');
+    const date = fields.locator('[data-slot=date-picker-trigger]').first();
     // Act
     const heights = [(await box(input)).height, (await box(select)).height, (await box(date)).height];
     const edges = await Promise.all([input, select, date].map(l => css(l, 'box-shadow')));
@@ -157,17 +178,34 @@ test.describe('fields', () => {
     );
   });
 
-  test('the checkbox is a 20px box with a 44px tap area', async ({ page }) => {
+  test('the checkbox is a 44px target around a centred 20px box; rows do not share hit area', async ({ page }) => {
     // Arrange
-    const checkbox = section(page, 'g-fields').getByRole('checkbox').first();
-    await checkbox.scrollIntoViewIfNeeded();
-    const b = await box(checkbox);
-    await expect(checkbox).toBeChecked();
-    // Act: tap 8px above the box, outside it but inside the 44px target
-    await page.mouse.click(b.x + b.width / 2, b.y - 8);
-    // Assert
-    expect(b.width).toBe(20);
-    await expect(checkbox).not.toBeChecked();
+    const boxes = section(page, 'g-fields').getByRole('checkbox');
+    const first = boxes.first();
+    await first.scrollIntoViewIfNeeded();
+    const [target, indicator] = [await box(first), await box(first.locator('[data-slot=checkbox-box]'))];
+    await expect(first).toBeChecked();
+    // Assert: geometry
+    expect(target.width).toBe(44);
+    expect(target.height).toBe(44);
+    expect(indicator.width).toBe(20);
+    expect(indicator.x + indicator.width / 2).toBeCloseTo(target.x + target.width / 2, 0);
+    expect(indicator.y + indicator.height / 2).toBeCloseTo(target.y + target.height / 2, 0);
+    // consecutive checkboxes: the second target starts where the first ends
+    const second = await box(boxes.nth(1));
+    expect(second.y).toBeGreaterThanOrEqual(target.y + target.height - 0.5);
+    // Act: tap each edge of the target, outside the visible box
+    for (const [dx, dy] of [
+      [2, 22],
+      [42, 22],
+      [22, 2],
+      [22, 42],
+    ]) {
+      await page.mouse.click(target.x + dx, target.y + dy);
+      await expect(first).not.toBeChecked();
+      await page.mouse.click(target.x + dx, target.y + dy);
+      await expect(first).toBeChecked();
+    }
   });
 
   test('the select menu is an ink-framed card with 40px rows and a check on the chosen one', async ({ page }) => {
@@ -200,13 +238,13 @@ test.describe('segmented controls', () => {
     expect(track.height).toBeGreaterThanOrEqual(44);
     expect(await px(group, 'border-top-left-radius')).toBeGreaterThan(20);
     expect(await css(m, 'border-top-color')).not.toBe(await css(f, 'border-top-color'));
-    await expect.poll(async () => isFlat(await css(m, 'box-shadow'))).toBe(false);
-    await expect.poll(async () => isFlat(await css(f, 'box-shadow'))).toBe(true);
+    await expect.poll(async () => isFlat(await css(m, 'box-shadow', '::before'))).toBe(false);
+    await expect.poll(async () => isFlat(await css(f, 'box-shadow', '::before'))).toBe(true);
     // Act: choose F
     await f.click();
     // Assert: the thumb moves
-    await expect.poll(async () => isFlat(await css(f, 'box-shadow'))).toBe(false);
-    await expect.poll(async () => isFlat(await css(m, 'box-shadow'))).toBe(true);
+    await expect.poll(async () => isFlat(await css(f, 'box-shadow', '::before'))).toBe(false);
+    await expect.poll(async () => isFlat(await css(m, 'box-shadow', '::before'))).toBe(true);
   });
 });
 
@@ -250,5 +288,163 @@ test.describe('copy button', () => {
     // Assert
     expect(size.width).toBe(44);
     expect(size.height).toBe(44);
+  });
+});
+
+test.describe('44px segments and tabs', () => {
+  test('every segmented item and tab is at least 44 x 44, and its corners take the tap', async ({ page }) => {
+    // Arrange
+    const group = section(page, 'g-segments').getByRole('radiogroup', { name: 'Gender' });
+    const items = group.getByRole('radio');
+    const tabs = section(page, 'g-tabs').getByRole('tab');
+    // Assert: sizes
+    for (const loc of [items, tabs]) {
+      const n = await loc.count();
+      expect(n).toBeGreaterThan(1);
+      for (let i = 0; i < n; i++) {
+        const b = await box(loc.nth(i));
+        expect(b.height).toBeGreaterThanOrEqual(44);
+        expect(b.width).toBeGreaterThanOrEqual(44);
+      }
+    }
+    // Act: tap the very top edge of the second item and the third tab (outside the inset thumb)
+    // (the corners are rounded, so use the middle of the top edge, which is outside the 4px-inset thumb)
+    for (const [loc, i] of [
+      [items, 1],
+      [tabs, 2],
+    ] as const) {
+      const b = await box(loc.nth(i));
+      await loc.nth(i).click({ position: { x: b.width / 2, y: 1 } });
+    }
+    // Assert
+    await expect(items.nth(1)).toHaveAttribute('aria-checked', 'true');
+    await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
+    await expect(section(page, 'g-tabs').getByRole('tabpanel')).toHaveText('Completed bookings.');
+  });
+
+  test('the raised thumb stays inset inside the track', async ({ page }) => {
+    // Arrange
+    const on = section(page, 'g-segments')
+      .getByRole('radiogroup', { name: 'Gender' })
+      .getByRole('radio', { checked: true });
+    // Act
+    const inset = await on.evaluate(el => {
+      const cs = getComputedStyle(el, '::before');
+      return { top: parseFloat(cs.top), left: parseFloat(cs.left), width: cs.borderTopWidth };
+    });
+    // Assert
+    expect(inset).toEqual({ top: 4, left: 4, width: '2px' });
+  });
+});
+
+test.describe('one field face', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`input, select and date field share one background and hover edge (${scheme})`, async ({ page, isMobile }) => {
+      // Arrange
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto('/ui-gallery');
+      const fields = section(page, 'g-fields');
+      const faces = [
+        fields.locator('#g-name'),
+        fields.locator('#g-select'),
+        fields.locator('[data-slot=date-picker-trigger]').first(),
+      ];
+      // Act
+      const idle = await Promise.all(faces.map(f => css(f, 'background-color')));
+      const edges = await Promise.all(faces.map(f => css(f, 'border-top-color')));
+      // Assert: same face
+      expect(new Set(idle).size).toBe(1);
+      expect(new Set(edges).size).toBe(1);
+      // phones have no hover
+      if (isMobile) return;
+      // Act: hover each in turn
+      const hovered: string[] = [];
+      for (const f of faces) {
+        await f.scrollIntoViewIfNeeded();
+        await f.hover();
+        await expect.poll(() => css(f, 'border-top-color')).not.toBe(edges[0]);
+        hovered.push(await css(f, 'border-top-color'));
+        hovered.push(await css(f, 'background-color'));
+      }
+      // Assert: they react alike, and the face does not change
+      expect(new Set(hovered.filter((_, i) => i % 2 === 0)).size).toBe(1);
+      expect(new Set(hovered.filter((_, i) => i % 2 === 1)).size).toBe(1);
+      expect(hovered[1]).toBe(idle[0]);
+    });
+  }
+
+  test('the standard (md) and large date fields are the shared 48 / 44; compact stays 44', async ({
+    page,
+    isMobile,
+  }) => {
+    // Arrange
+    const fields = section(page, 'g-fields');
+    // Act
+    const trigger = fields.locator('[data-slot=date-picker-trigger]').first();
+    // Assert
+    expect((await box(trigger)).height).toBe(isMobile ? 48 : 44);
+    expect(await px(trigger, 'font-size')).toBe(isMobile ? 16 : 14);
+  });
+});
+
+test.describe('the gallery itself', () => {
+  test("has one main landmark (the layout's)", async ({ page }) => {
+    // Arrange / Act / Assert
+    await expect(page.locator('main')).toHaveCount(1);
+  });
+
+  for (const locale of ['ms', 'zh'] as const) {
+    test(`its examples follow the page language (${locale})`, async ({ page, context, baseURL }) => {
+      // Arrange
+      await context.addCookies([{ name: 'locale', value: locale, url: baseURL! }]);
+      // Act
+      await page.goto('/ui-gallery');
+      // Assert
+      const copy = catalog(locale).ui;
+      await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('UI gallery');
+      await expect(section(page, 'g-copy').getByRole('button')).not.toHaveAttribute('aria-label', 'Copy ticket number');
+      await section(page, 'g-copy').getByRole('button').scrollIntoViewIfNeeded();
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+        document.execCommand = () => false;
+      });
+      await section(page, 'g-copy').getByRole('button').click();
+      await expect(section(page, 'g-copy').getByRole('status')).toHaveText(copy.copyFailed);
+    });
+  }
+});
+
+test.describe('copy button fallback and failure', () => {
+  test('with no Clipboard API the textarea route copies and keeps keyboard focus on the button', async ({ page }) => {
+    // Arrange
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }));
+    const copy = page.getByRole('button', { name: 'Copy ticket number' });
+    await copy.focus();
+    // Act
+    await page.keyboard.press('Enter');
+    // Assert
+    await expect(copy).toHaveAttribute('data-copied', 'true');
+    await expect(section(page, 'g-copy').getByRole('status')).toHaveText('Copied');
+    await expect(copy).toBeFocused();
+  });
+
+  test('when both routes are refused it says so, visibly and to screen readers, and then resets', async ({ page }) => {
+    // Arrange
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+      document.execCommand = () => false;
+    });
+    const copy = page.getByRole('button', { name: 'Copy ticket number' });
+    const status = section(page, 'g-copy').getByRole('status');
+    // Act
+    await copy.focus();
+    await page.keyboard.press('Enter');
+    // Assert
+    await expect(copy).toHaveAttribute('data-failed', 'true');
+    await expect(status).toHaveText(catalog('en').ui.copyFailed);
+    await expect(status).toBeVisible();
+    await expect(copy).toBeFocused();
+    await expect(copy).not.toHaveAttribute('data-failed', 'true', { timeout: 8_000 });
+    await expect(status).toHaveText('');
   });
 });

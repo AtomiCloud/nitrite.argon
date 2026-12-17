@@ -450,3 +450,53 @@ test.describe('shared date picker: polish (Mobbin audit)', () => {
     for (const w of widths) expect(w).toBeGreaterThanOrEqual(44);
   });
 });
+
+test.describe('shared date picker: small phones and field size', () => {
+  for (const width of [320, 360, 390]) {
+    test(`at ${width}px wide the seven day columns are each at least 44px and the calendar fits`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(!isMobile, 'phone layout');
+      // Arrange
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
+      // Act
+      await trigger(page).click();
+      // Assert
+      const widths = await popover(page)
+        .locator('[role=grid] tr:nth-child(2) td')
+        .evaluateAll(tds => tds.map(td => td.getBoundingClientRect().width));
+      expect(widths).toHaveLength(7);
+      for (const w of widths) expect(w).toBeGreaterThanOrEqual(43.9);
+      const box = await popover(page).boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+      const cell = await popover(page).locator('td[data-selected=true] button').boundingBox();
+      expect(cell!.height).toBe(44);
+    });
+  }
+
+  test('the standard picker is the shared field size (48px phone / 44px desktop) with 16px text on phones', async ({
+    page,
+    isMobile,
+  }) => {
+    // Arrange / Act
+    await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
+    const box = await trigger(page).boundingBox();
+    const size = await trigger(page).evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    // Assert
+    expect(box!.height).toBe(isMobile ? 48 : 44);
+    expect(size).toBe(isMobile ? 16 : 14);
+  });
+
+  test('the calendar month and year selects are 16px on phones (no iOS zoom)', async ({ page, isMobile }) => {
+    // Arrange
+    await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
+    await trigger(page).click();
+    // Act
+    const size = await monthSelect(page).evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    // Assert
+    expect(size).toBe(isMobile ? 16 : 14);
+  });
+});
