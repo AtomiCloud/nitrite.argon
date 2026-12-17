@@ -47,11 +47,12 @@ const USAGES: Usage[] = [
     path: '/bookings',
     prepare: async p => {
       const trigger = p.getByTestId('filter-date');
-      if (!(await trigger.isVisible()))
-        await p
-          .getByRole('button', { name: /filter/i })
-          .first()
-          .click();
+      // on phones the filters fold behind a toggle that only works once React has hydrated
+      const toggle = p.getByTestId('filters-toggle');
+      await expect(async () => {
+        if (!(await trigger.isVisible())) await toggle.click({ timeout: 1000 });
+        await expect(trigger).toBeVisible({ timeout: 1000 });
+      }).toPass();
     },
     before: p => p.getByTestId('filter-date'),
   },

@@ -157,11 +157,12 @@ test.describe('shared date picker: bookings filter', () => {
     // Arrange
     await page.goto('/bookings');
     const filter = page.getByTestId('filter-date');
-    if (!(await filter.isVisible()))
-      await page
-        .getByRole('button', { name: /filter/i })
-        .first()
-        .click();
+    // on phones the filters fold behind a toggle that only works once React has hydrated
+    const toggle = page.getByTestId('filters-toggle');
+    await expect(async () => {
+      if (!(await filter.isVisible())) await toggle.click({ timeout: 1000 });
+      await expect(filter).toBeVisible({ timeout: 1000 });
+    }).toPass();
     const target = sgtDate(0);
     // Act
     await pickDay(page, filter, target);
