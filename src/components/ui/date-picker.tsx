@@ -222,7 +222,9 @@ function PickerShell({
             data-empty={empty ? 'true' : undefined}
             className={cn(
               'min-w-0 flex-1 justify-start gap-2 font-normal has-[>svg]:px-3',
-              size === 'lg' ? 'h-12 text-base' : 'h-11',
+              size === 'lg' ? 'h-(--field-h) text-base md:text-sm' : 'h-11',
+              // open = focused: a thick primary edge while the popover is up (Booking.com ref)
+              'aria-expanded:border-primary aria-expanded:ring-primary/15 aria-expanded:ring-4',
               empty && 'text-muted-foreground',
             )}
           >
@@ -257,7 +259,7 @@ function PickerShell({
           type="button"
           variant="ghost"
           size="icon"
-          className={size === 'lg' ? 'size-12' : 'size-11'}
+          className={size === 'lg' ? 'size-(--field-h)' : 'size-11'}
           aria-label={`${t('clear')}: ${name}`}
           data-slot="date-picker-clear"
           disabled={disabled}
@@ -329,7 +331,10 @@ function DatePanel({
   };
 
   return (
-    <div data-slot="date-picker-panel" className="flex w-[18.5rem] max-w-full flex-col gap-1.5">
+    <div
+      data-slot="date-picker-panel"
+      className="flex w-[min(22rem,calc(100vw-2rem))] max-w-full flex-col gap-1.5 sm:w-[18.5rem]"
+    >
       <div className="flex items-center gap-1.5">
         <button
           type="button"
@@ -413,9 +418,9 @@ function DatePanel({
           weekdays: 'flex',
           weekday: 'text-muted-foreground h-8 flex-1 text-center text-xs leading-8 font-medium select-none',
           week: 'flex w-full',
-          day: 'group/day relative h-9 flex-1 p-0 text-center select-none',
+          day: "group/day relative h-11 flex-1 p-0 text-center select-none sm:h-9 data-[today=true]:after:pointer-events-none data-[today=true]:after:absolute data-[today=true]:after:bottom-1 data-[today=true]:after:left-1/2 data-[today=true]:after:size-1 data-[today=true]:after:-translate-x-1/2 data-[today=true]:after:rounded-full data-[today=true]:after:bg-catch data-[today=true]:after:content-['']",
           day_button:
-            'text-foreground hover:bg-secondary focus-visible:border-ring focus-visible:ring-ring/50 inline-flex h-9 w-full items-center justify-center rounded-xl border-2 border-transparent text-sm font-medium tabular-nums outline-none focus-visible:ring-[3px] group-data-[today=true]/day:bg-accent group-data-[today=true]/day:text-accent-foreground group-data-[today=true]/day:border-ink/25 group-data-[selected=true]/day:bg-primary group-data-[selected=true]/day:text-primary-foreground group-data-[selected=true]/day:border-primary group-data-[selected=true]/day:shadow-[0_2px_0_0_var(--primary-deep)] group-data-[selected=true]/day:hover:bg-primary group-data-[outside=true]/day:pointer-events-none group-data-[outside=true]/day:opacity-30 group-data-[disabled=true]/day:pointer-events-none group-data-[disabled=true]/day:opacity-35',
+            'text-foreground hover:bg-secondary focus-visible:border-ring focus-visible:ring-ring/50 inline-flex h-11 w-full items-center justify-center rounded-xl border-2 border-transparent text-sm sm:h-9 font-medium tabular-nums outline-none focus-visible:ring-[3px] group-data-[selected=true]/day:bg-primary group-data-[selected=true]/day:text-primary-foreground group-data-[selected=true]/day:border-primary group-data-[selected=true]/day:shadow-[0_2px_0_0_var(--primary-deep)] group-data-[selected=true]/day:hover:bg-primary group-data-[outside=true]/day:pointer-events-none group-data-[outside=true]/day:opacity-30 group-data-[disabled=true]/day:text-muted-foreground/60 group-data-[disabled=true]/day:pointer-events-none [td[data-disabled=true]:not([data-outside=true])_&]:line-through [td[data-disabled=true]:not([data-outside=true])_&]:decoration-1',
           // between the two ends of a range: a soft band instead of solid ink
           range_middle:
             '[&_button]:!bg-accent [&_button]:!text-accent-foreground [&_button]:!border-transparent [&_button]:!shadow-none [&_button]:!rounded-none',

@@ -36,7 +36,8 @@ function ToggleGroup({
       data-spacing={spacing}
       style={{ '--gap': spacing } as React.CSSProperties}
       className={cn(
-        'group/toggle-group flex w-fit items-center gap-[--spacing(var(--gap))] rounded-md data-[spacing=default]:data-[variant=outline]:shadow-xs',
+        // a segmented control (spacing 0) is a pill TRACK holding a raised thumb (Timeleft ref)
+        'group/toggle-group data-[spacing=0]:bg-secondary flex w-fit items-center gap-[--spacing(var(--gap))] rounded-md data-[spacing=0]:min-h-11 data-[spacing=0]:rounded-full data-[spacing=0]:p-1',
         className,
       )}
       {...props}
@@ -67,7 +68,7 @@ function ToggleGroupItem({
           size: context.size || size,
         }),
         'w-auto min-w-0 shrink-0 px-3 focus:z-10 focus-visible:z-10',
-        'data-[spacing=0]:rounded-none data-[spacing=0]:shadow-none data-[spacing=0]:first:rounded-l-md data-[spacing=0]:last:rounded-r-md data-[spacing=0]:data-[variant=outline]:border-l-0 data-[spacing=0]:data-[variant=outline]:first:border-l',
+        'data-[spacing=0]:text-foreground/60 data-[spacing=0]:hover:bg-card/60 data-[spacing=0]:hover:text-foreground data-[spacing=0]:data-[state=on]:border-ink data-[spacing=0]:data-[state=on]:bg-card data-[spacing=0]:data-[state=on]:text-foreground data-[spacing=0]:data-[state=on]:shadow-pop-sm data-[spacing=0]:h-9 data-[spacing=0]:rounded-full data-[spacing=0]:border-transparent data-[spacing=0]:bg-transparent data-[spacing=0]:shadow-none',
         className,
       )}
       {...props}
