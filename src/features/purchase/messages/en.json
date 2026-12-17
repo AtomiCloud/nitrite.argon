@@ -1,0 +1,15 @@
+{
+  "purchaseFlow": {
+    "seeDetails": "See details",
+    "hideDetails": "Hide details",
+    "closeSheet": "Close",
+    "summaryHint": "Price summary for this booking",
+    "youSave": "You save <b>{amount}</b>",
+    "change": "Change",
+    "cardNone": "No card yet",
+    "walletBalance": "{amount} balance",
+    "walletShort": "Short by {amount}",
+    "fieldOk": "Looks good",
+    "cardRowLabel": "Card on file"
+  }
+}

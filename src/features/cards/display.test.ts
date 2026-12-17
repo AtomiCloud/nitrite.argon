@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandLabel, cardExpiresBefore, expiryLabel, isOnFile } from './display';
+import { brandLabel, cardExpiresBefore, cardExpiresSoon, expiryLabel, isOnFile } from './display';
 import type { SavedCard } from './model';
 
 const card = (status: SavedCard['status']): SavedCard => ({
@@ -86,5 +86,33 @@ describe('cardExpiresBefore', () => {
     const expired = cardExpiresBefore(card, trip);
     // Assert
     expect(expired).toBe(expected);
+  });
+});
+
+describe('cardExpiresSoon', () => {
+  const now = new Date(2026, 11, 17); // 17 Dec 2026
+
+  it('is true for a card that expires this month', () => {
+    // arrange
+    const card = { expMonth: 12, expYear: 2026 };
+    // act + assert
+    expect(cardExpiresSoon(card, now)).toBe(true);
+  });
+
+  it('is true when the expiry month ends within 30 days', () => {
+    // 5 Jan + 30 days is 4 Feb, after the end of January
+    expect(cardExpiresSoon({ expMonth: 1, expYear: 2027 }, new Date(2027, 0, 5))).toBe(true);
+  });
+
+  it('is true for a card that already expired', () => {
+    expect(cardExpiresSoon({ expMonth: 6, expYear: 2026 }, now)).toBe(true);
+  });
+
+  it('is false for a card with more than 30 days left', () => {
+    expect(cardExpiresSoon({ expMonth: 1, expYear: 2027 }, now)).toBe(false);
+  });
+
+  it('is false when zinc sends no expiry', () => {
+    expect(cardExpiresSoon({ expMonth: null, expYear: null }, now)).toBe(false);
   });
 });

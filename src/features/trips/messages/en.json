@@ -61,6 +61,13 @@
       "colGender": "Gender",
       "colExpiry": "Passport expiry",
       "colActions": "Actions"
+    },
+    "statusNote": {
+      "notChargedYet": "not charged yet"
+    },
+    "passengerSearch": {
+      "label": "Search",
+      "placeholder": "e.g. TAN or E1234567"
     }
   }
 }

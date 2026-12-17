@@ -68,7 +68,7 @@ test('wallet search is admin-only; regular users cannot see staff controls', asy
   await page.goto('/wallets');
   if (admin) {
     await expect(page.getByRole('heading', { name: 'Wallets', exact: true })).toBeVisible();
-    await page.getByLabel('Search for wallets...').fill('nobody');
+    await page.getByLabel('Search', { exact: true }).fill('nobody');
     await expect(page.getByText('Wallets not found')).toBeVisible();
   } else await expect(page.getByRole('heading', { name: /not found/i })).toBeVisible();
   await page.goto('/wallets/w-0001');
@@ -160,7 +160,7 @@ test('URL search and pagination stay client-side; date/type filters reach zinc',
   await expect(page.getByText(/Showing 21–24 of 24/)).toBeVisible();
   let records = await (await request.get(`${zinc}/__money/requests`)).json();
   const before = records.filter((r: { path: string }) => /\/Withdrawal\?/.test(r.path)).length;
-  await page.getByLabel('Search by id, PayNow number, confirmation id, or amount').fill('wd-rmi');
+  await page.getByLabel('Search', { exact: true }).fill('wd-rmi');
   await expect(page).toHaveURL(/search=wd-rmi/);
   await expect(page.getByText(/Showing/)).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'View Details' })).toHaveCount(2);

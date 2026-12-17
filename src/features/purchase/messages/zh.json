@@ -1,0 +1,15 @@
+{
+  "purchaseFlow": {
+    "seeDetails": "查看明细",
+    "hideDetails": "收起明细",
+    "closeSheet": "关闭",
+    "summaryHint": "本次预订的价格明细",
+    "youSave": "您节省了 <b>{amount}</b>",
+    "change": "更换",
+    "cardNone": "暂无卡片",
+    "walletBalance": "余额 {amount}",
+    "walletShort": "还差 {amount}",
+    "fieldOk": "填写无误",
+    "cardRowLabel": "已保存的卡"
+  }
+}

@@ -61,6 +61,13 @@
       "colGender": "性别",
       "colExpiry": "护照到期",
       "colActions": "操作"
+    },
+    "statusNote": {
+      "notChargedYet": "尚未扣款"
+    },
+    "passengerSearch": {
+      "label": "搜索",
+      "placeholder": "例如：TAN 或 E1234567"
     }
   }
 }

@@ -24,6 +24,20 @@
     "colStatus": "Status",
     "colPayout": "Payout",
     "colActions": "Actions",
-    "colWallet": "Wallet"
+    "colWallet": "Wallet",
+    "filters": {
+      "search": "Search",
+      "transactionExample": "e.g. Wallet top-up",
+      "walletExample": "e.g. a wallet or user ID",
+      "withdrawalExample": "e.g. an amount or PayNow number"
+    },
+    "buckets": {
+      "Usable": "Wallet",
+      "BookingReserve": "Held for booking",
+      "WithdrawReserve": "Held for withdrawal",
+      "Card": "Card"
+    },
+    "credit": "Money in",
+    "debit": "Money out"
   }
 }

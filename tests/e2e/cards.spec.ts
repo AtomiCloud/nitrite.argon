@@ -230,7 +230,7 @@ test('a declined card shows the worried seal and the reason, and "I have updated
 test('removes the card after a confirmation', async ({ page }) => {
   await page.goto('/payment-methods');
   await page.getByRole('button', { name: 'Remove card' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Remove this card?');
+  await expect(page.getByRole('dialog')).toContainText('Remove Visa •••• 4242?');
   await page.getByTestId('confirm-remove').click();
   await expect(page.getByTestId('no-card')).toBeVisible();
   expect((await state(page)).card).toBeNull();

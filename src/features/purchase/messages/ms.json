@@ -1,0 +1,15 @@
+{
+  "purchaseFlow": {
+    "seeDetails": "Lihat butiran",
+    "hideDetails": "Sembunyi butiran",
+    "closeSheet": "Tutup",
+    "summaryHint": "Ringkasan harga untuk tempahan ini",
+    "youSave": "Anda jimat <b>{amount}</b>",
+    "change": "Tukar",
+    "cardNone": "Belum ada kad",
+    "walletBalance": "Baki {amount}",
+    "walletShort": "Kurang {amount}",
+    "fieldOk": "Nampak baik",
+    "cardRowLabel": "Kad dalam fail"
+  }
+}

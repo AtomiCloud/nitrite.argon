@@ -61,6 +61,13 @@
       "colGender": "Jantina",
       "colExpiry": "Tamat pasport",
       "colActions": "Tindakan"
+    },
+    "statusNote": {
+      "notChargedYet": "belum dicaj"
+    },
+    "passengerSearch": {
+      "label": "Cari",
+      "placeholder": "cth. TAN atau E1234567"
     }
   }
 }

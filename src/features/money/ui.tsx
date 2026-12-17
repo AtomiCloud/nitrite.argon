@@ -16,7 +16,50 @@ import { formatMoney, formatDateTime } from '@/lib/i18n/format';
 import { parseZincDay } from '@/lib/time/date-picker';
 import { toZincDate } from '@/lib/time/singapore';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
+import { amountDirection, isBucket } from './mappers';
 import type { WalletPrincipalRes } from './model';
+
+/**
+ * A transaction amount with its direction (Mobbin refs: Revolut, Mercury): a credit is `+$50.00` in green, a debit is
+ * `−$12.00` (a true minus, U+2212) in ink, a move that leaves the usable balance alone has no sign. The screen-reader
+ * word says which it is, since colour alone must not carry it.
+ */
+export function SignedAmount({
+  amount,
+  from,
+  to,
+  className,
+}: {
+  amount: number;
+  from?: string | null;
+  to?: string | null;
+  className?: string;
+}) {
+  const { t, money } = useMoney();
+  const direction = amountDirection(from, to);
+  const text = money(Math.abs(amount));
+  return (
+    <span
+      data-direction={direction}
+      className={cn('tabular font-semibold', direction === 'credit' && 'text-success', className)}
+    >
+      {direction === 'credit' ? <span className="sr-only">{t('money.credit')} </span> : null}
+      {direction === 'debit' ? <span className="sr-only">{t('money.debit')} </span> : null}
+      <span aria-hidden={direction === 'none' ? undefined : true}>
+        {direction === 'credit' ? '+' : direction === 'debit' ? '\u2212' : ''}
+        {text}
+      </span>
+      {direction === 'none' ? null : <span className="sr-only">{text}</span>}
+    </span>
+  );
+}
+
+/** "Usable" → "Wallet", "BookingReserve" → "Held for booking": the bucket zinc names, in plain words. Unknown names pass through. */
+export function BucketLabel({ value }: { value: string | null | undefined }) {
+  const { t } = useMoney();
+  if (!value) return <>—</>;
+  return <>{isBucket(value) ? t(`money.buckets.${value}`) : value}</>;
+}
 
 export const panel = 'surface p-5 sm:p-7';
 export function useMoney() {
@@ -115,6 +158,8 @@ export interface FilterField {
   /** `dateRange` is one From/To picker: `name` holds the first day, `endName` the last. */
   type?: 'date' | 'dateRange' | 'text';
   endName?: string;
+  /** an example to show in the empty field (the label stays a short name, not a copy of the placeholder) */
+  placeholder?: string;
   options?: { value: string; label: string }[];
 }
 
@@ -132,9 +177,9 @@ function FilterSelect({
 }) {
   return (
     <Select value={value} onValueChange={v => onChange(v === ALL ? '' : v)}>
-      <SelectTrigger id={`filter-${field.name}`} className="bg-card h-11 w-full">
+      <SelectTrigger id={`filter-${field.name}`} className="bg-card h-11 w-full justify-start">
         <ListFilter className="text-muted-foreground" aria-hidden="true" />
-        <SelectValue placeholder={field.label} />
+        <SelectValue placeholder={field.label} className="flex-1 text-left" />
       </SelectTrigger>
       <SelectContent>
         {field.options!.map(o => (
@@ -239,8 +284,9 @@ export function Filters({
             />
             <Input
               id={`filter-${f.name}`}
-              placeholder={f.label}
+              placeholder={f.placeholder ?? f.label}
               autoComplete="off"
+              enterKeyHint="search"
               spellCheck={false}
               className="h-11 pl-9"
               value={draft[f.name] ?? sp.get(f.name) ?? ''}

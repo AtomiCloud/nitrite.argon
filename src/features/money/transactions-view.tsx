@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/data/empty-state';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Button } from '@/components/ui/button';
 import type { TransactionPrincipalRes, TransactionRes } from './model';
-import { Filters, panel, useMoney } from './ui';
+import { BucketLabel, Filters, panel, SignedAmount, useMoney } from './ui';
 
 export const TRANSACTION_TYPES = [
   'BookingRequest',
@@ -40,7 +40,7 @@ export function TransactionsView({
       />
       <Filters
         fields={[
-          { name: 'search', label: t('transactions.list.searchPlaceholder') },
+          { name: 'search', label: t('money.filters.search'), placeholder: t('money.filters.transactionExample') },
           ...(admin ? [{ name: 'userId', label: t('transactions.list.userIdPlaceholder') }] : []),
           {
             name: 'transactionType',
@@ -74,10 +74,10 @@ export function TransactionsView({
             key: 'amount',
             header: t('fields.amount'),
             align: 'right',
-            cell: r => <span className="tabular font-semibold">{money(r.amount)}</span>,
+            cell: r => <SignedAmount amount={r.amount} from={r.from} to={r.to} />,
           },
-          { key: 'from', header: t('transactions.list.colFrom'), cell: r => r.from ?? '—' },
-          { key: 'to', header: t('transactions.list.colTo'), cell: r => r.to ?? '—' },
+          { key: 'from', header: t('transactions.list.colFrom'), cell: r => <BucketLabel value={r.from} /> },
+          { key: 'to', header: t('transactions.list.colTo'), cell: r => <BucketLabel value={r.to} /> },
         ]}
       />
     </PageContainer>
@@ -98,17 +98,23 @@ export function TransactionView({ transaction, admin }: { transaction: Transacti
               : r.transactionType}
           </StatusBadge>
         </div>
-        <p className="font-display tabular mt-6 text-5xl font-extrabold tracking-tighter">{money(r.amount)}</p>
+        <p className="font-display mt-6 text-5xl font-extrabold tracking-tighter">
+          <SignedAmount amount={r.amount} from={r.from} to={r.to} className="font-extrabold" />
+        </p>
         <p className="text-muted-foreground mt-3 text-sm">{date(r.createdAt)}</p>
         <p className="mt-5 break-words whitespace-pre-wrap">{r.description}</p>
         <dl className="mt-6 grid grid-cols-2 gap-4 border-t pt-5">
           <div>
             <dt className="text-muted-foreground text-sm">{t('transactions.list.colFrom')}</dt>
-            <dd className="mt-1 break-all">{r.from ?? '—'}</dd>
+            <dd className="mt-1 break-all">
+              <BucketLabel value={r.from} />
+            </dd>
           </div>
           <div>
             <dt className="text-muted-foreground text-sm">{t('transactions.list.colTo')}</dt>
-            <dd className="mt-1 break-all">{r.to ?? '—'}</dd>
+            <dd className="mt-1 break-all">
+              <BucketLabel value={r.to} />
+            </dd>
           </div>
         </dl>
       </section>

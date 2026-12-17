@@ -1,5 +1,5 @@
 'use client';
-import { CreditCard, Loader2, Trash2 } from 'lucide-react';
+import { CircleAlert, Loader2, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -19,7 +19,8 @@ import {
 import { problemMessage } from '@/lib/api/problem';
 import type { AirwallexEnv } from '@/lib/env.shared';
 import { cardApi, type CardApi } from './api';
-import { brandLabel, expiryLabel, isOnFile, STATUS_TONE } from './display';
+import { CardBrand, MaskedNumber } from './card-brand';
+import { brandLabel, cardExpiresSoon, expiryLabel, isOnFile, STATUS_TONE } from './display';
 import type { SavedCard } from './model';
 import { CardEntryPanel } from './card-entry-panel';
 import { CardReturn, type ReturnState } from './card-return';
@@ -46,6 +47,7 @@ export function CardView({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
+  const [now] = useState(() => new Date());
   const save = useCardSave({ env, api: client });
   const [back, setBack] = useState<HostedReturn | null>(returning);
   const [outcome, setOutcome] = useState<ReturnState | null>(
@@ -153,7 +155,7 @@ export function CardView({
         >
           <div className="flex items-start justify-between gap-3">
             <span className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <CreditCard className="size-4" aria-hidden="true" />
+              <CardBrand brand={onFile.brand} />
               {brandLabel(onFile.brand) ?? t('card.fallbackBrand')}
             </span>
             <StatusBadge tone={STATUS_TONE[onFile.status]}>{t(`status.${onFile.status}`)}</StatusBadge>
@@ -162,18 +164,33 @@ export function CardView({
             className="font-display tabular text-3xl font-extrabold tracking-tight sm:text-4xl"
             data-testid="card-last4"
           >
-            {t('card.ending', { last4: onFile.last4 ?? '••••' })}
+            <MaskedNumber last4={onFile.last4} />
           </p>
           {expiryLabel(onFile.expMonth, onFile.expYear) ? (
-            <p className="text-muted-foreground text-sm">
-              {t('card.expires', { date: expiryLabel(onFile.expMonth, onFile.expYear) ?? '' })}
-            </p>
+            cardExpiresSoon(onFile, now) && !invalid ? (
+              <p
+                className="bg-warning-soft text-warning-soft-foreground flex items-start gap-2 rounded-xl px-3 py-2 text-sm font-medium"
+                data-testid="card-expiring-soon"
+              >
+                <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                {t('card.expiresSoon', { date: expiryLabel(onFile.expMonth, onFile.expYear) ?? '' })}
+              </p>
+            ) : (
+              <p className="text-muted-foreground text-sm">
+                {t('card.expires', { date: expiryLabel(onFile.expMonth, onFile.expYear) ?? '' })}
+              </p>
+            )
           ) : null}
           <div className="flex flex-wrap gap-2 border-t pt-5">
             <Button variant="outline" disabled={save.phase !== 'idle'} onClick={begin}>
               {t('actions.replace')}
             </Button>
-            <Button variant="ghost" disabled={busy} onClick={() => setRemoveOpen(true)}>
+            <Button
+              variant="ghost"
+              className="text-destructive hover:bg-danger-soft hover:text-destructive"
+              disabled={busy}
+              onClick={() => setRemoveOpen(true)}
+            >
               <Trash2 aria-hidden="true" />
               {t('actions.remove')}
             </Button>
@@ -207,7 +224,14 @@ export function CardView({
       <Dialog open={removeOpen} onOpenChange={o => !busy && setRemoveOpen(o)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t('remove.title')}</DialogTitle>
+            <DialogTitle>
+              {onFile
+                ? t('remove.titleNamed', {
+                    brand: brandLabel(onFile.brand) ?? t('card.fallbackBrand'),
+                    last4: onFile.last4 ?? '••••',
+                  })
+                : t('remove.title')}
+            </DialogTitle>
             <DialogDescription>{t('remove.body')}</DialogDescription>
           </DialogHeader>
           <DialogFooter>

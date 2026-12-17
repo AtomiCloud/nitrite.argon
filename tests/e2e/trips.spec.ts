@@ -398,11 +398,11 @@ test.describe('passengers', () => {
     await expect(
       page.getByTestId('passenger-card').filter({ hasText: 'LIM MEI LING' }).getByTestId('edit-passenger'),
     ).toBeVisible();
-    await page.getByPlaceholder('Search passenger').fill('lim');
+    await page.getByPlaceholder('e.g. TAN or E1234567').fill('lim');
     await expect(page).toHaveURL(/search=lim/);
     await expect(page.getByTestId('passenger-card').filter({ hasText: 'TAN AH KOW' })).toHaveCount(0);
     await expect(page.getByTestId('passenger-card').filter({ hasText: 'LIM MEI LING' })).toHaveCount(1);
-    await page.getByPlaceholder('Search passenger').fill('zzzz');
+    await page.getByPlaceholder('e.g. TAN or E1234567').fill('zzzz');
     await expect(page.getByText('No passengers found')).toBeVisible();
   });
 

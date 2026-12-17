@@ -8,13 +8,12 @@ import { useFormat } from '@/hooks/use-format';
 import { cn } from '@/lib/utils';
 import type { Booking } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
-import { ReleaseBadge } from '@/features/schedules/release-badge';
 import { ManualInterventionActions, RevertButton } from './admin-actions';
 import { CancelDialog } from './cancel-dialog';
 import { QueuePosition } from './queue-position';
 import { canTerminate, isQueued } from './status';
 import { TerminateDialog } from './terminate-dialog';
-import { PaymentChip, PriorityBadge, RouteTitle, StatusPill } from './trip-bits';
+import { PriorityBadge, RouteTitle, StatusNote, StatusPill } from './trip-bits';
 import type { Actor } from './types';
 
 /** Desktop columns of the trips list: date stub · departure · passenger · status · actions. */
@@ -133,10 +132,9 @@ export function BookingRow({
       >
         <div className="contents lg:flex lg:flex-wrap lg:items-center lg:gap-1.5">
           <StatusPill status={b.status} className="whitespace-normal" />
-          <PaymentChip booking={b} card={actor.card ?? null} className="whitespace-normal" />
           {b.priority ? <PriorityBadge /> : null}
-          {awaitingRelease ? <ReleaseBadge /> : null}
         </div>
+        <StatusNote booking={b} card={actor.card ?? null} awaitingRelease={awaitingRelease} className="w-fit max-w-full" />
         {showQueue ? (
           <div className="bg-sky-soft text-sky-foreground w-fit max-w-full rounded-xl px-3 py-1 text-sm">
             <QueuePosition bookingId={b.id} priority={b.priority} actor={actor} />

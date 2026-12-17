@@ -83,6 +83,7 @@ export function PassengersView({
 }) {
   const t = useTranslations('passengers');
   const tn = useTranslations('trips.passengers');
+  const tps = useTranslations('trips.passengerSearch');
   const tg = useTranslations('passengers.gender');
   const f = useFormat();
   const router = useRouter();
@@ -98,8 +99,8 @@ export function PassengersView({
         <DebouncedSearch
           value={filters.search}
           onCommit={v => go({ ...filters, search: v })}
-          label={t('list.searchPlaceholder')}
-          placeholder={t('list.searchPlaceholder')}
+          label={tps('label')}
+          placeholder={tps('placeholder')}
         />
         {actor.isAdmin ? (
           <DebouncedSearch

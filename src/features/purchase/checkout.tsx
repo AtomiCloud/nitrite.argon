@@ -1,5 +1,5 @@
 'use client';
-import { ArrowLeft, CreditCard, Loader2, Plus, ShieldCheck, TrainFront, UserRound, Wallet, Zap } from 'lucide-react';
+import { ArrowLeft, CircleCheck, CreditCard, Loader2, Plus, ShieldCheck, TrainFront, UserRound, Wallet, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -20,16 +20,17 @@ import { priceQuote } from './quote';
 import { brand } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 import { CardEntryPanel } from '@/features/cards/card-entry-panel';
+import { CardBrand, MaskedNumber } from '@/features/cards/card-brand';
 import { brandLabel, cardExpiresBefore, expiryLabel, isOnFile } from '@/features/cards/display';
 import type { SavedCard } from '@/features/cards/model';
 import { pathHere, useCardSave } from '@/features/cards/use-card-save';
 import type { CardApi } from '@/features/cards/api';
 import type { AirwallexEnv } from '@/lib/env.shared';
 import { problemMessage } from '@/lib/api/problem';
-import { PriceBreakdown } from '@/features/pricing/price-breakdown';
 import { ReleaseNotice } from '@/features/schedules/release-badge';
 import { schedulesHref, type Direction } from '@/features/schedules/query';
 import { ConfirmDialog } from './confirm-dialog';
+import { PriceSummary, PriceSummarySheet } from './price-summary-sheet';
 import {
   fromZincDateString,
   minPassportExpiry,
@@ -92,6 +93,7 @@ export function Checkout({
   const tfields = useTranslations('fields');
   const tp = useTranslations('bookingActions.priority');
   const tc = useTranslations('cards');
+  const tx = useTranslations('purchaseFlow');
   const f = useFormat();
   const router = useRouter();
   const ids = useId();
@@ -179,6 +181,8 @@ export function Checkout({
   const validation = validatePassenger(draft, travelDate, messages);
   const errors = validation.ok ? {} : validation.errors;
   const shownError = (k: PassengerField) => (touched[k] ? errors[k] : undefined);
+  // a field the customer has filled that passes the rules shows a check inside it (Mobbin ref: Tripadvisor checkout)
+  const isValid = (k: 'fullName' | 'passportNumber') => touched[k] === true && !errors[k] && draft[k].length > 0;
 
   // a null fee (percent rule, unknowable pre-booking) hides the opt-in
   // a boost is offered on a card checkout too: the purchase sends the fee the customer approved and zinc refuses the
@@ -192,7 +196,15 @@ export function Checkout({
   const quote = priceQuote(cost);
   const canSave = passengers.every(p => p.passportNumber !== draft.passportNumber);
   const saving = save && canSave;
-  const discount = cost.subtotal - cost.final;
+  const walletShort = !canAfford(wallet, cost.final, priorityFee);
+  const summary = (
+    <PriceSummary
+      cost={cost}
+      priority={priorityOptIn && priorityOffered ? { free: eligibility.free === true, fee: eligibility.fee ?? 0 } : null}
+      total={total}
+      bookingCostLabel={t('bookingCost')}
+    />
+  );
 
   const from = query.direction === 'WToJ' ? brand.stations.woodlands : brand.stations.jb;
   const to = query.direction === 'WToJ' ? brand.stations.jb : brand.stations.woodlands;
@@ -357,37 +369,46 @@ export function Checkout({
             ) : null}
 
             <Field id={`${ids}-name`} label={tfields('fullName')} error={shownError('fullName')}>
-              <Input
-                id={`${ids}-name`}
-                ref={el => {
-                  fieldRefs.current.fullName = el;
-                }}
-                autoComplete="name"
-                placeholder={t('fullNamePlaceholder')}
-                value={draft.fullName}
-                aria-invalid={shownError('fullName') ? true : undefined}
-                aria-describedby={shownError('fullName') ? `${ids}-name-err` : undefined}
-                onChange={e => update('fullName', e.target.value)}
-                className="h-12 text-base"
-              />
+              <div className="relative">
+                <Input
+                  id={`${ids}-name`}
+                  ref={el => {
+                    fieldRefs.current.fullName = el;
+                  }}
+                  autoComplete="name"
+                  autoCapitalize="characters"
+                  enterKeyHint="next"
+                  placeholder={t('fullNamePlaceholder')}
+                  value={draft.fullName}
+                  aria-invalid={shownError('fullName') ? true : undefined}
+                  aria-describedby={shownError('fullName') ? `${ids}-name-err` : undefined}
+                  onChange={e => update('fullName', e.target.value)}
+                  className="h-12 pr-10 text-base"
+                />
+                <ValidMark show={isValid('fullName')} label={tx('fieldOk')} />
+              </div>
             </Field>
 
             <Field id={`${ids}-pp`} label={tfields('passportNumber')} error={shownError('passportNumber')}>
-              <Input
-                id={`${ids}-pp`}
-                ref={el => {
-                  fieldRefs.current.passportNumber = el;
-                }}
-                autoCapitalize="characters"
-                autoCorrect="off"
-                spellCheck={false}
-                placeholder={t('passportNumberPlaceholder')}
-                value={draft.passportNumber}
-                aria-invalid={shownError('passportNumber') ? true : undefined}
-                aria-describedby={shownError('passportNumber') ? `${ids}-pp-err` : undefined}
-                onChange={e => update('passportNumber', e.target.value.trim())}
-                className="h-12 text-base uppercase"
-              />
+              <div className="relative">
+                <Input
+                  id={`${ids}-pp`}
+                  ref={el => {
+                    fieldRefs.current.passportNumber = el;
+                  }}
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="next"
+                  placeholder={t('passportNumberPlaceholder')}
+                  value={draft.passportNumber}
+                  aria-invalid={shownError('passportNumber') ? true : undefined}
+                  aria-describedby={shownError('passportNumber') ? `${ids}-pp-err` : undefined}
+                  onChange={e => update('passportNumber', e.target.value.trim())}
+                  className="h-12 pr-10 text-base uppercase"
+                />
+                <ValidMark show={isValid('passportNumber')} label={tx('fieldOk')} />
+              </div>
             </Field>
 
             <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -438,12 +459,10 @@ export function Checkout({
             </div>
 
             {canSave ? (
-              <div className="flex min-h-11 items-center gap-3">
+              <label htmlFor={`${ids}-save`} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                 <Checkbox id={`${ids}-save`} checked={save} onCheckedChange={v => setSave(v === true)} />
-                <Label htmlFor={`${ids}-save`} className="text-sm font-normal">
-                  {t('savePassenger')}
-                </Label>
-              </div>
+                {t('savePassenger')}
+              </label>
             ) : null}
           </section>
 
@@ -482,24 +501,7 @@ export function Checkout({
             <h2 id={`${ids}-sum`} className="border-catch mb-4 border-l-4 pl-3 text-xl font-extrabold">
               {tf('priceSummary')}
             </h2>
-            <PriceBreakdown price={cost} finalLabel={t('bookingCost')} />
-            {priorityOptIn && priorityOffered ? (
-              <dl className="tabular mt-3 flex flex-col gap-2 border-t pt-3 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">{t('priorityLine')}</dt>
-                  <dd>{eligibility.free === true ? t('priorityFree') : `+${f.money(eligibility.fee ?? 0)}`}</dd>
-                </div>
-                <div className="font-display flex justify-between text-xl font-extrabold">
-                  <dt>{t('totalWithPriority')}</dt>
-                  <dd>{f.money(total)}</dd>
-                </div>
-              </dl>
-            ) : null}
-            {discount > 0 ? (
-              <p className="bg-success-soft text-success-soft-foreground mt-4 rounded-lg px-3 py-2 text-sm font-medium">
-                {tf('youSave', { amount: f.money(discount) })}
-              </p>
-            ) : null}
+            {summary}
           </section>
 
           {method == null ? (
@@ -516,34 +518,39 @@ export function Checkout({
             <div
               role="radiogroup"
               aria-label={t('payHow')}
-              className="flex flex-wrap gap-2"
+              className="grid grid-cols-2 gap-2"
               data-testid="pay-method"
               onKeyDown={radioGroupKeyDown}
             >
-              <button
-                type="button"
-                role="radio"
-                aria-checked={method === 'card'}
-                tabIndex={method === 'card' ? 0 : -1}
-                onClick={() => pick('card')}
-                className={chip(method === 'card')}
-                data-testid="method-card"
-              >
-                <CreditCard className="size-4" aria-hidden="true" />
-                {t('methodCard')}
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={method === 'wallet'}
-                tabIndex={method === 'wallet' ? 0 : -1}
-                onClick={() => pick('wallet')}
-                className={chip(method === 'wallet')}
-                data-testid="method-wallet"
-              >
-                <Wallet className="size-4" aria-hidden="true" />
-                {t('methodWallet')}
-              </button>
+              <MethodChip
+                active={method === 'card'}
+                onPick={() => pick('card')}
+                testId="method-card"
+                icon={onFile ? <CardBrand brand={onFile.brand} /> : <CreditCard className="size-5" aria-hidden="true" />}
+                label={t('methodCard')}
+                detail={
+                  onFile ? (
+                    <>
+                      {brandLabel(onFile.brand) ?? tc('card.fallbackBrand')} <MaskedNumber last4={onFile.last4} />
+                    </>
+                  ) : (
+                    tx('cardNone')
+                  )
+                }
+              />
+              <MethodChip
+                active={method === 'wallet'}
+                onPick={() => pick('wallet')}
+                testId="method-wallet"
+                icon={<Wallet className="size-5" aria-hidden="true" />}
+                label={t('methodWallet')}
+                warn={walletShort}
+                detail={
+                  walletShort
+                    ? tx('walletShort', { amount: f.money(total - wallet) })
+                    : tx('walletBalance', { amount: f.money(wallet) })
+                }
+              />
             </div>
           ) : null}
 
@@ -592,20 +599,36 @@ export function Checkout({
 
               {onFile ? (
                 <div
-                  className="bg-secondary flex items-center justify-between gap-3 rounded-xl p-3"
+                  className="bg-secondary flex items-center gap-3 rounded-xl py-1.5 pr-1.5 pl-3"
                   data-testid="checkout-card"
+                  role="group"
+                  aria-label={tx('cardRowLabel')}
                 >
-                  <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
-                    <CreditCard className="size-4 shrink-0" aria-hidden="true" />
+                  <CardBrand brand={onFile.brand} />
+                  <span className="flex min-w-0 flex-1 flex-col text-sm font-medium">
                     <span className="truncate">
-                      {brandLabel(onFile.brand) ?? tc('card.fallbackBrand')}{' '}
-                      {tc('card.ending', { last4: onFile.last4 ?? '••••' })}
+                      {brandLabel(onFile.brand) ?? tc('card.fallbackBrand')} <MaskedNumber last4={onFile.last4} />
                     </span>
+                    {expiryLabel(onFile.expMonth, onFile.expYear) ? (
+                      <span className="text-muted-foreground text-xs font-normal">
+                        {tc('card.expires', { date: expiryLabel(onFile.expMonth, onFile.expYear) ?? '' })}
+                      </span>
+                    ) : null}
                   </span>
-                  {expiryLabel(onFile.expMonth, onFile.expYear) ? (
-                    <span className="text-muted-foreground shrink-0 text-xs">
-                      {tc('card.expires', { date: expiryLabel(onFile.expMonth, onFile.expYear) ?? '' })}
-                    </span>
+                  {cardSave.phase === 'idle' ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="shrink-0"
+                      onClick={() => {
+                        setCardError('');
+                        void cardSave.begin(pathHere());
+                      }}
+                      data-testid="checkout-add-card"
+                    >
+                      {tx('change')}
+                      <span className="sr-only"> {t('changeCard')}</span>
+                    </Button>
                   ) : null}
                 </div>
               ) : (
@@ -616,18 +639,18 @@ export function Checkout({
 
               <CardEntryPanel save={cardSave} bare />
 
-              {cardSave.phase === 'idle' && (onFile == null || cardDeclined || cardReady || cardExpiring) ? (
+              {cardSave.phase === 'idle' && onFile == null ? (
                 <div className="flex flex-wrap gap-2">
                   <Button
                     size="sm"
-                    variant={onFile ? 'outline' : 'catch'}
+                    variant="catch"
                     onClick={() => {
                       setCardError('');
                       void cardSave.begin(pathHere());
                     }}
                     data-testid="checkout-add-card"
                   >
-                    {onFile ? t('changeCard') : tc('actions.add')}
+                    {tc('actions.add')}
                   </Button>
                 </div>
               ) : null}
@@ -696,12 +719,11 @@ export function Checkout({
       {/* mobile sticky total bar */}
       <div className="pb-safe bg-card/95 fixed inset-x-0 bottom-0 z-40 border-t-2 backdrop-blur-md md:hidden">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-          <div className="flex flex-col">
-            <span className="text-muted-foreground text-xs">{byCard ? tf('totalIfSecured') : tf('total')}</span>
-            <span className="font-display tabular text-2xl font-extrabold" data-testid="sticky-total">
-              {f.money(total)}
-            </span>
-          </div>
+          <PriceSummarySheet
+            caption={byCard ? tf('totalIfSecured') : tf('total')}
+            total={f.money(total)}
+            summary={summary}
+          />
           <div className="flex-1">{reviewButton}</div>
         </div>
       </div>
@@ -782,4 +804,69 @@ function Field({
       ) : null}
     </div>
   );
+}
+
+/** Card / Wallet as a radio chip: a 20px radio, the label, and a second line saying what it means (Mobbin refs: Airbnb method sheet, Gojek payment picker). */
+function MethodChip({
+  active,
+  onPick,
+  testId,
+  icon,
+  label,
+  detail,
+  warn = false,
+}: {
+  active: boolean;
+  onPick: () => void;
+  testId: string;
+  icon: React.ReactNode;
+  label: string;
+  detail: React.ReactNode;
+  /** the detail line is a problem (a short wallet) */
+  warn?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={active}
+      tabIndex={active ? 0 : -1}
+      onClick={onPick}
+      data-testid={testId}
+      className={cn(
+        'focus-visible:outline-ink flex min-h-14 min-w-0 items-center gap-3 rounded-2xl border-2 px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+        active ? 'border-ink bg-sun text-sun-foreground shadow-pop-sm' : 'bg-card hover:bg-secondary',
+      )}
+    >
+      <span
+        aria-hidden="true"
+        data-testid={`${testId}-radio`}
+        className="border-ink flex size-5 shrink-0 items-center justify-center rounded-full border-2 bg-white"
+      >
+        {active ? <span className="bg-ink size-2.5 rounded-full" /> : null}
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="flex items-center gap-1.5 text-sm font-bold">
+          {icon}
+          {label}
+        </span>
+        <span
+          className={cn('truncate text-xs', warn ? 'text-destructive font-semibold' : 'text-muted-foreground')}
+          data-testid={`${testId}-detail`}
+        >
+          {detail}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/** A green check inside a field whose value passes the rules; the word is for screen readers. */
+function ValidMark({ show, label }: { show: boolean; label: string }) {
+  return show ? (
+    <span className="text-success pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" data-testid="field-valid">
+      <CircleCheck className="size-4" aria-hidden="true" />
+      <span className="sr-only">{label}</span>
+    </span>
+  ) : null;
 }
