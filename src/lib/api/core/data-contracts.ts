@@ -954,8 +954,8 @@ export interface CreateUserReq {
   username?: string | null;
   idToken?: string | null;
   accessToken?: string | null;
-  // HAND-ADDED (zinc marketing consent) pending swagger regeneration — the
-  // register checkbox: null or absent means false (opt-in, never pre-ticked)
+  // HAND-ADDED to match AtomiCloud/nitrite.zinc PR #35 (CreateUserReq.MarketingConsent) until the next swagger
+  // regeneration — the register checkbox: null or absent means false (opt-in, never pre-ticked)
   marketingConsent?: boolean | null;
 }
 
@@ -1260,12 +1260,17 @@ export interface UserPrincipalRes {
   // false when the user turned booking emails off; the ticket-bought email
   // is always sent regardless
   emailNotifications?: boolean | null;
-  // HAND-ADDED (zinc marketing consent) pending swagger regeneration — opt-in
-  // to marketing about OTHER products from DurianCloud and its network
-  // (default false), separate from the Terms and from booking emails
+  // HAND-ADDED to match AtomiCloud/nitrite.zinc PR #35 (UserPrincipalRes.MarketingConsent / MarketingConsentAt)
+  // until the next swagger regeneration — opt-in to marketing about OTHER products from DurianCloud and its
+  // network (default false), separate from the Terms and from booking emails
   marketingConsent?: boolean | null;
-  /** @format date-time — set only when the choice changes; null = never decided */
+  /** @format date-time — UTC time the choice last changed; null = never decided */
   marketingConsentAt?: string | null;
+}
+
+/** HAND-ADDED (zinc PR #35) — body of PUT /api/v{version}/User/{id}/marketing-consent. */
+export interface SetMarketingConsentReq {
+  enabled: boolean;
 }
 
 export interface UserRes {

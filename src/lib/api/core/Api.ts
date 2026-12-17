@@ -83,6 +83,7 @@ import type {
   UpdateUserReq,
   UserExistRes,
   UserPartnerPnlRowRes,
+  SetMarketingConsentReq,
   UserPrincipalRes,
   UserRes,
   UserWipeRes,
@@ -2121,8 +2122,8 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
       ...params,
     });
   /**
-   * HAND-ADDED (zinc marketing consent) pending swagger regeneration — the
-   * user (or an admin) opts in or out of marketing about other products from
+   * HAND-ADDED to match AtomiCloud/nitrite.zinc PR #35 until the next swagger
+   * regeneration — the user (or an admin) opts in or out of marketing about other products from
    * DurianCloud and its network. Idempotent; booking and ticket emails are
    * unaffected.
    *
@@ -2134,7 +2135,7 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
   vUserMarketingConsentUpdate = (
     id: string,
     version: string,
-    data: { enabled: boolean },
+    data: SetMarketingConsentReq,
     params: RequestParams = {},
   ) =>
     this.request<UserPrincipalRes, any>({
