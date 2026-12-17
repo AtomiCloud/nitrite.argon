@@ -1,3 +1,10 @@
+## [1.9.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.8.0...v1.9.0) (2026-12-17)
+
+
+### ✨ Features ✨
+
+* **brand:** seal motion system: layered seal, springs, blink, cursor look, loading mood ([#42](https://github.com/AtomiCloud/nitrite.argon/issues/42)) ([0b3a26b](https://github.com/AtomiCloud/nitrite.argon/commit/0b3a26bb9a1c31a7527eb0af57a4300c141fddb7))
+
 ## [1.8.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.7.0...v1.8.0) (2026-12-17)
 
 
