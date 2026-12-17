@@ -1,4 +1,5 @@
 'use client';
+import { FieldError } from '@/components/ui/field-error';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -70,9 +71,11 @@ export function BaseCostCard({ current }: { current: number | null }) {
               aria-invalid={value !== '' && !valid}
               aria-describedby={`${id}-err`}
             />
-            <p id={`${id}-err`} role="status" className="text-destructive min-h-5 text-sm">
-              {value !== '' && !valid ? te(code) : ''}
-            </p>
+            <div className="min-h-5">
+              <FieldError id={`${id}-err`} className="mt-0">
+                {value !== '' && !valid ? te(code) : null}
+              </FieldError>
+            </div>
           </div>
           <Button type="submit" data-testid="base-cost-update" className="h-11 sm:h-10" disabled={!valid || busy}>
             {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}

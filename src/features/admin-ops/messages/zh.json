@@ -3,6 +3,7 @@
     "users": {
       "subtitle": "查找账户，然后管理其角色、钱包和个人数据。",
       "clearFilters": "清除筛选",
+      "copyUserId": "复制用户 ID",
       "resultCount": "{count, plural, =0 {没有用户} other {# 位用户}}",
       "noUsersHint": "没有符合这些筛选条件的用户。请减少或缩短搜索词。",
       "wipedShort": "已清除",

@@ -124,14 +124,17 @@ test.describe('list footer and sticky header', () => {
     await expect(controls).toBeVisible();
 
     // act
-    const boxes = await controls.locator('a, button').evaluateAll(els =>
-      els
-        .filter(el => (el as HTMLElement).offsetParent !== null)
-        .map(el => {
-          const r = el.getBoundingClientRect();
-          return { w: r.width, h: r.height };
-        }),
-    );
+    const boxes = await page
+      .locator('[data-slot=list-footer]')
+      .locator('a, button')
+      .evaluateAll(els =>
+        els
+          .filter(el => (el as HTMLElement).offsetParent !== null)
+          .map(el => {
+            const r = el.getBoundingClientRect();
+            return { w: r.width, h: r.height };
+          }),
+      );
 
     // assert
     expect(boxes.length).toBeGreaterThanOrEqual(2);
@@ -139,6 +142,46 @@ test.describe('list footer and sticky header', () => {
       expect(b.w).toBeGreaterThanOrEqual(43.5);
       expect(b.h).toBeGreaterThanOrEqual(43.5);
     }
+  });
+
+  test('the page picker opens from a 44px control and gives focus back on Escape', async ({ page }) => {
+    // arrange
+    await page.goto('/bookings');
+    const opener = page.getByRole('button', { name: /^Page 1 of 2/ });
+    await expect(opener).toBeVisible();
+    const box = await opener.boundingBox();
+
+    // act
+    await opener.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // assert
+    expect(box!.height).toBeGreaterThanOrEqual(43.5);
+    expect(box!.width).toBeGreaterThanOrEqual(43.5);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+
+  test('a link past the last page lands on the last page, filters kept', async ({ page }) => {
+    // arrange / act
+    await page.goto('/bookings?page=999');
+
+    // assert: many pages
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.locator('[data-slot=list-footer]')).toContainText(/21–\d+ of \d+ results/);
+    await expect(page.getByRole('button', { name: /^Page 2 of 2/ })).toBeVisible();
+  });
+
+  test('a link past the end of a one-page result lands on page 1 with the filter on', async ({ page }) => {
+    // arrange / act
+    await page.goto('/bookings?status=RequireManualIntervention&page=2');
+
+    // assert
+    await expect(page).not.toHaveURL(/page=/);
+    await expect(page).toHaveURL(/status=RequireManualIntervention/);
+    await expect(page.getByTestId('booking-card')).toHaveCount(1);
+    await expect(page.locator('[data-slot=list-footer]')).toContainText(/^1 result$/);
   });
 
   test('one page of results: the count reads "1 result" and there is no pager', async ({ page }) => {

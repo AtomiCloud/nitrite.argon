@@ -216,7 +216,7 @@ export function PnlView({
       key: 'gateway',
       header: t('cash.colGwFees'),
       align: 'right',
-      cell: r => <Money value={r.gatewayFees} tone="none" />,
+      cell: r => <Money value={-r.gatewayFees} tone="none" />,
     },
     { key: 'net', header: t('cash.colCashNet'), align: 'right', cell: r => <strong>{delta(pnlCashNet(r))}</strong> },
   ];

@@ -1,4 +1,5 @@
 'use client';
+import { FieldError } from '@/components/ui/field-error';
 import { CalendarDate } from '@internationalized/date';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
@@ -184,13 +185,13 @@ export function SlotMatchersFields({
       )}
 
       {errors.length > 0 ? (
-        <ul className="flex flex-col gap-1" role="alert">
+        <div className="flex flex-col gap-1">
           {errors.map(k => (
-            <li key={k} className="text-destructive text-sm">
+            <FieldError key={k} id={`slot-matcher-${k}-err`} className="mt-0">
               {t(`errors.${k}`)}
-            </li>
+            </FieldError>
           ))}
-        </ul>
+        </div>
       ) : null}
     </fieldset>
   );

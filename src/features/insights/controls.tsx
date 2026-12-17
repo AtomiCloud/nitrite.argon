@@ -1,6 +1,7 @@
 'use client';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useEffect, useRef } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFormat } from '@/hooks/use-format';
 import { parseZincDay } from '@/lib/time/date-picker';
@@ -11,6 +12,34 @@ import { DateField } from './date-field';
  * truncates at 1440px. One column on phones.
  */
 export const RANGE_GRID = 'grid gap-3 sm:grid-cols-[repeat(2,13.5rem)]';
+
+/**
+ * Removing a chip changes the URL and the page remounts (its key is the range), so the focused chip is gone and
+ * keyboard focus would fall to <body>. The chip leaves a note here; the From / To fields pick it up on the next
+ * mount and take focus: a persistent filter control, never <body>.
+ */
+const REFOCUS_KEY = 'insights:refocus-range';
+function markRefocus() {
+  try {
+    sessionStorage.setItem(REFOCUS_KEY, '1');
+  } catch {
+    // storage blocked: focus simply is not restored
+  }
+}
+/** Ref for the element that holds the From / To triggers: it focuses its first button after a chip removal. */
+export function useRefocusRange<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(REFOCUS_KEY) !== '1') return;
+      sessionStorage.removeItem(REFOCUS_KEY);
+    } catch {
+      return;
+    }
+    ref.current?.querySelector<HTMLElement>('button')?.focus();
+  }, []);
+  return ref;
+}
 export function RangeFields({
   from,
   to,
@@ -21,8 +50,9 @@ export function RangeFields({
   onChange: (from: string, to: string) => void;
 }) {
   const t = useTranslations('pnl.range');
+  const ref = useRefocusRange<HTMLDivElement>();
   return (
-    <div className={`w-full sm:w-auto ${RANGE_GRID}`}>
+    <div ref={ref} className={`w-full sm:w-auto ${RANGE_GRID}`}>
       <DateField label={t('after')} value={from} max={to} onChange={day => onChange(day, to)} />
       <DateField label={t('before')} value={to} min={from} onChange={day => onChange(from, day)} />
     </div>
@@ -93,7 +123,10 @@ export function ActiveFilters({ chips, onReset }: { chips: FilterChip[]; onReset
           type="button"
           data-testid="filter-chip"
           aria-label={t('remove', { label: c.label })}
-          onClick={c.onRemove}
+          onClick={() => {
+            markRefocus();
+            c.onRemove();
+          }}
           className="bg-secondary text-foreground hover:bg-accent focus-visible:outline-ink relative inline-flex h-8 items-center gap-1.5 rounded-full pr-2 pl-3 text-sm font-semibold transition-colors after:absolute after:inset-x-0 after:-inset-y-1.5 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <span className="tabular">{c.label}</span>
@@ -103,7 +136,10 @@ export function ActiveFilters({ chips, onReset }: { chips: FilterChip[]; onReset
       {chips.length > 1 ? (
         <button
           type="button"
-          onClick={onReset}
+          onClick={() => {
+            markRefocus();
+            onReset();
+          }}
           className="text-muted-foreground hover:text-foreground focus-visible:outline-ink min-h-11 rounded-md px-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {t('reset')}

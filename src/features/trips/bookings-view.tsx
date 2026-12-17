@@ -14,6 +14,7 @@ import {
   EMPTY_FILTERS,
   bookingsHref,
   countSignature,
+  clampPage,
   totalPages as pagesFor,
   withFilter,
   type BookingFilters,
@@ -77,6 +78,14 @@ export function BookingsView({
 
   const total = count?.sig === sig ? count.total : null;
   const pages = total == null ? null : pagesFor(total);
+  // an old link past the last page (the list shrank, or a typed URL): once the count is known, replace the URL with
+  // the nearest page that exists, filters kept
+  const validPage = total == null ? null : clampPage(filters.page, total);
+  useEffect(() => {
+    if (validPage != null && validPage !== filters.page) go({ ...filters, page: validPage });
+    // `go` and `filters` only matter when the page is out of range
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [validPage, filters.page]);
   const filtered =
     filters.status !== '' ||
     filters.date !== '' ||

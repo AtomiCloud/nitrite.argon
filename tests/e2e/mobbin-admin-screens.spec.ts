@@ -52,6 +52,35 @@ const ADMIN: Shot[] = [
   { name: 'discounts', path: '/discounts' },
   { name: 'partners', path: '/partners' },
   { name: 'invoices', path: '/partners/invoices' },
+  // a search on: the filtered count (and Clear filters) in the footer
+  { name: 'users-filtered', path: '/users?username=alice', into: '[data-testid=users-count]' },
+  // keyboard focus on a linked row
+  {
+    name: 'users-focus',
+    path: '/users',
+    act: async p => {
+      await p.getByLabel('Search by Email').focus();
+      await p.keyboard.press('Tab');
+    },
+  },
+  // a partner picked and a custom range: the chips (and Reset) and the signed amounts
+  {
+    name: 'partners-selected',
+    path: '/partners?selected=partner-1&from=11-2026&to=11-2026',
+    into: 'section[aria-busy]',
+  },
+  // a failed tag: the error toast (with Retry in the after state). Last: the route stays on this page.
+  {
+    name: 'partners-error',
+    path: '/partners?from=11-2026&to=11-2026',
+    act: async p => {
+      await p.route(/\/roles\/partner/, r =>
+        r.request().method() === 'POST' ? r.fulfill({ status: 500, body: '{}' }) : r.fallback(),
+      );
+      await p.getByRole('button', { name: 'Tag as partner seaside', exact: true }).click();
+      await expect(p.locator('[data-sonner-toast]').first()).toBeVisible();
+    },
+  },
 ];
 
 test(`mobbin admin screens ${phase} (${admin ? 'admin' : 'customer'})`, async ({ page }) => {

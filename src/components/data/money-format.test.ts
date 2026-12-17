@@ -35,12 +35,30 @@ describe('moneyParts', () => {
     expect(unsigned.text).toBe('$50.00');
   });
 
-  it('treats an amount that rounds to zero cents as zero: no sign, no colour', () => {
+  it('treats an amount that genuinely prints as zero as zero: no sign, no colour', () => {
     // arrange / act
     const parts = moneyParts(-0.004, 'en', { signed: true, tone: 'delta' });
 
     // assert
     expect(parts).toEqual({ text: '$0.00', sign: 'zero', tone: null });
+  });
+
+  it('rounds half-cent ties exactly like Intl, for gains and losses', () => {
+    // arrange
+    const intl = (v: number) => new Intl.NumberFormat('en-SG', { style: 'currency', currency: 'SGD' }).format(v);
+
+    // act
+    const tieLoss = moneyParts(-1.125, 'en');
+    const tieGain = moneyParts(1.005, 'en');
+    const halfCent = moneyParts(-0.005, 'en', { tone: 'delta' });
+
+    // assert: same digits as Intl, only the minus is swapped
+    expect(tieLoss.text).toBe(intl(-1.125).replace('-', MINUS));
+    expect(tieLoss.text).toBe(`${MINUS}$1.13`);
+    expect(tieGain.text).toBe(intl(1.005));
+    expect(tieGain.text).toBe('$1.01');
+    // -0.005 prints as $0.01, so it is a (red) loss, not a silent $0.00
+    expect(halfCent).toEqual({ text: `${MINUS}$0.01`, sign: 'loss', tone: 'destructive' });
   });
 
   it('tone none never colours, even a loss', () => {

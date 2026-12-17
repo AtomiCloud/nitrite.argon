@@ -1,4 +1,5 @@
 'use client';
+import { FieldError } from '@/components/ui/field-error';
 import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -90,11 +91,7 @@ export function DiscountFormDialog({ discount }: { discount?: DiscountPrincipalR
         {label}
       </label>
       {control}
-      {message ? (
-        <p id={`${uid}-${key}-err`} className="text-destructive text-sm">
-          {message}
-        </p>
-      ) : null}
+      <FieldError id={`${uid}-${key}-err`}>{message}</FieldError>
     </div>
   );
 
@@ -261,8 +258,11 @@ export function DiscountFormDialog({ discount }: { discount?: DiscountPrincipalR
                       value={m.value}
                       onChange={ev => update({ value: ev.target.value })}
                       aria-invalid={!!e?.value}
+                      aria-describedby={e?.value ? `${uid}-match-${i}-value-err` : undefined}
                     />
-                    {e?.value ? <p className="text-destructive text-sm">{to(`errors.${e.value}`)}</p> : null}
+                    <FieldError id={`${uid}-match-${i}-value-err`}>
+                      {e?.value ? to(`errors.${e.value}`) : null}
+                    </FieldError>
                   </div>
                   <div className="flex flex-col gap-1">
                     <ToggleGroup
@@ -278,7 +278,9 @@ export function DiscountFormDialog({ discount }: { discount?: DiscountPrincipalR
                         </ToggleGroupItem>
                       ))}
                     </ToggleGroup>
-                    {e?.matchType ? <p className="text-destructive text-sm">{to(`errors.${e.matchType}`)}</p> : null}
+                    <FieldError id={`${uid}-match-${i}-type-err`}>
+                      {e?.matchType ? to(`errors.${e.matchType}`) : null}
+                    </FieldError>
                   </div>
                   <Button
                     type="button"

@@ -1,4 +1,5 @@
 'use client';
+import { FieldError } from '@/components/ui/field-error';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -134,13 +135,13 @@ export function AddFeeDialog({
             </span>
           ) : null}
         </div>
-        <p
-          id={`${id}-msg`}
-          role={err ? 'alert' : undefined}
-          className={err ? 'text-destructive text-sm' : 'text-muted-foreground text-sm'}
-        >
-          {err ? t(`add.${err}`) : input.hint}
-        </p>
+        {err ? (
+          <FieldError id={`${id}-msg`}>{t(`add.${err}`)}</FieldError>
+        ) : (
+          <p id={`${id}-msg`} className="text-muted-foreground text-sm">
+            {input.hint}
+          </p>
+        )}
       </div>
     );
   };

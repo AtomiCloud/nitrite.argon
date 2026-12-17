@@ -137,3 +137,8 @@ export function pageItems(current: number, total: number): number[] {
 export function totalPages(total: number): number {
   return Math.max(1, Math.ceil(total / PAGE_SIZE));
 }
+
+/** The nearest page that exists once the count is known: an old link past the end lands on the last page (1 for none). */
+export function clampPage(page: number, total: number): number {
+  return Math.min(Math.max(1, page), totalPages(total));
+}

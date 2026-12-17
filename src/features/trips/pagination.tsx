@@ -2,7 +2,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useFormat } from '@/hooks/use-format';
@@ -32,12 +32,20 @@ export function Pagination({
   const t = useTranslations('bookings.list');
   const f = useFormat();
   const [pickerOpen, setPickerOpen] = useState(false);
+  // the control that opened the picker gets focus back when it closes (the dialog is not a <DialogTrigger>)
+  const opener = useRef<HTMLElement | null>(null);
+  const openPicker = (e: React.MouseEvent<HTMLElement>) => {
+    opener.current = e.currentTarget;
+    setPickerOpen(true);
+  };
   const items = totalPages == null ? [] : pageItems(page, totalPages);
   const nextDisabled = totalPages == null ? !hasMore : page >= totalPages;
   // one page (or none): the pager has nowhere to go
   const single = totalPages != null && totalPages <= 1;
-  const from = (page - 1) * PAGE_SIZE + 1;
-  const to = total == null ? from : Math.min(page * PAGE_SIZE, total);
+  // an old link can sit past the last page until the list redirects: never print a backwards range
+  const shown = totalPages == null ? page : Math.min(page, totalPages);
+  const from = (shown - 1) * PAGE_SIZE + 1;
+  const to = total == null ? from : Math.min(shown * PAGE_SIZE, total);
 
   const step = (label: string, target: number, disabled: boolean, icon: React.ReactNode, iconFirst: boolean) => {
     const content = (
@@ -70,10 +78,10 @@ export function Pagination({
             <>
               <button
                 type="button"
-                className="text-foreground focus-visible:outline-ink -ml-1 block min-h-9 rounded-md px-1 font-semibold underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
-                onClick={() => setPickerOpen(true)}
+                className="text-foreground focus-visible:outline-ink -ml-1 block min-h-11 min-w-11 rounded-md px-1 text-left font-semibold underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                onClick={openPicker}
               >
-                {t('pageOf', { page, total: totalPages })}
+                {t('pageOf', { page: shown, total: totalPages })}
               </button>
               <span className="tabular">{t('range', { from: f.number(from), to: f.number(to), total })}</span>
             </>
@@ -93,7 +101,7 @@ export function Pagination({
                   variant="ghost"
                   className="text-muted-foreground size-11 px-0"
                   aria-label={t('pickPage')}
-                  onClick={() => setPickerOpen(true)}
+                  onClick={openPicker}
                 >
                   …
                 </Button>
@@ -110,7 +118,16 @@ export function Pagination({
         </nav>
       )}
       <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent
+          className="sm:max-w-sm"
+          onCloseAutoFocus={e => {
+            // Radix has no trigger to return to: hand focus back to whatever opened the picker
+            if (opener.current?.isConnected) {
+              e.preventDefault();
+              opener.current.focus();
+            }
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{t('pickPage')}</DialogTitle>
           </DialogHeader>

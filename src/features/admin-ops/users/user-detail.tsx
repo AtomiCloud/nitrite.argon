@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import Link from 'next/link';
+import { CopyButton } from '@/components/ui/copy-button';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -72,7 +73,10 @@ export function UserDetail({ user }: { user: UserRes }) {
           <h1 className="truncate text-2xl font-extrabold md:text-3xl" data-testid="user-name">
             {p.username}
           </h1>
-          <p className="text-muted-foreground font-mono text-xs break-all">{userId}</p>
+          <p className="text-muted-foreground flex items-center gap-1 font-mono text-xs">
+            <span className="break-all">{userId}</span>
+            <CopyButton value={userId} label={ta('copyUserId')} className="-my-2" />
+          </p>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="break-all">{p.email || t('notAvailable')}</span>
             {wiped ? (

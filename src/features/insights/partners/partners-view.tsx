@@ -27,7 +27,7 @@ import { formatSignedMoney } from '@/components/data/money-format';
 import { formatNumber } from '@/lib/i18n/format';
 import { HistoryNote } from '../history-note';
 import { DateField } from '../date-field';
-import { ActiveFilters, Kpi, RANGE_GRID, useRangeLabel } from '../controls';
+import { ActiveFilters, Kpi, RANGE_GRID, useRangeLabel, useRefocusRange } from '../controls';
 import { defaultRange, wireMonth } from '../query';
 import {
   partnerPnlZeroFill,
@@ -69,6 +69,7 @@ export function PartnersView({
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const money = (n: number) => formatSignedMoney(n, locale);
   const rangeLabel = useRangeLabel();
+  const rangeRef = useRefocusRange<HTMLDivElement>();
   const defaults = defaultRange();
   const count = (n: number) => formatNumber(n, locale);
   const month = (s: string) =>
@@ -184,7 +185,7 @@ export function PartnersView({
     },
     { key: 'passengers', header: t('pnl.colPassengers'), align: 'right', cell: r => count(r.distinctPassengers) },
     { key: 'paid', header: t('pnl.colCollected'), align: 'right', cell: r => <Money value={r.paidTotal} /> },
-    { key: 'cost', header: t('pnl.colKtmbCost'), align: 'right', cell: r => <Money value={r.ktmbCost} tone="none" /> },
+    { key: 'cost', header: t('pnl.colKtmbCost'), align: 'right', cell: r => <Money value={-r.ktmbCost} tone="none" /> },
     {
       key: 'earned',
       header: t('pnl.colWeEarned'),
@@ -340,7 +341,7 @@ export function PartnersView({
                 {selectedPartner ? `@${selectedPartner.username}` : t('pnl.description')}
               </p>
             </div>
-            <div className={`w-full sm:w-auto ${RANGE_GRID}`}>
+            <div ref={rangeRef} className={`w-full sm:w-auto ${RANGE_GRID}`}>
               <DateField
                 label={t('range.after')}
                 value={from}

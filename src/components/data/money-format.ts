@@ -21,7 +21,8 @@ export interface MoneyParts {
  *  - `loss` (default): only losses are coloured (costs, balances, fees).
  *  - `delta`: gains are green and losses red (profit, net, a change).
  *  - `none`: plain ink.
- * A value that rounds to zero cents is zero: no sign, no colour ("−$0.00" never shows).
+ * The magnitude is formatted once by Intl, so ties round exactly as they always did ("1.005" → "$1.01"). A value
+ * whose printed amount is all zeros is zero: no sign, no colour ("−$0.00" never shows).
  */
 export function moneyParts(
   value: number,
@@ -29,9 +30,10 @@ export function moneyParts(
   options: { signed?: boolean; tone?: MoneyTone; currency?: string } = {},
 ): MoneyParts {
   const { signed = false, tone = 'loss', currency } = options;
-  const cents = Math.round(value * 100);
-  const sign = cents === 0 ? 'zero' : cents < 0 ? 'loss' : 'gain';
-  const body = formatMoney(Math.abs(cents) / 100, locale, currency ? { currency } : {});
+  const body = formatMoney(Math.abs(value), locale, currency ? { currency } : {});
+  // the amount has a non-zero digit: what the reader sees decides, not a second rounding
+  const zero = !/[1-9]/.test(body.replace(/[A-Za-z]/g, ''));
+  const sign = zero ? 'zero' : value < 0 ? 'loss' : 'gain';
   const prefix = sign === 'loss' ? MINUS : sign === 'gain' && signed ? '+' : '';
   const coloured =
     tone === 'none' || sign === 'zero' ? null : sign === 'loss' ? 'destructive' : tone === 'delta' ? 'success' : null;
