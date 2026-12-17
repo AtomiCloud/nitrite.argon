@@ -1,3 +1,10 @@
+## [1.14.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.13.0...v1.14.0) (2026-12-17)
+
+
+### ✨ Features ✨
+
+* **landing:** ADHD-friendly FAQ pass (one short line first, 16px, split sentences) ([#55](https://github.com/AtomiCloud/nitrite.argon/issues/55)) ([1f9e260](https://github.com/AtomiCloud/nitrite.argon/commit/1f9e2606ef4fb11b7ce9b7ace3cfacd467bb207d))
+
 ## [1.13.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.12.0...v1.13.0) (2026-12-17)
 
 
