@@ -72,21 +72,23 @@ test.describe('layout: the seal sits where each page puts it', () => {
     test.skip(isMobile, 'the footer seal is desktop-only');
     // arrange
     await page.goto('/bookings');
+    await page.waitForLoadState('networkidle').catch(() => undefined); // the list may settle its URL first
     const seal = page.locator('footer .seal');
+    await expect(seal).toBeVisible();
 
-    // act
-    const footerTop = await page.locator('footer').evaluate(el => el.getBoundingClientRect().top + window.scrollY);
-    const [s] = await page.locator('footer .seal').evaluateAll(els =>
-      els.map(el => ({
-        position: getComputedStyle(el).position,
-        top: el.getBoundingClientRect().top + window.scrollY,
-      })),
-    );
+    // act: read both boxes in one go, retried if a late navigation swaps the page out
+    const read = () =>
+      page.evaluate(() => {
+        const el = document.querySelector('footer .seal')!;
+        const footer = document.querySelector('footer')!;
+        return {
+          position: getComputedStyle(el).position,
+          above: el.getBoundingClientRect().top < footer.getBoundingClientRect().top,
+        };
+      });
 
     // assert
-    await expect(seal).toBeVisible();
-    expect(s.position).toBe('absolute');
-    expect(s.top).toBeLessThan(footerTop);
+    await expect.poll(read).toEqual({ position: 'absolute', above: true });
   });
 
   test('register: the seal peeks out above the card, behind it', async ({ page, baseURL }) => {

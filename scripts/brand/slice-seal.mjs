@@ -293,7 +293,7 @@ const neckFilled = new Uint8Array(W * H); // where the neck underlay was painted
     const d = Math.max(...[0, 1, 2].map(c => Math.abs(out[c] - src[i + c])));
     if (d > 24) {
       off++;
-      if (process.env.SEAL_DEBUG) console.log("diff", k % W, Math.floor(k / W), d.toFixed(0));
+      if (process.env.SEAL_DEBUG) console.log('diff', k % W, Math.floor(k / W), d.toFixed(0));
     }
     worst = Math.max(worst, d);
   }
