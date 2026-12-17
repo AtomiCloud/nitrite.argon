@@ -242,7 +242,7 @@ test.describe('states', () => {
     await page.getByRole('button', { name: 'Clear search' }).focus();
     await page.keyboard.press('Enter');
     // Assert
-    await expect(page.getByRole('textbox', { name: 'Search passenger' })).toBeFocused();
+    await expect(page.getByRole('textbox', { name: 'Search', exact: true })).toBeFocused();
     await expect(page.getByText('Nothing matches')).toHaveCount(0);
   });
 
