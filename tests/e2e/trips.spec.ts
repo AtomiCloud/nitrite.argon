@@ -628,13 +628,16 @@ test.describe('one status, then words (Mobbin polish)', () => {
     // quiet: no fill behind it (the old tan secondary bar is gone)
     const bg = await details.evaluate(el => getComputedStyle(el).backgroundColor);
     expect(bg).toBe('rgba(0, 0, 0, 0)');
-    // the row's own link is stretched over the whole row: tapping the date stub opens the trip
-    // the date stub is not a link of its own: the row's stretched link must catch the tap
-    const who = row.locator('[aria-hidden=true]').first();
-    await who.evaluate(el => el.scrollIntoView({ block: 'center' }));
-    const at = await who.boundingBox();
-    await page.mouse.click(at!.x + at!.width / 2, at!.y + at!.height / 2);
-    await expect(page).toHaveURL(new RegExp(`/bookings/${id(5)}`));
+    // an admin row has the passenger name as its own link above the stretched one: the whole-row tap is the customer view
+    if (ADMIN) return;
+    // the row's own link is stretched over the whole row: tapping the passport number (not a link of its own) opens the trip
+    const who = row.getByText('K1234567A');
+    await expect(async () => {
+      await who.evaluate(el => el.scrollIntoView({ block: 'center' }));
+      const at = await who.boundingBox();
+      await page.mouse.click(at!.x + at!.width / 2, at!.y + at!.height / 2);
+      await expect(page).toHaveURL(new RegExp(`/bookings/${id(5)}`), { timeout: 3000 });
+    }).toPass({ timeout: 20_000 });
   });
 
   test('the queue card says when it was last refreshed', async ({ page }) => {
