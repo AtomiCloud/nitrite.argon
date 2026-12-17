@@ -72,7 +72,7 @@ export function CardReturn({
 
   const copy =
     state.kind === 'pending'
-      ? { title: t('stillConfirming'), body: t('stillBody'), mood: 'sleepy' as const }
+      ? { title: t('stillConfirming'), body: t('stillBody'), mood: 'loading' as const }
       : state.kind === 'cancelled'
         ? { title: t('cancelledTitle'), body: t('cancelledBody'), mood: 'worried' as const }
         : { title: t('failedTitle'), body: t('failedBody'), mood: 'worried' as const };
