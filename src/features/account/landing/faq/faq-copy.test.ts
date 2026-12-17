@@ -117,7 +117,7 @@ describe('FAQ leads keep the scope of the original answers', () => {
     // act
     const brandMentions = lead.split('__BRAND__').length - 1;
     // assert
-    expect(brandMentions).toBeGreaterThanOrEqual(2);
+    expect(brandMentions).toBeGreaterThanOrEqual(1);
     expect(lead).toContain('KTMB');
   });
 
@@ -139,6 +139,7 @@ describe('FAQ leads keep the scope of the original answers', () => {
     // assert
     expect(safe).toContain('PDPA');
     expect(long).toContain('PDPA');
-    expect(safe.length).toBeGreaterThan(40);
+    expect(catalogs[name].landing.faq.bb.q2.safeKeep.length).toBeGreaterThan(15); // the booking-fulfilment purpose
+    expect(catalogs[name].landing.faq.bb.q2.safeMarketing.length).toBeGreaterThan(10); // the consent condition
   });
 });

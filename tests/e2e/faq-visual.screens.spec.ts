@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, readFile, readdir, rename, rm } from 'node:fs/promises';
 import { test } from './coverage';
 import { loadLazy } from './helpers';
@@ -23,7 +23,7 @@ const record = !!process.env.FAQ_RECORD;
 const compare = !!process.env.FAQ_COMPARE;
 test.skip(!phase && !record && !compare, 'set FAQ_SHOTS=before|after, FAQ_RECORD=1 or FAQ_COMPARE=1');
 
-const OUT = 'docs/screens/faq-visual';
+const OUT = process.env.FAQ_OUT ?? 'docs/screens/faq-visual';
 const SIZES = [
   { name: 'desktop', width: 1440, height: 1000 },
   { name: 'phone', width: 390, height: 844 },
@@ -372,6 +372,36 @@ if (compare) {
     await page.locator('.row').screenshot({ path: out });
   };
 
+  /** The whole open FAQ on a phone as a filmstrip: the tall screenshot cut into side-by-side columns. */
+  test('filmstrip', async ({ page }) => {
+    test.setTimeout(120_000);
+    for (const k of ['before', 'after'] as const) {
+      const file = `${OUT}/${k}-phone.png`;
+      if (!existsSync(file)) continue;
+      const img = (await readFile(file)).toString('base64');
+      const heightPx = Number(readFileSync(file).readUInt32BE(20)); // PNG height, at 390px wide
+      const scale = 300 / 390;
+      const colH = 1500;
+      const n = Math.ceil((heightPx * scale) / colH);
+      await page.setViewportSize({ width: 1800, height: 1200 });
+      const cols = Array.from(
+        { length: n },
+        (_, i) => `<div class="col"><img style="margin-top:-${i * colH}px" src="data:image/png;base64,${img}"></div>`,
+      ).join('');
+      await page.setContent(
+        `<style>body{margin:0;background:#15295A;font:700 16px system-ui;color:#FFFDF9}
+          .wrap{padding:14px;width:max-content}
+          .row{display:flex;gap:14px}
+          .col{width:300px;height:${colH}px;overflow:hidden;border-radius:6px;background:#fff}
+          .col img{width:300px;display:block}
+          h2{margin:0 0 10px;font-size:18px}</style>
+          <div class="wrap"><h2>${k === 'before' ? 'Before (PR 47)' : 'After'}: the whole FAQ on a phone, every question open</h2>
+          <div class="row">${cols}</div></div>`,
+      );
+      await page.waitForTimeout(600);
+      await page.locator('.wrap').screenshot({ path: `${OUT}/filmstrip-${k}-phone.png` });
+    }
+  });
   /** BB | before | after: the whole FAQ (shut and open) and every question. */
   test('comparisons', async ({ page }) => {
     test.setTimeout(300_000);

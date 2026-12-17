@@ -19,9 +19,14 @@ export async function RideTimeline() {
     },
     {
       time: at(r.gatesClose),
-      until: at(r.departs),
       title: t('ktmb.q1.timeline.gates'),
       body: t('ktmb.q1.timeline.gatesBody', { n: GATE_CLOSE_MIN.sgToJb }),
+    },
+    {
+      time: at(r.gatesClose),
+      until: at(r.departs),
+      title: t('ktmb.q1.timeline.customs'),
+      body: t('ktmb.q1.timeline.customsBody'),
     },
     { time: at(r.departs), title: t('ktmb.q1.timeline.departs'), body: '' },
     { time: at(r.arrives), title: t('ktmb.q1.timeline.arrives'), body: t('ktmb.q1.timeline.arrivesBody') },
@@ -58,7 +63,7 @@ export async function RideTimeline() {
             </span>
             <div className="flex flex-col">
               <p className="font-display text-base leading-6 font-extrabold">{s.title}</p>
-              {s.body ? <p className="text-[15px] leading-snug">{s.body}</p> : null}
+              {s.body ? <p className="text-base leading-snug">{s.body}</p> : null}
             </div>
           </li>
         ))}

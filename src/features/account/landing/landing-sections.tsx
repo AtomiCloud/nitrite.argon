@@ -341,7 +341,7 @@ function Faq({
           />
         </span>
       </summary>
-      <div className="text-sun-foreground flex flex-col gap-4 pb-7 text-[15px] leading-7">
+      <div className="text-sun-foreground flex flex-col gap-5 pb-8 text-base leading-7">
         <FaqLead>{lead}</FaqLead>
         {children}
         {detail ? <MoreDetail>{detail}</MoreDetail> : null}
@@ -459,7 +459,17 @@ export async function FaqSection() {
             {policyLink}
           </Faq>
           <Faq q={t('bb.q6.question')} lead={t('bb.q6.lead')} />
-          <Faq q={t('bb.q7.question')} lead={t('bb.q7.lead')}>
+          <Faq
+            q={t('bb.q7.question')}
+            lead={t('bb.q7.lead')}
+            detail={
+              <ul className="ml-5 flex list-disc flex-col gap-2">
+                {[1, 2, 3, 4, 5].map(n => (
+                  <li key={n}>{t(`bb.q7.item${n}`)}</li>
+                ))}
+              </ul>
+            }
+          >
             <DataTiles />
           </Faq>
           {/* Owner-gated: needs a real measured number (see ./claims.ts) */}

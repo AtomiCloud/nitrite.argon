@@ -42,7 +42,7 @@ export async function MoreDetail({ children }: { children: React.ReactNode }) {
         </span>
         {t('moreDetail')}
       </summary>
-      <div className="mt-1 flex flex-col gap-3 text-[15px] leading-7">{children}</div>
+      <div className="mt-1 flex flex-col gap-3 text-base leading-7">{children}</div>
     </details>
   );
 }
@@ -70,6 +70,20 @@ export function Chip({
       className={cn(
         'border-ink/70 inline-flex min-h-7 items-center gap-1.5 rounded-full border-2 px-2.5 text-sm font-bold',
         CHIP[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** The one icon treatment used across every answer: a sun-tinted rounded tile with an ink outline. */
+export function IconTile({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span
+      className={cn(
+        'bg-sun text-sun-foreground border-ink flex size-10 shrink-0 items-center justify-center rounded-xl border-2',
         className,
       )}
     >

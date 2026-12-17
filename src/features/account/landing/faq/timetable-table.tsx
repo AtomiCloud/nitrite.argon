@@ -18,7 +18,7 @@ export async function TimetableTable() {
   ] as const;
   return (
     <div className={cn(panel, 'overflow-hidden')}>
-      <table role="table" className="tabular w-full text-left text-[15px] max-sm:block">
+      <table role="table" className="tabular w-full text-left text-base max-sm:block">
         <caption className="bg-secondary border-ink/20 border-b-2 px-4 py-3 text-left text-sm font-bold max-sm:block">
           {t('ktmb.q2.caption')}
         </caption>
