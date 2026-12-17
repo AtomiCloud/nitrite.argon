@@ -20,12 +20,18 @@ const SIZES = [
   { name: 'phone', width: 390, height: 844 },
 ] as const;
 
-/** Question summaries (English) that this PR changes or adds. */
+/** Question summaries (English) that this PR changes or adds (the glossary does not exist before). */
 const TOPICS = [
+  { slug: 'how-it-works', text: /How does SnatcherSeal work/ },
+  { slug: 'why-buy', text: /Why should I buy/ },
+  { slug: 'check-status', text: /How can I check the purchase status/ },
+  { slug: 'glossary', text: /What do the (booking )?(statuses|words)/ },
   { slug: 'change-order', text: /Can I change my order/ },
   { slug: 'refunds', text: /Are refunds allowed/ },
   { slug: 'personal-data', text: /How is my personal data handled/ },
-  { slug: 'glossary', text: /What do the (booking )?(statuses|words)/ },
+  { slug: 'train-how', text: /How does taking train/ },
+  { slug: 'timeslots', text: /What are the timeslots/ },
+  { slug: 'why-train', text: /Why should I take the train/ },
 ] as const;
 
 async function settle(page: Page) {
@@ -115,6 +121,17 @@ if (phase === 'after') {
             await shotEl(page, q, `${OUT}/${id.replace('faq-', '')}-after-${locale}-${size.name}.png`);
             await q.locator(':scope > summary').click();
           }
+        });
+      }
+
+      for (const locale of ['ms', 'zh'] as const) {
+        test(`whole FAQ in ${locale}`, async ({ page, baseURL }) => {
+          await page.context().addCookies([{ name: 'locale', value: locale, url: baseURL! }]);
+          await page.goto('/');
+          await settle(page);
+          await openAll(page);
+          await page.waitForTimeout(1500);
+          await page.locator('#faq').screenshot({ path: `${OUT}/after-${locale}-${size.name}.png` });
         });
       }
 
