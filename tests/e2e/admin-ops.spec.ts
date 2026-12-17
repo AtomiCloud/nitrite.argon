@@ -26,6 +26,16 @@ async function shots(page: Page, project: string, name: string, ready: () => Pro
   }
 }
 
+/** Open the wipe dialog. Retried: on the dev server the click only works once React has hydrated. */
+async function openWipe(page: Page) {
+  const dialog = page.getByRole('dialog');
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await page.getByRole('button', { name: 'Wipe account' }).click();
+    await expect(dialog).toBeVisible({ timeout: 800 });
+  }).toPass();
+  return dialog;
+}
+
 test.describe('users', () => {
   test.beforeEach(async ({ request }) => {
     await request.post(`${ZINC_URL}/__mock/admin-ops-users/reset`);
@@ -90,12 +100,7 @@ test.describe('users', () => {
   test('detail: wipe needs the typed username + acknowledgement and explains conflicts', async ({ page }) => {
     // wallet not empty -> conflict toast, dialog stays open
     await page.goto('/users/u-0003-aaaa-bbbb-cccc');
-    const dialog = page.getByRole('dialog');
-    // Retry: on the dev server the click only works once React has hydrated.
-    await expect(async () => {
-      if (!(await dialog.isVisible())) await page.getByRole('button', { name: 'Wipe account' }).click();
-      await expect(dialog).toBeVisible({ timeout: 800 });
-    }).toPass();
+    const dialog = await openWipe(page);
     const confirm = dialog.getByRole('button', { name: 'Wipe account' });
     await expect(confirm).toBeDisabled();
     await dialog.getByLabel(/Type the username/).fill('bob');
@@ -109,13 +114,10 @@ test.describe('users', () => {
 
     // empty wallet -> wiped banner replaces roles + danger zone
     await page.goto('/users/u-0002-aaaa-bbbb-cccc');
-    await page.getByRole('button', { name: 'Wipe account' }).click();
-    await page
-      .getByRole('dialog')
-      .getByLabel(/Type the username/)
-      .fill('alice-tan');
-    await page.getByRole('dialog').getByRole('checkbox').check();
-    await page.getByRole('dialog').getByRole('button', { name: 'Wipe account' }).click();
+    const wipe = await openWipe(page);
+    await wipe.getByLabel(/Type the username/).fill('alice-tan');
+    await wipe.getByRole('checkbox').check();
+    await wipe.getByRole('button', { name: 'Wipe account' }).click();
     await expect(page.getByText('This account was wiped')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Wipe account' })).toHaveCount(0);
   });
