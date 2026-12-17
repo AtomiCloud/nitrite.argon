@@ -343,7 +343,10 @@ test.describe('shared date picker: accessibility and density', () => {
     expect(await popover(page).locator('tbody tr').first().locator('td button').count()).toBe(7);
   });
 
-  test('the calendar is compact on desktop (36px days) and has 44px controls on phones', async ({ page, isMobile }) => {
+  test('the calendar is compact on desktop (36px days) and has 44px days and controls on phones', async ({
+    page,
+    isMobile,
+  }) => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
     await trigger(page).click();
@@ -354,8 +357,96 @@ test.describe('shared date picker: accessibility and density', () => {
       .boundingBox();
     const monthSel = await monthSelect(page).boundingBox();
     // Assert
-    expect(day!.height).toBeLessThanOrEqual(36);
+    expect(day!.height).toBe(isMobile ? 44 : 36);
     expect(next!.height).toBeGreaterThanOrEqual(isMobile ? 44 : 36);
     expect(monthSel!.height).toBeGreaterThanOrEqual(isMobile ? 44 : 36);
+  });
+});
+
+const css = (loc: import('@playwright/test').Locator, prop: string, pseudo?: string) =>
+  loc.evaluate(
+    (el, [p, ps]) => getComputedStyle(el, ps || undefined).getPropertyValue(p as string),
+    [prop, pseudo ?? ''],
+  );
+
+test.describe('shared date picker: polish (Mobbin audit)', () => {
+  test('day cells are 44px on a phone and compact from sm up', async ({ page, isMobile }) => {
+    // Arrange
+    await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
+    await trigger(page).click();
+    // Act
+    const cell = popover(page).locator('td[data-selected=true] button');
+    const box = await cell.boundingBox();
+    // Assert
+    expect(box).not.toBeNull();
+    expect(box!.height).toBe(isMobile ? 44 : 36);
+    if (isMobile) expect(box!.width).toBeGreaterThanOrEqual(44);
+  });
+
+  test('today is a small dot under the number, not a second filled day', async ({ page }) => {
+    // Arrange
+    await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
+    await trigger(page).click();
+    const today = popover(page).locator('td[data-today=true]');
+    const selected = popover(page).locator('td[data-selected=true] button');
+    const todayButton = today.locator('button');
+    // Act
+    const dot = {
+      width: await css(today, 'width', '::after'),
+      radius: await css(today, 'border-top-left-radius', '::after'),
+      fill: await css(today, 'background-color', '::after'),
+    };
+    // Assert
+    expect(dot.width).toBe('4px');
+    expect(dot.fill).not.toBe('rgba(0, 0, 0, 0)');
+    expect(parseFloat(dot.radius)).toBeGreaterThan(0);
+    // no fill and no box on the day itself: only the chosen day is filled
+    expect(await css(todayButton, 'background-color')).toBe('rgba(0, 0, 0, 0)');
+    expect(await css(todayButton, 'border-top-color')).toBe('rgba(0, 0, 0, 0)');
+    expect(await css(selected, 'background-color')).not.toBe('rgba(0, 0, 0, 0)');
+  });
+
+  test('past days are greyed and struck through; days of other months are faded but not struck', async ({ page }) => {
+    // Arrange
+    await page.goto(`/schedules?date=${sgtDate(0)}&direction=WToJ`);
+    await trigger(page).click();
+    const { day } = dayMonth(sgtDate(0));
+    // Act / Assert
+    if (day > 1) {
+      const past = dayButton(page, day - 1);
+      await expect(past).toBeDisabled();
+      expect(await css(past, 'text-decoration-line')).toContain('line-through');
+    }
+    const outside = popover(page).locator('td[data-outside=true] button').first();
+    expect(await css(outside, 'text-decoration-line')).not.toContain('line-through');
+    expect(parseFloat(await css(outside, 'opacity'))).toBeLessThan(1);
+    // the open days are plain
+    expect(await css(dayButton(page, day), 'text-decoration-line')).not.toContain('line-through');
+  });
+
+  test('the field shows a thick primary edge while its calendar is open', async ({ page }) => {
+    // Arrange
+    await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
+    const idle = await css(trigger(page), 'border-top-color');
+    // Act
+    await trigger(page).click();
+    // Assert
+    await expect(trigger(page)).toHaveAttribute('aria-expanded', 'true');
+    expect(await css(trigger(page), 'border-top-color')).not.toBe(idle);
+    expect(await css(trigger(page), 'box-shadow')).not.toBe('none');
+  });
+
+  test('the phone calendar fills the screen width with seven 44px columns', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'phone layout');
+    // Arrange
+    await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
+    // Act
+    await trigger(page).click();
+    // Assert
+    const widths = await popover(page)
+      .locator('[role=grid] tr:nth-child(2) td')
+      .evaluateAll(tds => tds.map(td => td.getBoundingClientRect().width));
+    expect(widths).toHaveLength(7);
+    for (const w of widths) expect(w).toBeGreaterThanOrEqual(44);
   });
 });

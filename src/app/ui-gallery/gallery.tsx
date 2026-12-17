@@ -28,6 +28,21 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
+/** A button that goes busy on click (its label changes, like "Save" → "Saving…"), to show the width holds. */
+function LoadDemo() {
+  const [busy, setBusy] = React.useState(false);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button data-testid="g-load" loading={busy} onClick={() => setBusy(true)}>
+        {busy ? 'Saving…' : 'Save'}
+      </Button>
+      <Button variant="ghost" size="sm" data-testid="g-load-reset" onClick={() => setBusy(false)}>
+        Reset
+      </Button>
+    </div>
+  );
+}
+
 /** Design-review page (AUTH_MOCK only): one of everything, so a screenshot shows the whole primitive set. */
 export function Gallery() {
   const [day, setDay] = React.useState<CalendarDate | undefined>(new CalendarDate(2026, 12, 21));
@@ -76,6 +91,7 @@ export function Gallery() {
           <Button loading variant="catch">
             Snatching…
           </Button>
+          <LoadDemo />
           <Button loading variant="outline" size="sm">
             <Plus aria-hidden="true" />
             Add card
@@ -95,12 +111,14 @@ export function Gallery() {
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="g-bad">Invalid</Label>
-            <Input
-              id="g-bad"
-              defaultValue="oops"
-              {...fieldErrorProps('g-bad-error', 'Enter your name as on the passport')}
-            />
-            <FieldError id="g-bad-error">Enter your name as on the passport</FieldError>
+            <div>
+              <Input
+                id="g-bad"
+                defaultValue="oops"
+                {...fieldErrorProps('g-bad-error', 'Enter your name as on the passport')}
+              />
+              <FieldError id="g-bad-error">Enter your name as on the passport</FieldError>
+            </div>
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="g-off">Disabled</Label>

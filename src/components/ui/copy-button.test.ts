@@ -9,11 +9,11 @@ import { CopyButton } from './copy-button';
 
 const render = (props: { value: string; label?: string }, locale: 'en' | 'ms' | 'zh' = 'en') =>
   renderToStaticMarkup(
-    createElement(
-      NextIntlClientProvider,
-      { locale, messages: { en, ms, zh }[locale] },
-      createElement(CopyButton, props),
-    ),
+    createElement(NextIntlClientProvider, {
+      locale,
+      messages: { en, ms, zh }[locale],
+      children: createElement(CopyButton, props),
+    }),
   );
 
 describe('CopyButton', () => {
