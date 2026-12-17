@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useOptimistic, useTransition } from 'react';
 import { Wave } from '@/components/brand/wave';
 import { EmptyState } from '@/components/data/empty-state';
+import { RowList } from '@/components/data/row-list';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
 import { demandBucketOf, DAYS, leadBucketOf } from '@/lib/stats/buckets';
@@ -15,7 +16,7 @@ import { OddsStat, useAdminStats } from './admin-odds';
 import type { SchedulesData } from './load';
 import { purchaseHref, schedulesHref, type Direction } from './query';
 import { ReleaseNotice } from './release-badge';
-import { SlotCard } from './slot-card';
+import { SLOT_COLS, SlotCard, SlotListHead } from './slot-card';
 import { RoutePicker } from './route-picker';
 
 type Loaded = Extract<SchedulesData, { ok: true }>;
@@ -97,12 +98,12 @@ export function SchedulesView({
         {data.slots.length === 0 ? (
           <EmptyState title={t('noSchedulesFound')} body={tf('pickDate')} mood="sleepy" />
         ) : (
-          <ul
-            className={cn(
-              'bg-card flex flex-col rounded-[1.25rem] shadow-[0_0_0_1px_var(--border),0_3px_0_0_var(--border)] transition-opacity',
-              pending && 'pointer-events-none opacity-50',
-            )}
-            aria-busy={pending}
+          <RowList
+            cols={SLOT_COLS}
+            head={<SlotListHead />}
+            label={tf('chooseDeparture')}
+            busy={pending}
+            className={cn(pending && 'pointer-events-none')}
           >
             {data.slots.map((slot, index) => (
               <SlotCard
@@ -130,7 +131,7 @@ export function SchedulesView({
                 }
               />
             ))}
-          </ul>
+          </RowList>
         )}
       </div>
     </div>
