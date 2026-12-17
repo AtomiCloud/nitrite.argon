@@ -1,3 +1,15 @@
+## [1.13.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.12.0...v1.13.0) (2026-12-17)
+
+
+### ✨ Features ✨
+
+* polish admin tables ([#50](https://github.com/AtomiCloud/nitrite.argon/issues/50)) ([b65ceb0](https://github.com/AtomiCloud/nitrite.argon/commit/b65ceb06c945f94597e0b1f7f95a37e8a4499e89))
+
+
+### 🐛 Bug Fixes 🐛
+
+* primitives review fixes (44px targets, stable loading button, copy failure, one dark field face, full gallery) ([#54](https://github.com/AtomiCloud/nitrite.argon/issues/54)) ([ed2cf1d](https://github.com/AtomiCloud/nitrite.argon/commit/ed2cf1d0a900e8f46027ca3639364fc7466490f7))
+
 ## [1.12.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.11.0...v1.12.0) (2026-12-17)
 
 
