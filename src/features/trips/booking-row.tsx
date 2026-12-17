@@ -18,7 +18,7 @@ import { PaymentChip, PriorityBadge, RouteTitle, StatusPill } from './trip-bits'
 import type { Actor } from './types';
 
 /** Desktop columns of the trips list: date stub · departure · passenger · status · actions. */
-export const BOOKING_COLS = '3.5rem minmax(0,1fr) minmax(0,0.9fr) minmax(0,1.3fr) 19.5rem';
+export const BOOKING_COLS = '3.5rem minmax(0,1fr) minmax(0,0.8fr) minmax(0,1.6fr) 20.5rem';
 
 /** Compact row actions: 44px on phones (thumb), 36px in the dense desktop row. */
 const ACTION = 'lg:h-9 lg:rounded-lg lg:px-3';
