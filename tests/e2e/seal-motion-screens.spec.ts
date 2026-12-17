@@ -7,7 +7,8 @@ import { ZINC_URL } from './ports';
 /**
  * Seal (mascot) screenshots of every place the seal appears, for the seal-motion PR
  * (docs/screens/seal-motion/<usage>/<phase>-<size>.png). Motion is ON here (unlike the
- * other specs) so the seal is caught mid-idle, as a visitor sees it.
+ * other specs) so entrances run; then the seal animations are frozen at their rest frame so before and after
+ * compare like with like (the motion itself is in the recordings and previews).
  *   SEAL_SHOTS=after pnpm exec playwright test --project=screens tests/e2e/seal-motion-screens.spec.ts
  */
 const phase = process.env.SEAL_SHOTS;
@@ -31,7 +32,7 @@ const USAGES: [string, string, string, ((page: Page) => Promise<void>)?][] = [
   ['footer', '/bookings?status=Cancelled&userId=mock-user-0002', 'footer .mascot'],
   ['empty-trips', '/bookings?status=Recovering&direction=JToW', 'main .mascot'],
   ['profile', '/profile', '.mascot'],
-  ['wallets', '/wallets', '.mascot'],
+  ['wallets', '/wallets/w-0001', 'main .mascot'], // the user's wallet card (desktop only); /wallets is the admin list
   ['error-booking-missing', `/bookings/${booking(999)}`, '.mascot'],
   ['not-found', '/this-page-does-not-exist', '.mascot'],
   ['sign-in-unavailable', '/sign-in/unavailable', '.mascot'],
@@ -66,6 +67,18 @@ async function centreSeal(page: Page, selector: string) {
     return false;
   await seal.evaluate(el => el.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(1600); // entrance + a moment of idle
+  // compare like with like: every seal animation frozen at its rest frame (the motion is in the recordings)
+  await page.evaluate(() =>
+    document.getAnimations().forEach(a => {
+      const el = (a.effect as KeyframeEffect | null)?.target as Element | null;
+      if (!el?.closest('.mascot')) return;
+      // one-shots (entrance, settle, sparkle burst, fade-in) end at their rest pose; loops rewind to theirs
+      if (a instanceof CSSTransition || a.effect?.getTiming().iterations !== Infinity) return a.finish();
+      a.pause();
+      a.currentTime = 0;
+    }),
+  );
+  await page.waitForTimeout(80);
   return true;
 }
 

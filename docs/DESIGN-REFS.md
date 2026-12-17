@@ -189,17 +189,29 @@ with SVG eyelids over the art's eyes. CSS does the choreography; ~150 lines of T
 - fine pointers: the head turns toward the cursor (one shared, frame-batched listener), perks up on hover; any
   pointer: a tap gives a soft squish (Web Animations, `composite: 'add'`).
 
+**Layout belongs to the caller.** The seal's own `relative isolate aspect-[720/798]` are Tailwind classes merged
+with the caller's through `cn()`, never an unlayered CSS rule (that would beat `absolute`, `-top-24` etc. and drop
+perched seals into the flow). `seal-motion.spec.ts` checks the computed position and that every seal stays in the
+viewport on the landing, register, profile, a footer page and the 404.
+
+**Full-page states** get one large centred seal and one message (BunnyBooker's pattern): `SealLoader` (loading),
+the error page and `ProblemState` (worried).
+
+**Slicer checks** (`scripts/brand/slice-seal.mjs` fails the export otherwise): the three layers at rest rebuild the
+original (0 pixels off by more than 24/255), and at the tilt extremes the CSS can reach (head ±9° and lifted, tail
+−10°/+6°) no hole opens where the body or neck must stay solid.
+
 With reduced motion none of the JS runs and every mood keeps a **still pose** (sleepy: eyes shut, head drooped;
 worried: slanted lids, bowed head, tail tucked; loading: lids a touch lower), so the mood still reads.
 
-| Seal mood | Where                                                         | Motion                                                                               |
-| --------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| idle      | why-us, wallet card                                           | breathes (4.8 s), looks to one side … the other (9.6 s), tail drifts (6.8 s), blinks |
-| wave      | hero, footer, register, profile                               | friendly head tilt + a two-beat tail-flipper flick, then rest (5.2 s)                |
-| cheer     | order placed, ticket secured, deposit success, final CTA      | ONCE: squash → rise → spring settle, smiling eyes, sparkle burst; then idle          |
-| worried   | failed deposit, errors, 404, declined card, manual-help trips | bowed head, slanted lids, small fidget (3.4 s), a sweat drop now and then            |
-| sleepy    | empty states, ended trips, FAQ                                | eyes shut, slow deep breaths (6.4 s), head nods with them, z's drift up              |
-| loading   | a booking we are still snatching (Pending / Buying)           | keeping watch: looks left … right … (5.6 s), the tail taps slowly                    |
+| Seal mood | Where                                                                                                        | Motion                                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| idle      | why-us, wallet card                                                                                          | breathes (4.8 s), looks to one side … the other (9.6 s), tail drifts (6.8 s), blinks                                         |
+| wave      | hero, footer, register, profile                                                                              | friendly head tilt + a two-beat tail-flipper flick, then rest (5.2 s)                                                        |
+| cheer     | order placed, ticket secured, deposit success, final CTA                                                     | ONCE: squash → rise → spring settle, smiling eyes, sparkle burst; then idle                                                  |
+| worried   | failed deposit, errors, 404, booking not found, declined card, manual-help trips                             | bowed head, slanted lids, small fidget (3.4 s), a sweat drop now and then                                                    |
+| sleepy    | empty lists, ended trips, FAQ (never on an error)                                                            | eyes and mouth shut (a patch of the face over the open mouth; the smile line stays), slow deep breaths (6.4 s), nodding, z's |
+| loading   | a booking we are still snatching (Pending / Buying), card still confirming, placing a booking (`SealLoader`) | keeping watch: looks left … right … (5.6 s), the tail taps slowly                                                            |
 
 | Animation                     | Where                                                 | Trigger          | Feel                                                |
 | ----------------------------- | ----------------------------------------------------- | ---------------- | --------------------------------------------------- |
@@ -224,7 +236,7 @@ still art with reduced motion (they replace `step-float` on the landing). Timing
 Geometry is percentages of each art box, measured on the 960px exports (`scenes.ts`); filmstrips and a recording are
 in `docs/screens/landing-v2/`.
 
-Seal recordings (webm) and filmstrips are committed under `docs/screens/seal-motion/`
+Seal recordings (webm), filmstrips and animated previews (`preview-*.webp`, from `scripts/brand/frames-to-webp.mjs`) are committed under `docs/screens/seal-motion/`
 (`SEAL_RECORD=1 pnpm exec playwright test --project=screens tests/e2e/seal-motion-record-screens.spec.ts`).
 
 ## 8. Screens

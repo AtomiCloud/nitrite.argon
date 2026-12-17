@@ -184,18 +184,23 @@ for (let y = 0; y < H; y++)
     } else copy(body, x, y);
   }
 
+const neckFilled = new Uint8Array(W * H); // where the neck underlay was painted (used by the tilt check)
 // Underlay 1: the body continues up under the chin (column-wise, from just below the chin), with the
 // body's outline carried up both sides, so a tilting head shows a neck, not a flat patch.
 {
-  const filled = new Uint8Array(W * H);
+  const filled = neckFilled;
   for (let x = 150; x <= 775; x++) {
     let sy = Math.ceil(chin[x]) + 10;
     while (sy < chin[x] + 40 && isInk(x, sy)) sy++;
     if (alpha(x, sy) < 128) continue; // a gap beside the shoulder: nothing to extend
-    const si = at(x, sy);
-    for (let y = Math.floor(chin[x] - 70); y < sy; y++) {
+    for (let y = Math.floor(chin[x] - 70); y < sy && inHead(x, y); y++) {
       const i = at(x, y);
       if (body[i + 3] === 255) continue;
+      // under the feathered, un-inked middle of the chin: the original pixels, so the seam is exact at rest;
+      // above that: the body below mirrored upward (keeps its shading, so a lifted head shows no flat band)
+      let ry = !chinInked[x] && y >= chin[x] - 8 ? y : sy + Math.min(sy - y, 30);
+      if (alpha(x, ry) < 128) ry = sy;
+      const si = at(x, ry);
       body[i] = src[si];
       body[i + 1] = src[si + 1];
       body[i + 2] = src[si + 2];
@@ -203,6 +208,22 @@ for (let y = 0; y < H; y++)
       filled[y * W + x] = 1;
     }
   }
+  // close 1–4px gaps between filled columns (a shoulder sample that landed in the gap beside the chin)
+  for (let y = 0; y < H; y++)
+    for (let x = 151; x < 775; x++) {
+      if (filled[y * W + x] || body[at(x, y) + 3] === 255 || !filled[y * W + x - 1]) continue;
+      let g = 1;
+      while (g <= 4 && !filled[y * W + x + g]) g++;
+      if (g > 4) continue;
+      for (let k = 0; k < g; k++) {
+        const i = at(x + k, y), j = at(x - 1, y); // prettier-ignore
+        body[i] = body[j];
+        body[i + 1] = body[j + 1];
+        body[i + 2] = body[j + 2];
+        body[i + 3] = 255;
+        filled[y * W + x + k] = 1;
+      }
+    }
   const ink = src.subarray(at(275, 800), at(275, 800) + 3); // the chin line
   const INK_W = 6;
   for (let y = 0; y < H; y++) {
@@ -270,11 +291,94 @@ for (let y = 0; y < H; y++)
     }
     if (src[i + 3] < 250) continue; // only judge the opaque art (edges are anti-aliased either way)
     const d = Math.max(...[0, 1, 2].map(c => Math.abs(out[c] - src[i + c])));
-    if (d > 24) off++;
+    if (d > 24) {
+      off++;
+      if (process.env.SEAL_DEBUG) console.log("diff", k % W, Math.floor(k / W), d.toFixed(0));
+    }
     worst = Math.max(worst, d);
   }
   console.log(`self-check: ${off} opaque pixels differ by > 24/255 (worst ${worst.toFixed(0)})`);
-  if (off > 100) throw new Error('the layers no longer rebuild the original art');
+  if (off > 0) throw new Error('the layers no longer rebuild the original art');
+}
+
+// ── Self-check at the tilt extremes: pose the layers at the largest angles the CSS can reach (mood tilt
+// + cursor look on the head, a full flick on the tail) and require that no hole opens inside the seal
+// (the background never shows through where the art at rest is solid, away from its outer edge).
+{
+  const HEAD_PIVOT = [HEAD.cx, chin[HEAD.cx] - 30];
+  const TAIL_PIVOT = [780, 1050];
+  const sampleRotated = (layer, x, y, [px0, py0], deg, dy = 0) => {
+    const t = (-deg * Math.PI) / 180;
+    const rx = x - px0, ry = y - py0 - dy; // prettier-ignore
+    const sx = Math.round(px0 + rx * Math.cos(t) - ry * Math.sin(t));
+    const sy = Math.round(py0 + rx * Math.sin(t) + ry * Math.cos(t));
+    return sx < 0 || sy < 0 || sx >= W || sy >= H ? 0 : layer[at(sx, sy) + 3];
+  };
+  // solid interior at rest: opaque, at least 10px from any transparent pixel, and not part of a moving edge
+  const solid = new Uint8Array(W * H);
+  for (let y = 10; y < H - 10; y++)
+    for (let x = 10; x < W - 10; x++) {
+      if (alpha(x, y) < 255) continue;
+      // only where something must stay behind a moving part: the body itself, and the neck under the
+      // chin (between the shoulders). The head's and tail's own outer edges may move away: that is the motion.
+      const k = y * W + x;
+      const neck = neckFilled[k] === 1;
+      if (tailOwn[k] || (inHead(x, y) && !neck)) continue;
+      let ok = true;
+      for (let d = -10; d <= 10 && ok; d += 5) if (alpha(x + d, y) < 128 || alpha(x, y + d) < 128) ok = false;
+      if (ok) solid[y * W + x] = 1;
+    }
+  // the largest the CSS reaches: mood tilt (≤ 5°) + cursor look (≤ 3.5°) on the head, lifted ≤ 1.2% (cheer + look up)
+  const lift = -0.012 * box.height;
+  for (const [headDeg, tailDeg, dy] of [
+    [-9, -10, lift],
+    [9, 6, lift],
+    [-9, 6, 0],
+    [9, -10, 0],
+  ]) {
+    let holes = 0;
+    for (let y = 600; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        if (!solid[y * W + x]) continue;
+        const a = Math.max(
+          sampleRotated(head, x, y, HEAD_PIVOT, headDeg, dy),
+          body[at(x, y) + 3],
+          sampleRotated(tail, x, y, TAIL_PIVOT, tailDeg),
+        );
+        if (a < 200) {
+          holes++;
+          if (process.env.SEAL_DEBUG) console.log('hole', x, y);
+        }
+      }
+    console.log(`tilt check head ${headDeg}° tail ${tailDeg}° lift ${dy.toFixed(0)}px: ${holes} holes`);
+    if (holes > 0) throw new Error('a hole opens at the tilt extremes');
+  }
+}
+
+// ── Closed mouth (sleepy): the face's cream laid over the open mouth, column by column, from just
+// under the original smile line to just past the mouth's lower edge. The smile line itself stays.
+const MOUTH = { x0: 388, x1: 528, y0: 632, y1: 742 };
+const mouthPatch = Buffer.alloc((MOUTH.x1 - MOUTH.x0) * (MOUTH.y1 - MOUTH.y0) * 4);
+{
+  const cream = src.subarray(at(470, 760), at(470, 760) + 3); // the face just below the mouth
+  const mw = MOUTH.x1 - MOUTH.x0;
+  for (let x = MOUTH.x0; x < MOUTH.x1; x++) {
+    let top = -1;
+    for (let y = 625; y < 700 && top < 0; y++) if (y > 630 && isInk(x, y)) top = y;
+    if (top < 0) continue;
+    let bottom = top;
+    for (let y = top; y < MOUTH.y1 - 2; y++)
+      if (isInk(x, y) || (src[at(x, y)] > 200 && src[at(x, y) + 1] < 170)) bottom = y;
+    if (bottom - top < 12) continue; // just the smile line here: leave it
+    for (let y = top + 9; y <= bottom + 3 && y < MOUTH.y1; y++) {
+      const a = y < top + 11 ? (y - top - 8) / 3 : 1; // soft top edge against the smile line
+      const i = ((y - MOUTH.y0) * mw + (x - MOUTH.x0)) * 4;
+      mouthPatch[i] = cream[0];
+      mouthPatch[i + 1] = cream[1];
+      mouthPatch[i + 2] = cream[2];
+      mouthPatch[i + 3] = Math.round(255 * a);
+    }
+  }
 }
 
 // ── Rig geometry (in % of the trimmed box) ───────────────────────────────────────────────
@@ -322,6 +426,12 @@ const rig = {
     head: { x: pct(HEAD.cx, box.left, box.width), y: pct(chin[HEAD.cx] - 30, box.top, box.height) },
     tail: { x: pct(780, box.left, box.width), y: pct(1050, box.top, box.height) },
   },
+  mouth: {
+    left: pct(MOUTH.x0, box.left, box.width),
+    top: pct(MOUTH.y0, box.top, box.height),
+    width: pct(MOUTH.x1, MOUTH.x0, box.width),
+    height: pct(MOUTH.y1, MOUTH.y0, box.height),
+  },
 };
 
 await mkdir(OUT, { recursive: true });
@@ -337,6 +447,18 @@ for (const [name, buf] of [
       .resize({ width: w })
       .webp({ quality: 86, alphaQuality: 100, effort: 6 })
       .toFile(`${OUT}/${name}-${w}.webp`);
+}
+{
+  const mw = MOUTH.x1 - MOUTH.x0;
+  const mh = MOUTH.y1 - MOUTH.y0;
+  const png = await sharp(mouthPatch, { raw: { width: mw, height: mh, channels: 4 } })
+    .png()
+    .toBuffer();
+  for (const lw of WIDTHS)
+    await sharp(png)
+      .resize({ width: Math.round((mw * lw) / box.width) })
+      .webp({ quality: 90, alphaQuality: 100 })
+      .toFile(`${OUT}/mouth-closed-${lw}.webp`);
 }
 await writeFile(RIG, `${JSON.stringify(rig, null, 2)}\n`);
 console.log(JSON.stringify({ box, tailPixels, rig }, null, 2));

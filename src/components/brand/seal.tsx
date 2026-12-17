@@ -25,7 +25,7 @@ import rig from './seal-rig.json';
 export type { SealMood };
 
 const LAYERS = ['tail', 'body', 'head'] as const;
-const srcSet = (layer: (typeof LAYERS)[number]) =>
+const srcSet = (layer: (typeof LAYERS)[number] | 'mouth-closed') =>
   [360, 720, 1080].map(w => `/brand/seal/${layer}-${w}.webp ${w}w`).join(', ');
 
 const rigStyle = {
@@ -36,6 +36,14 @@ const rigStyle = {
   '--seal-lid-top': rig.lid.top,
   '--seal-lid-bottom': rig.lid.bottom,
 } as CSSProperties;
+
+// sleepy keeps the smile line but closes the open mouth (rig.mouth: the patch's box)
+const mouthStyle: CSSProperties = {
+  left: `${rig.mouth.left}%`,
+  top: `${rig.mouth.top}%`,
+  width: `${rig.mouth.width}%`,
+  height: `${rig.mouth.height}%`,
+};
 
 // eye boxes, grown a little so the lids cover the anti-aliased ink ring
 const EYE_PAD = 0.14;
@@ -75,7 +83,7 @@ export function Seal({
   return (
     <div
       ref={ref}
-      className={cn('mascot seal', className)}
+      className={cn('mascot seal relative isolate aspect-[720/798]', className)}
       data-mood={mood}
       role={alt ? 'img' : undefined}
       aria-label={alt || undefined}
@@ -122,6 +130,19 @@ export function Seal({
                             strokeWidth="2.5"
                           />
                         </svg>
+                      ) : null}
+                      {mood === 'sleepy' ? (
+                        <img
+                          src="/brand/seal/mouth-closed-720.webp"
+                          srcSet={srcSet('mouth-closed')}
+                          sizes={sizes}
+                          alt=""
+                          draggable={false}
+                          loading={priority ? 'eager' : 'lazy'}
+                          decoding="async"
+                          className="seal-mouth absolute select-none"
+                          style={mouthStyle}
+                        />
                       ) : null}
                       {mood === 'sleepy' ? (
                         <svg className="seal-fx top-[-2%] right-[4%] w-[20%]" viewBox="0 0 40 40" aria-hidden>
@@ -222,6 +243,10 @@ function followPointer(fn: (p: { x: number; y: number }) => void) {
   if (pointer) fn(pointer);
   return () => {
     lookers.delete(fn);
+    if (lookers.size === 0 && frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
     if (lookers.size === 0) window.removeEventListener('pointermove', onPointerMove);
   };
 }
@@ -292,6 +317,13 @@ function useSealMotion(ref: React.RefObject<HTMLDivElement | null>, mood: SealMo
       if (finePointer.matches && mood !== 'sleepy') stopLooking = followPointer(look);
     };
 
+    const layers = [...root.querySelectorAll<HTMLImageElement>('img.seal-layer')];
+    if (layers.some(img => !img.complete)) {
+      root.setAttribute('data-pending', '');
+      Promise.all(layers.map(img => img.decode().catch(() => undefined))).then(() =>
+        root.removeAttribute('data-pending'),
+      );
+    }
     const unwatch = watchInView(root, isIn => {
       // a seal that starts off screen gets an entrance when it scrolls in; one already painted does not pop
       if (!seen && !isIn && !reduce.matches) root.setAttribute('data-enter', '');

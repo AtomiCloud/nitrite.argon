@@ -11,7 +11,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   useEffect(() => console.error(error), [error]);
   return (
     <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-24 text-center">
-      <Mascot mood="worried" className="w-36" sizes="144px" />
+      <Mascot mood="worried" className="w-44 md:w-56" sizes="224px" />
       <h1 className="text-3xl font-extrabold">{t('errorTitle')}</h1>
       <p className="text-muted-foreground text-sm">{t('errorBody')}</p>
       {error.digest ? <p className="text-muted-foreground font-mono text-xs">{error.digest}</p> : null}

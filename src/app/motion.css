@@ -197,10 +197,9 @@
  * Three layers sliced from the owner's art (scripts/brand/slice-seal.mjs):
  * tail (behind), body, head; eyelids drawn over the eyes. Static poses here,
  * so a mood still reads with motion off; the motion is in the media block. */
+/* position, isolation and aspect ratio are Tailwind classes on the element (seal.tsx) so a caller's
+   `absolute`, `-top-24` etc. still win through cn(): an unlayered rule here would beat every utility */
 .seal {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 720 / 798;
   --look-x: 0;
   --look-y: 0;
   /* the art's own outline ink and skin (sampled, not theme colours) */
@@ -255,6 +254,13 @@
 }
 .seal-lid-bottom {
   transform: translateY(48%);
+}
+/* until all three layers have decoded (lazy images can arrive body-first), show none of them */
+.seal[data-pending] .seal-stage {
+  opacity: 0;
+}
+.seal-mouth {
+  pointer-events: none;
 }
 .seal-fx {
   position: absolute;
@@ -313,6 +319,9 @@
   /* hover: perks up a little */
   .seal-lift {
     transition: transform var(--motion-spring-soft) var(--ease-spring-soft);
+  }
+  .seal-stage {
+    transition: opacity var(--motion-base) var(--ease-out);
   }
   .seal[data-hover] .seal-lift {
     transform: translateY(-1.6%) scale(1.012);
@@ -396,6 +405,11 @@
   }
   .seal[data-mood='loading'] .seal-tail {
     animation: seal-tap calc(var(--loop-watch) / 2) var(--ease-in-out) infinite;
+  }
+
+  /* full-page loading seal (seal-loader.tsx): fades in only if loading takes a moment */
+  .seal-loader {
+    animation: seal-loader-in var(--motion-base) var(--ease-out) 300ms both;
   }
 
   /* step art floats gently once revealed */
@@ -623,6 +637,14 @@
 
 /* ── Seal keyframes. Every loop starts and ends on its mood's rest pose (seamless, and the paused
  *    first frame is what a visitor sees before it comes on screen). ── */
+@keyframes seal-loader-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @keyframes seal-enter {
   from {
     opacity: 0;
@@ -851,11 +873,11 @@
   }
   16%,
   40% {
-    transform: rotate(-3deg) translateX(-0.8%);
+    transform: rotate(-5deg) translateX(-1.8%);
   }
   58%,
   82% {
-    transform: rotate(3deg) translateX(0.8%);
+    transform: rotate(5deg) translateX(1.8%);
   }
 }
 @keyframes seal-tap {

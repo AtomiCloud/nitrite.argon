@@ -15,6 +15,100 @@ const running = (page: Page, selector: string) =>
     .first()
     .evaluate(el => el.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length);
 
+/** every seal on the page: its computed position, whether it shows, and its box (page coordinates) */
+const sealLayout = (page: Page) =>
+  page.locator('.seal').evaluateAll(els =>
+    els.map(el => {
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return {
+        classes: el.className,
+        position: cs.position,
+        shown: cs.display !== 'none' && r.width > 0,
+        left: r.left,
+        right: r.right,
+        top: r.top + window.scrollY,
+        viewport: window.innerWidth,
+      };
+    }),
+  );
+
+test.describe('layout: the seal sits where each page puts it', () => {
+  // the caller's position classes must win (an unlayered .seal rule once beat Tailwind's `absolute`)
+  for (const [name, path] of [
+    ['landing', '/'],
+    ['profile', '/profile'],
+    ['trips (footer seal)', '/bookings'],
+    ['404', '/this-page-does-not-exist'],
+    ['register', '/register'],
+  ] as const) {
+    test(`${name}: computed position follows the classes, and every shown seal is inside the viewport`, async ({
+      page,
+      baseURL,
+    }) => {
+      // arrange
+      if (path === '/register')
+        await page.context().addCookies([{ name: 'ss-mock-user', value: 'mock-new-user', url: baseURL! }]);
+      await page.goto(path);
+      await expect(page.locator('.seal').first()).toBeAttached(); // some pages show their seal on desktop only
+      await page.waitForLoadState('networkidle').catch(() => undefined);
+
+      // act
+      const seals = await sealLayout(page);
+
+      // assert
+      expect(seals.length).toBeGreaterThan(0);
+      for (const s of seals) {
+        const wanted = /(^|\s)absolute(\s|$)/.test(s.classes) ? 'absolute' : 'relative'; // no responsive position classes are used on seals
+        expect(s.position, s.classes).toBe(wanted);
+        if (!s.shown) continue;
+        expect(s.left, s.classes).toBeGreaterThanOrEqual(-1);
+        expect(s.right, s.classes).toBeLessThanOrEqual(s.viewport + 1);
+      }
+    });
+  }
+
+  test('desktop: the footer seal perches on the wave, above the footer', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the footer seal is desktop-only');
+    // arrange
+    await page.goto('/bookings');
+    const seal = page.locator('footer .seal');
+
+    // act
+    const footerTop = await page.locator('footer').evaluate(el => el.getBoundingClientRect().top + window.scrollY);
+    const [s] = await page.locator('footer .seal').evaluateAll(els =>
+      els.map(el => ({
+        position: getComputedStyle(el).position,
+        top: el.getBoundingClientRect().top + window.scrollY,
+      })),
+    );
+
+    // assert
+    await expect(seal).toBeVisible();
+    expect(s.position).toBe('absolute');
+    expect(s.top).toBeLessThan(footerTop);
+  });
+
+  test('register: the seal peeks out above the card, behind it', async ({ page, baseURL }) => {
+    // arrange
+    await page.context().addCookies([{ name: 'ss-mock-user', value: 'mock-new-user', url: baseURL! }]);
+    await page.goto('/register');
+    const seal = page.locator('.seal').first();
+    const card = page.locator('h1').locator('xpath=ancestor::div[contains(@class,"rounded-[1.75rem]")][1]');
+
+    // act
+    const sealBox = (await seal.boundingBox())!;
+    const cardBox = (await card.boundingBox())!;
+
+    // assert: absolute, above the card's top edge, at its right side, and it does not push the card's content down
+    expect(await seal.evaluate(el => getComputedStyle(el).position)).toBe('absolute');
+    expect(sealBox.y).toBeLessThan(cardBox.y);
+    expect(sealBox.x + sealBox.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+    const headingGap = (await page.locator('h1').boundingBox())!.y - cardBox.y;
+    expect(headingGap).toBeLessThan(80);
+  });
+});
+
 test.describe('reduced motion (the default for these tests)', () => {
   test('no seal animates and none is marked live; moods keep their still pose', async ({ page }) => {
     // arrange

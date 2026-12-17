@@ -1,6 +1,6 @@
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, readdir, rename, rm } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { test } from './coverage';
 import { sgtDate } from './helpers';
 
@@ -56,6 +56,10 @@ async function frameAt(seal: Locator, t: number, setup?: (el: HTMLElement, t: nu
   await seal.evaluate(
     (el, [t, setupSrc]) => {
       for (const a of el.getAnimations({ subtree: true })) {
+        if (a instanceof CSSTransition) {
+          a.finish(); // the fade-in once layers decode: always fully shown
+          continue;
+        }
         a.pause();
         a.currentTime = t as number;
       }
@@ -64,14 +68,53 @@ async function frameAt(seal: Locator, t: number, setup?: (el: HTMLElement, t: nu
     [t, setup?.toString()] as const,
   );
   const page = seal.page();
-  await page.waitForTimeout(60);
-  // the seal is centred (not under the sticky header); clip a little around it for sparkles / z's
+  await page.waitForTimeout(40);
+  // the seal is staged alone (see stage()); clip generously so sparkles and z's are never cut
   const b = (await seal.boundingBox())!;
-  const pad = b.width * 0.1;
+  const pad = b.width * 0.24;
   return page.screenshot({
     animations: 'allow',
     clip: { x: b.x - pad, y: b.y - pad, width: b.width + 2 * pad, height: b.height + 2 * pad },
   });
+}
+
+/**
+ * Stage one seal alone for frame capture: wait until its three layers have decoded (so no frame is
+ * blank or half-painted), then lift it, the same size for every strip, onto a plain cream backdrop
+ * above the page (no stray page edges in the crop). Its animations keep running untouched.
+ */
+async function stage(seal: Locator): Promise<Locator> {
+  await seal.evaluate(async el => {
+    await Promise.all([...el.querySelectorAll('img')].map(img => img.decode().catch(() => undefined)));
+    while (el.hasAttribute('data-pending')) await new Promise(r => setTimeout(r, 50));
+    const back = document.createElement('div');
+    Object.assign(back.style, { position: 'fixed', inset: '0', background: '#FFFDF9', zIndex: '2147483646' });
+    document.body.append(back);
+    // out of its page container (a transformed ancestor would trap position:fixed under the backdrop),
+    // and without the entrance (a seek-based strip shows the loop, not the arrival)
+    el.removeAttribute('data-enter');
+    el.setAttribute('data-staged', '');
+    document.body.append(el);
+    Object.assign((el as HTMLElement).style, {
+      position: 'fixed',
+      left: '50%',
+      top: '50%',
+      width: '280px',
+      margin: '0',
+      translate: '-50% -50%',
+      zIndex: '2147483647',
+    });
+  });
+  return seal.page().locator('[data-staged]');
+}
+
+/** Fine-grained frames for the animated previews (scripts/brand/frames-to-webp.mjs builds them). */
+async function dumpFrames(seal: Locator, name: string, times: number[]) {
+  const dir = `test-results/seal-frames/${name}`;
+  await rm(dir, { recursive: true, force: true });
+  await mkdir(dir, { recursive: true });
+  for (const [i, t] of times.entries())
+    await writeFile(`${dir}/frame-${String(i).padStart(3, '0')}.png`, await frameAt(seal, t));
 }
 
 /** Lay frames out side by side with their timestamps and save one PNG. */
@@ -178,10 +221,11 @@ test('filmstrips', async ({ page }) => {
     times: number[],
     setup?: (el: HTMLElement, t: number) => void,
     labels?: string[],
+    preview?: { step: number; to: number },
   ) => {
     await page.goto(path);
-    const seal = page.locator(selector).first();
-    await centre(page, seal);
+    await centre(page, page.locator(selector).first());
+    const seal = await stage(page.locator(selector).first());
     // no random blink in a seek-based strip
     await seal.evaluate(el =>
       el.querySelectorAll('.seal-lid').forEach(l => l.getAnimations().forEach(a => a.cancel())),
@@ -192,6 +236,12 @@ test('filmstrips', async ({ page }) => {
         label: labels?.[frames.length] ?? `${(t / 1000).toFixed(2)}s`,
         png: await frameAt(seal, t, setup),
       });
+    if (preview) {
+      await dumpFrames(seal, name, every(preview.to, preview.step));
+      const meta = 'test-results/seal-frames/frames.json';
+      const steps = JSON.parse(await readFile(meta, 'utf8').catch(() => '{}'));
+      await writeFile(meta, JSON.stringify({ ...steps, [name]: preview.step }));
+    }
     await filmstrip(page, name, title, frames);
   };
   const every = (to: number, step: number, from = 0) =>
@@ -201,8 +251,11 @@ test('filmstrips', async ({ page }) => {
     'success-settle',
     'Success: one squash → rise → spring settle, smiling eyes, sparkle burst (then it just breathes)',
     success(),
-    '.seal',
+    '.seal[data-mood=cheer]',
     every(1400, 140),
+    undefined,
+    undefined,
+    { to: 1800, step: 40 },
   );
   await strip(
     'wave',
@@ -210,6 +263,9 @@ test('filmstrips', async ({ page }) => {
     '/',
     '.seal[data-mood=wave]:visible',
     every(2200, 220),
+    undefined,
+    undefined,
+    { to: 5200, step: 80 },
   );
   await strip(
     'idle',
@@ -217,6 +273,9 @@ test('filmstrips', async ({ page }) => {
     '/',
     '.seal[data-mood=idle]:visible',
     every(9600, 960),
+    undefined,
+    undefined,
+    { to: 9600, step: 160 },
   );
   await strip(
     'loading',
@@ -224,6 +283,9 @@ test('filmstrips', async ({ page }) => {
     `/bookings/${booking(2)}`,
     '.seal[data-mood=loading]',
     every(5600, 560),
+    undefined,
+    undefined,
+    { to: 5600, step: 80 },
   );
   await strip(
     'worried',
@@ -231,6 +293,9 @@ test('filmstrips', async ({ page }) => {
     '/',
     '.seal[data-mood=worried]',
     every(4800, 480, 600),
+    undefined,
+    undefined,
+    { to: 4800, step: 80 },
   );
   await strip(
     'sleepy',
@@ -238,6 +303,9 @@ test('filmstrips', async ({ page }) => {
     '/',
     '.seal[data-mood=sleepy]',
     every(6400, 640),
+    undefined,
+    undefined,
+    { to: 6400, step: 100 },
   );
   await strip(
     'hover-look',
