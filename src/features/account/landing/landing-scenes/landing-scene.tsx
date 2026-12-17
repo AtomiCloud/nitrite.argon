@@ -11,7 +11,12 @@ const stepScenes: Record<Step, Scene> = { 1: 'pick', 2: 'relax', 3: 'watch', 4: 
 let playerModule: Promise<LottiePlayer> | undefined;
 const animations = new Map<Scene, Promise<unknown>>();
 function loadPlayer() {
-  return (playerModule ??= import('lottie-web/build/player/lottie_light.min').then(module => module.default));
+  return (playerModule ??= import('lottie-web/build/player/lottie_light.min')
+    .then(module => module.default)
+    .catch(error => {
+      playerModule = undefined;
+      throw error;
+    }));
 }
 function loadAnimation(scene: Scene) {
   let pending = animations.get(scene);
@@ -182,6 +187,7 @@ function useRig(ref: React.RefObject<HTMLDivElement | null>, scene: Scene) {
           renderer: 'svg',
           autoplay: false,
           loop: false,
+          initialSegment: [0, 60],
           animationData: structuredClone(data),
           assetsPath: `/brand/landing-lottie/${scene}/`,
           rendererSettings: { preserveAspectRatio: 'xMidYMid meet', progressiveLoad: false },
@@ -229,7 +235,9 @@ function useRig(ref: React.RefObject<HTMLDivElement | null>, scene: Scene) {
       }
     }
     const observer = new IntersectionObserver(
-      ([entry]) => {
+      entries => {
+        const entry = entries.at(-1);
+        if (!entry) return;
         visible = entry.intersectionRatio >= 0.3;
         sync();
       },

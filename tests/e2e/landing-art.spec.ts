@@ -94,7 +94,7 @@ test('the first pass becomes a moving idle loop without replaying the entrance',
   const json = await (await page.request.get('/brand/landing-lottie/hero/animation.json')).json();
   const restingPosition = json.layers.find((layer: { nm: string }) => layer.nm === 'body').ks.p.k;
   // act
-  await expect(hero).toHaveAttribute('data-segment', 'idle', { timeout: 15000 });
+  await expect(hero).toHaveAttribute('data-segment', 'idle', { timeout: 5000 });
   // assert: the body's entrance offset has settled, while the waving part keeps moving
   const matrix = await hero.locator('.rig-body').evaluate(element => {
     const m = (element as SVGGElement).transform.baseVal.consolidate()!.matrix;
@@ -149,6 +149,46 @@ test('an unavailable animation leaves its complete still visible', async ({ page
   await expect(hero).toHaveAttribute('data-lottie-state', 'error');
   await expect(hero.locator('.landing-art-image')).toBeVisible();
   expect(await hero.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+});
+
+test('the newest visibility entry controls a batched observer delivery', async ({ page }) => {
+  await page.addInitScript(() => {
+    const NativeObserver = IntersectionObserver;
+    const deliveries = new WeakMap<Element, (ratios: number[]) => void>();
+    window.IntersectionObserver = class extends NativeObserver {
+      private deliver: IntersectionObserverCallback;
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        super(callback, options);
+        this.deliver = callback;
+      }
+      observe(target: Element) {
+        super.observe(target);
+        deliveries.set(target, ratios =>
+          this.deliver(
+            ratios.map(intersectionRatio => ({ target, intersectionRatio }) as IntersectionObserverEntry),
+            this,
+          ),
+        );
+      }
+    };
+    (window as unknown as { deliverRigVisibility: (target: Element, ratios: number[]) => void }).deliverRigVisibility =
+      (target, ratios) => deliveries.get(target)?.(ratios);
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const hero = page.locator('.landing-art[data-scene="hero"]:visible');
+  await expect(hero).toHaveAttribute('data-lottie-state', 'playing');
+  const deliver = (ratios: number[]) =>
+    hero.evaluate((target, ratios) => {
+      (window as unknown as { deliverRigVisibility: (target: Element, ratios: number[]) => void }).deliverRigVisibility(
+        target,
+        ratios,
+      );
+    }, ratios);
+  await deliver([0.4, 0.1]);
+  await expect(hero).toHaveAttribute('data-lottie-state', 'paused');
+  await deliver([0.1, 0.4]);
+  await expect(hero).toHaveAttribute('data-lottie-state', 'playing');
 });
 
 test('the complete poster remains visible until every sprite decodes', async ({ page }) => {

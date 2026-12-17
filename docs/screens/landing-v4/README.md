@@ -111,4 +111,6 @@ The built-in image generation tool created clean scenery plates from each existi
 
 ## Verification
 
-Exporter and rig checks cover budgets, decodable referenced sprites, joint ancestry, loop continuity, static scenery, rendered-layer opacity and the Pick/Catch/Inbox poster handoff. Browser checks cover all eight moving action layers, the actual first-pass-to-idle transition, offscreen/hidden pause, reduced motion, the phone fold, delayed/missing SVG images, constructor draw recovery and keeping another registered rig alive after a render failure. CI runs the customer and admin browser suites separately.
+Exporter and rig checks cover budgets, decodable referenced sprites, joint ancestry, loop continuity, static scenery, rendered-layer opacity and the Pick/Catch/Inbox poster handoff. Browser checks cover all eight moving action layers, the actual two-second first-pass-to-idle transition, batched visibility entries, offscreen/hidden pause, reduced motion, the phone fold, delayed/missing SVG images, constructor draw recovery and keeping another registered rig alive after a render failure. CI runs the customer and admin browser suites separately.
+
+A production-build fault-injection check blocked the player chunk until the hero fell back, restored the network, then scrolled to Pick. The production runtime requested the chunk again, started the next scene and entered its idle range within two seconds. Rejected application-level import promises are cleared; successful imports remain shared.
