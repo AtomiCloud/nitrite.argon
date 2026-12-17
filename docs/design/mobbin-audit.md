@@ -27,8 +27,13 @@ the "why" lines are estimated from Mobbin previews (±10–15%).
 **Screens:**
 
 - Ours are from `origin/main` at `73df825` (release 1.10.1), mock zinc + fake auth. Desktop is 1440×1000 and phone is
-  390×844. Regenerate:
-  `MOBBIN_AUDIT=1 [AUTH_MOCK_ROLES=admin,owner] pnpm exec playwright test --project=screens tests/e2e/mobbin-audit-screens.spec.ts`.
+  390×844. Regenerate with two runs, customer then admin:
+
+  ```sh
+  MOBBIN_AUDIT=1 pnpm exec playwright test --project=screens tests/e2e/mobbin-audit-screens.spec.ts
+  MOBBIN_AUDIT=1 AUTH_MOCK_ROLES=admin,owner pnpm exec playwright test --project=screens tests/e2e/mobbin-audit-screens.spec.ts
+  ```
+
 - BB's are top crops of `bb-reference/screens`, under `docs/screens/mobbin-audit/bb/`.
 - Full-page phone shots hide the fixed bottom bars. Without that, the bars would be stamped mid-page.
 

@@ -35,7 +35,11 @@ type Shot = {
   full?: boolean;
   /** steps after load: open a popover, a dialog, ... */
   act?: (page: Page, size: Size) => Promise<void>;
+  /** undo what `act` changed in the mock, so the next shot (and the other viewport) sees the same data */
+  restore?: (page: Page) => Promise<void>;
 };
+
+const policyToggle = (p: Page) => p.locator('[data-testid=policy-toggle]:visible').first();
 
 const CUSTOMER: Shot[] = [
   { name: 'buttons', path: '/' },
@@ -80,8 +84,16 @@ const ADMIN: Shot[] = [
     name: 'toast',
     path: '/costs',
     act: async p => {
-      await p.locator('[data-testid=policy-toggle]:visible').first().click();
+      await policyToggle(p).click();
       await expect(p.locator('[data-sonner-toast]').first()).toBeVisible();
+    },
+    // the toggle flips the first cost policy in the mock: flip it back
+    restore: async p => {
+      const toggle = policyToggle(p);
+      const before = await toggle.getAttribute('aria-checked');
+      await expect(toggle).toBeEnabled();
+      await toggle.click();
+      await expect(toggle).not.toHaveAttribute('aria-checked', before ?? '');
     },
   },
 ];
@@ -114,6 +126,7 @@ test(`mobbin audit screens (${admin ? 'admin' : 'customer'})`, async ({ page }) 
           fullPage: shot.full ?? false,
           animations: 'disabled',
         });
+        if (shot.restore) await shot.restore(page);
       } catch (e) {
         problems.push(`${s.name} ${shot.name}: ${(e as Error).message.split('\n')[0]}`);
       }
