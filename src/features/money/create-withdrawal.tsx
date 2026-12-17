@@ -163,6 +163,7 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
                   value={amount}
                   onChange={e => changeAmount(e.target.value)}
                   inputMode="decimal"
+                  enterKeyHint="next"
                   className="font-display tabular h-16 text-3xl font-extrabold"
                   autoComplete="off"
                   aria-invalid={amount !== '' && !valid.success}
@@ -248,6 +249,8 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
                       value={payNowNumber}
                       onChange={e => setPayNowNumber(e.target.value)}
                       inputMode="numeric"
+                      enterKeyHint="done"
+                      autoComplete="off"
                       maxLength={8}
                     />
                     <p className="bg-warning-soft text-warning-soft-foreground rounded-xl p-3 text-xs">

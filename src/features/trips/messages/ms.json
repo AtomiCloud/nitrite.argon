@@ -68,6 +68,12 @@
     "passengerSearch": {
       "label": "Cari",
       "placeholder": "cth. TAN atau E1234567"
+    },
+    "queueUpdated": {
+      "label": "Dikemas kini {when}"
+    },
+    "passengerDelete": {
+      "title": "Padam {name}?"
     }
   }
 }

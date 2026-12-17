@@ -9,7 +9,10 @@
     },
     "profile": {
       "notifications": "Notifications",
-      "account": "Account details"
+      "account": "Account details",
+      "preferences": "Preferences",
+      "nameHelp": "Changing your name is not supported yet.",
+      "userIdCopy": "Copy user ID"
     },
     "legal": {
       "onThisPage": "On this page",

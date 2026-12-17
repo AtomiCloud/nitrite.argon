@@ -62,7 +62,7 @@ export function BookingRow({
   const gone = b.status === 'Cancelled' || b.status === 'Refunded' || b.status === 'Terminated';
 
   return (
-    <RowItem data-testid="booking-card" data-status={b.status} data-booking-id={b.id}>
+    <RowItem className="active:bg-secondary/70" data-testid="booking-card" data-status={b.status} data-booking-id={b.id}>
       {/* calendar stub (Klook trips ref) */}
       <RowCell area="lead">
         <div
@@ -162,7 +162,7 @@ export function BookingRow({
           <ManualInterventionActions booking={b} className={ACTION} />
         ) : null}
         {/* the whole row opens the trip; on desktop this is a compact chevron, on phones a full button */}
-        <Button asChild variant="secondary" className="h-11 lg:size-9 lg:px-0">
+        <Button asChild variant="ghost" className="h-11 max-lg:justify-between lg:size-9 lg:px-0">
           <Link href={detailHref} tabIndex={-1} title={t('row.viewDetails')}>
             <span className="lg:sr-only">{t('row.viewDetails')}</span>
             <ChevronRight aria-hidden="true" />
