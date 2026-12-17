@@ -626,8 +626,9 @@ test.describe('one status, then words (Mobbin polish)', () => {
     // quiet: no fill behind it (the old tan secondary bar is gone)
     const bg = await details.evaluate(el => getComputedStyle(el).backgroundColor);
     expect(bg).toBe('rgba(0, 0, 0, 0)');
-    // the row's own link is stretched over the whole row: tapping the passenger area opens the trip
-    const who = row.getByText('TAN AH KOW');
+    // the row's own link is stretched over the whole row: tapping the date stub opens the trip
+    // the date stub is not a link of its own: the row's stretched link must catch the tap
+    const who = row.locator('[aria-hidden=true]').first();
     await who.evaluate(el => el.scrollIntoView({ block: 'center' }));
     const at = await who.boundingBox();
     await page.mouse.click(at!.x + at!.width / 2, at!.y + at!.height / 2);
