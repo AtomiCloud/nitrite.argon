@@ -1,3 +1,9 @@
+/**
+ * True when the fake viewer is an admin (AUTH_MOCK_ROLES=admin[,owner]). Admins keep the wallet screens, the assisted
+ * wallet purchase and see other people's bookings without their own card, so customer-only checks skip in that run.
+ */
+export const ADMIN_RUN = (process.env.AUTH_MOCK_ROLES ?? '').split(',').includes('admin');
+
 /** dd-MM-yyyy for the Singapore day `offset` days from today. */
 export function sgtDate(offset: number): string {
   const s = new Date(Date.now() + 8 * 3600_000 + offset * 86_400_000);

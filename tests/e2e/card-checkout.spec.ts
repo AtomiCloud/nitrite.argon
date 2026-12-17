@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
-import { sgtDate } from './helpers';
+import { ADMIN_RUN, sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -199,11 +199,21 @@ test('while the wallet is still on, both ways to pay show and the wallet keeps i
 });
 
 test('card feature off and wallet off: booking is switched off, the button is disabled', async ({ page }) => {
+  test.skip(ADMIN_RUN, 'customer view: an admin keeps the assisted wallet purchase');
   await reset(page.request, { features: { ...CARD_ONLY, cardBookings: false } });
   await page.goto(checkoutUrl);
   await expect(page.getByTestId('booking-off')).toBeVisible({ timeout: 15_000 });
   await expect(review(page)).toBeDisabled();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('admin: card bookings and wallet purchase off still leave the assisted wallet purchase', async ({ page }) => {
+  test.skip(!ADMIN_RUN, 'needs AUTH_MOCK_ROLES=admin');
+  await reset(page.request, { features: { ...CARD_ONLY, cardBookings: false } });
+  await page.goto(checkoutUrl);
+  await expect(review(page)).toBeEnabled({ timeout: 15_000 });
+  await expect(page.getByTestId('booking-off')).toHaveCount(0);
+  await expect(page.getByTestId('card-payment')).toHaveCount(0);
 });
 
 /**
@@ -312,6 +322,7 @@ test('after the card is removed behind the page, coming back refreshes it instea
 });
 
 test('after the card flags are switched off behind the page, Review is disabled', async ({ page }) => {
+  test.skip(ADMIN_RUN, 'customer view: an admin keeps the assisted wallet purchase');
   await page.goto(checkoutUrl);
   await expect(review(page)).toBeEnabled();
   await reset(page.request, { features: { ...CARD_ONLY, cardBookings: false } });

@@ -15,9 +15,19 @@ permissions:
 
 jobs:
   e2e:
-    name: E2E (mock zinc, fake auth)
+    # The suite runs twice: as a customer and as an admin+owner (AUTH_MOCK_ROLES). Admin-only specs skip in the
+    # customer pass and customer-only checks skip in the admin pass, so each pass alone leaves part of the suite unrun.
+    name: E2E ${{ matrix.viewer }} (mock zinc, fake auth)
     runs-on: ubuntu-22.04
-    timeout-minutes: 30
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - viewer: customer
+            roles: ''
+          - viewer: admin
+            roles: 'admin,owner'
     permissions:
       contents: read
     steps:
@@ -43,3 +53,4 @@ jobs:
         env:
           CI: 'true'
           AUTH_MOCK: '1'
+          AUTH_MOCK_ROLES: ${{ matrix.roles }}

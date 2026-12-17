@@ -35,7 +35,7 @@ const payments = Array.from({ length: 27 }, (_, i) => ({
   lastUpdated: new Date(Date.UTC(2026, 10, 28 - i, 3, 20)).toISOString(),
 }));
 
-export function makeRoutes({ json, problem }) {
+export function makeRoutes({ json, problem, zincProblem }) {
   const find = id => users.find(u => u.id === id);
   const detail = u => ({ principal: principal(u), wallet: walletOf(u) });
   const has = (v, q) => (v ?? '').toLowerCase().includes(q.toLowerCase());
@@ -98,14 +98,7 @@ export function makeRoutes({ json, problem }) {
         const u = find(id);
         if (!u) return problem(res, 404, 'Not Found', 'user not found');
         const conflict = reason =>
-          json(res, 409, {
-            type: 'https://mock.zinc/409',
-            title: 'Conflict',
-            status: 409,
-            detail: reason,
-            traceId: 'mock-trace',
-            data: { userId: id, reason },
-          });
+          zincProblem(res, 409, 'invalid_user_wipe_operation', 'Conflict', reason, { userId: id, reason });
         if (u.username.startsWith('deleted-')) return conflict('already_wiped');
         if (u.usable > 0) return conflict('wallet_not_empty');
         if (u.withdrawing) return conflict('withdrawal_in_flight');
