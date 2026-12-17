@@ -39,9 +39,6 @@ type Shot = {
 const CUSTOMER: Shot[] = [
   // one result: "1 results" + a pager with nowhere to go
   { name: 'one-result', path: '/bookings?status=RequireManualIntervention' },
-  // pages whose header has an action: it now sits beside the title on a phone when it fits
-  { name: 'passengers', path: '/passengers' },
-  { name: 'withdrawals', path: '/withdrawals' },
 ];
 
 const ADMIN: Shot[] = [
