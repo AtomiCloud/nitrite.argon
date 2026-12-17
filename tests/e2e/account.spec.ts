@@ -126,13 +126,11 @@ test.describe('landing', () => {
     const scene = page.getByTestId('step-scene-4');
     // act
     await scene.scrollIntoViewIfNeeded();
-    const names = await scene.evaluate(el =>
-      [...el.querySelectorAll('.scene-part, .scene-lid, .scene-fx')].map(n => getComputedStyle(n).animationName),
-    );
     // assert: on screen, but nothing animates and the scene is decorative
-    await expect(scene).toHaveAttribute('data-play', 'true');
+    await expect(scene).toHaveAttribute('data-play', 'false');
     await expect(scene).toHaveAttribute('aria-hidden', 'true');
-    expect(new Set(names)).toEqual(new Set(['none']));
+    await expect(scene.locator('.landing-art-image')).toBeVisible();
+    await expect(scene.locator('.landing-art-player svg')).toHaveCount(0);
   });
 
   test('step scenes play on screen and pause off screen or in a hidden tab', async ({ page }) => {
@@ -140,11 +138,9 @@ test.describe('landing', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
     const scene = page.getByTestId('step-scene-5');
-    const bell = scene.locator('[data-part=bell]');
-    const playState = () => bell.evaluate(el => getComputedStyle(el).animationPlayState);
     // act + assert: before it is scrolled to, it waits
     await expect(scene).toHaveAttribute('data-play', 'false');
-    expect(await playState()).toBe('paused');
+    await expect(scene.locator('.landing-art-player svg')).toHaveCount(0);
     // scrolled into view: plays. Polled with the page's state, so a miss says why (tab hidden, scene off screen, or no
     // frames rendered: the observer only reports on a rendered frame)
     await scene.scrollIntoViewIfNeeded();
@@ -167,15 +163,15 @@ test.describe('landing', () => {
         }),
       )
       .toMatchObject({ play: 'true' });
-    expect(await bell.evaluate(el => getComputedStyle(el).animationName)).not.toBe('none');
-    expect(await playState()).toBe('running');
+    await expect(scene).toHaveAttribute('data-lottie-state', 'playing');
+    await expect(scene.locator('.landing-art-player svg')).toBeVisible();
     // tab hidden: pauses
     await page.evaluate(() => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
       document.dispatchEvent(new Event('visibilitychange'));
     });
     await expect(scene).toHaveAttribute('data-play', 'false');
-    expect(await playState()).toBe('paused');
+    await expect(scene).toHaveAttribute('data-lottie-state', 'paused');
     // tab back, then scrolled away: pauses again
     await page.evaluate(() => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });

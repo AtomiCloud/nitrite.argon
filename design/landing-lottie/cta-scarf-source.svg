@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
+  <!-- Hand-tidied vector contours follow the original scarf; each fold overlaps. -->
+  <path d="M246 249C265 270 283 247 302 233C324 208 351 223 380 253Q410 282 429 291L433 313C403 309 385 304 367 305C338 309 315 300 295 290C272 292 254 281 246 249Z" fill="#f5d17a" stroke="#263756" stroke-width="2"/>
+  <path d="M266 310Q289 310 313 292Q334 283 361 293L426 306L423 324Q390 321 367 329L331 336Q299 345 266 310Z" fill="#f0c66b" stroke="#263756" stroke-width="2"/>
+  <path d="M425 315Q438 326 426 339Q412 353 386 370Q378 345 392 328Q406 314 425 315Z" fill="#f4d17b" stroke="#263756" stroke-width="2"/>
+  <path d="M451 295C495 282 548 257 598 280Q620 289 615 307Q625 316 617 326C586 307 563 306 531 315Q486 332 449 323Z" fill="#f7d681" stroke="#263756" stroke-width="2"/>
+  <path d="M288 273Q351 282 418 300M292 318Q339 307 397 315M402 345Q416 327 436 319M469 310Q540 282 603 303" fill="none" stroke="#c49a50" stroke-width="2" stroke-linecap="round"/>
+  <path d="M317 229Q303 250 293 275M331 233Q317 256 308 286M308 300Q312 312 323 324M322 299Q330 311 340 324" fill="none" stroke="#fff2ce" stroke-width="7" stroke-linecap="round"/>
+  <path d="M473 300Q540 276 588 288" fill="none" stroke="#fff0bd" stroke-width="4" stroke-linecap="round"/>
+  <path d="M416 299C418 284 436 282 448 289Q460 290 466 300Q464 313 452 320Q435 328 421 316Z" fill="#f2cc73" stroke="#263756" stroke-width="2"/>
+  <path d="M448 290Q429 299 435 319" fill="none" stroke="#c49a50" stroke-width="2" stroke-linecap="round"/>
+</svg>

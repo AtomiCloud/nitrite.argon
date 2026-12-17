@@ -1,0 +1,58 @@
+{
+  "hero": {
+    "json": 11539,
+    "gzip": 1412,
+    "images": 80516,
+    "total": 92055,
+    "layers": 23
+  },
+  "pick": {
+    "json": 58468,
+    "gzip": 9132,
+    "images": 134194,
+    "total": 192662,
+    "layers": 29
+  },
+  "relax": {
+    "json": 44055,
+    "gzip": 7476,
+    "images": 86340,
+    "total": 130395,
+    "layers": 19
+  },
+  "watch": {
+    "json": 115155,
+    "gzip": 18452,
+    "images": 96110,
+    "total": 211265,
+    "layers": 29
+  },
+  "catch": {
+    "json": 16593,
+    "gzip": 1963,
+    "images": 146518,
+    "total": 163111,
+    "layers": 27
+  },
+  "inbox": {
+    "json": 114941,
+    "gzip": 18566,
+    "images": 69828,
+    "total": 184769,
+    "layers": 40
+  },
+  "why": {
+    "json": 66137,
+    "gzip": 11417,
+    "images": 64250,
+    "total": 130387,
+    "layers": 35
+  },
+  "cta": {
+    "json": 19128,
+    "gzip": 2337,
+    "images": 91736,
+    "total": 110864,
+    "layers": 27
+  }
+}
