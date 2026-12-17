@@ -85,6 +85,25 @@
 
   /* legacy name: a flat sea block (no gradient) */
   --hero: linear-gradient(var(--p-block), var(--p-block));
+
+  /* ---- layout / ergonomics tokens (docs/design/mobbin-audit.md "Token changes") ---- */
+  /* bottom tab bar: 60px + the home-indicator inset. Bar, toaster offset and page padding all read it. */
+  --tabbar-h: calc(3.75rem + env(safe-area-inset-bottom));
+  /* minimum touch target on phones (44px) */
+  --tap: 2.75rem;
+  /* one field height: 48px on phones, 44px from md up (Input, SelectTrigger, DatePicker trigger) */
+  --field-h: 3rem;
+  /* the field face's bottom edge: shared by every input-like control */
+  --shadow-field: 0 2px 0 0 var(--input);
+  /* ink veil behind dialogs, sheets and drawers */
+  --overlay: color-mix(in oklab, var(--ink) 55%, transparent);
+  /* the paper panel radius (`surface`, dialogs, row frames) */
+  --radius-surface: 1.25rem;
+}
+@media (width >= 48rem) {
+  :root {
+    --field-h: 2.75rem;
+  }
 }
 .dark {
   /* the highlighter swash must stay dark enough under cream text */
@@ -154,6 +173,10 @@
   --shadow-pop-lg: 6px 6px 0 0 var(--shadow-ink);
   /* soft lift for floating surfaces (popovers, sticky bars) */
   --shadow-float: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -12px rgb(0 0 0 / 0.25);
+  /* field face bottom edge (the same value as --shadow-field; `shadow-field`) */
+  --shadow-field: 0 2px 0 0 var(--input);
+  --radius-surface: 1.25rem;
+  --color-overlay: var(--overlay);
 }
 
 @layer base {
@@ -192,6 +215,12 @@
   padding-bottom: max(env(safe-area-inset-bottom), 0px);
 }
 
+/* A 44px minimum touch target. Use `tap md:min-h-0 md:min-w-0` when desktop should stay compact. */
+@utility tap {
+  min-height: var(--tap);
+  min-width: var(--tap);
+}
+
 /* A ticket edge: semicircle notches cut out of both sides at --notch-y. */
 @utility ticket-notch {
   --notch-r: 12px;
@@ -215,7 +244,7 @@
 @utility surface {
   background-color: var(--card);
   color: var(--card-foreground);
-  border-radius: 1.25rem;
+  border-radius: var(--radius-surface);
   box-shadow:
     0 0 0 1px var(--border),
     0 3px 0 0 var(--border);
@@ -262,4 +291,9 @@ body:has([data-big-seal]) .footer-seal {
     grid-template-areas: none;
     align-items: center;
   }
+}
+
+/* A row that scrolls sideways fades out on its right edge, so a cut-off chip reads as "more" (AllTrails ref). */
+@utility mask-fade-r {
+  mask-image: linear-gradient(to right, #000 88%, transparent);
 }

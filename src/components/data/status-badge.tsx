@@ -36,7 +36,8 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap',
+        // h-6 lines up with 24px icons; the inset ring keeps the soft tones from melting into cream paper (Stripe ref)
+        'inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs leading-none font-bold whitespace-nowrap ring-1 ring-current/20 ring-inset',
         TONES[tone],
         className,
       )}
