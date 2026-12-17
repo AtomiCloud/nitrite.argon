@@ -1,0 +1,199 @@
+import { expect, type Page } from '@playwright/test';
+import { test } from './coverage';
+import { sgtDate } from './helpers';
+
+/**
+ * The seal's motion system (src/components/brand/seal.tsx, src/app/motion.css):
+ * reduced motion = still, off screen / hidden tab = paused, never shifts layout,
+ * blinks on its own, reacts to the cursor and to a tap.
+ */
+const booking = (n: number) => `b0000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+/** running (not paused/finished) animations inside the element */
+const running = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate(el => el.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length);
+
+test.describe('reduced motion (the default for these tests)', () => {
+  test('no seal animates and none is marked live; moods keep their still pose', async ({ page }) => {
+    // arrange
+    await page.goto('/');
+    const seals = page.locator('.seal');
+    await expect(page.locator('.seal:visible').first()).toBeVisible();
+
+    // act
+    await page.waitForTimeout(600);
+    const states = await seals.evaluateAll(els =>
+      els.map(el => ({
+        live: el.hasAttribute('data-live'),
+        animations: el.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length,
+      })),
+    );
+
+    // assert
+    expect(states.length).toBeGreaterThan(2);
+    for (const s of states) expect(s).toEqual({ live: false, animations: 0 });
+    // the sleepy FAQ seal still reads as asleep: lids shut without any motion
+    const lid = page.locator('.seal[data-mood=sleepy] .seal-lid-top').first();
+    expect(await lid.evaluate(el => getComputedStyle(el).transform)).toBe('none');
+  });
+});
+
+test.describe('motion on', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+  test('the seal on screen animates; one far below the fold waits, paused, until scrolled to', async ({ page }) => {
+    // arrange
+    await page.goto('/');
+    const hero = '.seal[data-mood=wave]:visible';
+    const below = page.locator('.seal[data-mood=cheer]').first();
+    await expect(page.locator(hero).first()).toHaveAttribute('data-live', '');
+
+    // act
+    const heroRunning = await running(page, hero);
+    const belowBefore = await below.evaluate(el => ({
+      live: el.hasAttribute('data-live'),
+      running: el.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length,
+    }));
+    await below.scrollIntoViewIfNeeded();
+
+    // assert
+    expect(heroRunning).toBeGreaterThan(0);
+    expect(belowBefore).toEqual({ live: false, running: 0 });
+    await expect(below).toHaveAttribute('data-live', '');
+    await expect(below).toHaveAttribute('data-enter', ''); // it was off screen at load, so it gets an entrance
+  });
+
+  test('a hidden tab pauses it, coming back resumes', async ({ page }) => {
+    // arrange
+    await page.goto('/');
+    const seal = page.locator('.seal[data-mood=wave]:visible').first();
+    await expect(seal).toHaveAttribute('data-live', '');
+
+    // act
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    // assert
+    await expect(seal).not.toHaveAttribute('data-live', '');
+    expect(await running(page, '.seal[data-mood=wave]:visible')).toBe(0);
+
+    // act: back
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    // assert
+    await expect(seal).toHaveAttribute('data-live', '');
+  });
+
+  test('never shifts layout: the seal box stays put while it moves, and no layout shift comes from it', async ({
+    page,
+  }) => {
+    // arrange
+    await page.addInitScript(() => {
+      const w = window as unknown as { __shifts: string[] };
+      w.__shifts = [];
+      new PerformanceObserver(list => {
+        for (const e of list.getEntries() as unknown as { sources?: { node?: Node }[] }[])
+          for (const s of e.sources ?? [])
+            if (s.node instanceof Element && s.node.closest('.seal')) w.__shifts.push(s.node.className.toString());
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await page.goto(
+      `/bookings/purchase/success?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001&booking=${booking(1)}`,
+    );
+    const seal = page.locator('.seal').first();
+    await expect(seal).toHaveAttribute('data-live', '');
+    const before = await seal.boundingBox();
+
+    // act: the success settle + sparkle burst + idle
+    await page.waitForTimeout(2200);
+    const after = await seal.boundingBox();
+    const parentAfter = await seal.evaluate(el => el.parentElement!.getBoundingClientRect().height);
+    const shifts = await page.evaluate(() => (window as unknown as { __shifts: string[] }).__shifts);
+
+    // assert
+    for (const k of ['x', 'y', 'width', 'height'] as const) expect(after![k]).toBeCloseTo(before![k], 1);
+    expect(parentAfter).toBeGreaterThan(0);
+    expect(shifts).toEqual([]);
+  });
+
+  test('blinks on its own (randomised, within a few seconds)', async ({ page }) => {
+    // arrange
+    await page.goto('/');
+    const seal = page.locator('.seal[data-mood=wave]:visible').first();
+    await expect(seal).toHaveAttribute('data-live', '');
+
+    // act: watch for a lid animation (Web Animations, started by the blink timer)
+    const blinked = await seal.evaluate(
+      el =>
+        new Promise<boolean>(resolve => {
+          const t0 = performance.now();
+          const tick = () => {
+            if (
+              el.getAnimations({ subtree: true }).some(a => (a.effect as KeyframeEffect).target?.matches('.seal-lid'))
+            )
+              return resolve(true);
+            if (performance.now() - t0 > 9000) return resolve(false);
+            requestAnimationFrame(tick);
+          };
+          tick();
+        }),
+    );
+
+    // assert
+    expect(blinked).toBe(true);
+  });
+
+  test('a tap gives a soft squish', async ({ page }) => {
+    // arrange
+    await page.goto('/');
+    const seal = page.locator('.seal[data-mood=wave]:visible').first();
+    await expect(seal).toHaveAttribute('data-live', '');
+
+    // act
+    await seal.dispatchEvent('pointerdown', { pointerType: 'touch' });
+
+    // assert
+    const squish = await seal.evaluate(
+      el =>
+        el
+          .querySelector('.seal-squish')!
+          .getAnimations()
+          .filter(a => a.playState === 'running').length,
+    );
+    expect(squish).toBe(1);
+  });
+
+  test('desktop: the head turns toward the cursor', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'no fine pointer on a phone');
+    // arrange
+    await page.goto('/');
+    const seal = page.locator('.seal[data-mood=wave]:visible').first();
+    await expect(seal).toHaveAttribute('data-live', '');
+    const box = (await seal.boundingBox())!;
+
+    // act: cursor well to the left of the seal, then to the right
+    await page.mouse.move(Math.max(1, box.x - 300), box.y + box.height * 0.4);
+    await expect.poll(() => seal.evaluate(el => Number(el.style.getPropertyValue('--look-x')))).toBeLessThan(-0.3);
+    const right = Math.min(page.viewportSize()!.width - 2, box.x + box.width + 300);
+    await page.mouse.move(right, box.y + box.height * 0.4, { steps: 5 });
+
+    // assert
+    await expect.poll(() => seal.evaluate(el => Number(el.style.getPropertyValue('--look-x')))).toBeGreaterThan(0.3);
+  });
+
+  test('a booking we are still snatching shows the watchful (loading) seal', async ({ page }) => {
+    // arrange / act
+    await page.goto(`/bookings/${booking(2)}`);
+
+    // assert
+    await expect(page.locator('.seal').first()).toHaveAttribute('data-mood', 'loading');
+  });
+});
