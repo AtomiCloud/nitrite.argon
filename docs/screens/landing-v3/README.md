@@ -33,7 +33,7 @@ Sizes in bytes; all exports are below 150,000 bytes. The catch foreground and ba
 
 ## Evidence
 
-Before captures use main v1.7.0. Desktop viewports are 1280px wide and phone viewports are 390px wide. Still screenshots use reduced motion; [the recording](steps.webm) uses normal motion and lets every step play through its loop.
+Before captures use main v1.7.0. Desktop viewports are 1280px wide and phone viewports are 390px wide. Still screenshots use reduced motion; [the recording](steps.webm) uses normal motion and shows each step animating for 6.5 seconds.
 
 | Scene      | Desktop before                     | Desktop after                    | Phone before                     | Phone after                    |
 | ---------- | ---------------------------------- | -------------------------------- | -------------------------------- | ------------------------------ |
