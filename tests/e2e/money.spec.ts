@@ -168,7 +168,7 @@ test('URL search and pagination stay client-side; date/type filters reach zinc',
   expect(records.filter((r: { path: string }) => /\/Withdrawal\?/.test(r.path)).length).toBe(before);
   await page.goto('/transactions?after=01-12-2026&before=31-12-2026&transactionType=Deposit');
   await expect(page.getByRole('button', { name: /^Date range / })).toContainText('1 Dec 2026 – 31 Dec 2026');
-  await expect(page.getByLabel('Transaction Type')).toHaveValue('Deposit');
+  await expect(page.getByLabel('Transaction Type', { exact: true })).toHaveText('Deposit');
   records = await (await request.get(`${zinc}/__money/requests`)).json();
   expect(records.find((r: { path: string; query: unknown }) => r.path.includes('/Transaction?')).query).toMatchObject({
     After: '01-12-2026',
