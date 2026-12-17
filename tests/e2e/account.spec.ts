@@ -136,8 +136,7 @@ test.describe('landing', () => {
   });
 
   test('step scenes play on screen and pause off screen or in a hidden tab', async ({ page }) => {
-    // arrange: a visitor without reduced motion. The test's own page, not a second context: a second browser window
-    // next to the fixture page left the scene unplayed for the whole test in 2 of 6 cold local full runs.
+    // arrange: a visitor without reduced motion
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
     const scene = page.getByTestId('step-scene-5');
@@ -146,9 +145,28 @@ test.describe('landing', () => {
     // act + assert: before it is scrolled to, it waits
     await expect(scene).toHaveAttribute('data-play', 'false');
     expect(await playState()).toBe('paused');
-    // scrolled into view: plays
+    // scrolled into view: plays. Polled with the page's state, so a miss says why (tab hidden, scene off screen, or no
+    // frames rendered: the observer only reports on a rendered frame)
     await scene.scrollIntoViewIfNeeded();
-    await expect(scene).toHaveAttribute('data-play', 'true');
+    await expect
+      .poll(() =>
+        scene.evaluate(async el => {
+          const r = el.getBoundingClientRect();
+          const frame = await Promise.race([
+            new Promise(done => requestAnimationFrame(() => done(true))),
+            new Promise(done => setTimeout(() => done(false), 500)),
+          ]);
+          return {
+            play: el.getAttribute('data-play'),
+            tab: document.visibilityState,
+            onScreen: Math.round(
+              ((Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / Math.max(r.height, 1)) * 100,
+            ),
+            frame,
+          };
+        }),
+      )
+      .toMatchObject({ play: 'true' });
     expect(await bell.evaluate(el => getComputedStyle(el).animationName)).not.toBe('none');
     expect(await playState()).toBe('running');
     // tab hidden: pauses
