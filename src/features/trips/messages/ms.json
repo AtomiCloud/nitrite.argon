@@ -12,7 +12,6 @@
       "toggle": "Penapis",
       "statusGroup": "Tapis mengikut status",
       "statusAll": "Semua",
-      "clearDate": "Kosongkan tarikh",
       "sort": "Susun mengikut",
       "direction": "Arah",
       "active": "{count, plural, one {# penapis aktif} other {# penapis aktif}}",

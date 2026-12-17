@@ -1266,7 +1266,12 @@
   },
   "calendar": {
     "selectMonth": "选择月份",
-    "selectYear": "选择年份"
+    "selectYear": "选择年份",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
+    "clear": "清除日期",
+    "time": "时间",
+    "pickDate": "选择日期"
   },
   "footer": {
     "contactHelp": "需要帮助？联系我们！",

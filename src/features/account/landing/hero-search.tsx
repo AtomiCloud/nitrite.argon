@@ -2,14 +2,15 @@
 import { ArrowDownUp, ArrowLeftRight, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Label } from '@/components/ui/label';
 import { track } from '@/lib/analytics';
 import { brand } from '@/lib/brand';
+import { parseIsoDay } from '@/lib/time/date-picker';
+import { singaporeToday, toZincDate } from '@/lib/time/singapore';
 import { signInAgain } from '../sign-in-again';
-import { toZincDateString } from './dates';
 import { schedulesHref, type Direction } from '@/features/schedules/query';
 
 /**
@@ -23,7 +24,8 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
   const tc = useTranslations('landing.hero');
   const router = useRouter();
   const [direction, setDirection] = useState<Direction>('WToJ');
-  const [date, setDate] = useState(todayIso);
+  const today = useMemo(() => parseIsoDay(todayIso) ?? singaporeToday(), [todayIso]);
+  const [date, setDate] = useState(today);
   const dateId = useId();
   const from = direction === 'WToJ' ? brand.stations.woodlands : brand.stations.jb;
   const to = direction === 'WToJ' ? brand.stations.jb : brand.stations.woodlands;
@@ -31,9 +33,7 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
   function go(e: React.FormEvent) {
     e.preventDefault();
     track('Main Page CTA');
-    // an empty or past date snaps to today, like /schedules itself
-    const iso = date && date >= todayIso ? date : todayIso;
-    const href = schedulesHref(toZincDateString(iso) ?? toZincDateString(todayIso)!, direction);
+    const href = schedulesHref(toZincDate(date), direction);
     if (signedIn) router.push(href);
     else signInAgain(href);
   }
@@ -86,14 +86,14 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
           <Label htmlFor={dateId} className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">
             {tf('date')}
           </Label>
-          <Input
+          <DatePicker
             id={dateId}
-            type="date"
-            required
-            min={todayIso}
+            size="lg"
             value={date}
-            onChange={e => setDate(e.target.value)}
-            className="h-12 text-base font-semibold"
+            min={today}
+            today={today}
+            placeholder={tf('date')}
+            onChange={picked => picked && setDate(picked)}
           />
         </div>
         <Button type="submit" variant="catch" size="lg" className="h-12 self-end px-6 text-base">

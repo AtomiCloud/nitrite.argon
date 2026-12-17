@@ -5,10 +5,13 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Mascot } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { StatusBadge, type Tone } from '@/components/data/status-badge';
 import { formatMoney, formatDateTime } from '@/lib/i18n/format';
+import { parseZincDay } from '@/lib/time/date-picker';
+import { toZincDate } from '@/lib/time/singapore';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import type { WalletPrincipalRes } from './model';
 
@@ -109,12 +112,6 @@ export interface FilterField {
   type?: 'date' | 'text';
   options?: { value: string; label: string }[];
 }
-export function toDateInput(s: string) {
-  return /^\d{2}-\d{2}-\d{4}$/.test(s) ? s.split('-').reverse().join('-') : '';
-}
-export function fromDateInput(s: string) {
-  return s ? s.split('-').reverse().join('-') : '';
-}
 
 /** Back/forward re-seeds from URL; text is debounced, dates/selects apply immediately. */
 export function Filters({
@@ -175,19 +172,20 @@ export function Filters({
               </option>
             ))}
           </select>
+        ) : f.type === 'date' ? (
+          <DatePicker
+            id={`filter-${f.name}`}
+            clearable
+            value={parseZincDay(draft[f.name] ?? sp.get(f.name) ?? '')}
+            placeholder={f.label}
+            onChange={day => change(f.name, day ? toZincDate(day) : '', true)}
+          />
         ) : (
           <Input
             id={`filter-${f.name}`}
             className="h-11"
-            type={f.type ?? 'text'}
-            value={
-              f.type === 'date'
-                ? toDateInput(draft[f.name] ?? sp.get(f.name) ?? '')
-                : (draft[f.name] ?? sp.get(f.name) ?? '')
-            }
-            onChange={e =>
-              change(f.name, f.type === 'date' ? fromDateInput(e.target.value) : e.target.value, f.type === 'date')
-            }
+            value={draft[f.name] ?? sp.get(f.name) ?? ''}
+            onChange={e => change(f.name, e.target.value, false)}
           />
         )}
       </div>

@@ -12,9 +12,6 @@ export function validDay(value: string | null): string | null {
 export function dayIso(wire: string): string {
   return wire.split('-').reverse().join('-');
 }
-export function isoDay(iso: string): string {
-  return iso.split('-').reverse().join('-');
-}
 export function wireMonth(wire: string): string {
   return wire.slice(3);
 }

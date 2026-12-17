@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { DateTimePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
   DialogContent,
@@ -37,6 +38,7 @@ export function AddFeeDialog({
 }) {
   const t = useTranslations('fees');
   const ta = useTranslations('actions');
+  const tc = useTranslations('calendar');
   const f = useFormat();
   const describe = useDescribeFee();
   const router = useRouter();
@@ -93,20 +95,36 @@ export function AddFeeDialog({
               {input.prefix}
             </span>
           ) : null}
-          <Input
-            id={id}
-            name={k}
-            data-testid={`fee-add-${k}`}
-            className="h-11 flex-1 tabular-nums md:h-9"
-            inputMode={input.type ? undefined : 'decimal'}
-            type={input.type}
-            min={input.min}
-            placeholder={input.placeholder}
-            value={draft[k]}
-            onChange={set(k)}
-            aria-invalid={err ? true : undefined}
-            aria-describedby={`${id}-msg`}
-          />
+          {input.type === 'datetime-local' ? (
+            <DateTimePicker
+              id={id}
+              data-testid={`fee-add-${k}`}
+              className="flex-1"
+              min={input.min}
+              placeholder={tc('pickDate')}
+              timeLabel={tc('time')}
+              value={draft[k]}
+              onChange={v => {
+                setDraft(d => ({ ...d, [k]: v }));
+                setTouched(x => ({ ...x, [k]: true }));
+              }}
+              aria-invalid={err ? true : undefined}
+              aria-describedby={`${id}-msg`}
+            />
+          ) : (
+            <Input
+              id={id}
+              name={k}
+              data-testid={`fee-add-${k}`}
+              className="h-11 flex-1 tabular-nums md:h-9"
+              inputMode="decimal"
+              placeholder={input.placeholder}
+              value={draft[k]}
+              onChange={set(k)}
+              aria-invalid={err ? true : undefined}
+              aria-describedby={`${id}-msg`}
+            />
+          )}
           {input.suffix ? (
             <span className="text-muted-foreground text-sm" aria-hidden="true">
               {input.suffix}

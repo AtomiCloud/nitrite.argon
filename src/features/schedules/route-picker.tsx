@@ -1,16 +1,14 @@
 'use client';
 import { CalendarDate } from '@internationalized/date';
-import { ArrowDownUp, ArrowRight, CalendarDays, ChevronDown } from 'lucide-react';
+import { ArrowDownUp, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { DatePicker } from '@/components/ui/date-picker';
 import { useFormat } from '@/hooks/use-format';
 import { brand } from '@/lib/brand';
 import { calendarDateForDisplay } from '@/lib/time/singapore';
 import { cn } from '@/lib/utils';
-import { nextTravelDate } from './date-picker';
 import { stripDays } from './date-strip';
 import type { Direction } from './query';
 
@@ -33,13 +31,11 @@ export function RoutePicker({
 }) {
   const t = useTranslations('flow');
   const f = useFormat();
-  const [calendarOpen, setCalendarOpen] = useState(false);
   const selectedRef = useRef<HTMLButtonElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const from = direction === 'WToJ' ? brand.stations.woodlands : brand.stations.jb;
   const to = direction === 'WToJ' ? brand.stations.jb : brand.stations.woodlands;
   const days = stripDays(today, date);
-  const dateLabel = f.calendarDate(calendarDateForDisplay(date), { dateStyle: 'long' });
 
   useEffect(() => {
     // Centre the selected day inside the strip only (scrollIntoView would also
@@ -80,44 +76,15 @@ export function RoutePicker({
         </Button>
       </div>
 
-      <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            className="bg-card text-card-foreground border-ink shadow-pop-sm h-auto w-full justify-start gap-3 rounded-2xl border-2 px-4 py-2 text-left sm:w-72"
-            data-testid="date-picker-trigger"
-            aria-label={`${t('dateStrip')}: ${dateLabel}`}
-          >
-            <CalendarDays className="size-5 shrink-0" />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">
-                {t('dateStrip')}
-              </span>
-              <span className="font-display truncate text-lg font-extrabold">{dateLabel}</span>
-            </span>
-            <ChevronDown className="size-4 shrink-0 opacity-60" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="start" className="w-auto p-0">
-          <Calendar
-            mode="single"
-            autoFocus
-            selected={calendarDateForDisplay(date)}
-            defaultMonth={calendarDateForDisplay(date)}
-            startMonth={calendarDateForDisplay(today)}
-            disabled={{ before: calendarDateForDisplay(today) }}
-            formatters={{
-              formatCaption: m => f.calendarDate(m, { month: 'long', year: 'numeric' }),
-              formatWeekdayName: d => f.calendarDate(d, { weekday: 'short' }).slice(0, 2),
-            }}
-            onSelect={picked => {
-              setCalendarOpen(false);
-              onChange(nextTravelDate(picked, date, today), direction);
-            }}
-          />
-        </PopoverContent>
-      </Popover>
+      <DatePicker
+        value={date}
+        min={today}
+        label={t('dateStrip')}
+        placeholder={t('dateStrip')}
+        onChange={picked => picked && onChange(picked, direction)}
+        className="w-full sm:w-72"
+        data-testid="date-picker-trigger"
+      />
 
       <div className="flex items-center gap-2">
         <div

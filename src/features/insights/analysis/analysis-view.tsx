@@ -15,7 +15,8 @@ import { formatMoney, formatNumber, formatDateTime } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import { HistoryNote } from '../history-note';
 import { Kpi } from '../controls';
-import { DateField, Filter, RetryProblem, Section } from '../stats/ui';
+import { DateField } from '../date-field';
+import { Filter, RetryProblem, Section } from '../stats/ui';
 import { DIRECTIONS, DIR_TINT } from '../stats/stats';
 import { validDate } from '../stats/query';
 import {

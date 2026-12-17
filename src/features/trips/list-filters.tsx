@@ -1,16 +1,16 @@
 'use client';
-import { ArrowUpDown, CalendarDays, ChevronDown, Clock, FilterX, ListFilter, Search, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, Clock, FilterX, ListFilter, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useFormat } from '@/hooks/use-format';
 import { fromZincDateString, toZincDateString } from '@/features/purchase/schema';
+import { fromPickerDate, toPickerDate } from '@/lib/time/date-picker';
 import { cn } from '@/lib/utils';
 import { BOOKING_STATUSES } from './status';
 import { SORT_KEYS, isSortBy, type BookingFilters } from './list-query';
@@ -96,7 +96,6 @@ export function ListFilters({
   const tt = useTranslations('trips.filters');
   const ts = useTranslations('status.booking');
   const f = useFormat();
-  const [dateOpen, setDateOpen] = useState(false);
   // phones: the secondary filters fold away so the trips stay above the fold
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -183,49 +182,13 @@ export function ListFilters({
         ) : null}
 
         <div className={cn('gap-3 sm:grid-cols-2', open ? 'grid' : 'hidden sm:grid')} id={panelId}>
-          <div className="flex gap-1.5">
-            <Popover open={dateOpen} onOpenChange={setDateOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className={cn(
-                    'bg-card h-11 min-w-0 flex-1 justify-start font-normal',
-                    !date && 'text-muted-foreground',
-                  )}
-                  data-testid="filter-date"
-                >
-                  <CalendarDays aria-hidden="true" />
-                  <span className="truncate">
-                    {date ? f.calendarDate(date, { dateStyle: 'long' }) : t('selectDate')}
-                  </span>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="start" className="w-auto p-0">
-                <Calendar
-                  mode="single"
-                  selected={date ?? undefined}
-                  defaultMonth={date ?? undefined}
-                  onSelect={d => {
-                    onChange({ date: d ? toZincDateString(d) : '' });
-                    setDateOpen(false);
-                  }}
-                />
-              </PopoverContent>
-            </Popover>
-            {date ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-11"
-                aria-label={tt('clearDate')}
-                onClick={() => onChange({ date: '' })}
-              >
-                <X aria-hidden="true" />
-              </Button>
-            ) : null}
-          </div>
+          <DatePicker
+            clearable
+            value={date ? fromPickerDate(date) : undefined}
+            placeholder={t('selectDate')}
+            onChange={d => onChange({ date: d ? toZincDateString(toPickerDate(d)) : '' })}
+            data-testid="filter-date"
+          />
 
           <Select
             value={filters.sortBy === '' ? ANY : filters.sortBy}

@@ -1,31 +1,19 @@
 'use client';
-import {
-  ArrowLeft,
-  CalendarDays,
-  ChevronDown,
-  CreditCard,
-  Loader2,
-  Plus,
-  ShieldCheck,
-  TrainFront,
-  UserRound,
-  Wallet,
-  Zap,
-} from 'lucide-react';
+import { ArrowLeft, CreditCard, Loader2, Plus, ShieldCheck, TrainFront, UserRound, Wallet, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useFormat } from '@/hooks/use-format';
+import { fromPickerDate, toPickerDate } from '@/lib/time/date-picker';
 import { track } from '@/lib/analytics';
 import type { CostSummary, PassengerSummary, PriorityEligibility } from './model';
 import { priceQuote } from './quote';
@@ -409,42 +397,20 @@ export function Checkout({
                 hint={tf('passportExpiryHelp')}
                 error={shownError('passportExpiry')}
               >
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      id={`${ids}-exp`}
-                      ref={el => {
-                        fieldRefs.current.passportExpiry = el;
-                      }}
-                      type="button"
-                      variant="outline"
-                      aria-invalid={shownError('passportExpiry') ? true : undefined}
-                      aria-describedby={shownError('passportExpiry') ? `${ids}-exp-err` : `${ids}-exp-hint`}
-                      className={cn(
-                        'bg-card text-foreground h-12 w-full justify-start text-base font-normal shadow-xs',
-                        !draft.passportExpiry && 'text-muted-foreground',
-                      )}
-                    >
-                      <CalendarDays aria-hidden="true" />
-                      {draft.passportExpiry
-                        ? f.calendarDate(draft.passportExpiry, { dateStyle: 'long' })
-                        : tf('passportExpiryPick')}
-                      <ChevronDown className="ml-auto opacity-60" aria-hidden="true" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent align="start" className="w-auto p-0">
-                    <Calendar
-                      mode="single"
-                      captionLayout="dropdown"
-                      selected={draft.passportExpiry ?? undefined}
-                      defaultMonth={draft.passportExpiry ?? minPassportExpiry(travelDate)}
-                      startMonth={minPassportExpiry(travelDate)}
-                      endMonth={new Date(travelDate.getFullYear() + 30, 11)}
-                      disabled={{ before: minPassportExpiry(travelDate) }}
-                      onSelect={d => update('passportExpiry', d ?? null)}
-                    />
-                  </PopoverContent>
-                </Popover>
+                <DatePicker
+                  id={`${ids}-exp`}
+                  ref={el => {
+                    fieldRefs.current.passportExpiry = el;
+                  }}
+                  size="lg"
+                  value={draft.passportExpiry ? fromPickerDate(draft.passportExpiry) : undefined}
+                  placeholder={tf('passportExpiryPick')}
+                  min={fromPickerDate(minPassportExpiry(travelDate))}
+                  max={fromPickerDate(new Date(travelDate.getFullYear() + 30, 11, 31))}
+                  aria-invalid={shownError('passportExpiry') ? true : undefined}
+                  aria-describedby={shownError('passportExpiry') ? `${ids}-exp-err` : `${ids}-exp-hint`}
+                  onChange={d => update('passportExpiry', d ? toPickerDate(d) : null)}
+                />
               </Field>
 
               <Field id={`${ids}-gender`} label={tfields('gender')} error={shownError('gender')}>

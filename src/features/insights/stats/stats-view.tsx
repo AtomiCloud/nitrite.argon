@@ -31,7 +31,8 @@ import {
 } from './stats';
 import { QUARTERS, pivotTravelAnalysis, cellCount, rowTotal } from './travel-stats';
 import { STATS_TABS, statsQuery, ladderMatches, validDate, type StatsQuery } from './query';
-import { DateField, Filter, Section, StatTable } from './ui';
+import { DateField } from '../date-field';
+import { Filter, Section, StatTable } from './ui';
 import { Milestones } from './milestones';
 
 export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>> }) {

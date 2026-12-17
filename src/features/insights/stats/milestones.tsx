@@ -16,7 +16,7 @@ import {
   DialogDescription,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { DateField } from './ui';
+import { DateField } from '../date-field';
 
 export function Milestones({ rows, today }: { rows: MilestonePrincipalRes[]; today: string }) {
   const t = useTranslations('stats.milestone');
