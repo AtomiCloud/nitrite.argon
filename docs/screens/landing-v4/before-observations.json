@@ -1,0 +1,328 @@
+[
+  {
+    "scene": "hero",
+    "device": "desktop",
+    "animations": [
+      {
+        "name": "art-wave",
+        "duration": 7000,
+        "target": "wave"
+      },
+      {
+        "name": "art-rails",
+        "duration": 2400,
+        "target": "landing-art-rail scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "pick",
+    "device": "desktop",
+    "animations": [
+      {
+        "name": "art-tap-flipper",
+        "duration": 6000,
+        "target": "flipper"
+      },
+      {
+        "name": "art-arrival",
+        "duration": 6000,
+        "target": "train"
+      },
+      {
+        "name": "art-tap",
+        "duration": 6000,
+        "target": "landing-art-tap scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "relax",
+    "device": "desktop",
+    "animations": [
+      {
+        "name": "art-breathe",
+        "duration": 7500,
+        "target": "belly"
+      },
+      {
+        "name": "art-glint",
+        "duration": 7500,
+        "target": "landing-art-glint scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "watch",
+    "device": "desktop",
+    "animations": [
+      {
+        "name": "art-lookout",
+        "duration": 8000,
+        "target": "binoculars"
+      },
+      {
+        "name": "art-search",
+        "duration": 8000,
+        "target": "landing-art-search scene-fx"
+      },
+      {
+        "name": "art-radar",
+        "duration": 4000,
+        "target": "landing-art-radar scene-fx"
+      },
+      {
+        "name": "art-radar",
+        "duration": 4000,
+        "target": "landing-art-radar landing-art-radar-late scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "catch",
+    "device": "desktop",
+    "animations": [
+      {
+        "name": "art-leap",
+        "duration": 5600,
+        "target": "leap"
+      },
+      {
+        "name": "art-catch-ticket",
+        "duration": 5600,
+        "target": "caught-ticket"
+      },
+      {
+        "name": "art-burst",
+        "duration": 5600,
+        "target": "landing-art-sparkles scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "inbox",
+    "device": "desktop",
+    "animations": [
+      {
+        "name": "art-peek",
+        "duration": 6800,
+        "target": "peek"
+      },
+      {
+        "name": "art-mail",
+        "duration": 6800,
+        "target": "bell"
+      },
+      {
+        "name": "art-flap",
+        "duration": 6800,
+        "target": "landing-art-flap"
+      },
+      {
+        "name": "art-delivery",
+        "duration": 6800,
+        "target": "landing-art-ticket"
+      },
+      {
+        "name": "art-confetti",
+        "duration": 6800,
+        "target": "landing-art-confetti scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "why",
+    "device": "desktop",
+    "animations": [
+      {
+        "name": "art-shield",
+        "duration": 8000,
+        "target": "shield"
+      },
+      {
+        "name": "art-check",
+        "duration": 8000,
+        "target": "landing-art-check scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "cta",
+    "device": "desktop",
+    "animations": [
+      {
+        "name": "art-goodbye",
+        "duration": 6000,
+        "target": "goodbye"
+      },
+      {
+        "name": "art-heart",
+        "duration": 6000,
+        "target": "landing-art-heart scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "hero",
+    "device": "phone",
+    "animations": [
+      {
+        "name": "art-wave",
+        "duration": 7000,
+        "target": "wave"
+      },
+      {
+        "name": "art-rails",
+        "duration": 2400,
+        "target": "landing-art-rail scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "pick",
+    "device": "phone",
+    "animations": [
+      {
+        "name": "art-tap-flipper",
+        "duration": 6000,
+        "target": "flipper"
+      },
+      {
+        "name": "art-arrival",
+        "duration": 6000,
+        "target": "train"
+      },
+      {
+        "name": "art-tap",
+        "duration": 6000,
+        "target": "landing-art-tap scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "relax",
+    "device": "phone",
+    "animations": [
+      {
+        "name": "art-breathe",
+        "duration": 7500,
+        "target": "belly"
+      },
+      {
+        "name": "art-glint",
+        "duration": 7500,
+        "target": "landing-art-glint scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "watch",
+    "device": "phone",
+    "animations": [
+      {
+        "name": "art-lookout",
+        "duration": 8000,
+        "target": "binoculars"
+      },
+      {
+        "name": "art-search",
+        "duration": 8000,
+        "target": "landing-art-search scene-fx"
+      },
+      {
+        "name": "art-radar",
+        "duration": 4000,
+        "target": "landing-art-radar scene-fx"
+      },
+      {
+        "name": "art-radar",
+        "duration": 4000,
+        "target": "landing-art-radar landing-art-radar-late scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "catch",
+    "device": "phone",
+    "animations": [
+      {
+        "name": "art-leap",
+        "duration": 5600,
+        "target": "leap"
+      },
+      {
+        "name": "art-catch-ticket",
+        "duration": 5600,
+        "target": "caught-ticket"
+      },
+      {
+        "name": "art-burst",
+        "duration": 5600,
+        "target": "landing-art-sparkles scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "inbox",
+    "device": "phone",
+    "animations": [
+      {
+        "name": "art-peek",
+        "duration": 6800,
+        "target": "peek"
+      },
+      {
+        "name": "art-mail",
+        "duration": 6800,
+        "target": "bell"
+      },
+      {
+        "name": "art-flap",
+        "duration": 6800,
+        "target": "landing-art-flap"
+      },
+      {
+        "name": "art-delivery",
+        "duration": 6800,
+        "target": "landing-art-ticket"
+      },
+      {
+        "name": "art-confetti",
+        "duration": 6800,
+        "target": "landing-art-confetti scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "why",
+    "device": "phone",
+    "animations": [
+      {
+        "name": "art-shield",
+        "duration": 8000,
+        "target": "shield"
+      },
+      {
+        "name": "art-check",
+        "duration": 8000,
+        "target": "landing-art-check scene-fx"
+      }
+    ]
+  },
+  {
+    "scene": "cta",
+    "device": "phone",
+    "animations": [
+      {
+        "name": "art-goodbye",
+        "duration": 6000,
+        "target": "goodbye"
+      },
+      {
+        "name": "art-heart",
+        "duration": 6000,
+        "target": "landing-art-heart scene-fx"
+      }
+    ]
+  }
+]

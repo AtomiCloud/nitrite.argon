@@ -1,0 +1,98 @@
+[
+  {
+    "scene": "hero",
+    "device": "desktop",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "pick",
+    "device": "desktop",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "relax",
+    "device": "desktop",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "watch",
+    "device": "desktop",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "catch",
+    "device": "desktop",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "inbox",
+    "device": "desktop",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "why",
+    "device": "desktop",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "cta",
+    "device": "desktop",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "hero",
+    "device": "phone",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "pick",
+    "device": "phone",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "relax",
+    "device": "phone",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "watch",
+    "device": "phone",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "catch",
+    "device": "phone",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "inbox",
+    "device": "phone",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "why",
+    "device": "phone",
+    "animations": [],
+    "idleRange": "60:240"
+  },
+  {
+    "scene": "cta",
+    "device": "phone",
+    "animations": [],
+    "idleRange": "60:240"
+  }
+]
