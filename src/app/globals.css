@@ -225,3 +225,25 @@
 body:has([data-big-seal]) .footer-seal {
   display: none;
 }
+
+/*
+ * A row of a <RowList> (src/components/data/row-list.tsx). Phones: named areas, so one
+ * markup collapses to "lead | title/sub/meta/tags | value" with the actions below.
+ * lg+: the list's shared column template (--row-cols), cells in DOM order.
+ */
+@utility row-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'lead title value'
+    'lead sub value'
+    'lead meta meta'
+    'lead tags tags'
+    'actions actions actions';
+  @media (width >= 64rem) {
+    grid-template-columns: var(--row-cols);
+    grid-template-areas: none;
+    align-items: center;
+    column-gap: 1.25rem;
+  }
+}

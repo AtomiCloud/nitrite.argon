@@ -6,7 +6,12 @@
       "emptyFiltered": "No trips match these filters",
       "emptyBody": "Book your first ride and it will show up here.",
       "bookCta": "Book a ride",
-      "clearFilters": "Clear filters"
+      "clearFilters": "Clear filters",
+      "colDate": "Date",
+      "colDeparture": "Departure",
+      "colPassenger": "Passenger",
+      "colStatus": "Status",
+      "colActions": "Actions"
     },
     "filters": {
       "toggle": "Filters",
@@ -50,7 +55,12 @@
       "expires": "Passport expires {date}",
       "editLabel": "Edit {name}",
       "deleteLabel": "Delete {name}",
-      "emptyBody": "Save the people you travel with, then pick them in one tap at checkout."
+      "emptyBody": "Save the people you travel with, then pick them in one tap at checkout.",
+      "colName": "Name",
+      "colPassport": "Passport",
+      "colGender": "Gender",
+      "colExpiry": "Passport expiry",
+      "colActions": "Actions"
     }
   }
 }
