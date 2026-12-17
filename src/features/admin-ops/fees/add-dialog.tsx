@@ -88,7 +88,9 @@ export function AddFeeDialog({
     const id = `${uid}-${k}`;
     return (
       <div className="flex flex-col gap-2">
-        <Label htmlFor={id}>{label}</Label>
+        <Label id={`${id}-label`} htmlFor={id}>
+          {label}
+        </Label>
         <div className="flex items-center gap-2">
           {input.prefix ? (
             <span className="text-muted-foreground w-8 text-sm" aria-hidden="true">
@@ -98,6 +100,7 @@ export function AddFeeDialog({
           {input.type === 'datetime-local' ? (
             <DateTimePicker
               id={id}
+              labelId={`${id}-label`}
               data-testid={`fee-add-${k}`}
               className="flex-1"
               min={input.min}

@@ -27,16 +27,16 @@ export function DateField({
   const id = useId();
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-muted-foreground text-xs font-medium">
+      <label id={`${id}-label`} htmlFor={id} className="text-muted-foreground text-xs font-medium">
         {label}
       </label>
       <DatePicker
         id={id}
+        labelId={`${id}-label`}
         value={parseZincDay(value)}
         min={parseZincDay(min)}
         max={parseZincDay(max)}
         placeholder={label}
-        dateStyle="medium"
         onChange={d => d && onChange(toZincDate(d))}
       />
     </div>

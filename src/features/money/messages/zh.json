@@ -9,6 +9,7 @@
     "review": "确认提款",
     "after": "开始日期",
     "before": "结束日期",
+    "dateRange": "日期范围",
     "copyFailed": "无法复制，请选择并复制参考编号。",
     "gross": "申请金额",
     "net": "实收金额",

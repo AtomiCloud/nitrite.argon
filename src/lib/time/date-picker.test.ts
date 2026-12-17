@@ -9,7 +9,9 @@ import {
   isDayDisabled,
   isWithinBounds,
   monthOptions,
+  isCompleteRange,
   joinDateTime,
+  nextRange,
   parseIsoDay,
   parseZincDay,
   splitDateTime,
@@ -190,5 +192,43 @@ describe('wire days and date-times', () => {
     expect(splitDateTime(undefined)).toEqual({ day: undefined, time: '' });
     expect(joinDateTime(undefined, '09:30')).toBe('');
     expect(joinDateTime(d(2026, 12, 17), '')).toBe('2026-12-17T00:00');
+  });
+});
+
+describe('range picking', () => {
+  it('starts a range on the first click and ends it on the second', () => {
+    // Act
+    const started = nextRange({}, d(2026, 12, 10));
+    const ended = nextRange(started, d(2026, 12, 20));
+    // Assert
+    expect(started.from?.toString()).toBe('2026-12-10');
+    expect(started.to).toBeUndefined();
+    expect(isCompleteRange(started)).toBe(false);
+    expect(ended.from?.toString()).toBe('2026-12-10');
+    expect(ended.to?.toString()).toBe('2026-12-20');
+    expect(isCompleteRange(ended)).toBe(true);
+  });
+
+  it('swaps the ends when the second click is earlier, and allows a one-day range', () => {
+    // Arrange
+    const started = { from: d(2026, 12, 10) };
+    // Act
+    const swapped = nextRange(started, d(2026, 12, 3));
+    const sameDay = nextRange(started, d(2026, 12, 10));
+    // Assert
+    expect(swapped.from?.toString()).toBe('2026-12-03');
+    expect(swapped.to?.toString()).toBe('2026-12-10');
+    expect(sameDay.from?.toString()).toBe('2026-12-10');
+    expect(sameDay.to?.toString()).toBe('2026-12-10');
+  });
+
+  it('starts over when a finished range is clicked again', () => {
+    // Arrange
+    const done = { from: d(2026, 12, 3), to: d(2026, 12, 10) };
+    // Act
+    const restarted = nextRange(done, d(2026, 12, 15));
+    // Assert
+    expect(restarted.from?.toString()).toBe('2026-12-15');
+    expect(restarted.to).toBeUndefined();
   });
 });

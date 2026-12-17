@@ -64,7 +64,7 @@ export function SlotMatchersFields({
     value: CalendarDate | undefined,
     onPick: (d: CalendarDate | undefined) => void,
     label: string,
-  ) => <DatePicker value={value} onChange={onPick} label={label} placeholder={t('pickDate')} className="min-w-40" />;
+  ) => <DatePicker value={value} onChange={onPick} label={label} placeholder={t('pickDate')} />;
 
   const timeSelect = (value: string | undefined, onPick: (v: string) => void, label: string, options: string[]) => (
     <Select value={value ?? ''} onValueChange={onPick}>

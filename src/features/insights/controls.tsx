@@ -13,21 +13,9 @@ export function RangeFields({
 }) {
   const t = useTranslations('pnl.range');
   return (
-    <div className="flex flex-wrap gap-3">
-      <DateField
-        className="flex-1 sm:flex-none"
-        label={t('after')}
-        value={from}
-        max={to}
-        onChange={day => onChange(day, to)}
-      />
-      <DateField
-        className="flex-1 sm:flex-none"
-        label={t('before')}
-        value={to}
-        min={from}
-        onChange={day => onChange(from, day)}
-      />
+    <div className="grid gap-3 sm:grid-cols-[repeat(2,12rem)]">
+      <DateField label={t('after')} value={from} max={to} onChange={day => onChange(day, to)} />
+      <DateField label={t('before')} value={to} min={from} onChange={day => onChange(from, day)} />
     </div>
   );
 }

@@ -204,8 +204,7 @@ export function WithdrawalsView({
                 { name: 'completerId', label: t('withdrawals.list.filterByCompleterId') },
               ]
             : []),
-          { name: 'after', label: t('money.after'), type: 'date' },
-          { name: 'before', label: t('money.before'), type: 'date' },
+          { name: 'after', endName: 'before', label: t('money.dateRange'), type: 'dateRange' },
         ]}
       />
       {!visible.length ? (

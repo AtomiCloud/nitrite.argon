@@ -323,16 +323,14 @@ export function PartnersView({
                 {selectedPartner ? `@${selectedPartner.username}` : t('pnl.description')}
               </p>
             </div>
-            <div className="flex w-full gap-3 sm:w-auto">
+            <div className="grid w-full gap-3 sm:w-auto sm:grid-cols-[repeat(2,12rem)]">
               <DateField
-                className="flex-1"
                 label={t('range.after')}
                 value={from}
                 max={to}
                 onChange={day => navigate({ from: wireMonth(day), to: toMonth, fromDay: day, toDay: to })}
               />
               <DateField
-                className="flex-1"
                 label={t('range.before')}
                 value={to}
                 min={from}

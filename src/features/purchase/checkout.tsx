@@ -399,6 +399,7 @@ export function Checkout({
               >
                 <DatePicker
                   id={`${ids}-exp`}
+                  labelId={`${ids}-exp-label`}
                   ref={el => {
                     fieldRefs.current.passportExpiry = el;
                   }}
@@ -766,7 +767,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-sm font-medium">
+      <Label id={`${id}-label`} htmlFor={id} className="text-sm font-medium">
         {label}
       </Label>
       {children}

@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Mascot } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
-import { DatePicker } from '@/components/ui/date-picker';
+import { DatePicker, DateRangePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { StatusBadge, type Tone } from '@/components/data/status-badge';
@@ -109,7 +109,9 @@ export function WithdrawalStatus({ status }: { status?: string | null }) {
 export interface FilterField {
   name: string;
   label: string;
-  type?: 'date' | 'text';
+  /** `dateRange` is one From/To picker: `name` holds the first day, `endName` the last. */
+  type?: 'date' | 'dateRange' | 'text';
+  endName?: string;
   options?: { value: string; label: string }[];
 }
 
@@ -141,8 +143,8 @@ export function Filters({
     },
     [query],
   );
-  function change(name: string, value: string, immediate: boolean) {
-    const next = { ...Object.fromEntries(new URLSearchParams(query)), ...draft, [name]: value, page: '1' };
+  function change(name: string, value: string, immediate: boolean, more: Record<string, string> = {}) {
+    const next = { ...Object.fromEntries(new URLSearchParams(query)), ...draft, [name]: value, ...more, page: '1' };
     setDraft(next);
     if (timer.current) clearTimeout(timer.current);
     const apply = () => {
@@ -158,8 +160,25 @@ export function Filters({
   const renderFields = (items: FilterField[]) =>
     items.map(f => (
       <div key={f.name} className="grid min-w-0 gap-1.5">
-        <Label htmlFor={`filter-${f.name}`}>{f.label}</Label>
-        {f.options ? (
+        <Label id={`filter-${f.name}-label`} htmlFor={`filter-${f.name}`}>
+          {f.label}
+        </Label>
+        {f.type === 'dateRange' && f.endName ? (
+          <DateRangePicker
+            id={`filter-${f.name}`}
+            labelId={`filter-${f.name}-label`}
+            placeholder={f.label}
+            value={{
+              from: parseZincDay(draft[f.name] ?? sp.get(f.name) ?? ''),
+              to: parseZincDay(draft[f.endName] ?? sp.get(f.endName) ?? ''),
+            }}
+            onChange={range =>
+              change(f.name, range.from ? toZincDate(range.from) : '', true, {
+                [f.endName!]: range.to ? toZincDate(range.to) : '',
+              })
+            }
+          />
+        ) : f.options ? (
           <select
             id={`filter-${f.name}`}
             className="bg-card h-11 min-w-0 rounded-xl border-2 px-3 text-sm"
@@ -175,6 +194,7 @@ export function Filters({
         ) : f.type === 'date' ? (
           <DatePicker
             id={`filter-${f.name}`}
+            labelId={`filter-${f.name}-label`}
             clearable
             value={parseZincDay(draft[f.name] ?? sp.get(f.name) ?? '')}
             placeholder={f.label}
@@ -194,7 +214,10 @@ export function Filters({
     <div className="surface grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
       {renderFields(collapseAdvanced ? fields.slice(0, 2) : fields)}
       {collapseAdvanced && fields.length > 2 && (
-        <details className="sm:col-span-2 lg:col-span-4" open={fields.slice(2).some(f => !!sp.get(f.name))}>
+        <details
+          className="sm:col-span-2 lg:col-span-4"
+          open={fields.slice(2).some(f => !!sp.get(f.name) || (f.endName && !!sp.get(f.endName)))}
+        >
           <summary className="text-primary min-h-11 cursor-pointer py-3 text-sm font-medium">
             {t('money.advancedFilters')}
           </summary>

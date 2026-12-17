@@ -51,7 +51,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-sm font-medium">
+      <Label id={`${id}-label`} htmlFor={id} className="text-sm font-medium">
         {label}
       </Label>
       {children}
@@ -243,6 +243,7 @@ export function PassengerFormDialog({
             >
               <DatePicker
                 id={`${ids}-exp`}
+                labelId={`${ids}-exp-label`}
                 size="lg"
                 value={draft.passportExpiry ? fromPickerDate(draft.passportExpiry) : undefined}
                 placeholder={tflow('passportExpiryPick')}

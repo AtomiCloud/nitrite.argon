@@ -131,3 +131,21 @@ export function splitDateTime(value: string | null | undefined): { day?: Calenda
 export function joinDateTime(day: CalendarDate | undefined, time: string): string {
   return day ? `${toIsoDay(day)}T${/^\d{2}:\d{2}$/.test(time) ? time : '00:00'}` : '';
 }
+
+export type DayRange = { from?: CalendarDate; to?: CalendarDate };
+
+/**
+ * What a click on `day` does to a range being picked (BunnyBooker's range calendar):
+ * the first click starts a new range; the second ends it (an earlier day swaps the ends,
+ * the same day makes a one-day range); a click on a finished range starts over.
+ */
+export function nextRange(current: DayRange, day: CalendarDate): DayRange {
+  const { from, to } = current;
+  if (!from || to) return { from: day };
+  return day.compare(from) < 0 ? { from: day, to: from } : { from, to: day };
+}
+
+/** A range is done once both ends are set. */
+export function isCompleteRange(range: DayRange): range is { from: CalendarDate; to: CalendarDate } {
+  return Boolean(range.from && range.to);
+}

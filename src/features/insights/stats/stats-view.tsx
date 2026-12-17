@@ -212,7 +212,7 @@ export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>
         }
       />
       <div className="surface p-4 sm:p-5">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <DateField label={t('range.after')} value={s.from} onChange={from => change({ from })} />
           <DateField label={t('range.before')} value={s.to} onChange={to => change({ to })} />
           <div className="col-span-2 lg:col-span-1">
@@ -326,7 +326,7 @@ export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>
         <ProblemState problem={result.problem} retry={() => setRevision(r => r + 1)} />
       ) : s.tab === 'travelDay' ? (
         <Section title={t('travelDate.title')} description={t('travelDate.description')}>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <DateField
               label={t('travelDate.range.after')}
               value={travelRange.from}

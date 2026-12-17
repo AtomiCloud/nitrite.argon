@@ -83,11 +83,16 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
       {/* date + action half */}
       <div className="grid gap-3 p-3 sm:grid-cols-[1fr_auto] sm:p-4">
         <div className="flex flex-col gap-1.5 px-1">
-          <Label htmlFor={dateId} className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">
+          <Label
+            id={`${dateId}-label`}
+            htmlFor={dateId}
+            className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase"
+          >
             {tf('date')}
           </Label>
           <DatePicker
             id={dateId}
+            labelId={`${dateId}-label`}
             size="lg"
             value={date}
             min={today}

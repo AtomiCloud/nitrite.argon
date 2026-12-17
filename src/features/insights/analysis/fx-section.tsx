@@ -115,9 +115,12 @@ export function FxSection({ result }: { result: ApiResult<KtmbFxRes> }) {
                     )}
                   </label>
                   <div className="space-y-2 text-sm">
-                    <label htmlFor={effectiveId}>{t('effectiveFrom')}</label>
+                    <label id={`${effectiveId}-label`} htmlFor={effectiveId}>
+                      {t('effectiveFrom')}
+                    </label>
                     <DateTimePicker
                       id={effectiveId}
+                      labelId={`${effectiveId}-label`}
                       min={min}
                       placeholder={tc('pickDate')}
                       timeLabel={tc('time')}
