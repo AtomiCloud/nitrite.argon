@@ -1,3 +1,10 @@
+## [1.10.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.9.0...v1.10.0) (2026-12-17)
+
+
+### ✨ Features ✨
+
+* **landing:** give every seal scene its own art and motion ([#44](https://github.com/AtomiCloud/nitrite.argon/issues/44)) ([f86e526](https://github.com/AtomiCloud/nitrite.argon/commit/f86e5265ef58d8a7b3cd05c0f666d99ba1177b46))
+
 ## [1.9.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.8.0...v1.9.0) (2026-12-17)
 
 
