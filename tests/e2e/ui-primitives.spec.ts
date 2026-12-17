@@ -200,13 +200,13 @@ test.describe('segmented controls', () => {
     expect(track.height).toBeGreaterThanOrEqual(44);
     expect(await px(group, 'border-top-left-radius')).toBeGreaterThan(20);
     expect(await css(m, 'border-top-color')).not.toBe(await css(f, 'border-top-color'));
-    expect(isFlat(await css(m, 'box-shadow'))).toBe(false);
-    expect(isFlat(await css(f, 'box-shadow'))).toBe(true);
+    await expect.poll(async () => isFlat(await css(m, 'box-shadow'))).toBe(false);
+    await expect.poll(async () => isFlat(await css(f, 'box-shadow'))).toBe(true);
     // Act: choose F
     await f.click();
     // Assert: the thumb moves
-    expect(isFlat(await css(f, 'box-shadow'))).toBe(false);
-    expect(isFlat(await css(m, 'box-shadow'))).toBe(true);
+    await expect.poll(async () => isFlat(await css(f, 'box-shadow'))).toBe(false);
+    await expect.poll(async () => isFlat(await css(m, 'box-shadow'))).toBe(true);
   });
 });
 

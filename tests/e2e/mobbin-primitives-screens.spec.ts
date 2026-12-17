@@ -53,6 +53,14 @@ const SHOTS: Shot[] = [
   },
   { name: 'passenger-dialog', path: '/passengers', act: p => p.getByTestId('create-passenger').first().click() },
   { name: 'segments', path: '/ui-gallery', section: '#g-segments' },
+  {
+    name: 'account-menu',
+    path: '/bookings',
+    act: async (p, size) => {
+      if (size.name === 'phone') await p.getByRole('navigation').getByRole('button').last().click();
+      else await p.locator('header').getByRole('button').last().click();
+    },
+  },
   { name: 'badges', path: '/ui-gallery', section: '#g-badges' },
   { name: 'bookings-rows', path: '/bookings' },
   {

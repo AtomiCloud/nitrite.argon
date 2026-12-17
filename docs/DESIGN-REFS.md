@@ -98,6 +98,28 @@ All links are Mobbin pages. Searched web and iOS.
 | [Current reviews](https://mobbin.com/sites/sections/54a38806-c0fc-43b6-bac1-21bf2c692197)           | Simple stars + quote + source                          | Review card content                      |
 | [Blue Apron "How it works"](https://mobbin.com/sites/sections/c5d415e9-e207-41bf-a3d4-52463474336e) | **Anti-reference:** the icon-in-circle 3-up we removed | —                                        |
 
+### UI primitives (Mobbin audit, `docs/design/mobbin-audit.md`)
+
+Polish only: BunnyBooker's structure (rows, the date picker, labels above fields) and the SnatcherSeal tokens stay.
+Phone first: 44px targets, a field is 48px.
+
+| Ref                                                                                                                                                                                     | What we took                                                                                   | Used in                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [Wealthfront (iOS)](https://mobbin.com/screens/0ae32a6c-4925-4e04-9e01-37d0de7d1480)                                                                                                    | Disabled = a solid grey fill, not a faded live button. Inline error: red edge, icon, 13px text | `Button` disabled for every variant, `FieldError`             |
+| [Duolingo (iOS)](https://mobbin.com/screens/dd4176cc-8b60-49d2-bfa6-7f5f659dd262)                                                                                                       | The big CTA is 4px deep, the smaller ones 3px                                                  | `Button` `lg` (4px edge, presses 4px)                         |
+| [Turo (iOS)](https://mobbin.com/screens/bcee78d6-b1a5-4236-a4ac-2aba4c4c67ba)                                                                                                           | A small action still sits in a 44pt row; the consent checkbox has a full-row target            | `Button` `sm`/`icon-sm` = 44px on phones, `Checkbox`          |
+| [Airbnb add card (iOS)](https://mobbin.com/screens/5bce7664-aaae-4302-9e57-e296b21bd0f4)                                                                                                | Every field shares one face; the focused one gets a 2px dark edge                              | `Input`, `SelectTrigger`, `DatePicker` trigger, focus outline |
+| [Microsoft Copilot (web)](https://mobbin.com/screens/5ec8414b-18af-4af0-9c07-b86d41322309)                                                                                              | Dropdown: big radius, 40px rows, a check on the chosen row                                     | `SelectContent` / `SelectItem`                                |
+| [Airbnb "When?" (iOS)](https://mobbin.com/screens/e090afc7-43f5-4bbf-b5d8-aacb554ed5ca)                                                                                                 | Big phone day cells; past days greyed **and struck through**                                   | `DatePicker` panel                                            |
+| [Booking.com (web)](https://mobbin.com/screens/47a1fdc2-b701-4a9f-8c34-9e6efcac6f51)                                                                                                    | Only the chosen day is filled; the open field keeps a thick outline                            | `DatePicker` today dot, open trigger                          |
+| [Timeleft (iOS)](https://mobbin.com/screens/29e9b950-c08e-48e7-9e54-dc3b2aa8cdef)                                                                                                       | Segmented control: a track with a raised thumb                                                 | `ToggleGroup`, `Tabs`                                         |
+| [Stripe Transactions (web)](https://mobbin.com/screens/f706524f-2964-47a5-ba06-4fdf75779e0f)                                                                                            | A 24px status badge with a tinted edge                                                         | `StatusBadge`, `Badge`                                        |
+| [Klook e-ticket (iOS)](https://mobbin.com/screens/9ad73ef5-699b-443f-b4e4-da7126803d7e), [Mercury copy feedback (iOS)](https://mobbin.com/screens/eb30bd81-90d9-450f-ba59-959ecf0f6e52) | A copy control beside ids that people paste elsewhere, with "Copied" feedback                  | `CopyButton`                                                  |
+
+Primitive tokens (`src/app/globals.css`): `--tap` (44px, `tap` utility), `--field-h` (48px phone / 44px md+),
+`--shadow-field` (`shadow-field`), `--overlay` (`bg-overlay`), `--radius-surface` (`rounded-surface`) and `--tabbar-h`.
+**/ui-gallery** (AUTH_MOCK only, 404 otherwise) shows every primitive in every state for design review and screenshots.
+
 ## 4. Palettes
 
 The owner has not signed off a colour. Three palettes are ready, all in `src/app/palettes.css` as `--p-*` raw

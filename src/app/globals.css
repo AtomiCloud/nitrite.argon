@@ -292,3 +292,8 @@ body:has([data-big-seal]) .footer-seal {
     align-items: center;
   }
 }
+
+/* A row that scrolls sideways fades out on its right edge, so a cut-off chip reads as "more" (AllTrails ref). */
+@utility mask-fade-r {
+  mask-image: linear-gradient(to right, #000 88%, transparent);
+}
