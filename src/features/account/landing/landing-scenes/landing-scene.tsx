@@ -86,12 +86,31 @@ function Effects({ scene }: { scene: Scene }) {
       ) : null}
       {scene === 'pick' ? (
         <>
-          <g transform="translate(0 -8) scale(0.65)">
+          <defs>
+            <linearGradient id="landing-train-paint" x2="0" y2="1">
+              <stop stopColor="#ffd4b7" />
+              <stop offset="1" stopColor="#ec8d82" />
+            </linearGradient>
+          </defs>
+          <g transform="translate(-2 -8) scale(0.48)">
             <g className="landing-art-train scene-part" data-part="train">
-              <rect x="7" y="42" width="25" height="11" rx="4" fill="#f48b82" stroke="#15295a" strokeWidth="0.8" />
-              <path d="M10 45h4v3h-4zm7 0h4v3h-4zm7 0h4v3h-4z" fill="#fffdf9" />
+              <rect
+                x="7"
+                y="42"
+                width="25"
+                height="11"
+                rx="4"
+                fill="url(#landing-train-paint)"
+                stroke="#15295a"
+                strokeWidth="0.4"
+              />
+              <path d="M8 49h23v2H8z" fill="#fff1d9" />
+              <rect x="9.5" y="44" width="5" height="3.5" rx="1" fill="#59768d" />
+              <path d="M17 44h4v3.5h-4zm7 0h4v3.5h-4z" fill="#9ebec4" />
+              <circle cx="10" cy="50" r="0.7" fill="#ffe7a8" />
               <circle cx="13" cy="54" r="1.8" fill="#15295a" />
               <circle cx="26" cy="54" r="1.8" fill="#15295a" />
+              <path d="M5 56h29" stroke="#15295a" strokeWidth="0.35" strokeLinecap="round" />
             </g>
           </g>
           <circle className="landing-art-tap scene-fx" cx="55" cy="40" r="3" stroke="#fffdf9" strokeWidth="0.8" />
@@ -142,21 +161,33 @@ function Effects({ scene }: { scene: Scene }) {
       ) : null}
       {scene === 'inbox' ? (
         <>
-          <g className="landing-art-mail scene-part" data-part="bell">
-            <path
-              d="M76 12h15a2 2 0 0 1 2 2v10H74V14a2 2 0 0 1 2-2Z"
-              fill="#f48b82"
-              stroke="#15295a"
-              strokeWidth="0.7"
-            />
-            <path
-              className="landing-art-flap"
-              d="m74 13 9.5 7L93 13"
-              fill="#fff1df"
-              stroke="#15295a"
-              strokeWidth="0.7"
-            />
-            <path className="landing-art-ticket" d="M79 17h9v6h-9z" fill="#fffdf9" stroke="#15295a" strokeWidth="0.5" />
+          <g transform="translate(2 -1) scale(0.6)">
+            <g className="landing-art-mail scene-part" data-part="bell">
+              <path
+                d="M76 12h15a2 2 0 0 1 2 2v10H74V14a2 2 0 0 1 2-2Z"
+                fill="#f6a899"
+                stroke="#15295a"
+                strokeWidth="0.4"
+              />
+              <path
+                className="landing-art-flap"
+                d="m74 13 9.5 7L93 13"
+                fill="#fff1df"
+                stroke="#15295a"
+                strokeWidth="0.4"
+              />
+              <g className="landing-art-ticket">
+                <rect x="79" y="17" width="9" height="6" rx="0.6" fill="#fff6df" stroke="#15295a" strokeWidth="0.35" />
+                <path
+                  d="m81 20 1.5 1.5 3-3"
+                  stroke="#65bba6"
+                  strokeWidth="0.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </g>
+              <path d="m74 24 6-5m13 5-6-5" stroke="#dc887f" strokeWidth="0.35" />
+            </g>
           </g>
           <g className="landing-art-confetti scene-fx" strokeWidth="1.3" strokeLinecap="round">
             <path d="m20 17 2 2m54 17 2-2m-7-24 1 3" stroke="#f48b82" />
