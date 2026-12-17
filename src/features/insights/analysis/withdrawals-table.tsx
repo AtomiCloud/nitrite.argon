@@ -2,7 +2,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { DataTable } from '@/components/data/data-table';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
-import { formatMoney, formatNumber } from '@/lib/i18n/format';
+import { formatNumber } from '@/lib/i18n/format';
+import { formatSignedMoney } from '@/components/data/money-format';
 import {
   pnlWithdrawalBreakdown,
   withdrawalTotals,
@@ -14,12 +15,12 @@ import { Section } from '../stats/ui';
 import { EmptyState } from '@/components/data/empty-state';
 
 export const deltaClass = (n: number) =>
-  n > 0 ? 'text-green-600 dark:text-green-400' : n < 0 ? 'text-red-600 dark:text-red-400' : '';
+  n > 0 ? 'text-success-soft-foreground' : n < 0 ? 'text-danger-soft-foreground' : '';
 export function WithdrawalsTable({ rows }: { rows: TerminalPnlRow[] }) {
   const t = useTranslations('analysis.withdrawals');
   const p = useTranslations('pnl');
   const locale = useLocale() as SupportedLocale;
-  const money = (n: number) => formatMoney(n, locale);
+  const money = (n: number) => formatSignedMoney(n, locale);
   const totals = withdrawalTotals(rows);
   const data = rows.map(r => ({
     key: r.month,

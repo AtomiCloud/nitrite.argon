@@ -1,1 +1,11 @@
-{}
+{
+  "insightsUi": {
+    "filters": {
+      "label": "Penapis aktif",
+      "remove": "Alih keluar penapis: {label}",
+      "reset": "Set semula penapis",
+      "range": "{from} – {to}",
+      "partner": "Rakan kongsi @{username}"
+    }
+  }
+}

@@ -7,13 +7,15 @@ import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { DataTable, type Column } from '@/components/data/data-table';
 import { Button } from '@/components/ui/button';
 import { ProblemState } from '@/components/problem-state';
-import { formatMoney, formatNumber } from '@/lib/i18n/format';
+import { Money } from '@/components/data/money';
+import { formatSignedMoney } from '@/components/data/money-format';
+import { formatNumber } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import type { ApiResult } from '@/lib/api/problem';
 import type { BookingAnalysisPnlRowRes, BookingTerminalPnlRowRes } from '@/lib/api/core/data-contracts';
 import { HistoryNote } from '../history-note';
-import { Kpi, RangeFields } from '../controls';
-import { wireMonth } from '../query';
+import { ActiveFilters, Kpi, RangeFields, useRangeLabel } from '../controls';
+import { defaultRange, wireMonth } from '../query';
 import {
   completedProfit,
   terminatedProfit,
@@ -53,7 +55,9 @@ export function PnlView({
   const sp = useSearchParams();
   const tab = sp.get('tab') === 'cash' ? 'cash' : 'earned';
   const [expanded, setExpanded] = useState('');
-  const money = (n: number) => formatMoney(n, locale);
+  // text-only amounts (strings, the navy total band) still get the true minus
+  const money = (n: number) => formatSignedMoney(n, locale);
+  const rangeLabel = useRangeLabel();
   const count = (n: number) => formatNumber(n, locale);
   const pct = (n: number | null) =>
     n === null ? '—' : formatNumber(n * 100, locale, { maximumFractionDigits: 1 }) + '%';
@@ -68,14 +72,21 @@ export function PnlView({
   const cashRows = cash.ok ? pnlZeroFill(cash.data, wireMonth(from), wireMonth(to)) : [];
   const cashTotal = pnlTotals(cashRows);
   const selected = rows.find(r => r.month === expanded);
-  const delta = (n: number) => (
-    <span className={n < 0 ? 'text-danger-soft-foreground' : 'text-success-soft-foreground'}>{money(n)}</span>
-  );
+  // a result (profit, net): green when it made money, red when it lost
+  const delta = (n: number) => <Money value={n} tone="delta" />;
+  const defaults = defaultRange();
+  const rangeIsDefault = from === defaults.from && to === defaults.to;
   function rangeChange(nextFrom: string, nextTo: string) {
     const next = new URLSearchParams(sp);
     next.set('from', nextFrom);
     next.set('to', nextTo);
     router.replace(`/pnl?${next}`, { scroll: false });
+  }
+  function rangeReset() {
+    const next = new URLSearchParams(sp);
+    next.delete('from');
+    next.delete('to');
+    router.replace(`/pnl${next.size ? `?${next}` : ''}`, { scroll: false });
   }
   function tabChange(next: string) {
     const params = new URLSearchParams(sp);
@@ -146,7 +157,11 @@ export function PnlView({
       key: 'contribution',
       header: t('earned.colContribution'),
       align: 'right',
-      cell: r => <span title={t('earned.contributionHint')}>{money(contribution(r))}</span>,
+      cell: r => (
+        <span title={t('earned.contributionHint')}>
+          <Money value={contribution(r)} />
+        </span>
+      ),
     },
     {
       key: 'infra',
@@ -154,7 +169,7 @@ export function PnlView({
       align: 'right',
       cell: r => (
         <div title={t(`earned.infraSource.${r.infraSource}`)}>
-          {money(-r.infrastructure)}
+          <Money value={-r.infrastructure} tone="none" />
           {r.infraSource !== 'settings' ? ' *' : ''}
           {r.infraDays !== r.infraDaysInMonth ? (
             <div className="text-muted-foreground text-xs">
@@ -179,20 +194,30 @@ export function PnlView({
   ];
   const cashColumns: Column<PnlMonthRow>[] = [
     { key: 'month', header: t('colMonth'), cell: r => month(r.month) },
-    { key: 'deposits', header: t('cash.colDeposits'), align: 'right', cell: r => money(r.deposits) },
+    { key: 'deposits', header: t('cash.colDeposits'), align: 'right', cell: r => <Money value={r.deposits} /> },
     {
       key: 'withdrawals',
       header: t('cash.colWithdrawals'),
       align: 'right',
       cell: r => (
         <div>
-          {money(r.withdrawalTotal)}
+          <Money value={r.withdrawalTotal} />
           <div className="text-muted-foreground text-xs">{count(r.withdrawalCount)}</div>
         </div>
       ),
     },
-    { key: 'fee', header: partner('withdrawalFeeIncome'), align: 'right', cell: r => money(r.withdrawalFeeIncome) },
-    { key: 'gateway', header: t('cash.colGwFees'), align: 'right', cell: r => money(r.gatewayFees) },
+    {
+      key: 'fee',
+      header: partner('withdrawalFeeIncome'),
+      align: 'right',
+      cell: r => <Money value={r.withdrawalFeeIncome} />,
+    },
+    {
+      key: 'gateway',
+      header: t('cash.colGwFees'),
+      align: 'right',
+      cell: r => <Money value={-r.gatewayFees} tone="none" />,
+    },
     { key: 'net', header: t('cash.colCashNet'), align: 'right', cell: r => <strong>{delta(pnlCashNet(r))}</strong> },
   ];
   return (
@@ -222,6 +247,10 @@ export function PnlView({
         </div>
         <RangeFields from={from} to={to} onChange={rangeChange} />
       </div>
+      <ActiveFilters
+        chips={rangeIsDefault ? [] : [{ key: 'range', label: rangeLabel(from, to), onRemove: rangeReset }]}
+        onReset={rangeReset}
+      />
       <p className="text-muted-foreground text-xs">{t('range.hint')}</p>
       <HistoryNote from={from} />
       {tab === 'earned' ? (

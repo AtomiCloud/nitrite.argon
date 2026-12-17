@@ -130,9 +130,22 @@ export function UsersView({ users, filters }: { users: UserPrincipalRes[]; filte
       header: <span className="sr-only">{t('viewDetails')}</span>,
       mobile: false,
       align: 'right',
-      cell: () => <ChevronRight className="text-muted-foreground ml-auto size-4" aria-hidden="true" />,
+      cell: () => (
+        <ChevronRight
+          className="text-muted-foreground ml-auto size-4 transition-transform group-focus-within/row:translate-x-0.5 group-hover/row:translate-x-0.5 motion-reduce:transition-none"
+          aria-hidden="true"
+        />
+      ),
     },
   ];
+
+  const filtering = Boolean(hasFilter || draft.username || draft.userId || draft.email);
+  const clearButton = (
+    <Button type="button" variant="ghost" className="min-h-11" onClick={clear}>
+      <X aria-hidden="true" />
+      {ta('clearFilters')}
+    </Button>
+  );
 
   return (
     <>
@@ -172,19 +185,26 @@ export function UsersView({ users, filters }: { users: UserPrincipalRes[]; filte
         </div>
       </form>
 
-      <div className="flex min-h-9 items-center justify-between gap-2">
-        <p className="text-muted-foreground text-sm" role="status" aria-live="polite" data-testid="users-count">
-          {ta('resultCount', { count: users.length })}
-        </p>
-        {hasFilter || draft.username || draft.userId || draft.email ? (
-          <Button type="button" variant="ghost" size="sm" onClick={clear}>
-            <X aria-hidden="true" />
-            {ta('clearFilters')}
-          </Button>
-        ) : null}
-      </div>
+      {users.length === 0 ? (
+        // no table (and so no footer) to hang the count and the way out on
+        <div className="flex min-h-11 items-center justify-between gap-2">
+          <p className="text-muted-foreground text-sm" role="status" aria-live="polite" data-testid="users-count">
+            {ta('resultCount', { count: users.length })}
+          </p>
+          {filtering ? clearButton : null}
+        </div>
+      ) : null}
 
       <DataTable
+        stickyHead
+        footer={
+          <>
+            <p role="status" aria-live="polite" data-testid="users-count">
+              {ta('resultCount', { count: users.length })}
+            </p>
+            {filtering ? clearButton : null}
+          </>
+        }
         rows={users}
         columns={columns}
         rowKey={u => u.id ?? u.email ?? u.username ?? ''}

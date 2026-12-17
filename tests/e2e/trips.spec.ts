@@ -47,10 +47,8 @@ test.describe('bookings list', () => {
     await expect(card(page, 2)).toContainText('LIM MEI LING');
     await expect(card(page, 2)).toContainText('JB Sentral');
     await expect(card(page, 2)).toContainText('Pending');
-    // total comes from the separate count call
-    await expect(page.getByTestId('pagination')).toContainText(
-      ADMIN ? /Page 1 of 2 · 27 results/ : /Page 1 of 2 · 25 results/,
-    );
+    // total comes from the separate count call: the footer reads "1–20 of N results" with the pager beside it
+    await expect(page.getByTestId('pagination')).toContainText(ADMIN ? /1–20 of 27 results/ : /1–20 of 25 results/);
   });
 
   test('page 2 is a link, keeps the filters, and the pager disables at the ends', async ({ page }) => {

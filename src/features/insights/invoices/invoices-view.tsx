@@ -20,7 +20,8 @@ import {
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFormat } from '@/hooks/use-format';
-import { formatMoney } from '@/lib/i18n/format';
+import { Money } from '@/components/data/money';
+import { formatSignedMoney } from '@/components/data/money-format';
 import * as invoice from './invoices';
 import type { InvoicePageData } from './load';
 import { useInvoices } from './use-invoices';
@@ -46,7 +47,8 @@ export function InvoicesView({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [navigating, startNavigation] = useTransition();
-  const rm = (value: number) => formatMoney(value, f.locale, { currency: 'MYR' });
+  const fm = (value: number) => formatSignedMoney(value, f.locale);
+  const rm = (value: number) => formatSignedMoney(value, f.locale, { currency: 'MYR' });
   const monthLabel = (m: invoice.Month) =>
     f.calendarDate(new Date(Date.UTC(m.year, m.month - 1, 1)), { month: 'long', year: 'numeric' });
   const disabled = c.busy || c.issueOpen || navigating;
@@ -156,14 +158,14 @@ export function InvoicesView({
             <Kpis
               items={[
                 [t('gathered.tickets'), f.number(input.routes.reduce((sum, r) => sum + r.tickets, 0))],
-                [t('gathered.revenue'), f.money(input.routes.reduce((sum, r) => sum + r.revenue, 0))],
-                [t('gathered.deposits'), f.money(input.grossDeposits)],
-                [t('gathered.fees'), f.money(input.fees.gateway + input.fees.paymentMethod)],
+                [t('gathered.revenue'), fm(input.routes.reduce((sum, r) => sum + r.revenue, 0))],
+                [t('gathered.deposits'), fm(input.grossDeposits)],
+                [t('gathered.fees'), fm(input.fees.gateway + input.fees.paymentMethod)],
                 [
                   t('gathered.topups'),
                   <span key="topups">
                     {rm(input.topups.myr)}
-                    <span className="text-muted-foreground block text-xs">{f.money(input.topups.sgd)}</span>
+                    <span className="text-muted-foreground block text-xs">{fm(input.topups.sgd)}</span>
                   </span>,
                 ],
                 [
@@ -171,7 +173,7 @@ export function InvoicesView({
                   invoice.fxRate(input.topups) === 0 ? '—' : invoice.fxRate(input.topups).toFixed(5),
                 ],
                 [t('gathered.withdrawals'), f.number(input.withdrawals.count)],
-                [t('gathered.infrastructure'), c.terms ? f.money(c.terms.infrastructure) : '—'],
+                [t('gathered.infrastructure'), c.terms ? fm(c.terms.infrastructure) : '—'],
               ]}
             />
             <DataTable
@@ -180,7 +182,7 @@ export function InvoicesView({
               columns={[
                 { key: 'route', header: t('gathered.colRoute'), cell: r => t(`routes.${r.key}`) },
                 { key: 'tickets', header: t('gathered.colTickets'), align: 'right', cell: r => f.number(r.tickets) },
-                { key: 'revenue', header: t('gathered.colRevenue'), align: 'right', cell: r => f.money(r.revenue) },
+                { key: 'revenue', header: t('gathered.colRevenue'), align: 'right', cell: r => fm(r.revenue) },
                 {
                   key: 'fare',
                   header: (
@@ -220,7 +222,7 @@ export function InvoicesView({
                   cell: r => (
                     <>
                       {f.number(r.terminated.count)}
-                      <p className="text-muted-foreground text-xs">{f.money(r.terminated.keptRevenue)}</p>
+                      <p className="text-muted-foreground text-xs">{fm(r.terminated.keptRevenue)}</p>
                     </>
                   ),
                 },
@@ -231,7 +233,7 @@ export function InvoicesView({
                   cell: r => (
                     <>
                       {f.number(r.priority.paid)} (+{f.number(r.priority.free)})
-                      <p className="text-muted-foreground text-xs">{f.money(r.priority.fee)}</p>
+                      <p className="text-muted-foreground text-xs">{fm(r.priority.fee)}</p>
                     </>
                   ),
                 },
@@ -327,7 +329,7 @@ export function InvoicesView({
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   id="inv-rec-boosts"
-                  label={t('manual.recoveryBoosts', { rate: c.terms ? f.money(c.terms.recoveryPerBoost) : '—' })}
+                  label={t('manual.recoveryBoosts', { rate: c.terms ? fm(c.terms.recoveryPerBoost) : '—' })}
                   type="number"
                   step={1}
                   min={0}
@@ -336,7 +338,7 @@ export function InvoicesView({
                 />
                 <Field
                   id="inv-rec-tickets"
-                  label={t('manual.recoveryTickets', { rate: c.terms ? f.money(c.terms.recoveryPerTicket) : '—' })}
+                  label={t('manual.recoveryTickets', { rate: c.terms ? fm(c.terms.recoveryPerTicket) : '—' })}
                   type="number"
                   step={1}
                   min={0}
@@ -373,9 +375,9 @@ export function InvoicesView({
             <Kpis
               items={[
                 [t('computed.tickets'), f.number(computed.totals.tickets)],
-                [t('computed.revenue'), f.money(computed.totals.revenue)],
-                [t('computed.netProfit'), f.money(computed.result.netProfit)],
-                [t('computed.payable'), f.money(invoice.payableTotal(computed))],
+                [t('computed.revenue'), fm(computed.totals.revenue)],
+                [t('computed.netProfit'), fm(computed.result.netProfit)],
+                [t('computed.payable'), fm(invoice.payableTotal(computed))],
               ]}
             />
             <DataTable
@@ -383,7 +385,7 @@ export function InvoicesView({
               rowKey={s => s.suffix}
               columns={[
                 { key: 'partner', header: t('computed.colPartner'), cell: s => s.name },
-                { key: 'earned', header: t('computed.colEarned'), align: 'right', cell: s => f.money(s.earned) },
+                { key: 'earned', header: t('computed.colEarned'), align: 'right', cell: s => fm(s.earned) },
                 {
                   key: 'advance',
                   header: (
@@ -393,13 +395,13 @@ export function InvoicesView({
                     </span>
                   ),
                   align: 'right',
-                  cell: s => (s.advance === 0 ? '—' : f.money(-s.advance)),
+                  cell: s => (s.advance === 0 ? '—' : fm(-s.advance)),
                 },
                 {
                   key: 'payable',
                   header: t('computed.colAmount'),
                   align: 'right',
-                  cell: s => <strong>{f.money(s.amount)}</strong>,
+                  cell: s => <strong>{fm(s.amount)}</strong>,
                 },
                 {
                   key: 'document',
@@ -459,8 +461,13 @@ export function InvoicesView({
                   </span>
                 ),
               },
-              { key: 'net', header: t('stored.colNetProfit'), align: 'right', cell: r => f.money(r.netProfit) },
-              { key: 'pool', header: t('stored.colPool'), align: 'right', cell: r => f.money(r.poolTotal) },
+              {
+                key: 'net',
+                header: t('stored.colNetProfit'),
+                align: 'right',
+                cell: r => <Money value={r.netProfit} tone="delta" />,
+              },
+              { key: 'pool', header: t('stored.colPool'), align: 'right', cell: r => fm(r.poolTotal) },
               {
                 key: 'actions',
                 header: t('stored.colActions'),
@@ -506,7 +513,7 @@ export function InvoicesView({
             <DialogDescription>
               {t('issueConfirm.body', {
                 month: monthLabel(month),
-                amount: computed ? f.money(invoice.payableTotal(computed)) : '',
+                amount: computed ? fm(invoice.payableTotal(computed)) : '',
               })}
             </DialogDescription>
           </DialogHeader>

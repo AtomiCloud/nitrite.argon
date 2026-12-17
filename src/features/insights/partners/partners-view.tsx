@@ -22,11 +22,13 @@ import { browserApi } from '@/lib/api/browser';
 import { callApi, problemMessage, type ApiResult } from '@/lib/api/problem';
 import type { UserPrincipalRes, UserPartnerPnlRowRes } from '@/lib/api/core/data-contracts';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
-import { formatMoney, formatNumber } from '@/lib/i18n/format';
+import { Money } from '@/components/data/money';
+import { formatSignedMoney } from '@/components/data/money-format';
+import { formatNumber } from '@/lib/i18n/format';
 import { HistoryNote } from '../history-note';
 import { DateField } from '../date-field';
-import { Kpi } from '../controls';
-import { wireMonth } from '../query';
+import { ActiveFilters, Kpi, RANGE_GRID, useRangeLabel, useRefocusRange } from '../controls';
+import { defaultRange, wireMonth } from '../query';
 import {
   partnerPnlZeroFill,
   partnerPnlTotals,
@@ -56,6 +58,7 @@ export function PartnersView({
   const t = useTranslations('partners');
   const actions = useTranslations('actions');
   const account = useTranslations('account');
+  const tf = useTranslations('insightsUi.filters');
   const locale = useLocale() as SupportedLocale;
   const router = useRouter();
   const sp = useSearchParams();
@@ -64,7 +67,10 @@ export function PartnersView({
   const [busy, setBusy] = useState(false);
   const [untag, setUntag] = useState<UserPrincipalRes | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const money = (n: number) => formatMoney(n, locale);
+  const money = (n: number) => formatSignedMoney(n, locale);
+  const rangeLabel = useRangeLabel();
+  const rangeRef = useRefocusRange<HTMLDivElement>();
+  const defaults = defaultRange();
   const count = (n: number) => formatNumber(n, locale);
   const month = (s: string) =>
     s
@@ -92,13 +98,20 @@ export function PartnersView({
       router.refresh();
     });
   }
+  function resetRange() {
+    navigate({ from: '', to: '', fromDay: '', toDay: '' });
+  }
   async function tagUser(user: UserPrincipalRes) {
     if (!user.id) return;
     setBusy(true);
     const r = await callApi(() => browserApi().vUserRolesCreate(user.id!, 'partner', '1'), t('tag.error'));
     setBusy(false);
     if (!r.ok) {
-      toast.error(problemMessage(r.problem));
+      // tagging is idempotent: offer a retry (Dimensional); errors stay 8s, successes 3s
+      toast.error(problemMessage(r.problem), {
+        duration: 8000,
+        action: { label: actions('retry'), onClick: () => void tagUser(user) },
+      });
       return;
     }
     toast.success(t('tag.success', { username: user.username ?? '' }));
@@ -111,7 +124,10 @@ export function PartnersView({
     const r = await callApi(() => browserApi().vUserRolesDelete(untag.id!, 'partner', '1'), t('untag.error'));
     setBusy(false);
     if (!r.ok) {
-      toast.error(problemMessage(r.problem));
+      toast.error(problemMessage(r.problem), {
+        duration: 8000,
+        action: { label: actions('retry'), onClick: () => void untagUser() },
+      });
       return;
     }
     toast.success(t('untag.success', { username: untag.username ?? '' }));
@@ -168,15 +184,15 @@ export function PartnersView({
       cell: r => t('pnl.cellBoosts', { count: count(r.boostCount), paid: money(r.boostAmount) }),
     },
     { key: 'passengers', header: t('pnl.colPassengers'), align: 'right', cell: r => count(r.distinctPassengers) },
-    { key: 'paid', header: t('pnl.colCollected'), align: 'right', cell: r => money(r.paidTotal) },
-    { key: 'cost', header: t('pnl.colKtmbCost'), align: 'right', cell: r => money(r.ktmbCost) },
+    { key: 'paid', header: t('pnl.colCollected'), align: 'right', cell: r => <Money value={r.paidTotal} /> },
+    { key: 'cost', header: t('pnl.colKtmbCost'), align: 'right', cell: r => <Money value={-r.ktmbCost} tone="none" /> },
     {
       key: 'earned',
       header: t('pnl.colWeEarned'),
       align: 'right',
       cell: r => (
-        <strong className={r.weEarned < 0 ? 'text-danger-soft-foreground' : 'text-success-soft-foreground'}>
-          {money(r.weEarned)}
+        <strong>
+          <Money value={r.weEarned} tone="delta" />
         </strong>
       ),
     },
@@ -191,7 +207,9 @@ export function PartnersView({
             boostPrice: money(LIST_BOOST_PRICE),
           })}
         >
-          <strong>{money(r.theyProfitEst)}</strong>
+          <strong>
+            <Money value={r.theyProfitEst} tone="delta" />
+          </strong>
           <div className="text-muted-foreground mt-1 text-xs">
             {t('pnl.ticketMarginLine', { margin: r.bookings ? money(r.ticketMarginAtList) : '—' })}
           </div>
@@ -323,7 +341,7 @@ export function PartnersView({
                 {selectedPartner ? `@${selectedPartner.username}` : t('pnl.description')}
               </p>
             </div>
-            <div className="grid w-full gap-3 sm:w-auto sm:grid-cols-[repeat(2,12rem)]">
+            <div ref={rangeRef} className={`w-full sm:w-auto ${RANGE_GRID}`}>
               <DateField
                 label={t('range.after')}
                 value={from}
@@ -339,6 +357,23 @@ export function PartnersView({
             </div>
             <p className="text-muted-foreground text-xs">{t('range.hint')}</p>
           </div>
+          <ActiveFilters
+            chips={[
+              ...(selectedPartner
+                ? [
+                    {
+                      key: 'partner',
+                      label: tf('partner', { username: selectedPartner.username ?? '' }),
+                      onRemove: () => navigate({ selected: '' }),
+                    },
+                  ]
+                : []),
+              ...(from === defaults.from && to === defaults.to
+                ? []
+                : [{ key: 'range', label: rangeLabel(from, to), onRemove: resetRange }]),
+            ]}
+            onReset={() => navigate({ selected: '', from: '', to: '', fromDay: '', toDay: '' })}
+          />
           <HistoryNote from={from} />
           {!selectedPartner ? (
             <div className="bg-muted/40 text-muted-foreground rounded-2xl border border-dashed p-10 text-center text-sm">

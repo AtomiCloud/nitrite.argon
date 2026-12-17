@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { EmptyState } from '@/components/data/empty-state';
 import { Button } from '@/components/ui/button';
-import { RowList } from '@/components/data/row-list';
+import { ListFooter, RowList } from '@/components/data/row-list';
 import { BOOKING_COLS, BookingListHead, BookingRow } from './booking-row';
 import { bookingApi } from './api';
 import { ListFilters } from './list-filters';
@@ -14,6 +14,7 @@ import {
   EMPTY_FILTERS,
   bookingsHref,
   countSignature,
+  clampPage,
   totalPages as pagesFor,
   withFilter,
   type BookingFilters,
@@ -77,6 +78,14 @@ export function BookingsView({
 
   const total = count?.sig === sig ? count.total : null;
   const pages = total == null ? null : pagesFor(total);
+  // an old link past the last page (the list shrank, or a typed URL): once the count is known, replace the URL with
+  // the nearest page that exists, filters kept
+  const validPage = total == null ? null : clampPage(filters.page, total);
+  useEffect(() => {
+    if (validPage != null && validPage !== filters.page) go({ ...filters, page: validPage });
+    // `go` and `filters` only matter when the page is out of range
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [validPage, filters.page]);
   const filtered =
     filters.status !== '' ||
     filters.date !== '' ||
@@ -118,6 +127,15 @@ export function BookingsView({
           head={<BookingListHead />}
           label={t('title')}
           busy={pending}
+          footer={
+            <Pagination
+              page={filters.page}
+              totalPages={pages}
+              total={total}
+              hasMore={data.hasMore}
+              hrefFor={p => bookingsHref({ ...filters, ...keep, page: p })}
+            />
+          }
           data-testid="booking-list"
         >
           {data.bookings.map(b => (
@@ -126,14 +144,17 @@ export function BookingsView({
         </RowList>
       )}
 
-      {data.bookings.length > 0 || filters.page > 1 ? (
-        <Pagination
-          page={filters.page}
-          totalPages={pages}
-          total={total}
-          hasMore={data.hasMore}
-          hrefFor={p => bookingsHref({ ...filters, ...keep, page: p })}
-        />
+      {data.bookings.length === 0 && filters.page > 1 ? (
+        // a page past the end: no rows to hang the footer on, so give the way back its own bar
+        <ListFooter className="bg-card border-ink shadow-pop rounded-[1.25rem] border-2">
+          <Pagination
+            page={filters.page}
+            totalPages={pages}
+            total={total}
+            hasMore={data.hasMore}
+            hrefFor={p => bookingsHref({ ...filters, ...keep, page: p })}
+          />
+        </ListFooter>
       ) : null}
     </div>
   );

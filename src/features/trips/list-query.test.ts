@@ -8,6 +8,7 @@ import {
   parseFilters,
   parsePage,
   totalPages,
+  clampPage,
   withFilter,
 } from './list-query';
 
@@ -140,6 +141,19 @@ describe('count signature', () => {
 });
 
 describe('pagination', () => {
+  it('clampPage pulls a stale page back to the last page, or 1 for no results', () => {
+    // arrange
+    const total = 25; // 2 pages
+
+    // act / assert
+    expect(clampPage(999, total)).toBe(2);
+    expect(clampPage(2, total)).toBe(2);
+    expect(clampPage(1, total)).toBe(1);
+    expect(clampPage(2, 1)).toBe(1);
+    expect(clampPage(5, 0)).toBe(1);
+    expect(clampPage(0, total)).toBe(1);
+  });
+
   it('totalPages is at least 1', () => {
     // Arrange: inputs are inline
     // Act

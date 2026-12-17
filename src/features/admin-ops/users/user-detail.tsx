@@ -11,9 +11,11 @@ import {
   X,
 } from 'lucide-react';
 import Link from 'next/link';
+import { CopyButton } from '@/components/ui/copy-button';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { Money } from '@/components/data/money';
 import { toast } from 'sonner';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -71,7 +73,10 @@ export function UserDetail({ user }: { user: UserRes }) {
           <h1 className="truncate text-2xl font-extrabold md:text-3xl" data-testid="user-name">
             {p.username}
           </h1>
-          <p className="text-muted-foreground font-mono text-xs break-all">{userId}</p>
+          <p className="text-muted-foreground flex items-center gap-1 font-mono text-xs">
+            <span className="break-all">{userId}</span>
+            <CopyButton value={userId} label={ta('copyUserId')} className="-my-2" />
+          </p>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="break-all">{p.email || t('notAvailable')}</span>
             {wiped ? (
@@ -133,7 +138,9 @@ export function UserDetail({ user }: { user: UserRes }) {
             ).map(([label, value]) => (
               <div key={label} className="bg-muted/50 rounded-xl p-3">
                 <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
-                <dd className="tabular text-lg font-semibold">{f.money(value)}</dd>
+                <dd className="text-lg font-semibold">
+                  <Money value={value} />
+                </dd>
               </div>
             ))}
           </dl>

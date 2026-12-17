@@ -95,3 +95,125 @@ test('departures: every row keeps its price and Buy in view', async ({ page }) =
   expect(box!.x + box!.width).toBeLessThanOrEqual(width);
   expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0);
 });
+
+test.describe('list footer and sticky header', () => {
+  test('the count and the pager sit inside the frame, under the last row', async ({ page }) => {
+    // arrange
+    await page.goto('/bookings');
+    const footer = page.locator('[data-slot=list-footer]');
+    const last = page.getByTestId('booking-card').last();
+    await expect(footer).toBeVisible();
+
+    // act
+    const frame = await footer.locator('xpath=..').boundingBox();
+    const bar = await footer.boundingBox();
+    const lastRow = await last.boundingBox();
+
+    // assert
+    expect(frame && bar && lastRow).toBeTruthy();
+    expect(bar!.y).toBeGreaterThanOrEqual(lastRow!.y + lastRow!.height - 1);
+    expect(bar!.x).toBeGreaterThanOrEqual(frame!.x);
+    expect(bar!.x + bar!.width).toBeLessThanOrEqual(frame!.x + frame!.width + 1);
+    await expect(footer).toContainText(/1–20 of \d+ results/);
+  });
+
+  test('prev and next are at least 44px targets', async ({ page }) => {
+    // arrange
+    await page.goto('/bookings');
+    const controls = page.getByTestId('pager-controls');
+    await expect(controls).toBeVisible();
+
+    // act
+    const boxes = await page
+      .locator('[data-slot=list-footer]')
+      .locator('a, button')
+      .evaluateAll(els =>
+        els
+          .filter(el => (el as HTMLElement).offsetParent !== null)
+          .map(el => {
+            const r = el.getBoundingClientRect();
+            return { w: r.width, h: r.height };
+          }),
+      );
+
+    // assert
+    expect(boxes.length).toBeGreaterThanOrEqual(2);
+    for (const b of boxes) {
+      expect(b.w).toBeGreaterThanOrEqual(43.5);
+      expect(b.h).toBeGreaterThanOrEqual(43.5);
+    }
+  });
+
+  test('the page picker opens from a 44px control and gives focus back on Escape', async ({ page }) => {
+    // arrange
+    await page.goto('/bookings');
+    const opener = page.getByRole('button', { name: /^Page 1 of 2/ });
+    await expect(opener).toBeVisible();
+    const box = await opener.boundingBox();
+
+    // act
+    await opener.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // assert
+    expect(box!.height).toBeGreaterThanOrEqual(43.5);
+    expect(box!.width).toBeGreaterThanOrEqual(43.5);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+
+  test('a link past the last page lands on the last page, filters kept', async ({ page }) => {
+    // arrange / act
+    await page.goto('/bookings?page=999');
+
+    // assert: many pages
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.locator('[data-slot=list-footer]')).toContainText(/21–\d+ of \d+ results/);
+    await expect(page.getByRole('button', { name: /^Page 2 of 2/ })).toBeVisible();
+  });
+
+  test('a link past the end of a one-page result lands on page 1 with the filter on', async ({ page }) => {
+    // arrange / act
+    await page.goto('/bookings?status=RequireManualIntervention&page=2');
+
+    // assert
+    await expect(page).not.toHaveURL(/page=/);
+    await expect(page).toHaveURL(/status=RequireManualIntervention/);
+    await expect(page.getByTestId('booking-card')).toHaveCount(1);
+    await expect(page.locator('[data-slot=list-footer]')).toContainText(/^1 result$/);
+  });
+
+  test('one page of results: the count reads "1 result" and there is no pager', async ({ page }) => {
+    // arrange / act
+    await page.goto('/bookings?status=RequireManualIntervention');
+    const footer = page.locator('[data-slot=list-footer]');
+
+    // assert
+    await expect(page.getByTestId('booking-card')).toHaveCount(1);
+    await expect(footer).toContainText(/^1 result$/);
+    await expect(page.getByTestId('pager-controls')).toHaveCount(0);
+    await expect(footer.getByRole('link')).toHaveCount(0);
+  });
+
+  test('the column header stays under the app header while a long list scrolls (desktop)', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'phones show no column header');
+    // arrange
+    await page.goto('/bookings');
+    await expect(page.getByTestId('booking-card').first()).toBeVisible();
+    const head = page.locator('[aria-hidden=true]', { hasText: 'Passenger' }).first();
+    const appHeader = await page.locator('header').first().boundingBox();
+
+    // act
+    await page.evaluate(() => window.scrollTo(0, 700));
+    await page.waitForTimeout(150);
+    const stuck = await head.boundingBox();
+
+    // assert
+    expect(stuck).not.toBeNull();
+    expect(Math.abs(stuck!.y - (appHeader!.y + appHeader!.height))).toBeLessThanOrEqual(2);
+  });
+});

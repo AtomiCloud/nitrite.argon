@@ -592,7 +592,8 @@
       "timesLoadError": "Failed to load departure times",
       "countLoadError": "Failed to load the result count",
       "pageOf": "Page {page} of {total}",
-      "totalResults": "{count} results",
+      "totalResults": "{count, plural, one {# result} other {# results}}",
+      "range": "{from}–{to} of {total, plural, one {# result} other {# results}}",
       "pickPage": "Jump to page",
       "queueHint": "Tip: filter by direction, date and departure time, then sort by buy time — the list shows the queue order for that timeslot."
     },

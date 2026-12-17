@@ -19,8 +19,9 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn('flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
-      <div className="flex min-w-0 flex-col gap-1.5">
+    <div className={cn('flex flex-wrap items-end justify-between gap-x-4 gap-y-3', className)}>
+      {/* the title takes what the actions leave; on a phone a lone Reload sits beside it, a longer row wraps below */}
+      <div className="flex min-w-0 flex-1 basis-[12rem] flex-col gap-1.5">
         {eyebrow ? (
           <p className="text-catch-deep dark:text-catch text-xs font-bold tracking-[0.14em] uppercase">{eyebrow}</p>
         ) : null}

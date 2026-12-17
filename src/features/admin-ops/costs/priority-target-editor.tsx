@@ -1,4 +1,5 @@
 'use client';
+import { FieldError } from '@/components/ui/field-error';
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
@@ -120,6 +121,7 @@ export function PriorityTargetEditor({
                         placeholder={t(`valuePlaceholder.${match.matchType}`)}
                         aria-label={t(`type.${match.matchType}`)}
                         aria-invalid={match.value.trim() === ''}
+                        aria-describedby={match.value.trim() === '' ? `${uid}-value-${i}-err` : undefined}
                       />
                       <Button
                         type="button"
@@ -133,7 +135,9 @@ export function PriorityTargetEditor({
                       </Button>
                     </div>
                   </div>
-                  {match.value.trim() === '' ? <p className="text-destructive text-xs">{t('valueRequired')}</p> : null}
+                  <FieldError id={`${uid}-value-${i}-err`}>
+                    {match.value.trim() === '' ? t('valueRequired') : null}
+                  </FieldError>
                 </div>
               ))}
               <Button

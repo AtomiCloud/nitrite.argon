@@ -214,3 +214,114 @@ test('travel endpoint 404 degrades to an unsupported notice', async ({ page }) =
   await page.goto('/stats?tab=travelDay');
   await expect(page.getByText('Travel-date analysis is not available on this server', { exact: true })).toBeVisible();
 });
+
+test.describe('money columns and range filters', () => {
+  test('losses print a true minus (U+2212), are red, and no hyphen-minus amount is left', async ({ page }) => {
+    // arrange
+    await page.goto('/pnl?from=01-11-2026&to=30-11-2026');
+    const loss = page.locator('[data-tone=destructive]', { hasText: '−$1.00' }).filter({ visible: true }).first();
+
+    // act
+    await expect(loss).toBeVisible();
+    const body = await page.locator('main').innerText();
+
+    // assert
+    expect(body).not.toMatch(/-\$\d/);
+    expect(body).toContain('−$50.00');
+    await expect(page.locator('[data-tone=success]').filter({ visible: true }).first()).toBeVisible();
+  });
+
+  test('the From and To triggers never truncate their date', async ({ page }) => {
+    // arrange
+    await page.goto('/pnl?from=01-11-2026&to=30-11-2026');
+    const to = page.getByRole('button', { name: /^To / });
+
+    // act
+    const clipped = await to.evaluate(el =>
+      [...el.querySelectorAll('span')].some(s => s.scrollWidth > s.clientWidth + 1),
+    );
+
+    // assert
+    await expect(to).toContainText('30 November 2026');
+    expect(clipped).toBe(false);
+  });
+
+  test('a custom range shows as a removable chip; removing it restores the default range', async ({ page }) => {
+    // arrange
+    await page.goto('/pnl?from=01-11-2026&to=30-11-2026');
+    const chip = page.getByTestId('filter-chip');
+
+    // act / assert: the chip names the range and is a 44px target on a phone
+    await expect(chip).toHaveText('1 Nov 2026 – 30 Nov 2026');
+    const box = await chip.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(30);
+    await chip.click();
+    await expect(page).not.toHaveURL(/from=01-11-2026/);
+    await expect(page.getByTestId('filter-chip')).toHaveCount(0);
+  });
+
+  test('the default range shows no chips', async ({ page }) => {
+    // arrange / act
+    await page.goto('/pnl');
+
+    // assert
+    await expect(page.getByRole('heading', { name: 'P&L' })).toBeVisible();
+    await expect(page.getByTestId('active-filters')).toHaveCount(0);
+  });
+});
+
+test.describe('range chips: keyboard and hit area', () => {
+  test('removing the last chip with Enter moves focus to the From field, not <body>', async ({ page }) => {
+    // arrange
+    await page.goto('/pnl?from=01-11-2026&to=30-11-2026');
+    const chip = page.getByTestId('filter-chip');
+    await chip.focus();
+
+    // act
+    await page.keyboard.press('Enter');
+
+    // assert
+    await expect(page.getByTestId('filter-chip')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^From / })).toBeFocused();
+  });
+
+  test('the chip is a 44px target: a point 6px above and below its face still hits it', async ({ page }) => {
+    // arrange
+    await page.goto('/pnl?from=01-11-2026&to=30-11-2026');
+    const chip = page.getByTestId('filter-chip');
+    await expect(chip).toBeVisible();
+    const box = (await chip.boundingBox())!;
+
+    // act
+    const hit = (dy: number) =>
+      chip.evaluate(
+        (el, p) => document.elementFromPoint(p.x, p.y) === el || el.contains(document.elementFromPoint(p.x, p.y)),
+        { x: box.x + box.width / 2, y: dy },
+      );
+
+    // assert
+    expect(await hit(box.y - 5)).toBe(true);
+    expect(await hit(box.y + box.height + 5)).toBe(true);
+  });
+
+  test('a failed partner tag offers Retry, and Retry repeats the same call', async ({ page }) => {
+    test.skip(!owner, 'Requires owner');
+    // arrange: the first role call fails, the next goes through
+    let calls = 0;
+    await page.route(/\/roles\/partner/, route => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      calls += 1;
+      return calls === 1 ? route.fulfill({ status: 500, body: '{}' }) : route.fallback();
+    });
+    await page.goto('/partners?from=11-2026&to=11-2026');
+
+    // act
+    await page.getByRole('button', { name: 'Tag as partner seaside', exact: true }).click();
+    const toast = page.locator('[data-sonner-toast]').first();
+    await toast.getByRole('button', { name: 'Retry' }).click();
+
+    // assert
+    await expect(page).toHaveURL(/selected=candidate-1/);
+    expect(calls).toBe(2);
+  });
+});

@@ -292,3 +292,79 @@ test.describe('fees', () => {
     await expect(page.getByText(/sent/i).first()).toBeVisible();
   });
 });
+
+test.describe('users footer', () => {
+  test('the result count lives in the table footer, inside the frame', async ({ page }) => {
+    // arrange
+    await page.goto('/users');
+    const count = page.getByTestId('users-count');
+    const footer = page.locator('[data-slot=list-footer]');
+
+    // act
+    const table = await footer.locator('xpath=..').boundingBox();
+    const bar = await footer.boundingBox();
+
+    // assert
+    await expect(count).toHaveText('8 users');
+    await expect(footer).toContainText('8 users');
+    expect(bar!.y + bar!.height).toBeLessThanOrEqual(table!.y + table!.height + 1);
+  });
+
+  test('clear filters moves into the footer once a search is on', async ({ page }) => {
+    // arrange
+    await page.goto('/users');
+    await page.getByLabel('Search by Username').fill('alice');
+    const footer = page.locator('[data-slot=list-footer]');
+
+    // act
+    const clear = footer.getByRole('button', { name: 'Clear filters' });
+    await expect(clear).toBeVisible();
+    const box = await clear.boundingBox();
+    await clear.click();
+
+    // assert
+    expect(box!.height).toBeGreaterThanOrEqual(43.5);
+    await expect(page.getByTestId('users-count')).toHaveText('8 users');
+    await expect(page).not.toHaveURL(/username=/);
+  });
+});
+
+test.describe('costs: failed toggle', () => {
+  test('offers no Retry: replaying the old full-replace PUT could restore stale fields', async ({ page }) => {
+    // arrange: every policy PUT fails
+    await page.route(/CostPolic/i, route =>
+      route.request().method() === 'PUT' ? route.fulfill({ status: 500, body: '{}' }) : route.fallback(),
+    );
+    await page.goto('/costs');
+    const toggle = page.locator('[data-testid=policy-toggle]:visible').first();
+    await expect(toggle).toBeVisible();
+    const before = await toggle.getAttribute('aria-checked');
+
+    // act
+    await toggle.click();
+    const toast = page.locator('[data-sonner-toast]').first();
+    await expect(toast).toBeVisible();
+
+    // assert: an error toast, no way to replay it, the switch did not move
+    await expect(toast.getByRole('button', { name: 'Retry' })).toHaveCount(0);
+    await expect(toggle).toHaveAttribute('aria-checked', before ?? '');
+  });
+});
+
+test.describe('users: copy the user ID', () => {
+  test('the user ID has a copy button (44px on phones) that confirms', async ({ page, context, isMobile }) => {
+    // arrange
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => undefined);
+    await page.goto('/users/u-0002-aaaa-bbbb-cccc');
+    const copy = page.getByRole('button', { name: 'Copy user ID' });
+    await expect(copy).toBeVisible();
+
+    // act
+    const box = await copy.boundingBox();
+    await copy.click();
+
+    // assert
+    expect(box!.height).toBeGreaterThanOrEqual(isMobile ? 43.5 : 35.5);
+    await expect(copy).toHaveAttribute('data-copied', 'true');
+  });
+});
