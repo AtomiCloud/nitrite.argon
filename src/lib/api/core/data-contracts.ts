@@ -954,6 +954,9 @@ export interface CreateUserReq {
   username?: string | null;
   idToken?: string | null;
   accessToken?: string | null;
+  // HAND-ADDED (zinc marketing consent) pending swagger regeneration — the
+  // register checkbox: null or absent means false (opt-in, never pre-ticked)
+  marketingConsent?: boolean | null;
 }
 
 export interface CreateWithdrawalReq {
@@ -1257,6 +1260,12 @@ export interface UserPrincipalRes {
   // false when the user turned booking emails off; the ticket-bought email
   // is always sent regardless
   emailNotifications?: boolean | null;
+  // HAND-ADDED (zinc marketing consent) pending swagger regeneration — opt-in
+  // to marketing about OTHER products from DurianCloud and its network
+  // (default false), separate from the Terms and from booking emails
+  marketingConsent?: boolean | null;
+  /** @format date-time — set only when the choice changes; null = never decided */
+  marketingConsentAt?: string | null;
 }
 
 export interface UserRes {

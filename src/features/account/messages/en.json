@@ -5,14 +5,27 @@
       "checking": "Checking availability…",
       "rules": "Lowercase letters, numbers and dashes. Starts with a letter.",
       "submit": "Create account",
-      "signedInAs": "Signing up as {identity}"
+      "signedInAs": "Signing up as {identity}",
+      "consentRequired": "Required to create your account",
+      "marketingHeading": "Optional",
+      "marketingLabel": "Send me marketing about other products from DurianCloud and its network.",
+      "marketingNote": "Off unless you tick it. Your __BRAND__ booking and ticket emails are separate: ticket emails are always sent. You can change this any time in your profile."
     },
     "profile": {
       "notifications": "Notifications",
       "account": "Account details",
       "preferences": "Preferences",
       "nameHelp": "Changing your name is not supported yet.",
-      "userIdCopy": "Copy user ID"
+      "userIdCopy": "Copy user ID",
+      "marketing": "Marketing",
+      "marketingTitle": "Marketing from DurianCloud and its network",
+      "marketingDesc": "Marketing about other products from DurianCloud and its network. Off unless you turn it on.",
+      "marketingStored": "Saved on your __BRAND__ account and editable here any time. Whatever you choose, ticket emails are always sent and booking emails follow your Booking emails setting.",
+      "marketingSince": "Last changed {date}",
+      "marketingNever": "You have not made a choice yet.",
+      "marketingOn": "Marketing turned on",
+      "marketingOff": "Marketing turned off",
+      "marketingError": "Could not save your marketing choice. Please try again."
     },
     "legal": {
       "onThisPage": "On this page",

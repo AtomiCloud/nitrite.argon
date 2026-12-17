@@ -26,6 +26,8 @@ export default async function ProfilePage() {
         picture: session.picture,
         roles: session.roles,
         emailNotifications: p.emailNotifications ?? null,
+        marketingConsent: p.marketingConsent ?? null,
+        marketingConsentAt: p.marketingConsentAt ?? null,
       }}
     />
   );

@@ -2121,6 +2121,32 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
       ...params,
     });
   /**
+   * HAND-ADDED (zinc marketing consent) pending swagger regeneration — the
+   * user (or an admin) opts in or out of marketing about other products from
+   * DurianCloud and its network. Idempotent; booking and ticket emails are
+   * unaffected.
+   *
+   * @tags User
+   * @name VUserMarketingConsentUpdate
+   * @request PUT:/api/v{version}/User/{id}/marketing-consent
+   * @secure
+   */
+  vUserMarketingConsentUpdate = (
+    id: string,
+    version: string,
+    data: { enabled: boolean },
+    params: RequestParams = {},
+  ) =>
+    this.request<UserPrincipalRes, any>({
+      path: `/api/v${version}/User/${id}/marketing-consent`,
+      method: 'PUT',
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      format: 'json',
+      ...params,
+    });
+  /**
    * HAND-ADDED (zinc user-wipe, v1.64.x) pending swagger regeneration —
    * irreversibly wipe a user's personal data for a PDPA request: passengers
    * (names/passports), booking ticket PDFs and the account identity (username

@@ -295,6 +295,8 @@ test.describe('profile', () => {
     await shot(page, info, 'profile-off', false);
     await page.getByRole('switch', { name: 'Booking emails' }).click(); // restore for later specs
     await expect(page.getByRole('switch', { name: 'Booking emails' })).toBeChecked();
+    // the switch flips at once: wait for zinc to hold it before the test ends (else the next test starts with it off)
+    await expect.poll(async () => (await mockState(page)).emailNotifications).toBe(true);
   });
 
   test('reverts the switch and says so when saving fails', async ({ page }) => {
