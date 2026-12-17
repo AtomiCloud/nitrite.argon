@@ -28,7 +28,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
   return (
     <PageContainer>
       <PageHeader title={ta('title')} description={ta('subtitle')} />
-      {data.ok ? <UsersView users={data.data} filters={filters} /> : <ProblemState problem={data.problem} />}
+      {data.ok ? <UsersView users={data.data} filters={filters} viewerId={viewer.user.principal.id ?? viewer.session.userId} /> : <ProblemState problem={data.problem} />}
     </PageContainer>
   );
 }

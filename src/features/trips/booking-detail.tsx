@@ -9,6 +9,11 @@ import { CopyButton } from '@/components/ui/copy-button';
 import { useFormat } from '@/hooks/use-format';
 import type { BookingWithUser } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
+import { isMaskedFor } from '@/features/pii/logic';
+import { useRevealedBooking, useRevealedEmail } from '@/features/pii/overlay';
+import { PiiText } from '@/features/pii/pii-text';
+import { RevealButton } from '@/features/pii/reveal-button';
+import { ScopedAccessButton } from '@/features/pii/scoped-access';
 import { isKtmbCheckProminent } from '@/lib/ktmb_check';
 import { cn } from '@/lib/utils';
 import { ManualInterventionActions, RevertButton } from './admin-actions';
@@ -120,7 +125,11 @@ export function BookingDetail({
   const tg = useTranslations('passengers.gender');
   const ts = useTranslations('status.booking');
   const f = useFormat();
-  const b = data.booking;
+  // staff see another user's passenger and email masked until they reveal that user (src/features/pii)
+  const ownerId = data.booking.userId ?? data.user?.id;
+  const masked = isMaskedFor(actor, ownerId);
+  const { booking: b, revealed } = useRevealedBooking(data.booking, masked);
+  const ownerEmail = useRevealedEmail(ownerId, masked);
   const date = fromZincDateString(b.date);
   const expiry = fromZincDateString(b.passenger.passportExpiry);
   const prominent = isKtmbCheckProminent(b.status);
@@ -270,8 +279,12 @@ export function BookingDetail({
         <Card title={td('passenger')} testId="passenger-card">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-0.5">
-              <p className="font-display text-xl font-extrabold break-words">{b.passenger.fullName}</p>
-              <p className="text-muted-foreground tabular text-sm uppercase">{b.passenger.passportNumber}</p>
+              <p className="font-display text-xl font-extrabold break-words" data-testid="passenger-name">
+                <PiiText value={b.passenger.fullName} masked={masked} revealed={revealed} />
+              </p>
+              <p className="text-muted-foreground tabular text-sm uppercase" data-testid="passenger-passport">
+                <PiiText value={b.passenger.passportNumber} masked={masked} revealed={revealed} />
+              </p>
             </div>
             <StatusBadge tone={b.passenger.gender === 'M' ? 'info' : 'warning'}>
               {b.passenger.gender === 'M'
@@ -292,12 +305,25 @@ export function BookingDetail({
                     {data.user.username || data.user.id}
                   </Link>
                   {data.user.email ? (
-                    <span className="text-muted-foreground block text-xs font-normal">{data.user.email}</span>
+                    <span className="text-muted-foreground block text-xs font-normal" data-testid="owner-email">
+                      <PiiText value={ownerEmail ?? data.user.email} masked={masked} revealed={ownerEmail !== null} />
+                    </span>
                   ) : null}
                 </dd>
               </>
             ) : null}
           </dl>
+          {masked &&
+          (b.status === 'RequireManualIntervention' || b.status === 'Terminated' || b.status === 'Refunded') ? (
+            <ScopedAccessButton bookingId={b.id} status={b.status} className="h-11 w-full sm:w-auto" />
+          ) : null}
+          {masked && ownerId ? (
+            <RevealButton
+              userId={ownerId}
+              who={data.booking.passenger.fullName ?? undefined}
+              className="w-full sm:w-auto"
+            />
+          ) : null}
         </Card>
 
         {b.status === 'Completed' ? (
@@ -321,6 +347,9 @@ export function BookingDetail({
                   {t('viewTicket')}
                 </a>
               </Button>
+            ) : masked ? (
+              // zinc sends staff no ticket link: ticket repair (audited, no username) is how they get it
+              <ScopedAccessButton bookingId={b.id} status={b.status} className="h-11 w-full" />
             ) : null}
             {b.completedAt ? (
               <p className="text-muted-foreground text-sm">

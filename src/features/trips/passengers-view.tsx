@@ -12,6 +12,10 @@ import { Input } from '@/components/ui/input';
 import { useFormat } from '@/hooks/use-format';
 import type { Passenger } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
+import { isMaskedFor } from '@/features/pii/logic';
+import { useRevealedPassenger } from '@/features/pii/overlay';
+import { PiiText } from '@/features/pii/pii-text';
+import { RevealButton } from '@/features/pii/reveal-button';
 import { DeletePassengerDialog } from './delete-passenger-dialog';
 import { PassengerFormDialog } from './passenger-form-dialog';
 import { passengersHref } from './passengers-query';
@@ -72,6 +76,81 @@ function DebouncedSearch({
 }
 
 /**
+ * One saved passenger as a row. Staff looking at another user's passenger see it masked (name, passport) until
+ * they reveal that user (src/features/pii); editing needs the real values, so the edit button waits for the reveal
+ * instead of saving masked text over the real passenger.
+ */
+function PassengerRow({ passenger: listed, actor }: { passenger: Passenger; actor: Actor }) {
+  const tn = useTranslations('trips.passengers');
+  const tg = useTranslations('passengers.gender');
+  const f = useFormat();
+  const masked = isMaskedFor(actor, listed.userId);
+  const { passenger: p, revealed } = useRevealedPassenger(listed, masked);
+  const name = p.fullName ?? '';
+  const owner = p.userId ?? actor.userId;
+  const expiry = fromZincDateString(p.passportExpiry);
+  const scope = actor.isAdmin ? owner : actor.userId;
+  return (
+    <RowItem data-testid="passenger-card">
+      <RowCell area="lead">
+        <span
+          className="bg-sun text-sun-foreground font-display flex size-11 -rotate-3 items-center justify-center rounded-full text-sm font-extrabold"
+          aria-hidden="true"
+        >
+          {initials(name) || <UserRound className="size-5" />}
+        </span>
+      </RowCell>
+      <RowCell area="title" interactive={actor.isAdmin && !!p.userId}>
+        {actor.isAdmin && p.userId ? (
+          <Link
+            href={`/users/${p.userId}`}
+            className="font-display text-lg leading-tight font-extrabold break-words hover:underline"
+          >
+            <PiiText value={name} masked={masked} revealed={revealed} />
+          </Link>
+        ) : (
+          <span className="font-display text-lg leading-tight font-extrabold break-words">{name}</span>
+        )}
+      </RowCell>
+      <RowCell area="sub">
+        <span className="sr-only">{tn('colPassport')} </span>
+        <PiiText
+          value={p.passportNumber}
+          masked={masked}
+          revealed={revealed}
+          className="text-muted-foreground lg:text-foreground tabular text-sm tracking-wide uppercase"
+        />
+      </RowCell>
+      <RowCell area="tags">
+        <StatusBadge tone={p.gender === 'M' ? 'info' : 'warning'}>
+          {p.gender === 'M' ? tg('male') : p.gender === 'F' ? tg('female') : (p.gender ?? '')}
+        </StatusBadge>
+      </RowCell>
+      <RowCell area="meta">
+        {expiry ? (
+          <>
+            <span className="text-muted-foreground text-xs lg:hidden">
+              {tn('expires', { date: f.calendarDate(expiry, { dateStyle: 'medium' }) })}
+            </span>
+            <span className="tabular hidden text-sm lg:inline">
+              <span className="sr-only">{tn('colExpiry')} </span>
+              {f.calendarDate(expiry, { dateStyle: 'medium' })}
+            </span>
+          </>
+        ) : null}
+      </RowCell>
+      <RowCell area="value" interactive className="flex items-center justify-end gap-2">
+        {masked && p.userId ? (
+          <RevealButton userId={p.userId} who={listed.fullName ?? undefined} iconOnly variant="outline" />
+        ) : null}
+        {masked && !revealed ? null : <PassengerFormDialog passenger={p} userId={scope} />}
+        <DeletePassengerDialog passenger={p} userId={scope} />
+      </RowCell>
+    </RowItem>
+  );
+}
+
+/**
  * /passengers (Mobbin refs: Going "My airports" cards with edit/remove, Square
  * customer list). Search by name (and, for admins, by user id) writes to the
  * URL; every card has edit + delete.
@@ -89,8 +168,6 @@ export function PassengersView({
   const tn = useTranslations('trips.passengers');
   const tps = useTranslations('trips.passengerSearch');
   const ts = useTranslations('system');
-  const tg = useTranslations('passengers.gender');
-  const f = useFormat();
   const router = useRouter();
   const [pending, start] = useTransition();
   // non-admins keep their own id in the URL, as the nav links do
@@ -163,63 +240,9 @@ export function PassengersView({
               </RowHead>
             }
           >
-            {passengers.map(p => {
-              const name = p.fullName ?? '';
-              const owner = p.userId ?? actor.userId;
-              const expiry = fromZincDateString(p.passportExpiry);
-              return (
-                <RowItem key={p.id} data-testid="passenger-card">
-                  <RowCell area="lead">
-                    <span
-                      className="bg-sun text-sun-foreground font-display flex size-11 -rotate-3 items-center justify-center rounded-full text-sm font-extrabold"
-                      aria-hidden="true"
-                    >
-                      {initials(name) || <UserRound className="size-5" />}
-                    </span>
-                  </RowCell>
-                  <RowCell area="title" interactive={actor.isAdmin && !!p.userId}>
-                    {actor.isAdmin && p.userId ? (
-                      <Link
-                        href={`/users/${p.userId}`}
-                        className="font-display text-lg leading-tight font-extrabold break-words hover:underline"
-                      >
-                        {name}
-                      </Link>
-                    ) : (
-                      <span className="font-display text-lg leading-tight font-extrabold break-words">{name}</span>
-                    )}
-                  </RowCell>
-                  <RowCell area="sub">
-                    <span className="sr-only">{tn('colPassport')} </span>
-                    <span className="text-muted-foreground lg:text-foreground tabular text-sm tracking-wide uppercase">
-                      {p.passportNumber}
-                    </span>
-                  </RowCell>
-                  <RowCell area="tags">
-                    <StatusBadge tone={p.gender === 'M' ? 'info' : 'warning'}>
-                      {p.gender === 'M' ? tg('male') : p.gender === 'F' ? tg('female') : (p.gender ?? '')}
-                    </StatusBadge>
-                  </RowCell>
-                  <RowCell area="meta">
-                    {expiry ? (
-                      <>
-                        <span className="text-muted-foreground text-xs lg:hidden">
-                          {tn('expires', { date: f.calendarDate(expiry, { dateStyle: 'medium' }) })}
-                        </span>
-                        <span className="tabular hidden text-sm lg:inline">
-                          <span className="sr-only">{tn('colExpiry')} </span>
-                          {f.calendarDate(expiry, { dateStyle: 'medium' })}
-                        </span>
-                      </>
-                    ) : null}
-                  </RowCell>
-                  <RowCell area="value" interactive className="flex items-center justify-end gap-2">
-                    <PassengerFormDialog passenger={p} userId={actor.isAdmin ? owner : actor.userId} />
-                    <DeletePassengerDialog passenger={p} userId={actor.isAdmin ? owner : actor.userId} />
-                  </RowCell>
-                </RowItem>
-              );
-            })}
+            {passengers.map(p => (
+              <PassengerRow key={p.id} passenger={p} actor={actor} />
+            ))}
           </RowList>
         </>
       )}

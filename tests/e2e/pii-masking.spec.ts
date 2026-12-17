@@ -1,0 +1,244 @@
+import { expect, type Page } from '@playwright/test';
+import { test } from './coverage';
+import { ADMIN_RUN } from './helpers';
+import { ZINC_URL } from './ports';
+
+/**
+ * PII masking. Staff (AUTH_MOCK_ROLES=admin) see another user's names, passports and emails masked; a customer
+ * always sees their own data unmasked. Revealing needs the customer's username exactly as they gave it, lives in
+ * memory only, and re-masks on expiry, navigation or "Hide now". Run both passes:
+ *   AUTH_MOCK_ROLES=admin pnpm exec playwright test tests/e2e/pii-masking.spec.ts   (staff)
+ *   pnpm exec playwright test tests/e2e/pii-masking.spec.ts                          (customer)
+ */
+const OTHER = '/bookings?userId=mock-user-0002';
+const WONG = 'WONG KAI XIN';
+const WONG_MASKED = 'WONG K** X**';
+const PASSPORT_MASKED = 'G55****3C';
+
+async function openReveal(page: Page) {
+  const dialog = page.getByRole('dialog', { name: 'Reveal personal details' });
+  // retried: on the dev server a click only works once React has hydrated
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await page.getByTestId('reveal-details').first().click();
+    await expect(dialog).toBeVisible({ timeout: 800 });
+  }).toPass();
+  return dialog;
+}
+
+async function submitReveal(page: Page, username: string, reason = 'Customer asked for help by email') {
+  const dialog = await openReveal(page);
+  await dialog.getByLabel("Customer's username").fill(username);
+  await dialog.getByLabel('Reason').fill(reason);
+  await dialog.getByTestId('reveal-submit').click();
+  return dialog;
+}
+
+test.describe('staff', () => {
+  test.skip(!ADMIN_RUN, 'needs AUTH_MOCK_ROLES=admin');
+  test.beforeEach(async ({ request }) => {
+    await request.post(`${ZINC_URL}/__mock/pii/reset`, { data: {} });
+  });
+
+  test('another user’s passenger shows masked with a Masked hint; your own stays unmasked', async ({ page }) => {
+    // Arrange / Act
+    await page.goto(OTHER);
+    const row = page.getByTestId('booking-card').first();
+    // Assert: masked, with the sr-only hint, and the real values appear nowhere on the page
+    await expect(row).toContainText(WONG_MASKED);
+    await expect(row).toContainText(PASSPORT_MASKED);
+    await expect(row.locator('[data-pii=masked]').first()).toContainText('Masked');
+    await expect(page.locator('body')).not.toContainText(WONG);
+    await expect(page.locator('body')).not.toContainText('G5550123C');
+    // own bookings: unmasked, no hint, no reveal button
+    await page.goto('/bookings?userId=mock-user-0001');
+    await expect(page.getByTestId('booking-card').filter({ hasText: 'TAN AH KOW' }).first()).toBeVisible();
+    await expect(page.locator('[data-pii]')).toHaveCount(0);
+    await expect(page.getByTestId('reveal-details')).toHaveCount(0);
+  });
+
+  test('validation: an empty submit lists what to fix and focuses the summary', async ({ page }) => {
+    await page.goto(OTHER);
+    const dialog = await openReveal(page);
+    await dialog.getByTestId('reveal-submit').click();
+    const summary = dialog.getByTestId('reveal-errors');
+    await expect(summary).toBeFocused();
+    await expect(summary).toContainText("Enter the customer's username");
+    await expect(summary).toContainText('Give a reason of at least 5 characters');
+  });
+
+  test('a wrong username says so, hints nothing, and nothing is revealed', async ({ page }) => {
+    await page.goto(OTHER);
+    const dialog = await submitReveal(page, 'not-the-user');
+    await expect(dialog.getByTestId('reveal-errors')).toContainText("That username doesn't match");
+    await expect(dialog).not.toContainText('wong-kx');
+    await expect(page.getByTestId('reveal-banner')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('body')).not.toContainText(WONG);
+  });
+
+  test('the exact username reveals that user, in memory only, and "Hide now" masks it again', async ({ page }) => {
+    await page.goto(OTHER);
+    await submitReveal(page, 'wong-kx');
+    const banner = page.getByTestId('reveal-banner');
+    await expect(banner).toContainText('Full details showing for 1 customer');
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG);
+    await expect(page.getByTestId('booking-card').first()).toContainText('G5550123C');
+    // never in the URL or in any browser storage
+    expect(page.url()).not.toContain('wong');
+    const stored = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+    expect(stored).not.toContain('WONG');
+    expect(stored).not.toContain('G5550123C');
+    await banner.getByTestId('hide-all').click();
+    await expect(banner).toHaveCount(0);
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG_MASKED);
+  });
+
+  test('a reveal ends on navigation: coming back shows everything masked', async ({ page }) => {
+    await page.goto(OTHER);
+    await submitReveal(page, 'wong-kx');
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG);
+    await page.getByRole('link', { name: WONG }).first().click();
+    await page.waitForURL(/\/users\/mock-user-0002/);
+    await page.goto(OTHER);
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG_MASKED);
+    await expect(page.getByTestId('reveal-banner')).toHaveCount(0);
+  });
+
+  test('a reveal re-masks itself when it expires', async ({ page, request }) => {
+    await request.post(`${ZINC_URL}/__mock/pii/reset`, { data: { ttlSeconds: 3 } });
+    await page.goto(OTHER);
+    await submitReveal(page, 'wong-kx');
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG);
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG_MASKED, { timeout: 8000 });
+    await expect(page.getByTestId('reveal-banner')).toHaveCount(0);
+  });
+
+  test('the sixth wrong attempt in a window is refused as rate limited', async ({ page }) => {
+    await page.goto(OTHER);
+    for (let i = 0; i < 5; i++) {
+      const dialog = await submitReveal(page, `guess-${i}`);
+      await expect(dialog.getByTestId('reveal-errors')).toContainText("That username doesn't match");
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+    }
+    const dialog = await submitReveal(page, 'wong-kx');
+    await expect(dialog.getByTestId('reveal-errors')).toContainText('Too many attempts');
+    await expect(page.getByTestId('reveal-banner')).toHaveCount(0);
+  });
+
+  test('a completed trip has no ticket for staff until ticket repair access, which needs no username', async ({
+    page,
+  }) => {
+    await page.goto(OTHER);
+    const row = page.locator('[data-booking-id="b0000000-0000-4000-8000-000000000014"]');
+    await expect(row.getByRole('link', { name: 'View ticket' })).toHaveCount(0);
+    await row.getByRole('button', { name: 'Show ticket and passenger' }).click();
+    await expect(row.getByRole('link', { name: 'View ticket' })).toHaveAttribute('href', /wong\.pdf/);
+    await expect(row).toContainText(WONG);
+    // only that one booking was opened: the other rows of the same user stay masked
+    await expect(page.locator('[data-booking-id="b0000000-0000-4000-8000-000000000012"]')).toContainText(WONG_MASKED);
+    await expect(page.getByTestId('reveal-banner')).toBeVisible();
+  });
+
+  test('manual intervention: a staff task shows that booking\u2019s passenger without a username', async ({ page }) => {
+    await page.goto('/bookings/b0000000-0000-4000-8000-000000000015');
+    await expect(page.getByTestId('passenger-name')).toContainText(WONG_MASKED);
+    await page.getByTestId('scoped-access').click();
+    await expect(page.getByTestId('passenger-name')).toContainText(WONG);
+    await expect(page.getByTestId('reveal-banner')).toContainText('Full details showing');
+    await page.getByTestId('hide-all').click();
+    await expect(page.getByTestId('passenger-name')).toContainText(WONG_MASKED);
+  });
+
+  test('a manual payout shows the real PayNow number only after an audited "Show payout number"', async ({ page }) => {
+    await page.goto('/withdrawals?userId=mock-user-0002');
+    await expect(page.locator('body')).not.toContainText('91234567');
+    await page.getByRole('button', { name: 'Complete manually' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('******67');
+    await dialog.getByTestId('show-payout-number').click();
+    await expect(dialog).toContainText('91234567');
+  });
+
+  test('booking detail: masked passenger and owner email, revealed on request', async ({ page }) => {
+    await page.goto('/bookings/b0000000-0000-4000-8000-000000000012');
+    await expect(page.getByTestId('passenger-name')).toContainText(WONG_MASKED);
+    await expect(page.getByTestId('passenger-passport')).toContainText(PASSPORT_MASKED);
+    await expect(page.getByTestId('owner-email')).toContainText('w***@e***.com');
+    await submitReveal(page, 'wong-kx');
+    await expect(page.getByTestId('passenger-name')).toContainText(WONG);
+    await expect(page.getByTestId('owner-email')).toContainText('wong@example.com');
+  });
+
+  test('passengers: another user’s passenger is masked, edit waits for the reveal', async ({ page }) => {
+    await page.goto('/passengers?userId=mock-user-0002');
+    const card = page.getByTestId('passenger-card').first();
+    await expect(card).toContainText(WONG_MASKED);
+    await expect(card.getByRole('button', { name: /^Edit/ })).toHaveCount(0);
+    await submitReveal(page, 'wong-kx');
+    await expect(card).toContainText(WONG);
+    await expect(card.getByRole('button', { name: /^Edit/ })).toBeVisible();
+  });
+
+  test('users: emails are masked in the directory and on the detail page; username stays visible', async ({ page }) => {
+    await page.goto('/users');
+    await expect(page.getByText('a***@e***.com').locator('visible=true').first()).toBeVisible();
+    await expect(page.locator('body')).not.toContainText('alice.tan@example.com');
+    await expect(page.locator('body')).toContainText('alice-tan');
+    await page.goto('/users/u-0002-aaaa-bbbb-cccc');
+    await expect(page.getByTestId('user-email')).toContainText('a***@e***.com');
+    await submitReveal(page, 'alice-tan');
+    await expect(page.getByTestId('user-email')).toContainText('alice.tan@example.com');
+  });
+
+  test('the PII access log lists every attempt, ids and usernames only', async ({ page }) => {
+    await page.goto(OTHER);
+    const dialog = await submitReveal(page, 'nope');
+    await expect(dialog.getByTestId('reveal-errors')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await submitReveal(page, 'wong-kx');
+    await expect(page.getByTestId('reveal-banner')).toBeVisible();
+    await page.goto('/bookings/b0000000-0000-4000-8000-000000000015');
+    await page.getByTestId('scoped-access').click();
+    await expect(page.getByTestId('passenger-name')).toContainText(WONG);
+    await page.goto('/pii-access-log');
+    await expect(page.getByRole('heading', { name: 'PII access log' })).toBeVisible();
+    const bookingId = page.getByText('b0000000-0000-4000-8000-000000000015').locator('visible=true');
+    await expect(bookingId.first()).toBeVisible();
+    await page.goto('/pii-access-log?kind=UsernameReveal');
+    await expect(page.getByText('Wrong username').locator('visible=true').first()).toBeVisible();
+    await expect(bookingId).toHaveCount(0);
+    await page.goto('/pii-access-log');
+    await expect(page.getByText('Wrong username').locator('visible=true').first()).toBeVisible();
+    await expect(page.getByText('Revealed', { exact: true }).locator('visible=true').first()).toBeVisible();
+    await expect(page.getByText('Customer asked for help by email').locator('visible=true').first()).toBeVisible();
+    await expect(page.locator('body')).not.toContainText(WONG);
+    await page.getByLabel('Customer user ID').fill('somebody-else');
+    await expect(page.getByText('Nothing matches these filters')).toBeVisible();
+  });
+
+  test('an empty log says what it means', async ({ page }) => {
+    await page.goto('/pii-access-log');
+    await expect(page.getByText('No reveals yet')).toBeVisible();
+  });
+});
+
+test.describe('customer', () => {
+  test.skip(ADMIN_RUN, 'customer pass: run without AUTH_MOCK_ROLES');
+
+  test('sees their own data unmasked, with no mask hints or reveal buttons', async ({ page }) => {
+    await page.goto('/bookings?userId=mock-user-0001');
+    await expect(page.getByTestId('booking-card').filter({ hasText: 'TAN AH KOW' }).first()).toContainText('K1234567A');
+    await expect(page.locator('[data-pii]')).toHaveCount(0);
+    await expect(page.getByTestId('reveal-details')).toHaveCount(0);
+    await page.goto('/passengers?userId=mock-user-0001');
+    await expect(page.getByTestId('passenger-card').first()).toContainText('K1234567A');
+    await expect(page.locator('[data-pii]')).toHaveCount(0);
+  });
+
+  test('the PII access log is staff only', async ({ page }) => {
+    await page.goto('/pii-access-log');
+    await expect(page.getByText('404', { exact: true })).toBeVisible();
+    await expect(page.getByText('Customer user ID')).toHaveCount(0);
+  });
+});

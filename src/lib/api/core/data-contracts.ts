@@ -1443,3 +1443,123 @@ export interface WithdrawalRes {
 export interface WithdrawalStatusRes {
   status?: string | null;
 }
+
+/**
+ * HAND-ADDED (zinc PII masking, contract v1) pending swagger regeneration — body of
+ * POST /api/v{version}/User/{userId}/pii/reveal: the username exactly as the customer gave it in their support
+ * request, and why staff need the details (5..500 characters).
+ */
+export interface PiiRevealReq {
+  username: string;
+  reason: string;
+}
+
+/** HAND-ADDED (zinc PII masking, contract v1): one passenger's unmasked details. */
+export interface PiiRevealPassengerRes {
+  /** saved-passenger id; absent on the per-booking copies */
+  id?: string | null;
+  fullName?: string | null;
+  passportNumber?: string | null;
+  /** dd-MM-yyyy */
+  passportExpiry?: string | null;
+}
+
+/** HAND-ADDED (zinc PII masking, contract v1): the passengers of one booking, unmasked. */
+export interface PiiRevealBookingRes {
+  bookingId: string;
+  passengers?: PiiRevealPassengerRes[] | null;
+  ticketLink?: string | null;
+}
+
+/**
+ * HAND-ADDED (zinc PII masking, contract v1) pending swagger regeneration — 200 of the reveal: the unmasked
+ * bundle of that ONE user. Nothing is cached server-side; every reveal is a fresh POST.
+ */
+export interface PiiRevealRes {
+  subjectUserId: string;
+  /** @format date-time */
+  revealedAt: string;
+  /** @format date-time */
+  expiresAt: string;
+  email?: string | null;
+  /** the ONLY place staff get a ticket link: zinc nulls BookingPrincipalRes.ticketLink for anyone but the owner */
+  bookings?: PiiRevealBookingRes[] | null;
+  passengers?: PiiRevealPassengerRes[] | null;
+  /** the newest 200 bookings are returned; true when there were more */
+  bookingsTruncated?: boolean;
+}
+
+/** HAND-ADDED (zinc PII masking, contract v1): how an attempt ended (NotApplicable = refused by a status gate). */
+export type PiiRevealOutcome = 'Success' | 'Mismatch' | 'RateLimited' | 'NotApplicable';
+
+/** HAND-ADDED (zinc PII masking, contract v1): which door was used. */
+export type PiiAuditKind = 'UsernameReveal' | 'ManualPayout' | 'BookingAccess';
+
+/** HAND-ADDED (zinc PII masking, contract v1): why staff need one booking's real values (no username needed). */
+export type PiiBookingPurpose = 'manual_intervention' | 'ticket_repair' | 'terminate_refund';
+
+/** HAND-ADDED (zinc PII masking, contract v1): body of POST /Booking/{id}/pii/access. */
+export interface BookingPiiAccessReq {
+  purpose: PiiBookingPurpose;
+}
+
+/** HAND-ADDED (zinc PII masking, contract v1): 200 of POST /Booking/{id}/pii/access. Only that booking, only until expiresAt. */
+export interface BookingPiiAccessRes {
+  bookingId: string;
+  userId: string;
+  status: string;
+  purpose: string;
+  passenger: PiiRevealPassengerRes;
+  ticketLink?: string | null;
+  /** @format date-time */
+  revealedAt: string;
+  /** @format date-time */
+  expiresAt: string;
+}
+
+/** HAND-ADDED (zinc PII masking, contract v1): 200 of POST /Withdrawal/{id}/payout-details (PayNow, manual payout due). */
+export interface PayoutDetailsRes {
+  withdrawalId: string;
+  userId: string;
+  payNowNumber: string;
+  status: string;
+  /** @format date-time */
+  revealedAt: string;
+  /** @format date-time */
+  expiresAt: string;
+}
+
+/** HAND-ADDED (zinc PII masking, contract v1): one audit row of GET /api/v{version}/Admin/pii-audit (ids and usernames only). */
+export interface PiiAuditRowRes {
+  id: string;
+  actorUserId?: string | null;
+  actorUsername?: string | null;
+  subjectUserId?: string | null;
+  reason?: string | null;
+  kind?: PiiAuditKind | string | null;
+  withdrawalId?: string | null;
+  bookingId?: string | null;
+  outcome?: PiiRevealOutcome | string | null;
+  /** @format date-time */
+  createdAt: string;
+}
+
+/** HAND-ADDED (zinc PII masking, contract v1): the audit list page (fixed page size 50, newest first). */
+export interface PiiAuditPageRes {
+  items: PiiAuditRowRes[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+/** HAND-ADDED (zinc PII masking, contract v1): query of the audit list. */
+export interface PiiAuditQuery {
+  subjectUserId?: string;
+  actorUserId?: string;
+  kind?: PiiAuditKind;
+  /** @format date-time */
+  from?: string;
+  /** @format date-time */
+  to?: string;
+  page?: number;
+}

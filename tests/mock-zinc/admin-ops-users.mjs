@@ -3,13 +3,15 @@
 // user (mock-user-0001) is served by the base mock; these cover every other id.
 
 import { users, resetUsers } from './_shared.mjs';
+import { emailFor, registerPiiSource } from './pii.mjs';
 
 const SELF = 'mock-user-0001';
 
 const principal = u => ({
   id: u.id,
   username: u.username,
-  email: u.email,
+  // staff see other users' emails masked (pii.mjs); the Email filter still searches the real one
+  email: emailFor(u.id, u.email),
   emailVerified: u.emailVerified,
   roles: u.roles,
   extraRoles: u.extraRoles,
@@ -36,6 +38,7 @@ const payments = Array.from({ length: 27 }, (_, i) => ({
 }));
 
 export function makeRoutes({ json, problem, zincProblem }) {
+  registerPiiSource('users', () => users);
   const find = id => users.find(u => u.id === id);
   const detail = u => ({ principal: principal(u), wallet: walletOf(u) });
   const has = (v, q) => (v ?? '').toLowerCase().includes(q.toLowerCase());

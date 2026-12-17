@@ -8,6 +8,17 @@
  * e2e tests can target them; bookings created through the purchase flow stay
  * in the base mock and are not listed here.
  */
+import {
+  auditScoped,
+  bookingFor,
+  emailFor,
+  masksFor,
+  passengerFor,
+  registerPiiSource,
+  SCOPE_TTL_MS,
+  scopeProblem,
+} from './pii.mjs';
+
 export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks }) {
   const OTHER_USER = 'mock-user-0002';
   const sgtToday = () => {
@@ -163,6 +174,27 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
     // other users' bookings (admin view)
     mk(12, { userId: OTHER_USER, date: day(3), time: '08:30:00', passenger: WONG, status: 'Pending' }),
     mk(13, { userId: OTHER_USER, date: day(3), time: '08:30:00', passenger: WONG, status: 'Buying', priority: true }),
+    // another user's booking that needs manual intervention: staff complete it with a scoped, audited access
+    mk(15, {
+      userId: OTHER_USER,
+      date: day(1),
+      time: '12:00:00',
+      passenger: WONG,
+      status: 'RequireManualIntervention',
+    }),
+    // a completed trip of that other user: staff get no ticket link for it until they reveal that user
+    mk(14, {
+      userId: OTHER_USER,
+      date: day(4),
+      time: '18:00:00',
+      direction: 'JToW',
+      passenger: WONG,
+      status: 'Completed',
+      completedAt: iso(-1, 22, 40),
+      ticketLink: 'https://example.com/ticket/wong.pdf',
+      ticketNo: 'T-5550123',
+      bookingNo: 'BK-5550123',
+    }),
   ];
   // enough older trips to need a second page (20 per page)
   for (let i = 0; i < 14; i++) {
@@ -191,6 +223,13 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
     { id: '6a1f0c1e-0000-4000-8000-000000000002', userId: USER_ID, ...LIM },
     { id: '6a1f0c1e-0000-4000-8000-000000000003', userId: OTHER_USER, ...WONG },
   ];
+
+  // PII masking (pii.mjs): staff see other users' names, passports and emails masked; the reveal reads these fixtures
+  const maskBooking = bookingFor;
+  const maskPassengerRow = p => passengerFor(p.userId, p);
+  registerPiiSource('users', () => Object.values(users));
+  registerPiiSource('bookings', () => bookings);
+  registerPiiSource('passengers', () => passengers);
 
   const ktmbChecks = new Map();
   const mine = /b0000000-0000-4000-8000-\d{12}/;
@@ -272,7 +311,8 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
           200,
           filtered(q)
             .sort(sort)
-            .slice(skip, skip + limit),
+            .slice(skip, skip + limit)
+            .map(maskBooking),
         );
       },
     ],
@@ -338,7 +378,49 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
         const b = find(bid);
         if (!b) return notFound(res);
         if (!guard(res, b, q)) return;
-        json(res, 200, { principal: b, user: users[b.userId] });
+        const u = users[b.userId];
+        json(res, 200, { principal: maskBooking(b), user: { ...u, email: emailFor(u.id, u.email) } });
+      },
+    ],
+
+    // ---- scoped, audited access to ONE booking's real values for a staff task (no username needed)
+    [
+      'POST',
+      new RegExp(`^/api/v1(?:\\.0)?/Booking/(${mine.source})/pii/access$`),
+      async (res, [bid], _q, req) => {
+        const b = find(bid);
+        if (!b) return notFound(res);
+        const { purpose } = (await body(req)) ?? {};
+        const gates = {
+          manual_intervention: ['RequireManualIntervention', 'manual intervention'],
+          ticket_repair: ['Completed', 'ticket repair'],
+          terminate_refund: ['Terminated,Refunded', 'terminate/refund'],
+        };
+        if (!gates[purpose]) return problem(res, 400, 'Bad Request', 'unknown purpose');
+        const [statuses, reason] = gates[purpose];
+        const subjectUserId = b.userId;
+        if (!statuses.split(',').includes(b.status)) {
+          if (masksFor(subjectUserId))
+            auditScoped({ kind: 'BookingAccess', subjectUserId, reason, outcome: 'NotApplicable', bookingId: bid });
+          return scopeProblem(json, res, purpose, b.status);
+        }
+        if (masksFor(subjectUserId))
+          auditScoped({ kind: 'BookingAccess', subjectUserId, reason, outcome: 'Success', bookingId: bid });
+        const now = Date.now();
+        json(res, 200, {
+          bookingId: bid,
+          userId: subjectUserId,
+          status: b.status,
+          purpose,
+          passenger: {
+            fullName: b.passenger.fullName,
+            passportNumber: b.passenger.passportNumber,
+            passportExpiry: b.passenger.passportExpiry,
+          },
+          ticketLink: b.ticketLink ?? null,
+          revealedAt: new Date(now).toISOString(),
+          expiresAt: new Date(now + SCOPE_TTL_MS).toISOString(),
+        });
       },
     ],
 
@@ -430,7 +512,9 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
         json(
           res,
           200,
-          passengers.filter(p => (!uid || p.userId === uid) && (!name || p.fullName.toLowerCase().includes(name))),
+          passengers
+            .filter(p => (!uid || p.userId === uid) && (!name || p.fullName.toLowerCase().includes(name)))
+            .map(maskPassengerRow),
         );
       },
     ],

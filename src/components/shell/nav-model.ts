@@ -41,6 +41,7 @@ export type NavIcon =
   | 'wallets'
   | 'paymentMethods'
   | 'users'
+  | 'piiLog'
   | 'partners'
   | 'invoices';
 
@@ -144,6 +145,7 @@ export function navModel(viewer: ViewerState, features: PaymentFeatures): NavMod
           { href: '/pnl', label: { ns: 'account', key: 'pnl' }, icon: 'pnl' },
           { href: '/wallets', label: { ns: 'account', key: 'wallets' }, icon: 'wallets' },
           { href: '/users', label: { ns: 'account', key: 'users' }, icon: 'users' },
+          { href: '/pii-access-log', label: { ns: 'account', key: 'piiAccessLog' }, icon: 'piiLog' },
         ]
       : [],
     // the owner pages also call requireAdmin(), so an owner without admin would only meet a 404

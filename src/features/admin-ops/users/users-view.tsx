@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { UserPrincipalRes } from '@/lib/api/core/data-contracts';
 import { cn } from '@/lib/utils';
+import { isMaskedFor } from '@/features/pii/logic';
+import { PiiText } from '@/features/pii/pii-text';
 import { filtersToQuery, type UserFilters } from './query';
 import { isWipedUser } from './wipe';
 
@@ -63,7 +65,16 @@ export function UserAvatar({ name, className }: { name?: string | null; classNam
  * filter bar). The URL is the source of truth: typing updates `?username=&
  * userId=&email=` after a short debounce (argon navigated per keystroke).
  */
-export function UsersView({ users, filters }: { users: UserPrincipalRes[]; filters: UserFilters }) {
+export function UsersView({
+  users,
+  filters,
+  viewerId,
+}: {
+  users: UserPrincipalRes[];
+  filters: UserFilters;
+  /** the signed-in admin: every other user's email arrives masked (src/features/pii) */
+  viewerId: string;
+}) {
   const t = useTranslations('admin.users');
   const ta = useTranslations('adminOps.users');
   const tf = useTranslations('fields');
@@ -111,7 +122,20 @@ export function UsersView({ users, filters }: { users: UserPrincipalRes[]; filte
         </span>
       ),
     },
-    { key: 'email', header: tf('email'), cell: u => <span className="break-all">{u.email || t('notAvailable')}</span> },
+    {
+      key: 'email',
+      header: tf('email'),
+      cell: u =>
+        u.email ? (
+          <PiiText
+            value={u.email}
+            masked={isMaskedFor({ isAdmin: true, userId: viewerId }, u.id)}
+            className="break-all"
+          />
+        ) : (
+          <span className="break-all">{t('notAvailable')}</span>
+        ),
+    },
     {
       key: 'status',
       header: tf('status'),

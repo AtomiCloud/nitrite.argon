@@ -8,6 +8,9 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import type { FeeRes, WithdrawalAction, WithdrawalPrincipalRes } from './model';
 import { moneyApi } from './api';
+import { piiApi } from '@/features/pii/api';
+import { isMaskedNumber } from '@/features/pii/logic';
+import { useReveals } from '@/features/pii/reveal-provider';
 import { calcFee } from './fee';
 import { completeManualI18nPrefix, isCardRefund, rmiActions, withdrawalNet } from './withdrawal';
 import { useMoney } from './ui';
@@ -34,6 +37,12 @@ export function WithdrawalActions({
   const [fee, setFee] = useState<FeeRes | null>(null);
   const [feeLoading, setFeeLoading] = useState(false);
   const [error, setError] = useState('');
+  // staff see another user's PayNow number masked; a manual payout needs the real one, from an audited call
+  const reveals = useReveals();
+  const payout = reveals.getPayout(w.id);
+  const numberMasked = isMaskedNumber(w.record.payNowNumber) && !payout;
+  const [payoutBusy, setPayoutBusy] = useState(false);
+  const [payoutError, setPayoutError] = useState('');
   const pending = w.status.status?.toLowerCase() === 'pending';
   const rmi = w.status.status === 'RequireManualIntervention';
   const card = isCardRefund(w.record);
@@ -50,7 +59,7 @@ export function WithdrawalActions({
   const net = withdrawalNet(w.record.amount, feeAmount);
   const values = {
     amount: money(w.record.amount),
-    payNowNumber: w.record.payNowNumber ?? '',
+    payNowNumber: payout?.payNowNumber ?? w.record.payNowNumber ?? '',
     confirmationNumber: w.payout?.confirmationNumber ?? '',
     net: net === null ? '—' : money(net),
   };
@@ -65,6 +74,20 @@ export function WithdrawalActions({
       setFee(result.ok ? result.data : null);
       setFeeLoading(false);
     }
+  }
+  async function showPayoutNumber() {
+    if (payoutBusy) return;
+    setPayoutBusy(true);
+    setPayoutError('');
+    const r = await piiApi().payoutNumber(w.id, t('withdrawals.payout.failed'));
+    setPayoutBusy(false);
+    if (!r.ok) {
+      setPayoutError(
+        r.problem.code === 'pii_scope_not_applicable' ? t('withdrawals.payout.notDue') : t('withdrawals.payout.failed'),
+      );
+      return;
+    }
+    reveals.putPayout(r.data);
   }
   async function submit() {
     if (!action || busy) return;
@@ -221,6 +244,26 @@ export function WithdrawalActions({
                           values,
                         )}
                   </p>
+                  {numberMasked && !card && (
+                    <div className="flex flex-col items-start gap-1">
+                      <p className="text-muted-foreground text-xs">{t('withdrawals.payout.hint')}</p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        loading={payoutBusy}
+                        loadingLabel={t('withdrawals.payout.working')}
+                        onClick={() => void showPayoutNumber()}
+                        data-testid="show-payout-number"
+                      >
+                        {t('withdrawals.payout.show')}
+                      </Button>
+                      {payoutError && (
+                        <p role="alert" className="text-destructive text-[13px] font-medium">
+                          {payoutError}
+                        </p>
+                      )}
+                    </div>
+                  )}
                   {net === null && !feeLoading && (
                     <Button type="button" variant="outline" onClick={() => void open('completeManual')}>
                       {t('actions.retry')}

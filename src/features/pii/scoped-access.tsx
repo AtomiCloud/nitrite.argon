@@ -1,0 +1,67 @@
+'use client';
+import { ShieldCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { piiApi } from './api';
+import { purposeForStatus } from './logic';
+import { useReveals } from './reveal-provider';
+
+/**
+ * Staff task access to ONE booking's real values, with no typed username: complete a booking that needs manual
+ * intervention, repair a completed booking's ticket, or handle the refund of a terminated/refunded one. zinc
+ * audits every use and answers only while the booking's status allows the task. The values stay in memory and
+ * hide again at their expiry, on navigation or with "Hide now". Renders nothing when no task applies.
+ */
+export function ScopedAccessButton({
+  bookingId,
+  status,
+  className,
+}: {
+  bookingId: string;
+  status: string | null | undefined;
+  className?: string;
+}) {
+  const t = useTranslations('adminOps.pii.access');
+  const reveals = useReveals();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const purpose = purposeForStatus(status);
+  if (!purpose || reveals.getBooking(bookingId)) return null;
+
+  async function open() {
+    if (busy || !purpose) return;
+    setBusy(true);
+    setError(null);
+    const r = await piiApi().bookingAccess(bookingId, purpose, t('failed'));
+    setBusy(false);
+    if (!r.ok) {
+      setError(r.problem.code === 'pii_scope_not_applicable' ? t('notApplicable') : t('failed'));
+      return;
+    }
+    reveals.putBooking(r.data);
+  }
+
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <Button
+        type="button"
+        variant="outline"
+        className={className}
+        loading={busy}
+        loadingLabel={t('working')}
+        onClick={() => void open()}
+        data-testid="scoped-access"
+        data-purpose={purpose}
+      >
+        <ShieldCheck aria-hidden="true" />
+        {t(purpose)}
+      </Button>
+      {error ? (
+        <p role="alert" className="text-destructive text-[13px] leading-snug font-medium">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

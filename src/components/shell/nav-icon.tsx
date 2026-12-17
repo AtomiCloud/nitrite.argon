@@ -9,6 +9,7 @@ import {
   LineChart,
   Percent,
   ReceiptText,
+  ShieldCheck,
   Scale,
   TicketPercent,
   TrainFront,
@@ -40,6 +41,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   wallets: Wallet2,
   paymentMethods: CreditCard,
   users: Users,
+  piiLog: ShieldCheck,
   partners: Building2,
   invoices: FileText,
 };
