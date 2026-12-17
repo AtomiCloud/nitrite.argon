@@ -204,11 +204,12 @@ test.describe('motion on', () => {
             if (s.node instanceof Element && s.node.closest('.seal')) w.__shifts.push(s.node.className.toString());
       }).observe({ type: 'layout-shift', buffered: true });
     });
-    // The 404 worried loop and a completed fixture booking's cheer exercise
-    // both continuous motion and the shared rig's largest squash-and-settle.
+    // The 404 worried loop and a queued booking confirmation's cheer exercise
+    // continuous motion and the shared rig's largest squash-and-settle. Fixture 2
+    // stays active across both projects; Trips tests terminate completed fixture 4.
     const cases = [
       { path: '/this-page-does-not-exist', seal: '.seal[data-mood=worried]' },
-      { path: `/bookings/${booking(4)}`, seal: '.seal[data-mood=cheer]' },
+      { path: `/bookings/purchase/success?booking=${booking(2)}`, seal: '.seal[data-mood=cheer]' },
     ];
     for (const c of cases) {
       await page.goto(c.path);
