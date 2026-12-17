@@ -64,6 +64,29 @@ test.describe('landing', () => {
     }
   });
 
+  test('FAQ has one decorative seal per group, each in a different pose', async ({ page }) => {
+    // arrange
+    await page.goto('/');
+    const faq = page.locator('#faq');
+    // act
+    const seals = faq.locator('.mascot');
+    // assert: two groups, two seals, distinct poses, none announced to screen readers
+    await expect(seals).toHaveCount(2);
+    await expect(seals.nth(0)).toHaveAttribute('data-mood', 'worried');
+    await expect(seals.nth(1)).toHaveAttribute('data-mood', 'sleepy');
+    for (const i of [0, 1]) {
+      await expect(seals.nth(i)).toHaveAttribute('aria-hidden', 'true');
+      await expect(seals.nth(i).locator('img')).toHaveAttribute('alt', '');
+    }
+    // each seal sits in its group's heading row, so it never shifts the questions
+    await expect(faq.getByRole('heading', { level: 3, name: 'About the service' })).toBeVisible();
+    await expect(faq.getByRole('heading', { level: 3, name: 'Riding the KTMB shuttle' })).toBeVisible();
+    const boxes = await Promise.all([0, 1].map(i => seals.nth(i).boundingBox()));
+    for (const b of boxes) expect(b!.width).toBeGreaterThan(0);
+    const viewport = page.viewportSize()!;
+    for (const b of boxes) expect(b!.x + b!.width).toBeLessThanOrEqual(viewport.width); // no sideways overflow
+  });
+
   test('every section is reachable: how it works anchor', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: /see how it works/i }).click();
