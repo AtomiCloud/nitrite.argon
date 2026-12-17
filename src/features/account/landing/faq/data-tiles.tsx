@@ -12,7 +12,7 @@ const TILES = [
 ] as const satisfies readonly { key: string; icon: LucideIcon }[];
 
 const ctaClass =
-  'bg-card border-ink focus-visible:outline-ink inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold shadow-pop-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none';
+  'bg-card text-card-foreground border-ink focus-visible:outline-ink inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold shadow-pop-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none';
 
 /** Five promises as five icon tiles, and the two privacy links as real buttons-with-arrows. */
 export async function DataTiles() {

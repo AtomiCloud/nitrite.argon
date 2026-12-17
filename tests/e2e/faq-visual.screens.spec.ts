@@ -125,6 +125,14 @@ if (phase) {
           await setTop(page, true);
           await page.waitForTimeout(400);
           await page.locator('#faq').screenshot({ path: `${OUT}/${phase}-dark-${size.name}.png` });
+          for (const i of [1, 3, 6, 10]) {
+            const d = questions(page).nth(i);
+            await shotEl(
+              page,
+              d,
+              `${OUT}/dark-q${String(i + 1).padStart(2, '0')}-${QUESTIONS[i]}-${phase}-${size.name}.png`,
+            );
+          }
         });
       });
     });
@@ -268,38 +276,105 @@ if (record) {
   });
 }
 
+const BB_URL = process.env.FAQ_BB_URL;
+if (compare && BB_URL) {
+  /** BunnyBooker's FAQ (running from bb-reference on FAQ_BB_URL): closed, and each question opened on its own. */
+  for (const size of SIZES) {
+    test(`BB FAQ ${size.name}`, async ({ browser }) => {
+      test.setTimeout(120_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        deviceScaleFactor: 1,
+        reducedMotion: 'reduce',
+        locale: 'en-SG',
+      });
+      const page = await context.newPage();
+      await page.goto(BB_URL, { waitUntil: 'networkidle' });
+      await loadLazy(page);
+      await page.evaluate(() =>
+        document.querySelectorAll('body *').forEach(el => {
+          const p = getComputedStyle(el).position;
+          if ((p === 'fixed' || p === 'sticky') && !el.closest('[aria-labelledby=faq-section]'))
+            (el as HTMLElement).style.visibility = 'hidden';
+        }),
+      );
+      const section = page.locator('section[aria-labelledby=faq-section]');
+      await section.scrollIntoViewIfNeeded();
+      await section.screenshot({ path: `${OUT}/bb-closed-${size.name}.png` });
+      const triggers = section.locator('button[data-accordion-trigger]');
+      // BB has the success-rate question (8th) that ours keeps owner-gated off
+      const map = [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11];
+      expect(await triggers.count()).toBeGreaterThanOrEqual(12);
+      for (const [i, slug] of QUESTIONS.entries()) {
+        const trigger = triggers.nth(map[i]);
+        await trigger.click();
+        await page.waitForTimeout(500);
+        const item = trigger.locator('xpath=ancestor::*[@data-accordion-item][1]');
+        await shotEl(page, item, `${OUT}/q${String(i + 1).padStart(2, '0')}-${slug}-bb-${size.name}.png`);
+        await trigger.click();
+        await page.waitForTimeout(300);
+      }
+      await context.close();
+    });
+  }
+}
+
 if (compare) {
-  /** BB | before | after for the whole FAQ and for each question that has BB shots (bb-*.png copied in by hand). */
+  const shotsOf = async (
+    page: Page,
+    size: 'desktop' | 'phone',
+    base: (k: string) => string,
+    out: string,
+    label = {},
+  ) => {
+    const cols = (
+      [
+        ['bb', 'BunnyBooker (reference)'],
+        ['before', 'Before'],
+        ['after', 'After'],
+      ] as const
+    ).filter(([k]) => existsSync(base(k)));
+    const imgs = await Promise.all(cols.map(([k]) => readFile(base(k))));
+    const colW = size === 'desktop' ? 560 : 300;
+    await page.setViewportSize({ width: 1800, height: 900 });
+    await page.setContent(
+      `<style>body{margin:0;background:#15295A;font:700 15px system-ui;color:#FFFDF9}
+        .row{display:flex;gap:14px;padding:14px;width:max-content;align-items:flex-start}
+        figure{margin:0;width:${colW}px}
+        .shot{overflow:hidden;border-radius:10px;background:#fff}
+        img{width:100%;display:block}
+        figcaption{margin:0 0 8px}</style>
+        <div class="row">${cols
+          .map(
+            ([k, l], i) =>
+              `<figure><figcaption>${(label as Record<string, string>)[k] ?? l}</figcaption><div class="shot"><img src="data:image/png;base64,${imgs[i].toString('base64')}"></div></figure>`,
+          )
+          .join('')}</div>`,
+    );
+    await page.waitForTimeout(500);
+    await page.locator('.row').screenshot({ path: out });
+  };
+
+  /** BB | before | after: the whole FAQ (shut and open) and every question. */
   test('comparisons', async ({ page }) => {
     test.setTimeout(300_000);
     for (const size of ['desktop', 'phone'] as const) {
-      const cols = (
-        [
-          ['bb', 'BunnyBooker (reference)'],
-          ['before', 'Before'],
-          ['after', 'After'],
-        ] as const
-      ).filter(([k]) => existsSync(`${OUT}/${k}-${size}.png`));
-      const imgs = await Promise.all(cols.map(([k]) => readFile(`${OUT}/${k}-${size}.png`)));
-      const colW = size === 'desktop' ? 560 : 300;
-      await page.setViewportSize({ width: 1800, height: 900 });
-      await page.setContent(
-        `<style>body{margin:0;background:#15295A;font:700 15px system-ui;color:#FFFDF9}
-          .row{display:flex;gap:14px;padding:14px;width:max-content;align-items:flex-start}
-          figure{margin:0;width:${colW}px}
-          .shot{overflow:hidden;border-radius:10px;background:#fff}
-          img{width:100%;display:block}
-          figcaption{margin:0 0 8px}</style>
-          <div class="row">${cols
-            .map(
-              ([, label], i) =>
-                `<figure><figcaption>${label}</figcaption><div class="shot"><img src="data:image/png;base64,${imgs[i].toString('base64')}"></div></figure>`,
-            )
-            .join('')}</div>`,
+      await shotsOf(page, size, k => `${OUT}/${k}-closed-${size}.png`, `${OUT}/compare-closed-${size}.png`);
+      await shotsOf(
+        page,
+        size,
+        k => (k === 'bb' ? `${OUT}/bb-closed-${size}.png` : `${OUT}/${k}-${size}.png`),
+        `${OUT}/compare-open-${size}.png`,
+        {
+          bb: 'BunnyBooker (answers hidden in accordions)',
+          before: 'Before (every question open)',
+          after: 'After (every question open)',
+        },
       );
-      await expect(page.locator('img').last()).toBeVisible();
-      await page.waitForTimeout(500);
-      await page.locator('.row').screenshot({ path: `${OUT}/compare-${size}.png` });
+      for (const [i, slug] of QUESTIONS.entries()) {
+        const q = `q${String(i + 1).padStart(2, '0')}-${slug}`;
+        await shotsOf(page, size, k => `${OUT}/${q}-${k}-${size}.png`, `${OUT}/compare-${q}-${size}.png`);
+      }
     }
   });
 }

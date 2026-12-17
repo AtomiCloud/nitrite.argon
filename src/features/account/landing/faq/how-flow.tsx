@@ -31,7 +31,7 @@ export async function HowFlow() {
           </li>
         ))}
       </ol>
-      <p className="bg-card/70 border-ink/40 flex items-start gap-2.5 rounded-xl border-2 border-dashed px-3.5 py-3 text-[15px] leading-snug font-semibold">
+      <p className="bg-card/70 text-card-foreground border-ink/40 flex items-start gap-2.5 rounded-xl border-2 border-dashed px-3.5 py-3 text-[15px] leading-snug font-semibold">
         <PackageX className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         {t('bb.q1.flow.stock')}
       </p>
