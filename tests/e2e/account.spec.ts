@@ -75,7 +75,10 @@ test.describe('landing', () => {
     await expect(seals.nth(1)).toHaveAttribute('data-mood', 'sleepy');
     for (const i of [0, 1]) {
       await expect(seals.nth(i)).toHaveAttribute('aria-hidden', 'true');
-      await expect(seals.nth(i).locator('img')).toHaveAttribute('alt', '');
+      // the seal is three art layers (tail, body, head): all decorative
+      const layers = seals.nth(i).locator('img');
+      await expect(layers).toHaveCount(3);
+      for (const img of await layers.all()) await expect(img).toHaveAttribute('alt', '');
     }
     // each seal sits in its group's heading row, so it never shifts the questions
     await expect(faq.getByRole('heading', { level: 3, name: 'About the service' })).toBeVisible();

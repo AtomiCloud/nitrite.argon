@@ -108,7 +108,7 @@ test.describe('motion on', () => {
     await page.goto(
       `/bookings/purchase/success?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001&booking=${booking(1)}`,
     );
-    const seal = page.locator('.seal').first();
+    const seal = page.locator('.seal[data-mood=cheer]').first();
     await expect(seal).toHaveAttribute('data-live', '');
     const before = await seal.boundingBox();
 
