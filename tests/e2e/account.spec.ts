@@ -53,7 +53,8 @@ test.describe('landing', () => {
     await page.getByText('What are the timeslots available for booking?').click();
     const table = page.getByRole('table');
     await expect(table).toBeVisible();
-    await expect(table.getByRole('row')).toHaveCount(19); // header + 18 rows
+    await expect(table.getByRole('row')).toHaveCount(3); // header + one row per direction
+    await expect(table.getByRole('listitem')).toHaveCount(31); // 13 from Woodlands + 18 from JB Sentral
     await expect(table.getByText('12:30 PM')).toBeVisible();
     await shot(page, info, 'landing-full');
 

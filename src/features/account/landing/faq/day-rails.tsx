@@ -16,7 +16,9 @@ export async function DayRails() {
     { key: 'jbToSg', rail: rails.jbToSg, tick: 'bg-primary' },
   ];
   const hourLabel = (m: number) =>
-    new Intl.DateTimeFormat(locale, { hour: 'numeric', timeZone: 'UTC' }).format(Date.UTC(2000, 0, 1, 0, m));
+    new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true, timeZone: 'UTC' }).format(
+      Date.UTC(2000, 0, 1, 0, m),
+    );
   const hours = axisHours(rails.from, rails.to);
   const label = (key: 'sgToJb' | 'jbToSg') => t(`ktmb.q2.${key}`);
   const alt = dirs

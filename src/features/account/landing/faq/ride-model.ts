@@ -41,7 +41,7 @@ export function gateMarkerPercent(minutesBefore: number, longest: number = GATE_
 
 /** "9:15 AM" in the viewer's language, from minutes since midnight (UTC is only the carrier, no zone applies). */
 export function clock(minutes: number, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' }).format(
     Date.UTC(2000, 0, 1, 0, minutes),
   );
 }

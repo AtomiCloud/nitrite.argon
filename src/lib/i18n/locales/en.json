@@ -827,7 +827,7 @@
             "s2Title": "AI predicts",
             "s2Body": "It predicts when KTMB will refund or re-release tickets.",
             "s3Title": "Seat opens",
-            "s3Body": "A timeslot matching your order is refunded and available on KTMB.",
+            "s3Body": "A timeslot matching your order is refunded and made available on the KTMB site.",
             "s4Title": "We book it",
             "s4Body": "We book the ticket on your behalf.",
             "stock": "We keep no ticket stock. We only book for pending orders."
@@ -848,8 +848,8 @@
           "lead": "We do the checking and booking. You see your order status and the queue.",
           "convenienceShort": "We check KTMB and book any seat the moment it is available, so you do not have to.",
           "statusShort": "Every ticket in your order shows its own status.",
-          "queueShort": "See how many tickets are pending before yours, for your day and direction.",
-          "safeShort": "PDPA compliant. We keep only what you consent to give us, and marketing information only with your consent.",
+          "queueShort": "See how many tickets are pending before yours in each timeslot of your chosen day and direction.",
+          "safeShort": "PDPA compliant. We keep only the information you consensually provide to fulfil booking orders, and marketing information only with your consent.",
           "queueExample": {
             "label": "Example: the queue for one timeslot",
             "alt": "Example: customer 1 has ordered for 3 people on a timeslot. Customer 2, looking to order for 5 people on the same timeslot, sees 3 pending tickets, then chooses the same timeslot or another.",
@@ -864,7 +864,8 @@
         "q3": {
           "question": "How can I check the purchase status of my order?",
           "answerBefore": "You can login to",
-          "answerAfter": "and check the status of your order."
+          "answerAfter": "and check the status of your order.",
+          "cta": "Check my bookings"
         },
         "q4": {
           "question": "Can I change my order after order confirmation?",
@@ -872,7 +873,6 @@
           "lead": "You can cancel at any time. A secured ticket is not refunded.",
           "toggle": {
             "group": "Has our system secured the ticket yet?",
-            "ticket": "Your ticket",
             "resultUnsecured": "Cancel now and you get a full refund.",
             "resultSecured": "Cancel now and the ticket is cancelled, but not refunded."
           }
@@ -885,11 +885,7 @@
         "q6": {
           "question": "Does __BRAND__ allow preorders?",
           "answer": "Preorders for unreleased tickets are allowed. There are no limitations on how far in the future you may place the order for.",
-          "lead": "Yes. You can pre-order tickets KTMB has not released yet, as far ahead as you like.",
-          "alt": "From today on, pre-orders for unreleased tickets are allowed, with no limit on how far in the future.",
-          "today": "Today",
-          "span": "Unreleased tickets: pre-order allowed",
-          "end": "No limit"
+          "lead": "Yes. You can pre-order tickets KTMB has not released yet, as far ahead as you like."
         },
         "q7": {
           "question": "How is my personal data handled?",
@@ -903,13 +899,8 @@
           "privacyAfter": "to read more about __BRAND__'s personal data handling.",
           "ktmbBefore": "If you would like to find out how your personal data is handled on the KTMB website, you may visit",
           "ktmbLinkText": "here",
-          "lead": "Your data is encrypted, never shared, and deleted instantly when you delete your account.",
+          "lead": "How __BRAND__ handles your personal data. This covers __BRAND__ only; KTMB has its own policy.",
           "tilesLabel": "How we handle your data",
-          "tile1": "Encrypted at rest",
-          "tile2": "Shared with no one",
-          "tile3": "Staff cannot access personal details",
-          "tile4": "Say no to marketing: only booking essentials kept",
-          "tile5": "Deleted instantly with your account",
           "privacyCta": "Read our privacy policy",
           "ktmbCta": "KTMB's privacy policy"
         },
@@ -924,16 +915,15 @@
           "pending": "Pending"
         },
         "cancel": {
-          "caption": "What happens when you cancel a ticket",
+          "caption": "Refund when you cancel a ticket",
           "corner": "Ticket status",
           "unsecured": "Not secured yet",
           "secured": "Secured",
-          "cancelRow": "Cancel",
-          "cancelYes": "Allowed any time",
           "refundRow": "Refund",
           "refundFull": "Full refund",
           "refundNone": "Not eligible"
-        }
+        },
+        "policyCta": "Delivery, cancellation and refund policy"
       },
       "ktmb": {
         "tenMinutes": "10 minutes",
@@ -948,11 +938,11 @@
           "noteBefore": "NOTE: Train from JB-> SG closes",
           "noteMiddle": "before departure, train from SG -> JB (in above example) closes",
           "noteAfter": "before departure.",
-          "lead": "Be in the queue at least {queue} minutes before departure. Gates close strictly {gates} minutes before.",
+          "lead": "Gates close {sg} minutes before the train leaves Singapore and {jb} minutes before it leaves Johor.",
           "timeline": {
             "label": "Example: the 9.45am train from SG to JB",
-            "queue": "In the queue",
-            "queueBody": "At least {n} minutes before departure.",
+            "queue": "In the queue (recommended)",
+            "queueBody": "Best to be in the queue at least {n} minutes before departure.",
             "gates": "Gates close, then customs",
             "gatesBody": "Gates close strictly {n} minutes before departure. Singapore and Malaysia customs, both before the ride.",
             "departs": "Train departs",
@@ -969,7 +959,9 @@
           "railLabel": "Timeslots across the day",
           "railAlt": "{direction}: {count} timeslots, from {first} to {last}.",
           "count": "{count} timeslots",
-          "range": "First {first} · last {last}"
+          "range": "First {first} · last {last}",
+          "corner": "Direction",
+          "times": "Timeslots"
         },
         "q3": {
           "question": "When do the gates close before departure?",
@@ -985,15 +977,15 @@
         "q4": {
           "question": "Why should I take the train to JB/SG instead of other modes of transport?",
           "answer": "Booking a train is a reliable choice, avoiding unpredictable traffic and potential 4-hour customs delays with other modes of transport. Limited train seats and a dedicated customs check (only for train passengers) expedite your journey, ensuring a swift 30-minute journey to your destination.",
-          "lead": "The train avoids unpredictable traffic and potential 4-hour customs delays.",
+          "lead": "The train avoids unpredictable traffic. Other modes of transport can face potential 4-hour customs delays.",
           "table": {
             "caption": "Train compared with other modes of transport",
             "corner": "What",
             "train": "Train",
             "other": "Other modes",
-            "trafficRow": "Traffic",
+            "trafficRow": "Unpredictable traffic",
             "trafficTrain": "Avoided",
-            "trafficOther": "Unpredictable",
+            "trafficOther": "—",
             "customsRow": "Customs",
             "customsTrain": "Dedicated check, train passengers only",
             "customsOther": "Potential 4-hour delays"

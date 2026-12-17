@@ -1,5 +1,4 @@
 import { CalendarClock, ChevronDown, ListChecks, MailCheck, Star, Users } from 'lucide-react';
-import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Mascot } from '@/components/brand/mascot';
 import { LiveDot, Sticker } from '@/components/brand/sticker';
@@ -20,20 +19,16 @@ import { dayRails } from './faq/departures';
 import { DayRails } from './faq/day-rails';
 import { GateRails } from './faq/gate-rails';
 import { HowFlow } from './faq/how-flow';
-import { PreorderStrip } from './faq/preorder-strip';
 import { RefundTable } from './faq/refund-table';
 import { RefundToggle } from './faq/refund-toggle';
-import { GATE_CLOSE_MIN, QUEUE_LEAD_MIN } from './faq/ride-model';
+import { GATE_CLOSE_MIN } from './faq/ride-model';
 import { RideTimeline } from './faq/ride-timeline';
 import { StatusChips } from './faq/status-chips';
 import { TimetableTable } from './faq/timetable-table';
 import { TrainCompare } from './faq/train-compare';
-import { FaqLead, MoreDetail } from './faq/ui';
+import { FaqLead, FaqLinkButton, MoreDetail } from './faq/ui';
 
 type T = (key: string, values?: Record<string, string | number>) => string;
-/** Links inside the FAQ's warm band: ink on sun in both themes. */
-const linkClass =
-  'text-sun-foreground decoration-sun-foreground/40 hover:decoration-sun-foreground font-bold underline underline-offset-4';
 
 /** Centred section heading, BunnyBooker style (big display title, optional short lead). */
 export function SectionHeading({
@@ -383,21 +378,15 @@ export async function FaqSection() {
   const t = tf as unknown as T;
   const own = ta as unknown as T;
   const policyLink = (
-    <p>
-      {t('bb.policyLinkBefore')}{' '}
-      <Link href="/policy" className={linkClass}>
-        {t('bb.policyLinkText')}
-      </Link>
-    </p>
+    <div>
+      <FaqLinkButton href="/policy">{t('bb.policyCta')}</FaqLinkButton>
+    </div>
   );
   const rails = dayRails();
   const refundLabels = {
     group: t('bb.q4.toggle.group'),
-    ticket: t('bb.q4.toggle.ticket'),
     unsecured: t('bb.cancel.unsecured'),
     secured: t('bb.cancel.secured'),
-    cancelRow: t('bb.cancel.cancelRow'),
-    cancelYes: t('bb.cancel.cancelYes'),
     refundRow: t('bb.cancel.refundRow'),
     refundFull: t('bb.cancel.refundFull'),
     refundNone: t('bb.cancel.refundNone'),
@@ -455,18 +444,10 @@ export async function FaqSection() {
           >
             <WhyBuyList />
           </Faq>
-          <Faq
-            q={t('bb.q3.question')}
-            lead={
-              <>
-                {t('bb.q3.answerBefore')}{' '}
-                <Link href="/bookings" className={linkClass}>
-                  {brand.name}
-                </Link>{' '}
-                {t('bb.q3.answerAfter')}
-              </>
-            }
-          >
+          <Faq q={t('bb.q3.question')} lead={`${t('bb.q3.answerBefore')} ${brand.name} ${t('bb.q3.answerAfter')}`}>
+            <div>
+              <FaqLinkButton href="/bookings">{t('bb.q3.cta')}</FaqLinkButton>
+            </div>
             <StatusChips />
           </Faq>
           <Faq q={t('bb.q4.question')} lead={t('bb.q4.lead')} detail={<p>{t('bb.q4.answer')}</p>}>
@@ -477,41 +458,8 @@ export async function FaqSection() {
             <RefundTable />
             {policyLink}
           </Faq>
-          <Faq q={t('bb.q6.question')} lead={t('bb.q6.lead')} detail={<p>{t('bb.q6.answer')}</p>}>
-            <PreorderStrip />
-          </Faq>
-          <Faq
-            q={t('bb.q7.question')}
-            lead={t('bb.q7.lead')}
-            detail={
-              <>
-                <ul className="ml-5 flex list-disc flex-col gap-1.5">
-                  {[1, 2, 3, 4, 5].map(n => (
-                    <li key={n}>{t(`bb.q7.item${n}`)}</li>
-                  ))}
-                </ul>
-                <p>
-                  {t('bb.q7.privacyBefore')}{' '}
-                  <Link href="/privacy" className={linkClass}>
-                    {t('bb.q7.privacyLinkText')}
-                  </Link>{' '}
-                  {t('bb.q7.privacyAfter')}
-                </p>
-                <p>
-                  {t('bb.q7.ktmbBefore')}{' '}
-                  <a
-                    href="https://www.ktmb.com.my/assets/pdf/2022/customer_privacy_policy.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={linkClass}
-                  >
-                    {t('bb.q7.ktmbLinkText')}
-                  </a>
-                  .
-                </p>
-              </>
-            }
-          >
+          <Faq q={t('bb.q6.question')} lead={t('bb.q6.lead')} detail={<p>{t('bb.q6.answer')}</p>} />
+          <Faq q={t('bb.q7.question')} lead={t('bb.q7.lead')}>
             <DataTiles />
           </Faq>
           {/* Owner-gated: needs a real measured number (see ./claims.ts) */}
@@ -534,7 +482,7 @@ export async function FaqSection() {
         <div className="flex flex-col">
           <Faq
             q={t('ktmb.q1.question')}
-            lead={t('ktmb.q1.lead', { queue: QUEUE_LEAD_MIN, gates: GATE_CLOSE_MIN.sgToJb })}
+            lead={t('ktmb.q1.lead', { sg: GATE_CLOSE_MIN.sgToJb, jb: GATE_CLOSE_MIN.jbToSg })}
             detail={
               <>
                 {[1, 2, 3, 4, 5].map(n => (

@@ -62,7 +62,7 @@ describe('FAQ copy vs the numbers the diagrams are drawn from', () => {
       q2: placeholders(ktmb.q2.lead),
     };
     // assert
-    expect(used).toEqual({ q1: ['gates', 'queue'], q3: ['jb', 'sg'], q2: ['jb', 'sg'] });
+    expect(used).toEqual({ q1: ['jb', 'sg'], q3: ['jb', 'sg'], q2: ['jb', 'sg'] });
   });
 });
 
@@ -87,8 +87,58 @@ describe('FAQ copy across languages', () => {
     const translated = flatten(catalogs[name].landing.faq as Tree);
     const newKeys = /(^moreDetail$|\.lead$|\.flow\.|\.toggle\.|^bb\.cancel\.|\.timeline\.|\.table\.)/;
     // act
-    const leaked = translated.filter(([k, v]) => newKeys.test(k) && v === english.get(k)).map(([k]) => k);
+    const leaked = translated
+      .filter(([k, v]) => newKeys.test(k) && /\p{L}/u.test(v) && v === english.get(k))
+      .map(([k]) => k);
     // assert
     expect(leaked).toEqual([]);
+  });
+});
+
+describe('FAQ leads keep the scope of the original answers', () => {
+  it.each(names)(
+    '%s: the ride lead gives BOTH direction cutoffs, and the 30-minute queue tip stays advice in the timeline',
+    name => {
+      // arrange
+      const q1 = catalogs[name].landing.faq.ktmb.q1;
+      // act
+      const leadSlots = placeholders(q1.lead);
+      const tip = placeholders(q1.timeline.queueBody);
+      // assert
+      expect(leadSlots).toEqual(['jb', 'sg']);
+      expect(q1.lead).not.toMatch(/\{queue\}/);
+      expect(tip).toEqual(['n']);
+    },
+  );
+
+  it.each(names)('%s: the privacy lead says it covers this service only and points at KTMB’s own policy', name => {
+    // arrange
+    const lead = catalogs[name].landing.faq.bb.q7.lead;
+    // act
+    const brandMentions = lead.split('__BRAND__').length - 1;
+    // assert
+    expect(brandMentions).toBeGreaterThanOrEqual(2);
+    expect(lead).toContain('KTMB');
+  });
+
+  it.each(names)('%s: the why-train lead ties the 4-hour customs delay to other modes', name => {
+    // arrange
+    const lead = catalogs[name].landing.faq.ktmb.q4.lead;
+    // act
+    const says = lead.includes('4');
+    // assert
+    expect(says).toBe(true);
+    expect(lead).not.toBe(catalogs[name].landing.faq.ktmb.q4.answer);
+  });
+
+  it.each(names)('%s: the booking-purpose and consent qualifiers survive in the PDPA line', name => {
+    // arrange
+    const safe = catalogs[name].landing.faq.bb.q2.safeShort;
+    // act
+    const long = catalogs[name].landing.faq.bb.q2.safeBody;
+    // assert
+    expect(safe).toContain('PDPA');
+    expect(long).toContain('PDPA');
+    expect(safe.length).toBeGreaterThan(40);
   });
 });

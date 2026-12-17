@@ -1,4 +1,5 @@
-import { Plus } from 'lucide-react';
+import { ExternalLink, Plus } from 'lucide-react';
+import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { cn } from '@/lib/utils';
 
@@ -88,5 +89,29 @@ export function StepDisc({ children, className }: { children: React.ReactNode; c
     >
       {children}
     </span>
+  );
+}
+
+/** A stand-alone link as a 44px pill (every FAQ link is one: no tiny inline links on a phone). */
+export function FaqLinkButton({
+  href,
+  external,
+  children,
+}: {
+  href: string;
+  external?: boolean;
+  children: React.ReactNode;
+}) {
+  const className =
+    'bg-card text-card-foreground border-ink focus-visible:outline-ink shadow-pop-sm inline-flex min-h-11 min-w-11 items-center gap-2 rounded-full border-2 px-4 py-1.5 text-sm leading-tight font-bold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none';
+  return external ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+      {children}
+      <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+    </a>
+  ) : (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
   );
 }

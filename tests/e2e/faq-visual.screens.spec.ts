@@ -82,6 +82,27 @@ async function shotEl(page: Page, el: Locator, path: string, pad = 12) {
   });
 }
 
+/**
+ * This host has no CJK font, so Chinese would screenshot as empty squares. For stills only, load Noto Sans SC
+ * (the @fontsource dev dependency) behind the app's own fonts; real visitors use their device's Han font.
+ */
+async function withZhFont(page: Page) {
+  const pkg = 'node_modules/@fontsource/noto-sans-sc';
+  await page.route('**/__zhfont/*', route =>
+    route.fulfill({
+      path: `${pkg}/files/${new URL(route.request().url()).pathname.split('/').pop()}`,
+      contentType: 'font/woff2',
+    }),
+  );
+  const faces = (await Promise.all([400, 700].map(w => readFile(`${pkg}/${w}.css`, 'utf8')))).join('\n');
+  await page.addStyleTag({
+    content: `${faces.replaceAll('url(./files/', 'url(/__zhfont/')}
+      .font-display{font-family:'Bricolage Grotesque Variable','Noto Sans SC',ui-sans-serif,system-ui,sans-serif !important}
+      body{font-family:'Figtree Variable','Noto Sans SC',ui-sans-serif,system-ui,sans-serif}
+      :root{--font-sans:'Figtree Variable','Noto Sans SC',ui-sans-serif,system-ui,sans-serif;--font-display:'Bricolage Grotesque Variable','Noto Sans SC',ui-sans-serif,system-ui,sans-serif}`,
+  });
+}
+
 const questions = (page: Page) => page.locator('#faq details.group');
 const toggleOf = (q: Locator, label: string) => q.getByRole('button', { name: label, exact: true });
 
@@ -167,7 +188,6 @@ if (phase === 'after') {
         // More detail open (how it works, personal data, refunds)
         for (const [i, name] of [
           [0, 'how-it-works'],
-          [6, 'personal-data'],
           [4, 'refunds'],
         ] as const) {
           const q = d.nth(i);
@@ -180,13 +200,31 @@ if (phase === 'after') {
         }
       });
 
+      test.describe('dark theme', () => {
+        test.use({ colorScheme: 'dark' });
+        test('toggle both ways', async ({ page }) => {
+          await page.goto('/');
+          await settle(page);
+          const q4 = questions(page).nth(3);
+          await q4.locator(':scope > summary').click();
+          await page.mouse.move(0, 0);
+          await page.waitForTimeout(250);
+          await shotEl(page, q4, `${OUT}/state-toggle-unsecured-dark-after-${size.name}.png`);
+          await toggleOf(q4, 'Secured').click();
+          await page.mouse.move(0, 0);
+          await page.waitForTimeout(350);
+          await shotEl(page, q4, `${OUT}/state-toggle-secured-dark-after-${size.name}.png`);
+        });
+      });
+
       for (const locale of ['ms', 'zh'] as const) {
         test(`whole FAQ in ${locale}`, async ({ page, baseURL }) => {
           await page.context().addCookies([{ name: 'locale', value: locale, url: baseURL! }]);
           await page.goto('/');
+          if (locale === 'zh') await withZhFont(page);
           await settle(page);
           await setTop(page, true);
-          await page.waitForTimeout(400);
+          await page.waitForTimeout(locale === 'zh' ? 8000 : 1500);
           await page.locator('#faq').screenshot({ path: `${OUT}/after-${locale}-${size.name}.png` });
         });
       }

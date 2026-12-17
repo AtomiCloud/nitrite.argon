@@ -6,7 +6,8 @@ export type FaqTableRow = { head: string; cells: React.ReactNode[] };
 /**
  * A real <table> on wide screens. On phones every row becomes a small card (row title, then one
  * "label  value" line per column), so nothing ever scrolls sideways. The explicit ARIA roles keep
- * the table semantics for screen readers even while CSS changes the display type.
+ * the table semantics for screen readers while CSS changes the display type; the phone-only column
+ * labels are real aria-hidden spans, so assistive tech reads the column header once, not twice.
  */
 export function FaqTable({
   caption,
@@ -57,10 +58,16 @@ export function FaqTable({
                 <td
                   key={columns[i]}
                   role="cell"
-                  data-label={columns[i]}
-                  className="px-4 py-3.5 align-top max-sm:grid max-sm:grid-cols-[6.75rem_minmax(0,1fr)] max-sm:items-start max-sm:gap-3 max-sm:p-0 max-sm:before:text-sm max-sm:before:font-semibold max-sm:before:opacity-70 max-sm:before:content-[attr(data-label)]"
+                  className="px-4 py-3.5 align-top max-sm:grid max-sm:grid-cols-[6.75rem_minmax(0,1fr)] max-sm:items-start max-sm:gap-3 max-sm:p-0"
                 >
-                  {cell}
+                  <span
+                    aria-hidden="true"
+                    data-testid="cell-label"
+                    className="text-sm font-semibold opacity-70 sm:hidden"
+                  >
+                    {columns[i]}
+                  </span>
+                  <span className="min-w-0">{cell}</span>
                 </td>
               ))}
             </tr>

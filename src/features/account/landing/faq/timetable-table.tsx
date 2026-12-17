@@ -1,31 +1,66 @@
-import { timetable } from '../timetable';
-import { faqT, panel } from './ui';
+import { getLocale } from 'next-intl/server';
 import { cn } from '@/lib/utils';
+import { dayRails } from './departures';
+import { clock } from './ride-model';
+import { faqT, panel } from './ui';
 
-/** The departures, one row per time slot, both directions side by side (BunnyBooker's table): two short columns, no sideways scroll. */
+/**
+ * The departures as a real table, one ROW per direction (the direction is the row header) with the
+ * exact times in a list inside the cell. On phones the two rows stack, the times flow in three
+ * columns. Times use the same locale clock as the chart above it.
+ */
 export async function TimetableTable() {
-  const t = await faqT();
+  const [t, locale] = await Promise.all([faqT(), getLocale()]);
+  const rails = dayRails();
+  const dirs = [
+    { key: 'sgToJb', rail: rails.sgToJb },
+    { key: 'jbToSg', rail: rails.jbToSg },
+  ] as const;
   return (
     <div className={cn(panel, 'overflow-hidden')}>
-      <table className="tabular w-full text-center text-[15px]">
-        <caption className="bg-secondary border-ink/20 border-b-2 px-3 py-3 text-sm font-bold">
+      <table role="table" className="tabular w-full text-left text-[15px] max-sm:block">
+        <caption className="bg-secondary border-ink/20 border-b-2 px-4 py-3 text-left text-sm font-bold max-sm:block">
           {t('ktmb.q2.caption')}
         </caption>
-        <thead>
-          <tr className="bg-secondary/60">
-            <th scope="col" className="w-1/2 px-3 py-2.5 font-bold">
-              {t('ktmb.q2.sgToJb')}
+        <thead role="rowgroup" className="max-sm:sr-only">
+          <tr role="row" className="border-ink/20 border-b-2">
+            <th role="columnheader" scope="col" className="text-muted-foreground w-36 px-4 py-3 text-sm font-semibold">
+              {t('ktmb.q2.corner')}
             </th>
-            <th scope="col" className="w-1/2 px-3 py-2.5 font-bold">
-              {t('ktmb.q2.jbToSg')}
+            <th role="columnheader" scope="col" className="px-4 py-3 text-sm font-bold">
+              {t('ktmb.q2.times')}
             </th>
           </tr>
         </thead>
-        <tbody>
-          {timetable.map((r, i) => (
-            <tr key={i} className="even:bg-secondary/40 border-t">
-              <td className="px-3 py-2">{r.w2j || '—'}</td>
-              <td className="px-3 py-2">{r.j2w || '—'}</td>
+        <tbody role="rowgroup" className="max-sm:block">
+          {dirs.map(d => (
+            <tr
+              key={d.key}
+              role="row"
+              className="border-ink/15 border-b-2 border-dashed last:border-b-0 max-sm:flex max-sm:flex-col max-sm:gap-2.5 max-sm:px-4 max-sm:py-3.5"
+            >
+              <th
+                role="rowheader"
+                scope="row"
+                className="font-display px-4 py-3.5 align-top text-base font-extrabold max-sm:p-0"
+              >
+                {t(`ktmb.q2.${d.key}`)}
+                <span className="block text-sm font-bold opacity-75">
+                  {t('ktmb.q2.count', { count: d.rail.count })}
+                </span>
+              </th>
+              <td role="cell" className="px-4 py-3.5 align-top max-sm:p-0">
+                <ul
+                  data-testid={`times-${d.key}`}
+                  className="grid grid-cols-3 gap-x-3 gap-y-1.5 sm:grid-cols-4 md:grid-cols-6"
+                >
+                  {d.rail.minutes.map(m => (
+                    <li key={m} className="whitespace-nowrap">
+                      {clock(m, locale)}
+                    </li>
+                  ))}
+                </ul>
+              </td>
             </tr>
           ))}
         </tbody>

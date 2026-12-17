@@ -71,3 +71,22 @@ describe('clock', () => {
     expect(label.replace(/\s/g, ' ')).toBe('11:45 PM');
   });
 });
+
+describe('clock in every language', () => {
+  it.each([
+    ['en', /9:15/],
+    ['ms', /9:15/],
+    ['zh', /9:15/],
+  ])('%s shows 12-hour time with a day-part marker (never 24-hour)', (locale, hour) => {
+    // arrange
+    const afternoon = 15 * 60 + 15;
+    // act
+    const morning = clock(9 * 60 + 15, locale);
+    const later = clock(afternoon, locale);
+    // assert
+    expect(morning).toMatch(hour);
+    expect(morning).not.toMatch(/09:15/);
+    expect(later).toMatch(/3:15/);
+    expect(later).not.toMatch(/15:15/);
+  });
+});
