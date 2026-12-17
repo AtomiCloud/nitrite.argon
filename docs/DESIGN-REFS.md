@@ -139,13 +139,14 @@ The original, full-size brand files are kept by the owner outside this repo. The
 white square, removed by flood-filling the white connected to the edges. Optimised exports are committed under
 `public/brand/` (WebP, trimmed) and `src/app/` (Next file-convention icons + OG image).
 
-| Slot        | File(s)                                                                         | Shown at                 | Where                                                              |
-| ----------- | ------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------ |
-| `logo-mark` | `public/brand/logo-{96,192,384}.webp`                                           | 36px (header/footer)     | `Logo`                                                             |
-| `app-icon`  | `src/app/icon.png` (512), `src/app/apple-icon.png` (180, cream bg)              | browser tab, home screen | Next metadata                                                      |
-| `og-image`  | `src/app/opengraph-image.jpg`, `twitter-image.jpg` (1200×630, from `cover.png`) | link previews            | Next metadata                                                      |
-| `mascot`    | `public/brand/mascot-{360,720,1080}.webp` (720×798 base)                        | 96–416px                 | hero, footer, empty/error/success, wallet, profile, booking detail |
-| `step-1…5`  | `public/brand/step{n}-{480,960}.webp`                                           | up to 448px              | How it works                                                       |
+| Slot        | File(s)                                                                         | Shown at                 | Where                                                          |
+| ----------- | ------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------- |
+| `logo-mark` | `public/brand/logo-{96,192,384}.webp`                                           | 36px (header/footer)     | `Logo`                                                         |
+| `app-icon`  | `src/app/icon.png` (512), `src/app/apple-icon.png` (180, cream bg)              | browser tab, home screen | Next metadata                                                  |
+| `og-image`  | `src/app/opengraph-image.jpg`, `twitter-image.jpg` (1200×630, from `cover.png`) | link previews            | Next metadata                                                  |
+| `mascot`    | `public/brand/mascot-{360,720,1080}.webp` (720×798 base)                        | (still image)            | kept for anything that wants the flat seal                     |
+| `seal rig`  | `public/brand/seal/{tail,body,head}-{360,720,1080}.webp` (same 720×798 box)     | 96–416px                 | every `<Mascot>`: hero, footer, empty/error/success, wallet, … |
+| `step-1…5`  | `public/brand/step{n}-{480,960}.webp`                                           | up to 448px              | How it works                                                   |
 
 **Art wishlist for the artist** (the slots work today; these would make the moods land better):
 
@@ -155,11 +156,15 @@ white square, removed by flood-filling the white connected to the edges. Optimis
 | Seal **sleepy** pose (eyes shut)                      | 1080×1200                 | Empty lists (today: CSS eyelids over the open eyes)                                                     |
 | Seal **cheering** pose (flippers up)                  | 1080×1200                 | Ticket secured, order placed, deposit success                                                           |
 | Seal **waving** pose                                  | 1080×1200                 | Hero, register, footer                                                                                  |
-| Separate **eyelid layer** or a Rive/Lottie rig        | any                       | Real blinks instead of CSS lids                                                                         |
+| Separate **flipper** layers (front flippers)          | layered PSD/SVG           | A real front-flipper wave (today the tail flipper waves; front flippers are drawn into the body)        |
 | Square **seal-face** icon on transparent bg           | 1024×1024                 | Favicon / maskable PWA icon (today: trimmed logo)                                                       |
 | Optional **dark-mode** art variants (lighter outline) | same sizes                | The navy outline is low-contrast on the dark navy background                                            |
 
 Re-export: sharp in a scratch bun script (trim transparent margins → WebP q≈85; logo flood-fill → transparent).
+Seal layers: `bun scripts/brand/slice-seal.mjs <brand-assets/mascot.png>` cuts the art into tail / body / head (no new
+art: at rest the three layers rebuild the original pixel for pixel; the only extra pixels are hidden underlays, copied from
+the neighbouring art, so a head tilt or tail flick never opens a gap) and writes `src/components/brand/seal-rig.json`
+(eye boxes, lid colours sampled around the eyes, head and tail pivots).
 Keep the originals untouched; commit only the processed exports.
 
 ## 7. Motion
@@ -169,26 +174,47 @@ All in `src/app/motion.css`, wrapped in `@media (prefers-reduced-motion: no-pref
 reveals use CSS scroll-driven animations (`animation-timeline: view()`); browsers without them show content as is.
 Playwright runs with `reducedMotion: 'reduce'` (playwright.config.ts) so tests and screenshots are stable.
 
-| Animation                               | Where                                                     | Trigger                         | Feel                                                |
-| --------------------------------------- | --------------------------------------------------------- | ------------------------------- | --------------------------------------------------- |
-| `mascot-breathe`                        | every mascot                                              | always                          | slow 3.6s squash-and-stretch                        |
-| `mascot-blink`                          | every mascot (not sleepy)                                 | every 5.4s                      | CSS eyelids over the art's eyes                     |
-| `mascot-sway` (wave)                    | hero, footer, register, profile                           | always                          | hello rock, 3.2s                                    |
-| `mascot-hop` + `spark` (cheer)          | order placed, ticket secured, deposit success, final CTA  | on load (3 hops), sparkles loop | celebration                                         |
-| `mascot-fret` + `mascot-drop` (worried) | failed deposit, errors, 404, bookings needing manual help | always                          | worried wobble + sweat drop                         |
-| `mascot-z` (sleepy)                     | empty states, ended trips                                 | always                          | floating "z z"                                      |
-| `wave-drift`                            | every wave edge                                           | always                          | 22–34s seamless drift; back wave runs the other way |
-| `reveal`, `reveal-left/right`           | landing steps, facts, why list                            | scroll into view                | rise / slide in                                     |
-| `step-float`                            | step illustrations                                        | always                          | 8px bob, 6s                                         |
-| `sticker-float`                         | hero stickers                                             | always                          | gentle bob keeping the tilt                         |
-| `live-ring`                             | "Live" dot (hero ticket)                                  | always                          | ping                                                |
-| `train-run`                             | hero mini ticket, booking detail while Pending/Buying     | always                          | dot runs WDL → JBS                                  |
-| `stamp-in`                              | "Completed" stamp (booking detail), success check         | on load                         | stamp slam                                          |
-| `pop-in` (staggered)                    | departure rows, trip cards                                | on load                         | 45ms stagger                                        |
-| `page-enter`                            | page headers, hero copy                                   | navigation                      | 0.4s fade-up                                        |
-| `wiggle-hover`                          | logo mark                                                 | hover                           | small wiggle                                        |
-| Buttons                                 | all solid buttons                                         | hover / press                   | lift 1px, press 3px into their bottom edge          |
-| Chips, swap button                      | date chips, swap                                          | hover / select                  | lift, rotate 180° on swap, selected chip tilts      |
+**One timing system.** Tokens at the top of `motion.css` (`--motion-*`, `--loop-*`, `--ease-*`, `--ease-spring-*`),
+mirrored in `src/lib/motion.ts` for JS; `motion.test.ts` fails if they drift. Springs are real damped springs
+baked into CSS `linear()` easings (one soft overshoot, then still): `settle` (arrivals, ~7%), `soft` (following the
+cursor), `squish` (tap rebound). Loop lengths are deliberately not multiples of each other so layered loops never
+line up and look mechanical.
+
+**The seal** (`src/components/brand/seal.tsx`, exported as `Mascot`) is a three-layer rig (tail behind, body, head)
+with SVG eyelids over the art's eyes. CSS does the choreography; ~150 lines of TS add only what CSS cannot:
+
+- pauses when off screen (one shared IntersectionObserver) or in a hidden tab (`data-live`); a seal that starts
+  off screen gets an entrance when it scrolls in (`data-enter`), one already painted never pops;
+- a natural, randomised blink (2.6–6.4 s gaps, sometimes a double blink; faster when worried, none when asleep);
+- fine pointers: the head turns toward the cursor (one shared, frame-batched listener), perks up on hover; any
+  pointer: a tap gives a soft squish (Web Animations, `composite: 'add'`).
+
+With reduced motion none of the JS runs and every mood keeps a **still pose** (sleepy: eyes shut, head drooped;
+worried: slanted lids, bowed head, tail tucked; loading: lids a touch lower), so the mood still reads.
+
+| Seal mood | Where                                                         | Motion                                                                               |
+| --------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| idle      | why-us, wallet card                                           | breathes (4.8 s), looks to one side … the other (9.6 s), tail drifts (6.8 s), blinks |
+| wave      | hero, footer, register, profile                               | friendly head tilt + a two-beat tail-flipper flick, then rest (5.2 s)                |
+| cheer     | order placed, ticket secured, deposit success, final CTA      | ONCE: squash → rise → spring settle, smiling eyes, sparkle burst; then idle          |
+| worried   | failed deposit, errors, 404, declined card, manual-help trips | bowed head, slanted lids, small fidget (3.4 s), a sweat drop now and then            |
+| sleepy    | empty states, ended trips, FAQ                                | eyes shut, slow deep breaths (6.4 s), head nods with them, z's drift up              |
+| loading   | a booking we are still snatching (Pending / Buying)           | keeping watch: looks left … right … (5.6 s), the tail taps slowly                    |
+
+| Animation                     | Where                                                 | Trigger          | Feel                                                |
+| ----------------------------- | ----------------------------------------------------- | ---------------- | --------------------------------------------------- |
+| `wave-drift`                  | every wave edge                                       | always           | 22–34s seamless drift; back wave runs the other way |
+| `reveal`, `reveal-left/right` | landing steps, facts, why list                        | scroll into view | rise / slide in                                     |
+| `step-float`                  | step illustrations                                    | always           | 8px bob, 6s                                         |
+| `sticker-float`               | hero stickers                                         | always           | gentle bob keeping the tilt                         |
+| `live-ring`                   | "Live" dot (hero ticket)                              | always           | ping                                                |
+| `train-run`                   | hero mini ticket, booking detail while Pending/Buying | always           | dot runs WDL → JBS                                  |
+| `stamp-in`                    | "Completed" stamp (booking detail), success check     | on load          | stamp slam                                          |
+| `pop-in` (staggered)          | departure rows, trip cards                            | on load          | 45ms stagger                                        |
+| `page-enter`                  | page headers, hero copy                               | navigation       | 0.4s fade-up                                        |
+| `wiggle-hover`                | logo mark                                             | hover            | small wiggle                                        |
+| Buttons                       | all solid buttons                                     | hover / press    | lift 1px, press 3px into their bottom edge          |
+| Chips, swap button            | date chips, swap                                      | hover / select   | lift, rotate 180° on swap, selected chip tilts      |
 
 **Landing step scenes** (`src/features/account/landing/step-scenes/`): the five "How it works" illustrations act
 out their step, built only from the owner's step art (slices of the same WebP that move, fur-coloured eyelids that
@@ -197,7 +223,9 @@ into view (IntersectionObserver), pause off screen and in hidden tabs, animate `
 still art with reduced motion (they replace `step-float` on the landing). Timing is local custom properties (`--scene-*`) to swap for the shared motion tokens.
 Geometry is percentages of each art box, measured on the 960px exports (`scenes.ts`); filmstrips and a recording are
 in `docs/screens/landing-v2/`.
-Screen recordings (motion on) of the key moments (landing hero, ticket secured, order placed) are shared in the PR, not committed.
+
+Seal recordings (webm) and filmstrips are committed under `docs/screens/seal-motion/`
+(`SEAL_RECORD=1 pnpm exec playwright test --project=screens tests/e2e/seal-motion-record-screens.spec.ts`).
 
 ## 8. Screens
 
