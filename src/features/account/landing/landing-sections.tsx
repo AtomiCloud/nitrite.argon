@@ -12,7 +12,7 @@ import { landingClaims } from './claims';
 import { CtaLink } from './cta-link';
 import { faqSealMood, type FaqGroup } from './faq-seals';
 import { stepBands, type BandTone } from './step-bands';
-import { StepScene } from './step-scenes/step-scene';
+import { LandingScene, StepScene } from './landing-scenes/landing-scene';
 import { timetable } from './timetable';
 
 type T = (key: string, values?: Record<string, string | number>) => string;
@@ -68,8 +68,7 @@ export async function HeroArt() {
   ]);
   return (
     <div aria-hidden="true" className="relative mx-auto w-full max-w-[26rem] select-none">
-      <div className="bg-sun/70 absolute inset-x-[8%] top-[10%] bottom-[6%] -z-10 rounded-[46%_54%_48%_52%/55%_45%_55%_45%]" />
-      <Mascot mood="wave" priority className="w-full" sizes="(min-width: 1024px) 416px, 70vw" />
+      <LandingScene scene="hero" />
       <Sticker tone="catch" tilt={-9} float className="absolute top-[6%] -left-2 md:-left-6">
         SG ⇄ JB
       </Sticker>
@@ -204,6 +203,7 @@ export async function Benefits() {
       <Wave fill="var(--block)" />
       <div className="mx-auto max-w-6xl px-4 py-16 md:py-20">
         <SectionHeading id="why-title" title={catalog('heading')} lead={own('whyLead')} tone="block" />
+        <LandingScene scene="why" className="mx-auto mt-6 max-w-64 md:max-w-80" />
         <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:mt-12 lg:grid-cols-4 lg:gap-6">
           {items.map(i => (
             <li
@@ -521,7 +521,7 @@ export async function FinalCta({ href }: { href: string }) {
       className="bg-sun text-sun-foreground relative -mb-16 px-4 pt-6 pb-28 md:-mb-24 md:pb-40"
     >
       <div className="border-sun-foreground/25 mx-auto flex max-w-2xl flex-col items-center gap-5 border-t-2 border-dashed pt-12 text-center">
-        <Mascot mood="cheer" className="w-36 md:w-44" sizes="176px" />
+        <LandingScene scene="cta" className="max-w-72 md:max-w-80" />
         <h2 id="cta-title" className="text-4xl leading-[1] font-extrabold text-balance md:text-5xl">
           {own('finalHeading')}
         </h2>
