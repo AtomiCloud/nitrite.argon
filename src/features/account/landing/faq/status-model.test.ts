@@ -103,7 +103,7 @@ describe('what you can do, by status', () => {
     const bb = catalogs[name].landing.faq.bb;
     // act + assert
     expect(bb.q4.table.until).toContain('{hours}');
-    expect(bb.q4.detail.d3).toContain('{hours}');
+    expect(bb.q4.detail.d4).toContain('{hours}');
   });
 });
 

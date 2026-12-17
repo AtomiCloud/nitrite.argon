@@ -40,7 +40,7 @@ export async function GateRails() {
             <div
               aria-hidden="true"
               data-testid="gate-legend"
-              className="text-muted-foreground flex items-start justify-between gap-3 px-1 text-sm font-semibold"
+              className="text-muted-foreground flex items-start justify-between gap-3 px-1 text-base font-semibold"
             >
               <span className="flex items-center gap-1.5 text-left">
                 <span className="bg-catch border-ink size-3 shrink-0 rounded-full border-2" />

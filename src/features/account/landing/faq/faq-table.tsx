@@ -26,16 +26,16 @@ export function FaqTable({
   return (
     <div className={cn(panel, 'overflow-hidden', className)}>
       <table role="table" className="w-full text-left text-base max-sm:block">
-        <caption className="bg-secondary border-ink/20 border-b-2 px-4 py-3 text-left text-sm font-bold max-sm:block">
+        <caption className="bg-secondary border-ink/20 border-b-2 px-4 py-3 text-left text-base font-bold max-sm:block">
           {caption}
         </caption>
         <thead role="rowgroup" className="max-sm:sr-only">
           <tr role="row" className="border-ink/20 border-b-2">
-            <th role="columnheader" scope="col" className="text-muted-foreground px-4 py-3 text-sm font-semibold">
+            <th role="columnheader" scope="col" className="text-muted-foreground px-4 py-3 text-base font-semibold">
               {corner}
             </th>
             {columns.map(c => (
-              <th key={c} role="columnheader" scope="col" className="px-4 py-3 text-sm font-bold">
+              <th key={c} role="columnheader" scope="col" className="px-4 py-3 text-base font-bold">
                 {c}
               </th>
             ))}
@@ -71,7 +71,7 @@ export function FaqTable({
                     <span
                       aria-hidden="true"
                       data-testid="cell-label"
-                      className="text-sm font-semibold opacity-70 sm:hidden"
+                      className="text-base font-semibold opacity-70 sm:hidden"
                     >
                       {columns[i]}
                     </span>

@@ -13,7 +13,7 @@ export async function StatusActionsTable() {
         <Check className="size-4" aria-hidden="true" />
         {t('bb.q4.table.yes')}
       </Chip>
-      {note ? <span className="text-sm leading-snug">{note}</span> : null}
+      {note ? <span className="text-base leading-snug">{note}</span> : null}
     </span>
   );
   const no = (

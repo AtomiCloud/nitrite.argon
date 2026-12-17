@@ -34,7 +34,7 @@ export async function DataTiles() {
                   {MASKED_SAMPLES.map(m => (
                     <code
                       key={m}
-                      className="bg-secondary text-secondary-foreground border-ink/40 rounded-md border px-2 py-0.5 font-mono text-sm font-bold"
+                      className="bg-secondary text-secondary-foreground border-ink/40 rounded-md border px-2 py-0.5 font-mono text-base font-bold"
                     >
                       {m}
                     </code>

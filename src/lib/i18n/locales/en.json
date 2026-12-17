@@ -818,9 +818,7 @@
         "policyLinkText": "here",
         "q1": {
           "question": "How does __BRAND__ work?",
-          "answer1": "Once you have made an order, we will use our AI systems to predict when tickets will refunded or re-released on the KTMB site. Once a timeslot that matches your order has been refunded and made available on the KTMB site, we will book the ticket on your behalf.",
-          "answer2": "We do not keep stock of any train tickets in our system and only make bookings based on pending orders.",
-          "lead": "We watch KTMB and book your ticket the moment a seat opens.",
+          "lead": "We book when a seat that matches your order opens.",
           "flow": {
             "label": "How a booking happens, in four steps",
             "s1Title": "You order",
@@ -832,20 +830,21 @@
             "s4Title": "We book it",
             "s4Body": "We book the ticket on your behalf.",
             "stock": "We keep no ticket stock. We only book for pending orders."
+          },
+          "detail": {
+            "s1": "You make an order.",
+            "s2": "We use our AI systems to predict when tickets will be refunded or re-released on the KTMB site.",
+            "s3": "A timeslot that matches your order is refunded and made available on the KTMB site.",
+            "s4": "We book the ticket on your behalf.",
+            "stock": "We keep no train tickets in stock. We only book for pending orders."
           }
         },
         "q2": {
           "question": "Why should I buy tickets via __BRAND__?",
           "convenienceTitle": "Convenience",
-          "convenienceBody": "Buying tickets on __BRAND__ saves you the time and hassle from constantly going to the KTMB site to check on ticket availability as our systems checks and books any available tickets as soon as they are available.",
           "statusTitle": "Check order status anytime, anywhere",
-          "statusBody1": "__BRAND__ allows you to check the status of your order whenever you like, allowing you to decide on the next steps of your travel.",
-          "statusBody2": "You will be able to check the status of each ticket per order, such as \"Pending\", \"Buying\" or \"Completed\".",
           "queueTitle": "Check ticket queue to plan for travels",
-          "queueBody1": "__BRAND__ allows you to see the number of tickets pending before you in all the timeslots for the day and train direction you have selected.",
-          "queueBody2": "e.g. Customer 1 placed an order for 3 people for CIQ -> JB SENTRAL at 8.30AM on 31/12/2023, and customer 2 is looking to place an order for 5 people for the same direction, date and time. __BRAND__ queue will display \"3 pending tickets\" for Customer 2 to make an informed choice of whether or not she wants to make the order for the same timeslot or choose an alternative timeslot.",
           "safeTitle": "Safe",
-          "safeBody": "__BRAND__ complies with PDPA and only retains information consensually provided by you for fulfilling booking orders, as well as marketing information only if consent is given by you.",
           "lead": "We do the checking. You see your status and the queue.",
           "convenienceShort": "We watch KTMB and book seats the moment they open.",
           "statusShort": "Every ticket in your order shows its own status.",
@@ -863,13 +862,56 @@
           },
           "queueScope": "For each timeslot of the day and direction you choose.",
           "safeKeep": "We keep only what you consensually give us to fulfil your booking orders.",
-          "safeMarketing": "Marketing information: only with your consent."
+          "safeMarketing": "Marketing information: only with your consent.",
+          "detail": {
+            "convenience": {
+              "c1": "We check KTMB for you, all day.",
+              "c2": "We book a ticket the moment one is available."
+            },
+            "status": {
+              "s1": "Check your order status whenever you like.",
+              "s2": "Each ticket shows its own status, such as Pending, Buying or Completed."
+            },
+            "queue": {
+              "q1": "See how many tickets are pending before yours.",
+              "q2": "It covers the day and direction you choose."
+            },
+            "example": {
+              "title": "Example",
+              "rows": {
+                "r1": {
+                  "label": "Date",
+                  "value": "31/12/2023"
+                },
+                "r2": {
+                  "label": "Time",
+                  "value": "8.30 AM"
+                },
+                "r3": {
+                  "label": "Direction",
+                  "value": "CIQ → JB Sentral"
+                },
+                "r4": {
+                  "label": "Customer 1",
+                  "value": "ordered for 3 people"
+                },
+                "r5": {
+                  "label": "Customer 2",
+                  "value": "wants to order for 5 people"
+                },
+                "r6": {
+                  "label": "Customer 2 sees",
+                  "value": "3 pending tickets"
+                }
+              },
+              "then": "Customer 2 can then pick the same timeslot or another."
+            }
+          }
         },
         "q3": {
           "question": "How can I check the purchase status of my order?",
-          "answerBefore": "You can login to",
-          "answerAfter": "and check the status of your order.",
-          "cta": "Check my bookings"
+          "cta": "Check my bookings",
+          "lead": "Sign in to check your order."
         },
         "q4": {
           "question": "Can I change my order after order confirmation?",
@@ -885,9 +927,10 @@
           },
           "detail": {
             "d1": "Cancel: only while the booking is Pending. Nothing is charged.",
-            "d2": "Cancelling also drops your discounts and your place in the queue. If you book again, you start at the back.",
-            "d3": "Terminate: only for a Completed ticket, until {hours} hours before departure. A fee applies (see refunds).",
-            "d4": "Buying, Recovering and Requires Manual Intervention: we are working on it, so there is nothing to change."
+            "d2": "Cancelling also drops your discounts and your place in the queue.",
+            "d3": "If you book again, you start at the back.",
+            "d4": "Terminate: Completed tickets only, until {hours} hours before departure. A fee applies.",
+            "d5": "Buying, Recovering and Requires Manual Intervention: we are working on it, so there is nothing to change."
           }
         },
         "q5": {
@@ -933,11 +976,14 @@
             }
           },
           "detail": {
-            "d1": "Not secured yet: a full refund, including any priority fee. Cards are charged only when we secure the ticket, so a Pending or Cancelled booking has nothing to refund.",
-            "d2": "Secured and then terminated: we refund the amount you paid minus our termination fee (currently 50% of the ticket amount, capped at SGD 5.00) and the cancellation charge KTMB applies. The priority fee is not refunded, because it was already used.",
-            "d3": "Refunds go back to the card you paid with, on Airwallex’s timeline. How fast it shows depends on your bank.",
-            "d4": "If the card cannot take a refund (for example the payment is over about 180 days old), we refund by PayNow and contact you.",
-            "d5": "If KTMB’s site is down for a long time and we cannot book, you get a full refund."
+            "d1": "Not secured yet: a full refund, priority fee included.",
+            "d2": "Cards are charged only when we secure the ticket.",
+            "d3": "Terminated: refunded minus our fee (currently 50% of the ticket, max SGD 5).",
+            "d4": "KTMB’s cancellation charge is also deducted.",
+            "d5": "The priority fee is not refunded: it was already used.",
+            "d6": "Refunds go back to the card you paid with, on Airwallex’s timeline. Your bank decides how fast it shows.",
+            "d7": "If the card cannot take a refund (for example the payment is over 180 days old), we refund by PayNow and contact you.",
+            "d8": "If KTMB’s site is down for long and we cannot book, you get a full refund."
           }
         },
         "q6": {
@@ -947,11 +993,6 @@
         },
         "q7": {
           "question": "How is my personal data handled?",
-          "item1": "The database and its backups are encrypted at rest (AWS encrypted volumes and S3, Singapore region)",
-          "item2": "We share data only with the parties in the table: KTMB (passenger name and passport details, to buy your ticket), Airwallex (payment details, for payments), AWS (hosting) and Google (only if you sign in with Google). Cloudflare is DNS only. We never sell your data",
-          "item3": "No identifiable information is accessed by staff by default: we reference you by username, and personal details show masked (e.g. LIM M** L***, E76****1B). Staff can see full details only when you ask us for help and give your username",
-          "item4": "Upon rejection of marketing permissions, no personal data will be collected for marketing purposes and only essential information for booking tickets will be collected",
-          "item5": "Upon deletion of account, all information related to the user will instantly be deleted from our database",
           "privacyBefore": "The above personal data handling is for __BRAND__ only. Click",
           "privacyLinkText": "here",
           "privacyAfter": "to read more about __BRAND__'s personal data handling.",
@@ -999,6 +1040,17 @@
                 "why": "To send you to our site"
               }
             }
+          },
+          "detail": {
+            "d1": "Encrypted at rest: the database and its backups (AWS encrypted volumes and S3, Singapore region).",
+            "d2": "We share data only with the parties in the table. We never sell it.",
+            "d3": "Cloudflare is DNS only. Google gets data only if you sign in with Google.",
+            "d4": "No identifiable information is accessed by staff by default.",
+            "d5": "We reference you by username, and personal details show masked (e.g. LIM M** L***, E76****1B).",
+            "d6": "Staff can see full details only when you ask us for help and give your username.",
+            "d7": "If you refuse marketing, we collect nothing for it.",
+            "d8": "We collect only what booking tickets needs.",
+            "d9": "If you delete your account, all your information is deleted from our database right away."
           }
         },
         "q8": {
@@ -1071,15 +1123,7 @@
         "twentyMinutes": "20 minutes",
         "q1": {
           "question": "How does taking train between Singapore and JB work?",
-          "p1": "Take for example, you have a 9.45am train ride from SG -> JB.",
-          "p2": "Gates close strictly 20 minutes before train departure. Therefore, it is best to be in the queue at least 30 minutes before train departure (at 9.15am).",
-          "p3": "From 9.25am - 9.45am (the 20 minutes before departure), All passengers will go through both Singapore & Malaysia customs before the train ride (yes, you read it right, 2 customs settled before the train ride!)",
-          "p4": "From 9.45am - 9.50am, The train departs at 9.45am and you will arrive in JB sentral at 9.50am!",
-          "p5": "At 9.50am, Destination reached, you are free to roam!",
-          "noteBefore": "NOTE: Train from JB-> SG closes",
-          "noteMiddle": "before departure, train from SG -> JB (in above example) closes",
-          "noteAfter": "before departure.",
-          "lead": "Gates close {sg} minutes before departure from Singapore, {jb} from Johor.",
+          "lead": "Gates close {sg} min before departure in SG, {jb} min in JB.",
           "timeline": {
             "label": "Example: the 9.45am train from SG to JB",
             "queue": "In the queue (recommended)",
@@ -1091,6 +1135,14 @@
             "arrivesBody": "You are free to roam.",
             "customs": "Both customs",
             "customsBody": "Singapore and Malaysia, before the ride."
+          },
+          "detail": {
+            "d1": "Example: the 9.45am train from SG to JB.",
+            "d2": "Gates close strictly 20 minutes before departure.",
+            "d3": "Be in the queue at least 30 minutes before departure (9.15am).",
+            "d4": "9.25am to 9.45am: you clear both Singapore and Malaysia customs.",
+            "d5": "9.45am the train departs. 9.50am you reach JB Sentral and are free to roam.",
+            "note": "Note: gates close {sg} minutes before departure from Singapore and {jb} from Johor."
           }
         },
         "q2": {
@@ -1119,8 +1171,7 @@
         },
         "q4": {
           "question": "Why should I take the train to JB/SG instead of other modes of transport?",
-          "answer": "Booking a train is a reliable choice, avoiding unpredictable traffic and potential 4-hour customs delays with other modes of transport. Limited train seats and a dedicated customs check (only for train passengers) expedite your journey, ensuring a swift 30-minute journey to your destination.",
-          "lead": "Trains avoid unpredictable traffic. Other modes risk potential 4-hour customs delays.",
+          "lead": "The train skips road traffic and has its own customs check.",
           "table": {
             "caption": "Train compared with other modes of transport",
             "corner": "What",
@@ -1133,9 +1184,15 @@
             "customsTrain": "Dedicated check, train passengers only",
             "customsOther": "Potential 4-hour delays"
           },
-          "quick": "journey to your destination, kept quick by limited seats and a dedicated customs check."
+          "quick": "Limited seats and a dedicated customs check keep it quick.",
+          "detail": {
+            "d1": "Booking a train is a reliable choice.",
+            "d2": "It avoids unpredictable traffic and potential 4-hour customs delays with other modes of transport.",
+            "d3": "Limited seats and a dedicated customs check (train passengers only) speed up your journey.",
+            "d4": "The result: a swift 30-minute journey to your destination."
+          }
         },
-        "journeyMinutes": "{n} min"
+        "journeyMinutes": "{n} min journey"
       },
       "moreDetail": "More detail"
     },

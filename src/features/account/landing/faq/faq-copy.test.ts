@@ -15,7 +15,7 @@ const flatten = (node: Tree, prefix = ''): [string, string][] =>
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
 
 describe('FAQ copy vs the numbers the diagrams are drawn from', () => {
-  it.each(names)('%s: the long gate-closing wording still says 20 and 10 minutes', name => {
+  it.each(names)('%s: the gate-closing labels still say 20 and 10 minutes', name => {
     // arrange
     const ktmb = catalogs[name].landing.faq.ktmb;
     // act
@@ -27,7 +27,8 @@ describe('FAQ copy vs the numbers the diagrams are drawn from', () => {
 
   it.each(names)('%s: the worked example still says 30 and 20 minutes', name => {
     // arrange
-    const p2 = catalogs[name].landing.faq.ktmb.q1.p2;
+    const detail = catalogs[name].landing.faq.ktmb.q1.detail;
+    const p2 = `${detail.d2} ${detail.d3}`;
     // act
     const found = [QUEUE_LEAD_MIN, GATE_CLOSE_MIN.sgToJb].map(n => p2.includes(String(n)));
     // assert
@@ -36,7 +37,7 @@ describe('FAQ copy vs the numbers the diagrams are drawn from', () => {
 
   it.each(names)('%s: the why-train answer still says a %i-minute journey', name => {
     // arrange
-    const answer = catalogs[name].landing.faq.ktmb.q4.answer;
+    const answer = Object.values(catalogs[name].landing.faq.ktmb.q4.detail).join(' ');
     // act
     const says = answer.includes(String(JOURNEY_MIN));
     // assert
@@ -47,7 +48,7 @@ describe('FAQ copy vs the numbers the diagrams are drawn from', () => {
     // arrange
     const stated = `${Math.floor(EXAMPLE_DEPARTURE_MIN / 60)}.${EXAMPLE_DEPARTURE_MIN % 60}`;
     // act
-    const p1 = en.landing.faq.ktmb.q1.p1;
+    const p1 = en.landing.faq.ktmb.q1.detail.d1;
     // assert
     expect(p1).toContain(stated);
   });
@@ -118,33 +119,39 @@ describe('FAQ leads keep the scope of the original answers', () => {
     const q7 = catalogs[name].landing.faq.bb.q7;
     // act
     const parties = q7.table.parties;
-    const claims = [q7.lead, q7.tile2, q7.item1, q7.item2, q7.item3].join(' ');
+    const claims = [q7.lead, q7.tile2, ...Object.values(q7.detail)].join(' ');
     // assert: KTMB, Airwallex, AWS, Google and Cloudflare are all named, and the old false claim is gone
     expect(Object.values(parties).map(p => p.name)).toEqual(['KTMB', 'Airwallex', 'AWS', 'Google', 'Cloudflare']);
-    expect(q7.item2).toContain('KTMB');
-    expect(q7.item2).toContain('Airwallex');
-    expect(q7.item2).toContain('Google');
+    // the lead and the table carry the facts; the bullets say sharing is limited and never a sale
+    expect(q7.table.parties.google.what).toContain('Google');
+    expect(q7.detail.d3).toContain('Cloudflare');
+    expect(q7.detail.d3).toContain('Google');
     expect(claims).not.toMatch(/No data is shared|Tiada data dikongsi|不与(任何)?外部方共享/);
   });
 
-  it.each(names)('%s: the why-train lead ties the 4-hour customs delay to other modes', name => {
-    // arrange
-    const lead = catalogs[name].landing.faq.ktmb.q4.lead;
-    // act
-    const says = lead.includes('4');
-    // assert
-    expect(says).toBe(true);
-    expect(lead).not.toBe(catalogs[name].landing.faq.ktmb.q4.answer);
-  });
+  it.each(names)(
+    '%s: the why-train lead is the train benefit, and the 4-hour delay stays tied to other modes below it',
+    name => {
+      // arrange
+      const q4 = catalogs[name].landing.faq.ktmb.q4;
+      // act
+      const lead = q4.lead;
+      const other = q4.table.customsOther;
+      const detail = q4.detail.d2;
+      // assert
+      expect(lead.length).toBeLessThan(70);
+      expect(lead).not.toContain('4');
+      expect(other).toContain('4');
+      expect(detail).toContain('4');
+    },
+  );
 
   it.each(names)('%s: the booking-purpose and consent qualifiers survive in the PDPA line', name => {
     // arrange
     const safe = catalogs[name].landing.faq.bb.q2.safeShort;
     // act
-    const long = catalogs[name].landing.faq.bb.q2.safeBody;
     // assert
     expect(safe).toContain('PDPA');
-    expect(long).toContain('PDPA');
     expect(catalogs[name].landing.faq.bb.q2.safeKeep.length).toBeGreaterThan(15); // the booking-fulfilment purpose
     expect(catalogs[name].landing.faq.bb.q2.safeMarketing.length).toBeGreaterThan(10); // the consent condition
   });

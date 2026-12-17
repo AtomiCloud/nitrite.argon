@@ -77,10 +77,14 @@ test.describe('FAQ: one-line answers and visuals', () => {
     await expect(steps.nth(1)).toContainText('AI predicts');
     await expect(steps.nth(2)).toContainText('made available on the KTMB site');
     await expect(more).not.toHaveAttribute('open', '');
-    await expect(q.getByText('We do not keep stock of any train tickets')).toBeHidden();
+    await expect(q.getByText('We keep no train tickets in stock')).toBeHidden();
     await more.locator('summary').click();
-    await expect(q.getByText('We do not keep stock of any train tickets')).toBeVisible();
-    await expect(q.getByText('use our AI systems to predict')).toBeVisible();
+    await expect(q.getByText('We keep no train tickets in stock. We only book for pending orders.')).toBeVisible();
+    // the long wording is four ordered steps plus the no-stock line, each short
+    const detailSteps = more.locator('ol > li');
+    await expect(detailSteps).toHaveCount(4);
+    await expect(detailSteps.nth(1)).toContainText('use our AI systems to predict');
+    await expect(detailSteps.nth(2)).toContainText('A timeslot that matches your order');
   });
 
   test('why buy: the queue example is full card width and the 3 pending tickets sit with customer 2', async ({
@@ -135,9 +139,7 @@ test.describe('FAQ: one-line answers and visuals', () => {
       'Cancel while it is Pending. Once we buy it, you can terminate.',
     );
     await expect(change.getByText('Cancel: only while the booking is Pending.')).toBeVisible();
-    await expect(
-      change.getByText('Terminate: only for a Completed ticket, until 2 hours before departure.'),
-    ).toBeVisible();
+    await expect(change.getByText('Terminate: Completed tickets only, until 2 hours before departure.')).toBeVisible();
     await expect(change.getByText('Secured tickets are not refunded')).toHaveCount(0);
     await expect(change.getByRole('link', { name: 'Delivery, cancellation and refund policy' })).toHaveAttribute(
       'href',
@@ -254,8 +256,7 @@ test.describe('FAQ: one-line answers and visuals', () => {
     const more = q.locator('details').filter({ hasText: 'More detail' });
     // assert: with More detail still shut, both cutoffs are in the lead
     await expect(more).not.toHaveAttribute('open', '');
-    await expect(q.getByTestId('faq-lead')).toContainText('20 minutes before departure from Singapore');
-    await expect(q.getByTestId('faq-lead')).toContainText('10 from Johor');
+    await expect(q.getByTestId('faq-lead')).toHaveText('Gates close 20 min before departure in SG, 10 min in JB.');
     await expect(stops).toHaveCount(5);
     await expect(stops.nth(0)).toContainText('9:15');
     await expect(stops.nth(0)).toContainText('recommended');
@@ -269,7 +270,9 @@ test.describe('FAQ: one-line answers and visuals', () => {
     await expect(stops.nth(4)).toContainText('9:50');
     // the original note about the other direction is still in More detail
     await more.locator('summary').click();
-    await expect(q.getByText('NOTE: Train from JB-> SG closes')).toBeVisible();
+    await expect(
+      q.getByText('Note: gates close 20 minutes before departure from Singapore and 10 from Johor.'),
+    ).toBeVisible();
   });
 
   test('gates: both closing times are on screen and drawn to scale', async ({ page }) => {
@@ -324,17 +327,11 @@ test.describe('FAQ: one-line answers and visuals', () => {
     await expect(q.getByText('No data is shared with external parties')).toHaveCount(0);
     // the staff-access wording and the rest are one tap away
     await q.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
+    await expect(q.getByText('No identifiable information is accessed by staff by default.')).toBeVisible();
     await expect(
-      q.getByText('No identifiable information is accessed by staff by default: we reference you by username', {
-        exact: false,
-      }),
+      q.getByText('Staff can see full details only when you ask us for help and give your username.'),
     ).toBeVisible();
-    await expect(
-      q.getByText('Staff can see full details only when you ask us for help and give your username', { exact: false }),
-    ).toBeVisible();
-    await expect(
-      q.getByText('Upon rejection of marketing permissions, no personal data will be collected for marketing purposes'),
-    ).toBeVisible();
+    await expect(q.getByText('If you refuse marketing, we collect nothing for it.')).toBeVisible();
     await expect(q.getByRole('link', { name: 'Read our privacy policy' })).toHaveAttribute('href', '/privacy');
     await expect(q.getByRole('link', { name: /KTMB's privacy policy/ })).toHaveAttribute('target', '_blank');
   });
@@ -348,12 +345,14 @@ test.describe('FAQ: one-line answers and visuals', () => {
     // act
     const table = q.getByRole('table');
     // assert
-    await expect(q.getByTestId('faq-lead')).toContainText('Other modes risk potential 4-hour customs delays');
+    await expect(q.getByTestId('faq-lead')).toHaveText('The train skips road traffic and has its own customs check.');
     await expect(table.getByRole('rowheader').first()).toHaveText('Unpredictable road traffic');
     await expect(table.getByRole('cell').nth(1)).toContainText('Possible');
     await expect(table.getByText('Dedicated check, train passengers only')).toBeVisible();
-    await expect(q.getByText(/kept quick by limited seats and a dedicated customs check/)).toBeVisible();
-    await expect(q.getByText('30 min', { exact: true })).toBeVisible();
+    // the 30-minute badge is a standalone label and the caption is a whole sentence
+    await expect(q.getByText('30 min journey', { exact: true })).toBeVisible();
+    await expect(q.getByText('Limited seats and a dedicated customs check keep it quick.')).toBeVisible();
+    await expect(table.getByText('Potential 4-hour delays')).toBeVisible();
   });
 });
 
@@ -513,7 +512,7 @@ test.describe('FAQ: languages', () => {
       table: 'Apa yang boleh anda buat, mengikut status',
       more: 'Butiran lanjut',
       clock: /PG|PTG/,
-      scope: 'Kami hanya kongsi apa yang perlu',
+      scope: 'Kongsi hanya untuk tempahan dan bayaran',
     },
     {
       locale: 'zh' as const,
@@ -521,7 +520,7 @@ test.describe('FAQ: languages', () => {
       table: '各状态下您可以做什么',
       more: '更多详情',
       clock: /上午|下午/,
-      scope: '我们只分享订票和付款所需的资料',
+      scope: '只为订票和付款分享资料',
     },
   ];
 

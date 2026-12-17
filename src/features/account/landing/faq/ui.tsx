@@ -33,7 +33,7 @@ export async function MoreDetail({ children }: { children: React.ReactNode }) {
   const t = await faqT();
   return (
     <details className="group/more">
-      <summary className="focus-visible:outline-ink -ml-1 flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full px-1 text-sm font-bold underline decoration-dashed decoration-2 underline-offset-4 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+      <summary className="focus-visible:outline-ink -ml-1 flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full px-1 text-base font-bold underline decoration-dashed decoration-2 underline-offset-4 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
         <span className="bg-card text-card-foreground border-ink flex size-6 items-center justify-center rounded-full border-2">
           <Plus
             className="size-3.5 transition-transform group-open/more:rotate-45 motion-reduce:transition-none"
@@ -117,7 +117,7 @@ export function FaqLinkButton({
   children: React.ReactNode;
 }) {
   const className =
-    'bg-card text-card-foreground border-ink focus-visible:outline-ink shadow-pop-sm inline-flex min-h-11 min-w-11 items-center gap-2 rounded-full border-2 px-4 py-1.5 text-sm leading-tight font-bold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none';
+    'bg-card text-card-foreground border-ink focus-visible:outline-ink shadow-pop-sm inline-flex min-h-11 min-w-11 items-center gap-2 rounded-full border-2 px-4 py-1.5 text-base leading-tight font-bold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none';
   return external ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
       {children}
@@ -127,5 +127,17 @@ export function FaqLinkButton({
     <Link href={href} className={className}>
       {children}
     </Link>
+  );
+}
+
+/** The long wording behind "More detail", as short bullets (or numbered steps): one idea per line, none longer than ~3 lines. */
+export function DetailList({ items, ordered }: { items: React.ReactNode[]; ordered?: boolean }) {
+  const Tag = ordered ? 'ol' : 'ul';
+  return (
+    <Tag className={cn('ml-5 flex flex-col gap-2', ordered ? 'list-decimal' : 'list-disc')}>
+      {items.map((item, i) => (
+        <li key={i}>{item}</li>
+      ))}
+    </Tag>
   );
 }

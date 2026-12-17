@@ -226,19 +226,23 @@ test.describe('FAQ facts: privacy', () => {
     });
   }
 
-  test('the staff-access line is exactly what the owner asked for', async ({ page }) => {
+  test('the staff-access wording is there in short lines, with the owner’s words', async ({ page }) => {
     // arrange
     await page.goto('/');
     const q = await openQuestion(page, 'faq-data');
     // act
     await q.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
-    // assert
+    // assert: three short lines carrying the owner’s sentence
+    await expect(q.getByText('No identifiable information is accessed by staff by default.')).toBeVisible();
     await expect(
-      q.getByText(
-        'No identifiable information is accessed by staff by default: we reference you by username, and personal details show masked (e.g. LIM M** L***, E76****1B). Staff can see full details only when you ask us for help and give your username',
-      ),
+      q.getByText('We reference you by username, and personal details show masked (e.g. LIM M** L***, E76****1B).'),
     ).toBeVisible();
-    await expect(q.getByText('encrypted at rest (AWS encrypted volumes and S3, Singapore region)')).toBeVisible();
+    await expect(
+      q.getByText('Staff can see full details only when you ask us for help and give your username.'),
+    ).toBeVisible();
+    await expect(
+      q.getByText('Encrypted at rest: the database and its backups (AWS encrypted volumes and S3, Singapore region).'),
+    ).toBeVisible();
   });
 
   test('the Privacy Policy page lists who we share with and the staff-access rule', async ({ page }) => {

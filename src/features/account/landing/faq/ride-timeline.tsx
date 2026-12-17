@@ -33,7 +33,7 @@ export async function RideTimeline() {
   ];
   return (
     <figure className={cn(panel, 'p-4 md:p-5')}>
-      <figcaption className="text-muted-foreground mb-4 text-sm font-semibold">
+      <figcaption className="text-muted-foreground mb-4 text-base font-semibold">
         {t('ktmb.q1.timeline.label')}
       </figcaption>
       <ol className="flex flex-col">
@@ -45,7 +45,7 @@ export async function RideTimeline() {
             <p className="font-display tabular pt-px text-right text-base leading-6 font-extrabold">
               {s.time}
               {s.until ? (
-                <span className="block text-sm leading-5 font-bold opacity-75" data-testid="timeline-until">
+                <span className="block text-base leading-5 font-bold opacity-75" data-testid="timeline-until">
                   → {s.until}
                 </span>
               ) : null}
