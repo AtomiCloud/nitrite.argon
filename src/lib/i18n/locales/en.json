@@ -1266,7 +1266,12 @@
   },
   "calendar": {
     "selectMonth": "Select month",
-    "selectYear": "Select year"
+    "selectYear": "Select year",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "clear": "Clear date",
+    "time": "Time",
+    "pickDate": "Pick a date"
   },
   "footer": {
     "contactHelp": "Need help? Contact Us!",

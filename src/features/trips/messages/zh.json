@@ -12,7 +12,6 @@
       "toggle": "筛选",
       "statusGroup": "按状态筛选",
       "statusAll": "全部",
-      "clearDate": "清除日期",
       "sort": "排序方式",
       "direction": "方向",
       "active": "{count, plural, other {已启用 # 项筛选}}",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayIso, isoDay, monthDay, readRange, validDay } from './query';
+import { monthDay, readRange, validDay } from './query';
 
 describe('financial report date bounds', () => {
   it('rejects impossible calendar dates instead of silently clamping them', () => {
@@ -15,14 +15,12 @@ describe('financial report date bounds', () => {
     expect(month13).toBeNull();
     expect(yearZero).toBeNull();
   });
-  it('accepts real leap days and round-trips wire dates without a timezone shift', () => {
+  it('accepts real leap days', () => {
     // Arrange: inputs are inline
     // Act
     const leapDay = validDay('29-02-2028');
-    const roundTripped = isoDay(dayIso('01-01-2027'));
     // Assert
     expect(leapDay).toBe('29-02-2028');
-    expect(roundTripped).toBe('01-01-2027');
   });
   it('restores the full end month, including leap years and December', () => {
     // Arrange: inputs are inline

@@ -1,13 +1,11 @@
 'use client';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Input } from '@/components/ui/input';
 import { DataTable } from '@/components/data/data-table';
 import { EmptyState } from '@/components/data/empty-state';
 import { Button } from '@/components/ui/button';
 import { problemMessage, type Failure } from '@/lib/api/problem';
 import { barClass, rateClass, rateText, DIR_TINT, type StatRow } from './stats';
-import { fromIso, isoDate } from './query';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 
 export function RetryProblem({ problem, retry }: { problem: Failure; retry: () => void }) {
@@ -55,23 +53,6 @@ export function Filter({
           </option>
         ))}
       </select>
-    </label>
-  );
-}
-export function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <label className="text-muted-foreground flex min-w-0 flex-col gap-1.5 text-xs font-medium">
-      {label}
-      <Input
-        className="min-h-11"
-        aria-label={label}
-        type="date"
-        value={isoDate(value)}
-        onChange={e => {
-          const d = fromIso(e.target.value);
-          if (d) onChange(d);
-        }}
-      />
     </label>
   );
 }

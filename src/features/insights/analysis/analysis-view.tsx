@@ -15,7 +15,8 @@ import { formatMoney, formatNumber, formatDateTime } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import { HistoryNote } from '../history-note';
 import { Kpi } from '../controls';
-import { DateField, Filter, RetryProblem, Section } from '../stats/ui';
+import { DateField } from '../date-field';
+import { Filter, RetryProblem, Section } from '../stats/ui';
 import { DIRECTIONS, DIR_TINT } from '../stats/stats';
 import { validDate } from '../stats/query';
 import {
@@ -142,7 +143,7 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
           </Button>
         }
       />
-      <div className="surface grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 sm:p-5">
+      <div className="surface grid grid-cols-1 gap-3 p-4 sm:grid-cols-3 sm:p-5">
         <DateField label={t('range.after')} value={from} onChange={from => change({ from })} />
         <DateField label={t('range.before')} value={to} onChange={to => change({ to })} />
         <div className="col-span-2 sm:col-span-1">

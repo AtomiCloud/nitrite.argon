@@ -1,6 +1,6 @@
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import { test } from './coverage';
-import { sgtDate } from './helpers';
+import { pickDay, sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -43,8 +43,7 @@ test.describe('landing', () => {
     await expect(search.getByTestId('hero-from')).toHaveText('JB Sentral');
     await expect(search.getByTestId('hero-to')).toHaveText('Woodlands CIQ');
 
-    const date = new Date(Date.now() + 8 * 3600_000 + 5 * 86_400_000).toISOString().slice(0, 10);
-    await search.getByLabel('Date').fill(date);
+    await pickDay(page, search.getByLabel('Date'), sgtDate(5));
     await search.getByRole('button', { name: /secure my tickets/i }).click();
     await expect(page).toHaveURL(new RegExp(`/schedules\\?date=${sgtDate(5)}&direction=JToW`));
   });

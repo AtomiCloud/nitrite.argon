@@ -13,10 +13,6 @@ export function isoDate(raw: string): string {
   const d = parseTravelDate(raw);
   return d ? d.toISOString().slice(0, 10) : '';
 }
-export function fromIso(raw: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
-  return m ? validDate(`${m[3]}-${m[2]}-${m[1]}`) : '';
-}
 export function defaultStart(milestones: MilestonePrincipalRes[], today: CalendarDate): string {
   return (
     milestones

@@ -9,6 +9,7 @@
     "review": "Review withdrawal",
     "after": "From date",
     "before": "To date",
+    "dateRange": "Date range",
     "copyFailed": "Could not copy. Select and copy the reference instead.",
     "gross": "Requested amount",
     "net": "Net amount",

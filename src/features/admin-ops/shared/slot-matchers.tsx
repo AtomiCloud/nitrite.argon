@@ -1,16 +1,11 @@
 'use client';
 import { CalendarDate } from '@internationalized/date';
-import { calendarDateForDisplay } from '@/lib/time/singapore';
-import { CalendarIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
-import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useFormat } from '@/hooks/use-format';
-import { cn } from '@/lib/utils';
 import type { MatcherDraft, MatcherErrorKey } from './matchers';
 import { DAYS_OF_WEEK, HALF_HOURS, LEAD_TIME_HOURS, withValue } from './times';
 
@@ -65,37 +60,11 @@ export function SlotMatchersFields({
     </div>
   );
 
-  // The calendar widget speaks local Date; the draft holds a zone-less PlainDate. Convert only at this edge.
   const datePicker = (
     value: CalendarDate | undefined,
     onPick: (d: CalendarDate | undefined) => void,
     label: string,
-  ) => {
-    const shown = value ? calendarDateForDisplay(value) : undefined;
-    return (
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            aria-label={label}
-            className={cn('h-10 min-w-40 justify-start font-normal', !value && 'text-muted-foreground')}
-          >
-            <CalendarIcon aria-hidden="true" />
-            {shown ? f.calendarDate(shown) : t('pickDate')}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
-          <Calendar
-            mode="single"
-            selected={shown}
-            defaultMonth={shown}
-            onSelect={d => onPick(d ? new CalendarDate(d.getFullYear(), d.getMonth() + 1, d.getDate()) : undefined)}
-          />
-        </PopoverContent>
-      </Popover>
-    );
-  };
+  ) => <DatePicker value={value} onChange={onPick} label={label} placeholder={t('pickDate')} />;
 
   const timeSelect = (value: string | undefined, onPick: (v: string) => void, label: string, options: string[]) => (
     <Select value={value ?? ''} onValueChange={onPick}>

@@ -12,7 +12,6 @@
       "toggle": "Filters",
       "statusGroup": "Filter by status",
       "statusAll": "All",
-      "clearDate": "Clear date",
       "sort": "Sort by",
       "direction": "Direction",
       "active": "{count, plural, one {# filter on} other {# filters on}}",

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -9,6 +9,7 @@ import { callApi, problemMessage, type ApiResult } from '@/lib/api/problem';
 import { formatDateTime } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import { Button } from '@/components/ui/button';
+import { DateTimePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import {
   Dialog,
@@ -30,6 +31,8 @@ function nextMinute() {
 }
 export function FxSection({ result }: { result: ApiResult<KtmbFxRes> }) {
   const t = useTranslations('admin.costs.ktmbFx');
+  const tc = useTranslations('calendar');
+  const effectiveId = useId();
   const locale = useLocale() as SupportedLocale;
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -111,14 +114,19 @@ export function FxSection({ result }: { result: ApiResult<KtmbFxRes> }) {
                       </p>
                     )}
                   </label>
-                  <label className="space-y-2 text-sm">
-                    {t('effectiveFrom')}
-                    <Input
-                      type="datetime-local"
+                  <div className="space-y-2 text-sm">
+                    <label id={`${effectiveId}-label`} htmlFor={effectiveId}>
+                      {t('effectiveFrom')}
+                    </label>
+                    <DateTimePicker
+                      id={effectiveId}
+                      labelId={`${effectiveId}-label`}
                       min={min}
+                      placeholder={tc('pickDate')}
+                      timeLabel={tc('time')}
                       aria-invalid={!!errors.effectiveAt}
                       value={draft.effectiveAt}
-                      onChange={e => setDraft(d => ({ ...d, effectiveAt: e.target.value }))}
+                      onChange={effectiveAt => setDraft(d => ({ ...d, effectiveAt }))}
                     />
                     <span className="text-muted-foreground text-xs">{t('effectiveHint')}</span>
                     {errors.effectiveAt && (
@@ -126,7 +134,7 @@ export function FxSection({ result }: { result: ApiResult<KtmbFxRes> }) {
                         {t(errors.effectiveAt)}
                       </p>
                     )}
-                  </label>
+                  </div>
                   <Button className="min-h-11" disabled={busy} type="submit">
                     {t('save')}
                   </Button>

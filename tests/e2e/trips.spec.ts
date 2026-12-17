@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './coverage';
+import { pickDay } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -432,14 +433,13 @@ test.describe('passengers', () => {
     await dialog.getByLabel('Full Name').fill('TEST NEW PERSON');
     await dialog.getByLabel('Passport Number').fill('Z9988776');
     await dialog.getByRole('radio', { name: 'Male', exact: true }).click();
-    await dialog.getByRole('button', { name: /Passport Expiry Date|Passport expiry date/ }).click();
-    const year = String(new Date().getFullYear() + 5);
-    await page.getByRole('combobox', { name: /year/i }).selectOption(year);
-    await page
-      .getByRole('grid')
-      .getByRole('button', { name: / 15th, / })
-      .first()
-      .click();
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    await pickDay(
+      page,
+      dialog.getByRole('button', { name: /Passport Expiry Date|Passport expiry date/ }),
+      `15-${month}-${now.getFullYear() + 5}`,
+    );
     await dialog.getByTestId('submit-passenger').click();
 
     const created = page.getByTestId('passenger-card').filter({ hasText: 'TEST NEW PERSON' });

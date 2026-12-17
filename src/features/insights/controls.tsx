@@ -1,7 +1,7 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
-import { dayIso, isoDay } from './query';
+import { DateField } from './date-field';
 export function RangeFields({
   from,
   to,
@@ -13,31 +13,9 @@ export function RangeFields({
 }) {
   const t = useTranslations('pnl.range');
   return (
-    <div className="flex flex-wrap gap-3">
-      <label className="grid min-w-0 flex-1 gap-1 text-sm sm:flex-none">
-        {t('after')}
-        <input
-          className="bg-card focus-visible:ring-ring h-11 min-w-0 rounded-xl border-2 px-3 focus-visible:ring-2"
-          type="date"
-          value={dayIso(from)}
-          max={dayIso(to)}
-          onChange={e => {
-            if (e.target.value) onChange(isoDay(e.target.value), to);
-          }}
-        />
-      </label>
-      <label className="grid min-w-0 flex-1 gap-1 text-sm sm:flex-none">
-        {t('before')}
-        <input
-          className="bg-card focus-visible:ring-ring h-11 min-w-0 rounded-xl border-2 px-3 focus-visible:ring-2"
-          type="date"
-          value={dayIso(to)}
-          min={dayIso(from)}
-          onChange={e => {
-            if (e.target.value) onChange(from, isoDay(e.target.value));
-          }}
-        />
-      </label>
+    <div className="grid gap-3 sm:grid-cols-[repeat(2,12rem)]">
+      <DateField label={t('after')} value={from} max={to} onChange={day => onChange(day, to)} />
+      <DateField label={t('before')} value={to} min={from} onChange={day => onChange(from, day)} />
     </div>
   );
 }

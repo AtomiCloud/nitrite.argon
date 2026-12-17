@@ -50,8 +50,7 @@ export function TransactionsView({
               ...TRANSACTION_TYPES.map(type => ({ value: type, label: t(`status.transactionType.${type}`) })),
             ],
           },
-          { name: 'after', label: t('money.after'), type: 'date' },
-          { name: 'before', label: t('money.before'), type: 'date' },
+          { name: 'after', endName: 'before', label: t('money.dateRange'), type: 'dateRange' },
         ]}
       />
       <DataTable

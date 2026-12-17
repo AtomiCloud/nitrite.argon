@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CalendarDate } from '@internationalized/date';
-import { defaultStart, fromIso, isoDate, ladderMatches, statsQuery } from './query';
+import { defaultStart, isoDate, ladderMatches, statsQuery } from './query';
 
 const defaults = { from: '01-11-2026', to: '13-12-2026' };
 const milestone = (date: string) => ({ id: date, label: date, date, createdAt: '2026-01-01T00:00:00Z' });
@@ -66,16 +66,12 @@ describe('statistics URL state', () => {
     // Assert
     expect(start).toBe('14-09-2026');
   });
-  it('round-trips browser date fields and rejects date overflow', () => {
+  it('reads a wire date as ISO', () => {
     // Arrange: inputs are inline
     // Act
-    const fromIsoDate = fromIso('2026-12-13');
-    const toIsoDate = isoDate('13-12-2026');
-    const overflow = fromIso('2026-02-31');
+    const iso = isoDate('13-12-2026');
     // Assert
-    expect(fromIsoDate).toBe('13-12-2026');
-    expect(toIsoDate).toBe('2026-12-13');
-    expect(overflow).toBe('');
+    expect(iso).toBe('2026-12-13');
   });
 });
 describe('cumulative bucket filters', () => {

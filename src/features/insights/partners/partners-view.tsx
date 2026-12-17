@@ -24,8 +24,9 @@ import type { UserPrincipalRes, UserPartnerPnlRowRes } from '@/lib/api/core/data
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import { formatMoney, formatNumber } from '@/lib/i18n/format';
 import { HistoryNote } from '../history-note';
+import { DateField } from '../date-field';
 import { Kpi } from '../controls';
-import { dayIso, isoDay, wireMonth } from '../query';
+import { wireMonth } from '../query';
 import {
   partnerPnlZeroFill,
   partnerPnlTotals,
@@ -322,37 +323,19 @@ export function PartnersView({
                 {selectedPartner ? `@${selectedPartner.username}` : t('pnl.description')}
               </p>
             </div>
-            <div className="flex w-full gap-3 sm:w-auto">
-              <label className="grid min-w-0 flex-1 gap-1 text-sm">
-                {t('range.after')}
-                <input
-                  className="bg-card focus-visible:ring-ring h-11 min-w-0 rounded-xl border-2 px-2 focus-visible:ring-2"
-                  type="date"
-                  max={dayIso(to)}
-                  value={dayIso(from)}
-                  onChange={e => {
-                    if (e.target.value) {
-                      const day = isoDay(e.target.value);
-                      navigate({ from: wireMonth(day), to: toMonth, fromDay: day, toDay: to });
-                    }
-                  }}
-                />
-              </label>
-              <label className="grid min-w-0 flex-1 gap-1 text-sm">
-                {t('range.before')}
-                <input
-                  className="bg-card focus-visible:ring-ring h-11 min-w-0 rounded-xl border-2 px-2 focus-visible:ring-2"
-                  type="date"
-                  min={dayIso(from)}
-                  value={dayIso(to)}
-                  onChange={e => {
-                    if (e.target.value) {
-                      const day = isoDay(e.target.value);
-                      navigate({ from: fromMonth, to: wireMonth(day), fromDay: from, toDay: day });
-                    }
-                  }}
-                />
-              </label>
+            <div className="grid w-full gap-3 sm:w-auto sm:grid-cols-[repeat(2,12rem)]">
+              <DateField
+                label={t('range.after')}
+                value={from}
+                max={to}
+                onChange={day => navigate({ from: wireMonth(day), to: toMonth, fromDay: day, toDay: to })}
+              />
+              <DateField
+                label={t('range.before')}
+                value={to}
+                min={from}
+                onChange={day => navigate({ from: fromMonth, to: wireMonth(day), fromDay: from, toDay: day })}
+              />
             </div>
             <p className="text-muted-foreground text-xs">{t('range.hint')}</p>
           </div>

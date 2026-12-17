@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './coverage';
+import { pickDay } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -252,9 +253,12 @@ test.describe('fees', () => {
     await dlg.getByTestId('fee-add-flatAmount').fill('0.5');
     const future = new Date(Date.now() + 3 * 86_400_000);
     const pad = (n: number) => String(n).padStart(2, '0');
-    await dlg
-      .getByTestId('fee-add-effectiveAt')
-      .fill(`${future.getFullYear()}-${pad(future.getMonth() + 1)}-${pad(future.getDate())}T10:00`);
+    await pickDay(
+      page,
+      dlg.getByTestId('fee-add-effectiveAt'),
+      `${pad(future.getDate())}-${pad(future.getMonth() + 1)}-${future.getFullYear()}`,
+    );
+    await dlg.getByLabel('Time').fill('10:00');
     await dlg.getByTestId('fee-add-save').click();
     await expect(section.getByTestId('fee-queue-row')).toHaveCount(1);
 

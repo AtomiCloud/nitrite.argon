@@ -1266,7 +1266,12 @@
   },
   "calendar": {
     "selectMonth": "Pilih bulan",
-    "selectYear": "Pilih tahun"
+    "selectYear": "Pilih tahun",
+    "previousMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan seterusnya",
+    "clear": "Kosongkan tarikh",
+    "time": "Masa",
+    "pickDate": "Pilih tarikh"
   },
   "footer": {
     "contactHelp": "Perlukan bantuan? Hubungi Kami!",

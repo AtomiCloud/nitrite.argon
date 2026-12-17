@@ -1,12 +1,12 @@
 'use client';
-import { AlertTriangle, CalendarDays, ChevronDown, Loader2, Pencil, Plus } from 'lucide-react';
+import { AlertTriangle, Loader2, Pencil, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
   DialogContent,
@@ -18,9 +18,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { useFormat } from '@/hooks/use-format';
+import { fromPickerDate, toPickerDate } from '@/lib/time/date-picker';
 import type { Passenger } from './model';
 import { problemMessage } from '@/lib/api/problem';
 import { passengerApi } from './passenger-api';
@@ -52,7 +51,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-sm font-medium">
+      <Label id={`${id}-label`} htmlFor={id} className="text-sm font-medium">
         {label}
       </Label>
       {children}
@@ -93,7 +92,6 @@ export function PassengerFormDialog({
   const tn = useTranslations('trips.passengers');
   const tf = useTranslations('fields');
   const tflow = useTranslations('flow');
-  const f = useFormat();
   const router = useRouter();
   const ids = useId();
   const [open, setOpen] = useState(false);
@@ -243,38 +241,18 @@ export function PassengerFormDialog({
               hint={tflow('passportExpiryHelp')}
               error={shown('passportExpiry')}
             >
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    id={`${ids}-exp`}
-                    type="button"
-                    variant="outline"
-                    aria-invalid={shown('passportExpiry') ? true : undefined}
-                    aria-describedby={shown('passportExpiry') ? `${ids}-exp-err` : `${ids}-exp-hint`}
-                    className={cn(
-                      'bg-card text-foreground h-12 w-full justify-start text-base font-normal shadow-xs',
-                      !draft.passportExpiry && 'text-muted-foreground',
-                    )}
-                  >
-                    <CalendarDays aria-hidden="true" />
-                    {draft.passportExpiry
-                      ? f.calendarDate(draft.passportExpiry, { dateStyle: 'long' })
-                      : tflow('passportExpiryPick')}
-                    <ChevronDown className="ml-auto opacity-60" aria-hidden="true" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent align="start" className="w-auto p-0">
-                  <Calendar
-                    mode="single"
-                    captionLayout="dropdown"
-                    selected={draft.passportExpiry ?? undefined}
-                    defaultMonth={draft.passportExpiry ?? earliest}
-                    startMonth={new Date(Math.min(earliest.getTime(), draft.passportExpiry?.getTime() ?? Infinity))}
-                    endMonth={new Date(today.getFullYear() + 30, 11)}
-                    onSelect={d => update('passportExpiry', d ?? null)}
-                  />
-                </PopoverContent>
-              </Popover>
+              <DatePicker
+                id={`${ids}-exp`}
+                labelId={`${ids}-exp-label`}
+                size="lg"
+                value={draft.passportExpiry ? fromPickerDate(draft.passportExpiry) : undefined}
+                placeholder={tflow('passportExpiryPick')}
+                min={fromPickerDate(earliest)}
+                max={fromPickerDate(new Date(today.getFullYear() + 30, 11, 31))}
+                aria-invalid={shown('passportExpiry') ? true : undefined}
+                aria-describedby={shown('passportExpiry') ? `${ids}-exp-err` : `${ids}-exp-hint`}
+                onChange={d => update('passportExpiry', d ? toPickerDate(d) : null)}
+              />
             </Field>
 
             <Field id={`${ids}-gender`} label={tf('gender')} error={shown('gender')}>
