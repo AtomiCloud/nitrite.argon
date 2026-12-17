@@ -1,3 +1,10 @@
+## [1.8.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.7.0...v1.8.0) (2026-12-17)
+
+
+### ✨ Features ✨
+
+* row-based lists like BunnyBooker (trips, passengers, money, admin) ([#41](https://github.com/AtomiCloud/nitrite.argon/issues/41)) ([d93b811](https://github.com/AtomiCloud/nitrite.argon/commit/d93b81142fa7ee89ea7c36f2b1464f648d517529))
+
 ## [1.7.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.6.0...v1.7.0) (2026-12-17)
 
 
