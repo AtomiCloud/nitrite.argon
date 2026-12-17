@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { Money } from '@/components/data/money';
 import { toast } from 'sonner';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -133,7 +134,9 @@ export function UserDetail({ user }: { user: UserRes }) {
             ).map(([label, value]) => (
               <div key={label} className="bg-muted/50 rounded-xl p-3">
                 <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
-                <dd className="tabular text-lg font-semibold">{f.money(value)}</dd>
+                <dd className="text-lg font-semibold">
+                  <Money value={value} />
+                </dd>
               </div>
             ))}
           </dl>

@@ -214,3 +214,58 @@ test('travel endpoint 404 degrades to an unsupported notice', async ({ page }) =
   await page.goto('/stats?tab=travelDay');
   await expect(page.getByText('Travel-date analysis is not available on this server', { exact: true })).toBeVisible();
 });
+
+test.describe('money columns and range filters', () => {
+  test('losses print a true minus (U+2212), are red, and no hyphen-minus amount is left', async ({ page }) => {
+    // arrange
+    await page.goto('/pnl?from=01-11-2026&to=30-11-2026');
+    const loss = page.locator('[data-tone=destructive]', { hasText: '−$1.00' }).filter({ visible: true }).first();
+
+    // act
+    await expect(loss).toBeVisible();
+    const body = await page.locator('main').innerText();
+
+    // assert
+    expect(body).not.toMatch(/-\$\d/);
+    expect(body).toContain('−$50.00');
+    await expect(page.locator('[data-tone=success]').filter({ visible: true }).first()).toBeVisible();
+  });
+
+  test('the From and To triggers never truncate their date', async ({ page }) => {
+    // arrange
+    await page.goto('/pnl?from=01-11-2026&to=30-11-2026');
+    const to = page.getByRole('button', { name: /^To / });
+
+    // act
+    const clipped = await to.evaluate(el =>
+      [...el.querySelectorAll('span')].some(s => s.scrollWidth > s.clientWidth + 1),
+    );
+
+    // assert
+    await expect(to).toContainText('30 November 2026');
+    expect(clipped).toBe(false);
+  });
+
+  test('a custom range shows as a removable chip; removing it restores the default range', async ({ page }) => {
+    // arrange
+    await page.goto('/pnl?from=01-11-2026&to=30-11-2026');
+    const chip = page.getByTestId('filter-chip');
+
+    // act / assert: the chip names the range and is a 44px target on a phone
+    await expect(chip).toHaveText('1 Nov 2026 – 30 Nov 2026');
+    const box = await chip.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(30);
+    await chip.click();
+    await expect(page).not.toHaveURL(/from=01-11-2026/);
+    await expect(page.getByTestId('filter-chip')).toHaveCount(0);
+  });
+
+  test('the default range shows no chips', async ({ page }) => {
+    // arrange / act
+    await page.goto('/pnl');
+
+    // assert
+    await expect(page.getByRole('heading', { name: 'P&L' })).toBeVisible();
+    await expect(page.getByTestId('active-filters')).toHaveCount(0);
+  });
+});

@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { ListFooter } from './row-list';
 
 export interface Column<T> {
   key: string;
@@ -36,6 +37,8 @@ export function DataTable<T>({
   rowHref,
   caption,
   empty,
+  footer,
+  stickyHead = false,
 }: {
   rows: T[];
   columns: Column<T>[];
@@ -43,14 +46,32 @@ export function DataTable<T>({
   rowHref?: (row: T) => string;
   caption?: string;
   empty?: React.ReactNode;
+  /**
+   * closing bar inside the frame, under the last row: the result count on the left, paging on the right
+   * (Stripe's "1–13 of 13 results ‹ ›"). Shown on desktop and phone.
+   */
+  footer?: React.ReactNode;
+  /**
+   * desktop: keep the column names under the app header (top-16) while a long table scrolls. The table then
+   * clips instead of scrolling sideways, so use it for tables that fit (users, long lists).
+   */
+  stickyHead?: boolean;
 }) {
   if (rows.length === 0 && empty) return <>{empty}</>;
   return (
-    <>
-      <div className={cn(FRAME, 'hidden overflow-x-auto md:block')}>
+    // one frame for both layouts, so the footer (and its test ids) exist once; overflow-clip rounds the corners
+    // without becoming a scroll container, which keeps a sticky <thead> stuck to the page
+    <div className={cn(FRAME, 'overflow-clip')}>
+      <div className={cn('hidden md:block', stickyHead ? 'overflow-x-clip' : 'overflow-x-auto')}>
         <table className="w-full text-sm">
           {caption ? <caption className="sr-only">{caption}</caption> : null}
-          <thead className="bg-secondary border-ink text-muted-foreground border-b-2 text-left text-[11px] font-bold tracking-[0.12em] uppercase">
+          <thead
+            className={cn(
+              'bg-secondary border-ink text-muted-foreground border-b-2 text-left text-[11px] font-bold tracking-[0.12em] uppercase',
+              // a sticky <thead> needs the cells painted: the row's border-bottom does not travel with it
+              stickyHead && 'sticky top-16 z-10 shadow-[inset_0_-2px_0_0_var(--ink)]',
+            )}
+          >
             <tr>
               {columns.map(c => (
                 <th
@@ -71,7 +92,7 @@ export function DataTable<T>({
             {rows.map(row => (
               <tr
                 key={rowKey(row)}
-                className="group/row hover:bg-secondary/55 focus-within:bg-secondary/55 relative transition-colors"
+                className="group/row hover:bg-secondary/60 focus-within:bg-secondary/60 relative transition-colors"
               >
                 {columns.map((c, i) => (
                   <td
@@ -103,7 +124,7 @@ export function DataTable<T>({
         </table>
       </div>
 
-      <ul aria-label={caption} className={cn(FRAME, 'divide-border flex flex-col divide-y overflow-hidden md:hidden')}>
+      <ul aria-label={caption} className="divide-border flex flex-col divide-y md:hidden">
         {rows.map(row => {
           const [first, ...rest] = columns.filter(c => c.mobile !== false && c.mobile !== 'footer');
           const footer = columns.filter(c => c.mobile === 'footer');
@@ -113,7 +134,10 @@ export function DataTable<T>({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 font-semibold break-words">{first.cell(row)}</div>
                   {rowHref ? (
-                    <ChevronRight className="text-muted-foreground mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                    <ChevronRight
+                      className="text-muted-foreground mt-0.5 size-5 shrink-0 transition-transform group-active/row:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   ) : null}
                 </div>
               ) : null}
@@ -139,7 +163,7 @@ export function DataTable<T>({
             </>
           );
           return (
-            <li key={rowKey(row)} className="relative">
+            <li key={rowKey(row)} className="group/row relative">
               {rowHref ? (
                 <Link
                   href={rowHref(row)}
@@ -154,6 +178,7 @@ export function DataTable<T>({
           );
         })}
       </ul>
-    </>
+      {footer ? <ListFooter>{footer}</ListFooter> : null}
+    </div>
   );
 }

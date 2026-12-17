@@ -292,3 +292,39 @@ test.describe('fees', () => {
     await expect(page.getByText(/sent/i).first()).toBeVisible();
   });
 });
+
+test.describe('users footer', () => {
+  test('the result count lives in the table footer, inside the frame', async ({ page }) => {
+    // arrange
+    await page.goto('/users');
+    const count = page.getByTestId('users-count');
+    const footer = page.locator('[data-slot=list-footer]');
+
+    // act
+    const table = await footer.locator('xpath=..').boundingBox();
+    const bar = await footer.boundingBox();
+
+    // assert
+    await expect(count).toHaveText('8 users');
+    await expect(footer).toContainText('8 users');
+    expect(bar!.y + bar!.height).toBeLessThanOrEqual(table!.y + table!.height + 1);
+  });
+
+  test('clear filters moves into the footer once a search is on', async ({ page }) => {
+    // arrange
+    await page.goto('/users');
+    await page.getByLabel('Search by Username').fill('alice');
+    const footer = page.locator('[data-slot=list-footer]');
+
+    // act
+    const clear = footer.getByRole('button', { name: 'Clear filters' });
+    await expect(clear).toBeVisible();
+    const box = await clear.boundingBox();
+    await clear.click();
+
+    // assert
+    expect(box!.height).toBeGreaterThanOrEqual(43.5);
+    await expect(page.getByTestId('users-count')).toHaveText('8 users');
+    await expect(page).not.toHaveURL(/username=/);
+  });
+});

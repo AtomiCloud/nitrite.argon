@@ -1,7 +1,16 @@
 'use client';
+import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useFormat } from '@/hooks/use-format';
+import { parseZincDay } from '@/lib/time/date-picker';
 import { DateField } from './date-field';
+
+/**
+ * The From / To pair: each field is 13.5rem so "30 November 2026" (the longest date in any locale we ship) never
+ * truncates at 1440px. One column on phones.
+ */
+export const RANGE_GRID = 'grid gap-3 sm:grid-cols-[repeat(2,13.5rem)]';
 export function RangeFields({
   from,
   to,
@@ -13,7 +22,7 @@ export function RangeFields({
 }) {
   const t = useTranslations('pnl.range');
   return (
-    <div className="grid gap-3 sm:grid-cols-[repeat(2,12rem)]">
+    <div className={`w-full sm:w-auto ${RANGE_GRID}`}>
       <DateField label={t('after')} value={from} max={to} onChange={day => onChange(day, to)} />
       <DateField label={t('before')} value={to} min={from} onChange={day => onChange(from, day)} />
     </div>
@@ -37,6 +46,69 @@ export function InsightsLoading() {
         ))}
       </div>
       <Skeleton className="h-96 rounded-2xl" />
+    </div>
+  );
+}
+
+export interface FilterChip {
+  key: string;
+  /** what the chip says, e.g. "1 Nov 2026 – 30 Nov 2026" */
+  label: string;
+  onRemove: () => void;
+}
+
+/** "1 Nov 2026 – 30 Nov 2026" for a pair of dd-MM-yyyy wire days (short, so it is one line on a phone). */
+export function useRangeLabel() {
+  const f = useFormat();
+  const t = useTranslations('insightsUi.filters');
+  return (from: string, to: string) => {
+    const day = (wire: string) => {
+      const d = parseZincDay(wire);
+      return d
+        ? f.calendarDate(new Date(d.year, d.month - 1, d.day), { day: 'numeric', month: 'short', year: 'numeric' })
+        : wire;
+    };
+    return t('range', { from: day(from), to: day(to) });
+  };
+}
+
+/**
+ * The filters that are on, as removable chips above the table (Mercury "Money out ×"), plus a "Reset filters" link
+ * once two or more are on. Renders nothing when nothing is filtered. Each chip is a 44px target on a phone: the chip
+ * is 32px, the button reaches 6px past it.
+ */
+export function ActiveFilters({ chips, onReset }: { chips: FilterChip[]; onReset: () => void }) {
+  const t = useTranslations('insightsUi.filters');
+  if (chips.length === 0) return null;
+  return (
+    <div
+      role="group"
+      aria-label={t('label')}
+      data-testid="active-filters"
+      className="flex flex-wrap items-center gap-2"
+    >
+      {chips.map(c => (
+        <button
+          key={c.key}
+          type="button"
+          data-testid="filter-chip"
+          aria-label={t('remove', { label: c.label })}
+          onClick={c.onRemove}
+          className="bg-secondary text-foreground hover:bg-accent focus-visible:outline-ink relative inline-flex h-8 items-center gap-1.5 rounded-full pr-2 pl-3 text-sm font-semibold transition-colors after:absolute after:inset-x-0 after:-inset-y-1.5 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <span className="tabular">{c.label}</span>
+          <X className="text-muted-foreground size-4" aria-hidden="true" />
+        </button>
+      ))}
+      {chips.length > 1 ? (
+        <button
+          type="button"
+          onClick={onReset}
+          className="text-muted-foreground hover:text-foreground focus-visible:outline-ink min-h-11 rounded-md px-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          {t('reset')}
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -592,7 +592,8 @@
       "timesLoadError": "Gagal memuatkan masa berlepas",
       "countLoadError": "Gagal memuatkan jumlah hasil",
       "pageOf": "Halaman {page} daripada {total}",
-      "totalResults": "{count} hasil",
+      "totalResults": "{count, plural, other {# hasil}}",
+      "range": "{from}–{to} daripada {total, plural, other {# hasil}}",
       "pickPage": "Lompat ke halaman",
       "queueHint": "Petua: tapis mengikut arah, tarikh dan masa berlepas, kemudian susun mengikut masa belian — senarai menunjukkan susunan giliran untuk slot masa itu."
     },

@@ -1,1 +1,11 @@
-{}
+{
+  "insightsUi": {
+    "filters": {
+      "label": "已启用的筛选",
+      "remove": "移除筛选：{label}",
+      "reset": "重置筛选",
+      "range": "{from} – {to}",
+      "partner": "合作伙伴 @{username}"
+    }
+  }
+}

@@ -96,7 +96,12 @@ export function CostsView({
     setTogglingId(p.id);
     const r = await callApi(() => browserApi().vCostPoliciesUpdate(p.id, '1', policyToReq(p, next)), tp('saveError'));
     if (r.ok) toast.success(tp(next ? 'enabledToast' : 'disabledToast'));
-    else toast.error(problemMessage(r.problem));
+    // a full-replace PUT to a fixed target is safe to repeat: offer the retry (Dimensional); errors stay 8s
+    else
+      toast.error(problemMessage(r.problem), {
+        duration: 8000,
+        action: { label: ta('retry'), onClick: () => void toggle(p, next) },
+      });
     setTogglingId(null);
     router.refresh();
   }

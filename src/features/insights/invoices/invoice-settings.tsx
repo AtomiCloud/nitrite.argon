@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { DataTable } from '@/components/data/data-table';
 import { StatusBadge } from '@/components/data/status-badge';
 import { useFormat } from '@/hooks/use-format';
-import { formatMoney } from '@/lib/i18n/format';
+import { formatSignedMoney } from '@/components/data/money-format';
 import * as api from './invoice-api';
 import * as invoice from './invoices';
 import type { InvoiceController } from './use-invoices';
@@ -49,7 +49,8 @@ export function InvoiceSettings({
   const partners = c.settings?.current?.partners ?? c.settings?.currentPartners ?? [];
   const history = invoice.ktmbFareHistory(c.fareRows, historyNow);
   const disabled = c.busy || c.issueOpen || savingTerms || savingPartner || savingFare;
-  const rm = (value: number) => formatMoney(value, f.locale, { currency: 'MYR' });
+  const fm = (value: number) => formatSignedMoney(value, f.locale);
+  const rm = (value: number) => formatSignedMoney(value, f.locale, { currency: 'MYR' });
 
   async function reseed() {
     const result = await c.refreshSettings();
@@ -239,9 +240,9 @@ export function InvoiceSettings({
           <Kpis
             items={[
               [t('settings.share'), `${f.number(current.marketingSharePct)}%`],
-              [t('settings.infrastructure'), f.money(current.infrastructure)],
-              [t('settings.recoveryPerBoost'), f.money(current.recoveryPerBoost)],
-              [t('settings.recoveryPerTicket'), f.money(current.recoveryPerTicket)],
+              [t('settings.infrastructure'), fm(current.infrastructure)],
+              [t('settings.recoveryPerBoost'), fm(current.recoveryPerBoost)],
+              [t('settings.recoveryPerTicket'), fm(current.recoveryPerTicket)],
             ]}
           />
         ) : (
@@ -288,7 +289,7 @@ export function InvoiceSettings({
                   {t('settings.upcomingTerms', {
                     at: f.dateTime(u.effectiveAt),
                     share: f.number(u.marketingSharePct),
-                    infrastructure: f.money(u.infrastructure),
+                    infrastructure: fm(u.infrastructure),
                   })}
                 </li>
               ))}

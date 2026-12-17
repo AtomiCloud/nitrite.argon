@@ -1,1 +1,11 @@
-{}
+{
+  "insightsUi": {
+    "filters": {
+      "label": "Active filters",
+      "remove": "Remove filter: {label}",
+      "reset": "Reset filters",
+      "range": "{from} – {to}",
+      "partner": "Partner @{username}"
+    }
+  }
+}

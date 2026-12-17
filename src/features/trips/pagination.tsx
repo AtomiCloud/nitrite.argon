@@ -7,14 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useFormat } from '@/hooks/use-format';
 import { cn } from '@/lib/utils';
-import { ELLIPSIS, pageItems } from './list-query';
+import { ELLIPSIS, PAGE_SIZE, pageItems } from './list-query';
 
 /**
- * Prev / numbered pages / next, plus "Page X of Y · N results". Tapping the
- * indicator or a gap opens a tap-only grid of every page (argon: the owner
- * mandated no typing inputs, so the on-screen keyboard never pops up).
- * `total` null = the count failed: degrade to "Page N" with Next enabled only
- * while the last page was full.
+ * The closing bar of a list: "1–20 of 25 results" on the left, prev / numbered pages / next on the right. Put it in
+ * the `footer` of a <RowList> or <DataTable> so it sits inside the frame. Tapping "Page X of Y" or a gap opens a
+ * tap-only grid of every page (argon: the owner mandated no typing inputs, so the on-screen keyboard never pops up).
+ * One page or less: just the count, no pager (nowhere to go). `total` null = the count failed: degrade to
+ * "Page N" with Next enabled only while the last page was full.
  */
 export function Pagination({
   page,
@@ -34,6 +34,10 @@ export function Pagination({
   const [pickerOpen, setPickerOpen] = useState(false);
   const items = totalPages == null ? [] : pageItems(page, totalPages);
   const nextDisabled = totalPages == null ? !hasMore : page >= totalPages;
+  // one page (or none): the pager has nowhere to go
+  const single = totalPages != null && totalPages <= 1;
+  const from = (page - 1) * PAGE_SIZE + 1;
+  const to = total == null ? from : Math.min(page * PAGE_SIZE, total);
 
   const step = (label: string, target: number, disabled: boolean, icon: React.ReactNode, iconFirst: boolean) => {
     const content = (
@@ -57,49 +61,54 @@ export function Pagination({
   };
 
   return (
-    <nav aria-label={t('pickPage')} className="flex flex-col items-center gap-3" data-testid="pagination">
-      <div className="flex flex-wrap items-center justify-center gap-1.5">
-        {step(t('previous'), page - 1, page <= 1, <ChevronLeft aria-hidden="true" />, true)}
-        <div className="hidden items-center gap-1.5 sm:flex">
-          {items.map((p, i) =>
-            p === ELLIPSIS ? (
-              <Button
-                key={`gap-${i}`}
-                variant="ghost"
-                className="text-muted-foreground size-11 px-0"
-                aria-label={t('pickPage')}
+    <div className="contents" data-testid="pagination">
+      <p className="min-w-0 leading-tight" data-testid="pagination-summary">
+        {totalPages != null && total != null ? (
+          single ? (
+            t('totalResults', { count: total })
+          ) : (
+            <>
+              <button
+                type="button"
+                className="text-foreground focus-visible:outline-ink -ml-1 block min-h-9 rounded-md px-1 font-semibold underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
                 onClick={() => setPickerOpen(true)}
               >
-                …
-              </Button>
-            ) : (
-              <Button key={p} asChild variant={p === page ? 'default' : 'outline'} className="size-11 px-0">
-                <Link href={hrefFor(p)} aria-current={p === page ? 'page' : undefined}>
-                  {p}
-                </Link>
-              </Button>
-            ),
-          )}
-        </div>
-        {step(t('next'), page + 1, nextDisabled, <ChevronRight aria-hidden="true" />, false)}
-      </div>
-      <p className="text-muted-foreground text-sm">
-        {totalPages != null && total != null ? (
-          <>
-            <button
-              type="button"
-              className="hover:text-foreground focus-visible:ring-ring min-h-9 rounded-md px-1 underline decoration-dotted underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
-              onClick={() => setPickerOpen(true)}
-            >
-              {t('pageOf', { page, total: totalPages })}
-            </button>
-            {' · '}
-            {t('totalResults', { count: f.number(total) })}
-          </>
+                {t('pageOf', { page, total: totalPages })}
+              </button>
+              <span className="tabular">{t('range', { from: f.number(from), to: f.number(to), total })}</span>
+            </>
+          )
         ) : (
           t('pageLabel', { page })
         )}
       </p>
+      {single ? null : (
+        <nav aria-label={t('pickPage')} className="flex items-center gap-1.5" data-testid="pager-controls">
+          {step(t('previous'), page - 1, page <= 1, <ChevronLeft aria-hidden="true" />, true)}
+          <div className="hidden items-center gap-1.5 sm:flex">
+            {items.map((p, i) =>
+              p === ELLIPSIS ? (
+                <Button
+                  key={`gap-${i}`}
+                  variant="ghost"
+                  className="text-muted-foreground size-11 px-0"
+                  aria-label={t('pickPage')}
+                  onClick={() => setPickerOpen(true)}
+                >
+                  …
+                </Button>
+              ) : (
+                <Button key={p} asChild variant={p === page ? 'default' : 'outline'} className="size-11 px-0">
+                  <Link href={hrefFor(p)} aria-current={p === page ? 'page' : undefined}>
+                    {p}
+                  </Link>
+                </Button>
+              ),
+            )}
+          </div>
+          {step(t('next'), page + 1, nextDisabled, <ChevronRight aria-hidden="true" />, false)}
+        </nav>
+      )}
       <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
@@ -116,6 +125,6 @@ export function Pagination({
           </div>
         </DialogContent>
       </Dialog>
-    </nav>
+    </div>
   );
 }

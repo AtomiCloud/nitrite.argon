@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { EmptyState } from '@/components/data/empty-state';
 import { Button } from '@/components/ui/button';
-import { RowList } from '@/components/data/row-list';
+import { ListFooter, RowList } from '@/components/data/row-list';
 import { BOOKING_COLS, BookingListHead, BookingRow } from './booking-row';
 import { bookingApi } from './api';
 import { ListFilters } from './list-filters';
@@ -118,6 +118,15 @@ export function BookingsView({
           head={<BookingListHead />}
           label={t('title')}
           busy={pending}
+          footer={
+            <Pagination
+              page={filters.page}
+              totalPages={pages}
+              total={total}
+              hasMore={data.hasMore}
+              hrefFor={p => bookingsHref({ ...filters, ...keep, page: p })}
+            />
+          }
           data-testid="booking-list"
         >
           {data.bookings.map(b => (
@@ -126,14 +135,17 @@ export function BookingsView({
         </RowList>
       )}
 
-      {data.bookings.length > 0 || filters.page > 1 ? (
-        <Pagination
-          page={filters.page}
-          totalPages={pages}
-          total={total}
-          hasMore={data.hasMore}
-          hrefFor={p => bookingsHref({ ...filters, ...keep, page: p })}
-        />
+      {data.bookings.length === 0 && filters.page > 1 ? (
+        // a page past the end: no rows to hang the footer on, so give the way back its own bar
+        <ListFooter className="bg-card border-ink shadow-pop rounded-[1.25rem] border-2">
+          <Pagination
+            page={filters.page}
+            totalPages={pages}
+            total={total}
+            hasMore={data.hasMore}
+            hrefFor={p => bookingsHref({ ...filters, ...keep, page: p })}
+          />
+        </ListFooter>
       ) : null}
     </div>
   );

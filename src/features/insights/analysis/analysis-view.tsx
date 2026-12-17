@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { browserApi } from '@/lib/api/browser';
 import { callApi, problemMessage } from '@/lib/api/problem';
 import { formatMoney, formatNumber, formatDateTime } from '@/lib/i18n/format';
+import { formatSignedMoney } from '@/components/data/money-format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import { HistoryNote } from '../history-note';
 import { Kpi } from '../controls';
@@ -101,7 +102,7 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
       toast.error(t('captured.loadError'));
     }
   }
-  const money = (n: number) => formatMoney(n, locale);
+  const money = (n: number) => formatSignedMoney(n, locale);
   const number = (n: number) => formatNumber(n, locale);
   const shortId = (id: string) => (id.length <= 15 ? id : `${id.slice(0, 10)}…${id.slice(-4)}`);
   const analysis = state.primary?.result.ok ? state.primary.result.data : null;

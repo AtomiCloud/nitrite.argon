@@ -592,7 +592,8 @@
       "timesLoadError": "无法加载出发时间",
       "countLoadError": "无法加载结果总数",
       "pageOf": "第 {page} 页，共 {total} 页",
-      "totalResults": "{count} 条结果",
+      "totalResults": "{count, plural, other {# 条结果}}",
+      "range": "第 {from}–{to} 条，共 {total, plural, other {# 条结果}}",
       "pickPage": "跳至页码",
       "queueHint": "提示：按方向、日期和出发时间筛选，再按购买时间排序，列表即为该时段的排队顺序。"
     },
