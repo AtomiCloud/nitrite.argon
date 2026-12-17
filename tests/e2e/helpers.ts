@@ -34,3 +34,24 @@ export async function pickDay(
   await panel.getByRole('combobox', { name: /month/i }).selectOption(String(m));
   await panel.locator('td:not([data-outside]) button').getByText(String(d), { exact: true }).click();
 }
+
+/** Choose a day inside an already-open picker panel (jump with the dropdowns first). `zincDay` is dd-MM-yyyy. */
+export async function clickPanelDay(page: import('@playwright/test').Page, zincDay: string) {
+  const [d, m, y] = zincDay.split('-').map(Number);
+  const panel = page.locator('[data-slot=date-picker-panel]');
+  await panel.getByRole('combobox', { name: /year/i }).selectOption(String(y));
+  await panel.getByRole('combobox', { name: /month/i }).selectOption(String(m));
+  await panel.locator('td:not([data-outside]) button').getByText(String(d), { exact: true }).click();
+}
+
+/** Pick From and To in the shared DateRangePicker: two clicks in one popover. */
+export async function pickRange(
+  page: import('@playwright/test').Page,
+  trigger: import('@playwright/test').Locator,
+  fromZincDay: string,
+  toZincDay: string,
+) {
+  await trigger.click();
+  await clickPanelDay(page, fromZincDay);
+  await clickPanelDay(page, toZincDay);
+}

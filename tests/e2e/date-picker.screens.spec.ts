@@ -101,15 +101,16 @@ const USAGES: Usage[] = [
   { name: 'partners-from', path: '/partners', before: p => p.locator('input[type=date]').nth(0), nth: 0 },
   { name: 'stats-from', path: '/stats', before: p => p.locator('input[type=date]').nth(0), nth: 0 },
   { name: 'analysis-from', path: '/analysis', before: p => p.locator('input[type=date]').nth(0), nth: 0 },
-  { name: 'transactions-from', path: '/transactions', before: p => p.getByLabel('From date') },
+  { name: 'transactions-from', path: '/transactions', before: p => p.getByRole('button', { name: /^Date range / }) },
   {
     name: 'withdrawals-from',
     path: '/withdrawals',
     prepare: async p => {
       // the date filters sit in the collapsed "more filters" section
-      if (!(await p.getByLabel('From date').isVisible())) await p.locator('details > summary').first().click();
+      if (!(await p.getByRole('button', { name: /^Date range / }).isVisible()))
+        await p.locator('details > summary').first().click();
     },
-    before: p => p.getByLabel('From date'),
+    before: p => p.getByRole('button', { name: /^Date range / }),
   },
   {
     name: 'fee-effective-from',

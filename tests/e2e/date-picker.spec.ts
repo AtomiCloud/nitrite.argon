@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './coverage';
-import { pickDay, sgtDate } from './helpers';
+import { clickPanelDay, pickDay, pickRange, sgtDate } from './helpers';
 
 /** [day, month] of a dd-MM-yyyy string. */
 const dayMonth = (d: string) => ({ day: Number(d.slice(0, 2)), month: Number(d.slice(3, 5)) });
@@ -239,30 +239,123 @@ test.describe('shared date picker: range filters (admin)', () => {
     // Arrange
     await page.goto('/pnl?from=01-11-2026&to=20-11-2026');
     // Act
-    await page.getByLabel('From', { exact: true }).click();
+    await page.getByRole('button', { name: /^From / }).click();
     // Assert
     await expect(
       popover(page).locator('td:not([data-outside]) button').getByText('21', { exact: true }),
     ).toBeDisabled();
     await expect(popover(page).locator('td:not([data-outside]) button').getByText('20', { exact: true })).toBeEnabled();
     await page.keyboard.press('Escape');
-    await page.getByLabel('To', { exact: true }).click();
+    await page.getByRole('button', { name: /^To / }).click();
     await expect(
       popover(page).locator('td:not([data-outside]) button').getByText('1', { exact: true }).first(),
     ).toBeEnabled();
     await expect(popover(page).locator('td:not([data-outside]) button').getByText('19', { exact: true })).toBeEnabled();
   });
 
-  test('money filter: a transactions date picks into the URL and clears', async ({ page }) => {
+  test('money filters: one range popover picks From and To into the URL and clears', async ({ page }) => {
     // Arrange
     await page.goto('/transactions');
+    const range = page.getByRole('button', { name: /^Date range / });
     // Act
-    await pickDay(page, page.getByLabel('From date'), '01-12-2026');
+    await pickRange(page, range, '01-12-2026', '15-12-2026');
     // Assert
     await expect(page).toHaveURL(/after=01-12-2026/);
+    await expect(page).toHaveURL(/before=15-12-2026/);
+    await expect(popover(page)).toHaveCount(0);
+    await expect(range).toContainText('1 Dec 2026 – 15 Dec 2026');
     // Act
     await page.getByRole('button', { name: /clear date/i }).click();
     // Assert
     await expect(page).not.toHaveURL(/after=/);
+    await expect(page).not.toHaveURL(/before=/);
+  });
+
+  test('range: an earlier second click swaps the ends, and the first click alone changes nothing', async ({ page }) => {
+    // Arrange
+    await page.goto('/transactions');
+    const range = page.getByRole('button', { name: /^Date range / });
+    await range.click();
+    // Act
+    await clickPanelDay(page, '20-12-2026');
+    // Assert
+    await expect(popover(page)).toBeVisible();
+    await expect(page).not.toHaveURL(/after=/);
+    // Act
+    await clickPanelDay(page, '05-12-2026');
+    // Assert
+    await expect(page).toHaveURL(/after=05-12-2026/);
+    await expect(page).toHaveURL(/before=20-12-2026/);
+  });
+
+  test('phone: the P&L From/To triggers show the whole date', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'phone layout');
+    // Arrange
+    await page.goto('/pnl?from=01-11-2026&to=20-11-2026');
+    // Act
+    const clipped = await page
+      .locator('[data-slot=date-picker-trigger] > span')
+      .evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth).length);
+    // Assert
+    expect(clipped).toBe(0);
+  });
+});
+
+test.describe('shared date picker: accessibility and density', () => {
+  test('the trigger announces the field and the chosen date; the popover is named', async ({ page }) => {
+    // Arrange
+    await page.goto(`/bookings/purchase?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
+    const year = new Date().getFullYear() + 5;
+    const expiry = page.getByRole('button', { name: /Passport expiry/i }).first();
+    // Act
+    await pickDay(page, expiry, `15-06-${year}`);
+    // Assert: label AND date
+    await expect(expiry).toHaveAccessibleName(new RegExp(`Passport expiry.*15 June ${year}`, 'i'));
+    // Act
+    await expiry.click();
+    // Assert
+    await expect(page.getByRole('dialog', { name: /Passport expiry/i })).toBeVisible();
+  });
+
+  test('a clear button is named after its field', async ({ page }) => {
+    // Arrange
+    await page.goto('/bookings');
+    const filter = page.getByTestId('filter-date');
+    const toggle = page.getByTestId('filters-toggle');
+    await expect(async () => {
+      if (!(await filter.isVisible())) await toggle.click({ timeout: 1000 });
+      await expect(filter).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    // Act
+    await pickDay(page, filter, sgtDate(0));
+    // Assert
+    await expect(page.getByRole('button', { name: /clear date: .+/i })).toBeVisible();
+  });
+
+  test('leading days of the previous month stay visible (faded) even at the earliest month', async ({ page }) => {
+    // Arrange: min month = this month, so the first row starts with last month's days when it does not start on Sunday
+    await page.goto(`/schedules?date=${sgtDate(0)}&direction=WToJ`);
+    // Act
+    await trigger(page).click();
+    // Assert: every row has seven day cells
+    const cells = await popover(page).locator('tbody tr').first().locator('td').count();
+    expect(cells).toBe(7);
+    expect(await popover(page).locator('tbody tr').first().locator('td button').count()).toBe(7);
+  });
+
+  test('the calendar is compact on desktop (36px days) and has 44px controls on phones', async ({ page, isMobile }) => {
+    // Arrange
+    await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
+    await trigger(page).click();
+    // Act
+    const day = await popover(page).locator('td button').first().boundingBox();
+    const next = await popover(page)
+      .getByRole('button', { name: /next month/i })
+      .boundingBox();
+    const monthSel = await monthSelect(page).boundingBox();
+    // Assert
+    expect(day!.height).toBeLessThanOrEqual(36);
+    expect(next!.height).toBeGreaterThanOrEqual(isMobile ? 44 : 36);
+    expect(monthSel!.height).toBeGreaterThanOrEqual(isMobile ? 44 : 36);
   });
 });

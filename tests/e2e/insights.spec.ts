@@ -28,7 +28,7 @@ test('P&L earned and cash match original calculations and restore URL state', as
   await expect(page.getByText('$1,068.00', { exact: true }).first()).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Cash view', exact: true })).toBeVisible();
-  await expect(page.getByLabel('From', { exact: true })).toContainText('1 Nov 2026');
+  await expect(page.getByRole('button', { name: /^From / })).toContainText('1 November 2026');
 });
 
 test('partner selection and confirmed role changes preserve settlement month bounds', async ({ page }) => {
@@ -37,10 +37,10 @@ test('partner selection and confirmed role changes preserve settlement month bou
   await page.getByRole('button', { name: /@northstar/ }).click();
   await expect(page).toHaveURL(/selected=partner-1/);
   await expect(page.getByText('$470.00', { exact: true }).first()).toBeVisible();
-  await pickDay(page, page.getByLabel('From', { exact: true }), '15-11-2026');
+  await pickDay(page, page.getByRole('button', { name: /^From / }), '15-11-2026');
   await expect(page).toHaveURL(/fromDay=15-11-2026/);
   await page.reload();
-  await expect(page.getByLabel('From', { exact: true })).toContainText('15 Nov 2026');
+  await expect(page.getByRole('button', { name: /^From / })).toContainText('15 November 2026');
   await page.getByRole('button', { name: 'Tag as partner seaside', exact: true }).click();
   await expect(page).toHaveURL(/selected=candidate-1/);
   await page.getByRole('button', { name: 'Untag seaside as partner', exact: true }).click();
