@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from 'next-intl';
-import { createElement } from 'react';
+import { createElement, type ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import en from '@/lib/i18n/locales/en.json';
@@ -7,13 +7,14 @@ import ms from '@/lib/i18n/locales/ms.json';
 import zh from '@/lib/i18n/locales/zh.json';
 import { CopyButton } from './copy-button';
 
+/** Renders inside the provider, as the app does. The provider's props are cast: its `children` arrives as the 3rd createElement argument. */
 const render = (props: { value: string; label?: string }, locale: 'en' | 'ms' | 'zh' = 'en') =>
   renderToStaticMarkup(
-    createElement(NextIntlClientProvider, {
-      locale,
-      messages: { en, ms, zh }[locale],
-      children: createElement(CopyButton, props),
-    }),
+    createElement(
+      NextIntlClientProvider,
+      { locale, messages: { en, ms, zh }[locale] } as unknown as ComponentProps<typeof NextIntlClientProvider>,
+      createElement(CopyButton, props),
+    ),
   );
 
 describe('CopyButton', () => {
