@@ -10,6 +10,7 @@ import type { SupportedLocale } from '@/lib/i18n/resolve';
 import { cn } from '@/lib/utils';
 import { landingClaims } from './claims';
 import { CtaLink } from './cta-link';
+import { faqSealMood, type FaqGroup } from './faq-seals';
 import { timetable } from './timetable';
 
 type T = (key: string, values?: Record<string, string | number>) => string;
@@ -279,6 +280,24 @@ function Faq({ q, children, id }: { q: string; children: React.ReactNode; id?: s
   );
 }
 
+/** Group heading with its own small seal sitting on the dashed rule (decorative; fixed box, so no layout shift). */
+function FaqGroupHeading({
+  group,
+  children,
+  className,
+}: {
+  group: FaqGroup;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn('flex items-end justify-between gap-4', className)}>
+      <h3 className="text-catch-deep dark:text-catch pb-2 text-xs font-bold tracking-[0.16em] uppercase">{children}</h3>
+      <Mascot mood={faqSealMood[group]} className="-mb-px w-[4.5rem] shrink-0 md:w-20" sizes="80px" />
+    </div>
+  );
+}
+
 const B = ({ children }: { children: React.ReactNode }) => <b className="text-foreground font-semibold">{children}</b>;
 
 export async function FaqSection() {
@@ -299,12 +318,9 @@ export async function FaqSection() {
       <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
         <div className="flex flex-col gap-6 md:sticky md:top-28 md:self-start">
           <SectionHeading id="faq-title" title={t('heading')} lead={own('faqLead')} />
-          <Mascot mood="idle" className="hidden w-36 md:block" sizes="144px" />
         </div>
         <div>
-          <h3 className="text-catch-deep dark:text-catch mb-1 text-xs font-bold tracking-[0.16em] uppercase">
-            {own('faqGeneral')}
-          </h3>
+          <FaqGroupHeading group="general">{own('faqGeneral')}</FaqGroupHeading>
           <div className="flex flex-col">
             <Faq q={t('bb.q1.question')}>
               <p>{t('bb.q1.answer1')}</p>
@@ -384,9 +400,9 @@ export async function FaqSection() {
             ) : null}
           </div>
 
-          <h3 className="text-catch-deep dark:text-catch mt-12 mb-1 text-xs font-bold tracking-[0.16em] uppercase">
+          <FaqGroupHeading group="ktmb" className="mt-12">
             {own('faqKtmb')}
-          </h3>
+          </FaqGroupHeading>
           <div className="flex flex-col">
             <Faq q={t('ktmb.q1.question')}>
               {[1, 2, 3, 4, 5].map(n => (
