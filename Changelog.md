@@ -1,3 +1,11 @@
+## [1.11.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.10.2...v1.11.0) (2026-12-17)
+
+
+### ✨ Features ✨
+
+* polish ui primitives (Mobbin audit PR 1) ([#52](https://github.com/AtomiCloud/nitrite.argon/issues/52)) ([b2798c3](https://github.com/AtomiCloud/nitrite.argon/commit/b2798c3d8c337e1abad5ed68c02506895786d64a))
+* **landing:** visual FAQ with one-line answers, diagrams, tables and a refund toggle ([#47](https://github.com/AtomiCloud/nitrite.argon/issues/47)) ([a073134](https://github.com/AtomiCloud/nitrite.argon/commit/a073134b73bcd43192a3badd9eca682a3498b046))
+
 ## [1.10.2](https://github.com/AtomiCloud/nitrite.argon/compare/v1.10.1...v1.10.2) (2026-12-17)
 
 
