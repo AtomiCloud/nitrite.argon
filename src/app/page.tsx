@@ -83,24 +83,30 @@ export default async function Home() {
         aria-label={t('ariaLabel')}
         className="relative flex min-h-[calc(100svh-8rem)] flex-col overflow-x-clip md:min-h-[calc(100svh-4rem)]"
       >
-        <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-1 pb-4 sm:pt-8 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
-          <div className="page-enter flex flex-col items-center gap-2 text-center sm:gap-6 lg:items-start lg:text-left">
+        <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-2 pb-4 sm:pt-8 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 xl:grid-cols-[34rem_minmax(0,1fr)]">
+          <div className="page-enter flex flex-col items-center gap-3 text-center sm:gap-6 lg:items-start lg:text-left">
             {/* Phones retain their leading art slot; larger screens use the full HeroArt beside the words. */}
-            <LandingScene scene="hero" instance="mobile" className="max-w-52 sm:hidden" />
+            <LandingScene
+              scene="hero"
+              instance="mobile"
+              className="-mb-2 w-full max-w-[min(21.5rem,calc((100svh-38.75rem)*1.5))] sm:hidden [@media(max-height:760px)]:max-w-[min(21.5rem,calc((100svh-34.25rem)*1.5))]"
+            />
             <p className="text-muted-foreground text-sm font-semibold">{tl('eyebrow')}</p>
-            <h1 className="text-[2.9rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[5.25rem]">
+            <h1 className="text-4xl leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[5.25rem]">
               {tl.rich('headlineRich', {
                 hl: chunks => <span className="marker">{chunks}</span>,
               })}
             </h1>
-            <p className="text-muted-foreground max-w-lg text-lg text-pretty md:text-xl">{t('subtitle')}</p>
+            <p className="text-muted-foreground max-w-lg text-base text-pretty sm:text-lg md:text-xl [@media(max-height:760px)]:max-sm:hidden">
+              {t('subtitle')}
+            </p>
             <div className="relative w-full max-w-xl text-left">
               <div className="relative">
                 <HeroSearch todayIso={todayIso} signedIn={signedIn || !canSignIn} />
               </div>
             </div>
           </div>
-          <div className="hidden px-12 pb-6 sm:block lg:px-0">
+          <div className="hidden px-6 pb-6 sm:block md:px-12 lg:px-0 xl:-mr-[clamp(2rem,calc((100vw_-_1280px)/2_+_2rem),4.5rem)]">
             <HeroArt />
           </div>
         </div>
