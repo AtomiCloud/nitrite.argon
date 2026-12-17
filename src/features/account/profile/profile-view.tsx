@@ -1,13 +1,14 @@
 'use client';
-import { BellRing, Check, Copy, Info, ShieldCheck, SlidersHorizontal, UserRound } from 'lucide-react';
+import { BellRing, Info, ShieldCheck, SlidersHorizontal, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import { Mascot } from '@/components/brand/mascot';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CopyButton } from '@/components/ui/copy-button';
 import { LanguagePicker } from '@/components/shell/language-picker';
 import { ThemePicker } from '@/components/shell/theme-picker';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -133,6 +134,7 @@ function Field({
   mono?: boolean;
   copy?: boolean;
 }) {
+  const tp = useTranslations('accountPages.profile');
   return (
     <div className="flex items-start justify-between gap-3 px-5 py-4">
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -142,7 +144,7 @@ function Field({
       </div>
       <div className="flex shrink-0 items-center">
         {hint ? <HintButton hint={hint} /> : null}
-        {copy && value ? <CopyButton value={value} label={label} /> : null}
+        {copy && value ? <CopyButton value={value} label={tp('userIdCopy')} /> : null}
       </div>
     </div>
   );
@@ -166,33 +168,6 @@ function HintButton({ hint }: { hint: string }) {
       </PopoverTrigger>
       <PopoverContent className="max-w-72 text-sm">{hint}</PopoverContent>
     </Popover>
-  );
-}
-
-function CopyButton({ value, label }: { value: string; label: string }) {
-  const ta = useTranslations('actions');
-  const [done, setDone] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      className="size-11 shrink-0"
-      aria-label={`${ta('copy')}: ${label}`}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          setDone(true);
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => setDone(false), 1800);
-        } catch {
-          // clipboard blocked (insecure origin): nothing useful to do
-        }
-      }}
-    >
-      {done ? <Check className="text-success" /> : <Copy />}
-    </Button>
   );
 }
 

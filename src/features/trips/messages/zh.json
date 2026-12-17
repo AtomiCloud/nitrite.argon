@@ -28,7 +28,9 @@
       "progress": "进度",
       "passenger": "乘客",
       "ticketNo": "车票编号",
-      "bookingNo": "预订编号"
+      "bookingNo": "预订编号",
+      "copyTicketNo": "复制车票号码",
+      "copyBookingNo": "复制预订号码"
     },
     "manual": {
       "cancelRefund": "取消（退款）",

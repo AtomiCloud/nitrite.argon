@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { ArrowRight, CreditCard, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FieldError } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
@@ -285,9 +286,7 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
               {t('withdrawals.create.durationSuffix')}
             </p>
             {!valid.success && amount !== '' && (
-              <p id="withdraw-validation" role="alert" className="text-destructive text-sm">
-                {valid.error.issues[0].message}
-              </p>
+              <FieldError id="withdraw-validation">{valid.error.issues[0].message}</FieldError>
             )}
             {error && (
               <p role="alert" className="text-destructive text-sm">

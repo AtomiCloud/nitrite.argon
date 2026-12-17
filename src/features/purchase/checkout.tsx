@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Checkbox } from '@/components/ui/checkbox';
+import { FieldError } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -812,9 +813,7 @@ function Field({
       </Label>
       {children}
       {error ? (
-        <p id={`${id}-err`} className="text-destructive text-sm">
-          {error}
-        </p>
+        <FieldError id={`${id}-err`}>{error}</FieldError>
       ) : hint ? (
         <p id={`${id}-hint`} className="text-muted-foreground text-xs">
           {hint}

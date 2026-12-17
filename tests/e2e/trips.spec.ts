@@ -642,3 +642,30 @@ test.describe('one status, then words (Mobbin polish)', () => {
     await expect(page.getByTestId('queue-updated')).toHaveText(/^Updated /);
   });
 });
+
+test.describe('copy ticket and booking numbers (Mobbin)', () => {
+  test('each number has a 44px copy button that says "Copied" and puts the number on the clipboard', async ({
+    page,
+    context,
+  }) => {
+    // arrange
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto(`/bookings/${id(5)}`);
+    const ticket = page.getByTestId('ticket-card');
+    const copyTicket = ticket.getByRole('button', { name: 'Copy ticket number' });
+    const copyBooking = ticket.getByRole('button', { name: 'Copy booking number' });
+    // assert: thumb-sized targets
+    for (const b of [copyTicket, copyBooking]) {
+      const box = await b.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
+    // act
+    await copyTicket.click();
+    // assert: feedback and the clipboard
+    await expect(ticket.getByText('Copied')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('T-1122334');
+    await copyBooking.click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('BK-4410922');
+  });
+});

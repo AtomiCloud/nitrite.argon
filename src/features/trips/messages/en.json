@@ -28,7 +28,9 @@
       "progress": "Progress",
       "passenger": "Passenger",
       "ticketNo": "Ticket No",
-      "bookingNo": "Booking No"
+      "bookingNo": "Booking No",
+      "copyTicketNo": "Copy ticket number",
+      "copyBookingNo": "Copy booking number"
     },
     "manual": {
       "cancelRefund": "Cancel (Refund)",

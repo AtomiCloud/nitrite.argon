@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Mascot, type MascotMood } from '@/components/brand/mascot';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Button } from '@/components/ui/button';
+import { CopyButton } from '@/components/ui/copy-button';
 import { useFormat } from '@/hooks/use-format';
 import type { BookingWithUser } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
@@ -303,9 +304,15 @@ export function BookingDetail({
           <Card title={t('ticketInformation')} testId="ticket-card">
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               <dt className="text-muted-foreground">{td('ticketNo')}</dt>
-              <dd className="tabular text-right font-mono font-semibold">{b.ticketNo ?? '—'}</dd>
+              <dd className="tabular flex items-center justify-end gap-1 text-right font-mono font-semibold">
+                {b.ticketNo ?? '—'}
+                {b.ticketNo ? <CopyButton value={b.ticketNo} label={td('copyTicketNo')} /> : null}
+              </dd>
               <dt className="text-muted-foreground">{td('bookingNo')}</dt>
-              <dd className="tabular text-right font-mono font-semibold">{b.bookingNo ?? '—'}</dd>
+              <dd className="tabular flex items-center justify-end gap-1 text-right font-mono font-semibold">
+                {b.bookingNo ?? '—'}
+                {b.bookingNo ? <CopyButton value={b.bookingNo} label={td('copyBookingNo')} /> : null}
+              </dd>
             </dl>
             {b.ticketLink ? (
               <Button asChild variant="catch" className="h-11 w-full">

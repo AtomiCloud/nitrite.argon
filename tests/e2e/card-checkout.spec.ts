@@ -671,6 +671,18 @@ test.describe('checkout polish (Mobbin): radio chips, price sheet, inline change
     await expect(page.getByTestId('field-valid')).toHaveCount(1);
   });
 
+  test('a field error uses the shared red line with its alert icon and is wired to the field', async ({ page }) => {
+    await page.goto(checkoutUrl);
+    const name = page.getByLabel('Full Name');
+    await name.fill('12 34');
+    const error = page.locator('[data-slot=field-error]').first();
+    await expect(error).toBeVisible();
+    await expect(error.locator('svg')).toHaveCount(1);
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    const describedBy = await name.getAttribute('aria-describedby');
+    expect(describedBy).toBe(await error.getAttribute('id'));
+  });
+
   test('the name field asks the keyboard for the right thing', async ({ page }) => {
     await page.goto(checkoutUrl);
     await expect(page.getByLabel('Full Name')).toHaveAttribute('enterkeyhint', 'next');

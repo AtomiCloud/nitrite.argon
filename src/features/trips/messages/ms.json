@@ -28,7 +28,9 @@
       "progress": "Kemajuan",
       "passenger": "Penumpang",
       "ticketNo": "No. Tiket",
-      "bookingNo": "No. Tempahan"
+      "bookingNo": "No. Tempahan",
+      "copyTicketNo": "Salin nombor tiket",
+      "copyBookingNo": "Salin nombor tempahan"
     },
     "manual": {
       "cancelRefund": "Batal (Bayaran balik)",

@@ -84,7 +84,7 @@ export function TransactionsView({
   );
 }
 export function TransactionView({ transaction, admin }: { transaction: TransactionRes; admin: boolean }) {
-  const { t, money, date } = useMoney();
+  const { t, date } = useMoney();
   const r = transaction.principal;
   return (
     <PageContainer className="max-w-3xl pb-24 md:pb-10">
