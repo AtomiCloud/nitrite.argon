@@ -94,6 +94,80 @@ test.describe('landing', () => {
     await expect(page.getByRole('heading', { name: 'How it works' })).toBeInViewport();
   });
 
+  test('how it works is five BunnyBooker-style rows: navy/paper bands, art swapping sides', async ({ page }, info) => {
+    // arrange
+    await page.goto('/');
+    const mobile = info.project.name === 'mobile';
+    // act
+    const tones = await Promise.all(
+      [1, 2, 3, 4, 5].map(n => page.getByTestId(`how-band-${n}`).getAttribute('data-tone')),
+    );
+    const layout = await Promise.all(
+      [1, 2, 3, 4, 5].map(async n => {
+        const row = page.getByTestId(`how-step-${n}`);
+        const words = (await row.getByRole('heading', { level: 3 }).boundingBox())!;
+        const art = (await row.getByTestId(`step-scene-${n}`).boundingBox())!;
+        return { artRight: art.x > words.x, artBelow: art.y > words.y + words.height };
+      }),
+    );
+    // assert
+    expect(tones).toEqual(['block', 'paper', 'paper', 'block', 'paper']);
+    for (const n of [1, 2, 3, 4, 5]) {
+      await expect(page.getByTestId(`how-step-${n}`)).toContainText(`Step ${n}`);
+    }
+    if (mobile) expect(layout.map(l => l.artBelow)).toEqual([true, true, true, true, true]);
+    else expect(layout.map(l => l.artRight)).toEqual([true, false, true, false, true]);
+  });
+
+  test('step scenes stay still with reduced motion (the default for e2e)', async ({ page }) => {
+    // arrange
+    await page.goto('/');
+    const scene = page.getByTestId('step-scene-4');
+    // act
+    await scene.scrollIntoViewIfNeeded();
+    const names = await scene.evaluate(el =>
+      [...el.querySelectorAll('.scene-part, .scene-lid, .scene-fx')].map(n => getComputedStyle(n).animationName),
+    );
+    // assert: on screen, but nothing animates and the scene is decorative
+    await expect(scene).toHaveAttribute('data-play', 'true');
+    await expect(scene).toHaveAttribute('aria-hidden', 'true');
+    expect(new Set(names)).toEqual(new Set(['none']));
+  });
+
+  test('step scenes play on screen and pause off screen or in a hidden tab', async ({ browser, baseURL }) => {
+    // arrange: a visitor without reduced motion
+    const context = await browser.newContext({ baseURL, reducedMotion: 'no-preference' });
+    const page = await context.newPage();
+    await page.goto('/');
+    const scene = page.getByTestId('step-scene-5');
+    const bell = scene.locator('[data-part=bell]');
+    const playState = () => bell.evaluate(el => getComputedStyle(el).animationPlayState);
+    // act + assert: before it is scrolled to, it waits
+    await expect(scene).toHaveAttribute('data-play', 'false');
+    expect(await playState()).toBe('paused');
+    // scrolled into view: plays
+    await scene.scrollIntoViewIfNeeded();
+    await expect(scene).toHaveAttribute('data-play', 'true');
+    expect(await bell.evaluate(el => getComputedStyle(el).animationName)).not.toBe('none');
+    expect(await playState()).toBe('running');
+    // tab hidden: pauses
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect(scene).toHaveAttribute('data-play', 'false');
+    expect(await playState()).toBe('paused');
+    // tab back, then scrolled away: pauses again
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect(scene).toHaveAttribute('data-play', 'true');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(scene).toHaveAttribute('data-play', 'false');
+    await context.close();
+  });
+
   test('carries SEO metadata and JSON-LD', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle(/SnatcherSeal/);
