@@ -715,9 +715,12 @@ test.describe('checkout polish (Mobbin): radio chips, price sheet, inline change
     const sheet = page.getByTestId('price-summary-sheet');
     const inSheet = () => page.evaluate(() => !!document.activeElement?.closest('[data-testid=price-summary-sheet]'));
     // act: open from the keyboard
-    await trigger.focus();
-    await page.keyboard.press('Enter');
-    await expect(sheet).toBeVisible();
+    // retry the whole step: Enter does nothing until React has hydrated
+    await expect(async () => {
+      await trigger.focus();
+      await page.keyboard.press('Enter');
+      await expect(sheet).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 20_000 });
     // assert: focus moved into the sheet at once, and Tab / Shift+Tab never leave it
     await expect.poll(inSheet).toBe(true);
     for (let i = 0; i < 4; i++) {
