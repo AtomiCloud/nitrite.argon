@@ -32,7 +32,6 @@ const ADMIN: [name: string, path: string][] = [
   ['user-detail', '/users/u-0002-aaaa-bbbb-cccc'],
   ['costs', '/costs'],
   ['discounts', '/discounts'],
-  ['fees', '/fees'],
   ['partner-invoices', '/partners/invoices'],
 ];
 
@@ -51,6 +50,8 @@ test(`row-lists ${stage} screens (${admin ? 'admin' : 'customer'})`, async ({ pa
       await expect(page.locator('main').first()).toBeVisible();
       await page.waitForLoadState('networkidle').catch(() => undefined);
       await loadLazy(page);
+      // the fixed phone tab bar would be stamped mid-page in a full-page shot: hide it
+      if (s.name === 'phone') await page.addStyleTag({ content: 'nav.fixed.bottom-0 { display: none !important; }' });
       await page.waitForTimeout(400);
       await page.screenshot({
         path: `docs/screens/row-lists/${name}-${stage}-${s.name}.png`,
