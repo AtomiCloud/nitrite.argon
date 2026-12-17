@@ -230,7 +230,7 @@ test('a declined card shows the worried seal and the reason, and "I have updated
 test('removes the card after a confirmation', async ({ page }) => {
   await page.goto('/payment-methods');
   await page.getByRole('button', { name: 'Remove card' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Remove this card?');
+  await expect(page.getByRole('dialog')).toContainText('Remove Visa •••• 4242?');
   await page.getByTestId('confirm-remove').click();
   await expect(page.getByTestId('no-card')).toBeVisible();
   expect((await state(page)).card).toBeNull();
@@ -356,4 +356,21 @@ test.describe('decline email landing /card/updated (ARGON-R9-02)', () => {
     const res = await page.goto('/card/updated?t=mock-email-token');
     expect(res?.status()).toBe(404);
   });
+});
+
+test('the card shows its brand mark, a quiet mask and a destructive Remove with a named confirm', async ({ page }) => {
+  await page.goto('/payment-methods');
+  const saved = page.getByTestId('saved-card');
+  await expect(saved.locator('[data-brand=visa]')).toBeVisible();
+  await expect(page.getByTestId('card-last4')).toHaveText('•••• 4242');
+  await expect(page.getByTestId('card-expiring-soon')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Remove card' })).toHaveClass(/text-destructive/);
+});
+
+test('a card that expires within 30 days gets an amber replace-it line', async ({ page, request }) => {
+  const now = new Date();
+  await reset(request, { card: { expMonth: now.getMonth() + 1, expYear: now.getFullYear() } });
+  await page.goto('/payment-methods');
+  await expect(page.getByTestId('card-expiring-soon')).toContainText('replace it before your trip');
+  await reset(request);
 });

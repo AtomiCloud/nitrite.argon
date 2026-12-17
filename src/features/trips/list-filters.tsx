@@ -1,7 +1,7 @@
 'use client';
 import { ArrowUpDown, ChevronDown, Clock, FilterX, ListFilter, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,45 @@ import { BOOKING_STATUSES } from './status';
 import { SORT_KEYS, isSortBy, type BookingFilters } from './list-query';
 
 const ANY = '__any__';
+
+/**
+ * A horizontally scrolling row that fades only the edge that still has more behind it (Mobbin ref: AllTrails chips).
+ * A row that fits, or is scrolled to its end, shows no fade, so a cut-off chip reads as "more", never as "clipped".
+ */
+function ScrollFade({ children, className, ...rest }: React.ComponentProps<'div'>) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fade, setFade] = useState<'none' | 'end' | 'start' | 'both'>('none');
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const start = el.scrollLeft > 4;
+    const end = el.scrollLeft < el.scrollWidth - el.clientWidth - 4;
+    setFade(start && end ? 'both' : start ? 'start' : end ? 'end' : 'none');
+  }, []);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // the observer reports once when it starts looking, which is the first measurement
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure]);
+  return (
+    <div
+      ref={ref}
+      onScroll={measure}
+      data-fade={fade}
+      className={cn(
+        'data-[fade=both]:[mask-image:linear-gradient(to_right,transparent,black_2.5rem,black_calc(100%-2.5rem),transparent)] data-[fade=end]:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] data-[fade=start]:[mask-image:linear-gradient(to_right,transparent,black_2.5rem)]',
+        'sm:[mask-image:none]!',
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </div>
+  );
+}
 const TEXT_DEBOUNCE_MS = 300;
 
 /** Free-text admin filter: local state while typing, pushed to the URL after a pause. */
@@ -114,10 +153,10 @@ export function ListFilters({
 
   return (
     <div className="flex flex-col gap-4" aria-busy={pending}>
-      <div
+      <ScrollFade
         role="group"
         aria-label={tt('statusGroup')}
-        className="-mx-4 flex scrollbar-none gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] px-4 py-1 sm:mx-0 sm:flex-wrap sm:[mask-image:none] sm:px-0"
+        className="-mx-4 flex scrollbar-none gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0"
       >
         {['', ...BOOKING_STATUSES].map(s => {
           const on = filters.status === s;
@@ -137,7 +176,7 @@ export function ListFilters({
             </button>
           );
         })}
-      </div>
+      </ScrollFade>
 
       <div className="surface flex flex-col gap-3 p-3 sm:p-4">
         <Button

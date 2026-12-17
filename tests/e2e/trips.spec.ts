@@ -398,11 +398,11 @@ test.describe('passengers', () => {
     await expect(
       page.getByTestId('passenger-card').filter({ hasText: 'LIM MEI LING' }).getByTestId('edit-passenger'),
     ).toBeVisible();
-    await page.getByPlaceholder('Search passenger').fill('lim');
+    await page.getByPlaceholder('e.g. TAN or E1234567').fill('lim');
     await expect(page).toHaveURL(/search=lim/);
     await expect(page.getByTestId('passenger-card').filter({ hasText: 'TAN AH KOW' })).toHaveCount(0);
     await expect(page.getByTestId('passenger-card').filter({ hasText: 'LIM MEI LING' })).toHaveCount(1);
-    await page.getByPlaceholder('Search passenger').fill('zzzz');
+    await page.getByPlaceholder('e.g. TAN or E1234567').fill('zzzz');
     await expect(page.getByText('No passengers found')).toBeVisible();
   });
 
@@ -585,5 +585,91 @@ test.describe('screenshots', () => {
     await snap(page, 'ktmb-check-pending', { full: true });
     await page.getByTestId('ktmb-check').getByText('Our KTMB account HOLDS this ticket').waitFor({ timeout: 15_000 });
     await snap(page, 'ktmb-check-found', { full: true });
+  });
+});
+
+test.describe('one status, then words (Mobbin polish)', () => {
+  test('a Pending priority booking shows ONE status pill, a 24px priority bolt and one sentence', async ({ page }) => {
+    // arrange + act
+    await page.goto(`/bookings/${id(2)}`);
+    const summary = page.getByTestId('booking-summary');
+    // assert: the header holds the pill and the bolt only
+    await expect(summary.getByText('Pending', { exact: true })).toHaveCount(1);
+    const bolt = summary.getByTestId('priority-badge');
+    await expect(bolt).toBeVisible();
+    const box = await bolt.boundingBox();
+    expect(box?.width).toBe(24);
+    expect(box?.height).toBe(24);
+    // the rest is one tinted sentence under the route
+    const note = summary.getByTestId('payment-chip');
+    await expect(note).toHaveCount(1);
+    await expect(note).toContainText('Waiting for KTMB release');
+    await expect(note).toContainText('not charged yet');
+  });
+
+  test('the booking row folds status, payment and release into the same single note', async ({ page }) => {
+    await page.goto('/bookings');
+    const row = card(page, 2);
+    await expect(row.getByTestId('payment-chip')).toHaveCount(1);
+    await expect(row.getByTestId('priority-badge')).toBeVisible();
+    // a plain wallet booking that is not waiting for release has no note at all
+    await expect(card(page, 5).getByTestId('status-note')).toHaveCount(0);
+  });
+
+  test('on a phone "View Details" is a quiet 44px ghost row and the whole row opens the trip', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'mobile', 'phone layout');
+    await page.goto('/bookings');
+    const row = card(page, 5);
+    const details = row.getByRole('link', { name: 'View Details' });
+    const box = await details.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    // quiet: no fill behind it (the old tan secondary bar is gone)
+    const bg = await details.evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(bg).toBe('rgba(0, 0, 0, 0)');
+    // an admin row has the passenger name as its own link above the stretched one: the whole-row tap is the customer view
+    if (ADMIN) return;
+    // the row's own link is stretched over the whole row: tapping the passport number (not a link of its own) opens the trip
+    const who = row.getByText('K1234567A');
+    await expect(async () => {
+      await who.evaluate(el => el.scrollIntoView({ block: 'center' }));
+      const at = await who.boundingBox();
+      await page.mouse.click(at!.x + at!.width / 2, at!.y + at!.height / 2);
+      await expect(page).toHaveURL(new RegExp(`/bookings/${id(5)}`), { timeout: 3000 });
+    }).toPass({ timeout: 20_000 });
+  });
+
+  test('the queue card says when it was last refreshed', async ({ page }) => {
+    await page.goto(`/bookings/${id(2)}`);
+    await expect(page.getByTestId('queue-updated')).toHaveText(/^Updated /);
+  });
+});
+
+test.describe('copy ticket and booking numbers (Mobbin)', () => {
+  test('each number has a copy button (44px on phones) that says "Copied" and puts the number on the clipboard', async ({
+    page,
+    context,
+  }, info) => {
+    // arrange
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto(`/bookings/${id(5)}`);
+    const ticket = page.getByTestId('ticket-card');
+    const copyTicket = ticket.getByRole('button', { name: 'Copy ticket number' });
+    const copyBooking = ticket.getByRole('button', { name: 'Copy booking number' });
+    // assert: thumb-sized targets
+    for (const b of [copyTicket, copyBooking]) {
+      const box = await b.boundingBox();
+      const min = info.project.name === 'mobile' ? 44 : 36;
+      expect(box?.width).toBeGreaterThanOrEqual(min);
+      expect(box?.height).toBeGreaterThanOrEqual(min);
+    }
+    // act
+    await copyTicket.click();
+    // assert: feedback and the clipboard
+    await expect(ticket.getByText('Copied')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('T-1122334');
+    await copyBooking.click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('BK-4410922');
   });
 });

@@ -68,7 +68,7 @@ test('wallet search is admin-only; regular users cannot see staff controls', asy
   await page.goto('/wallets');
   if (admin) {
     await expect(page.getByRole('heading', { name: 'Wallets', exact: true })).toBeVisible();
-    await page.getByLabel('Search for wallets...').fill('nobody');
+    await page.getByLabel('Search', { exact: true }).fill('nobody');
     await expect(page.getByText('Wallets not found')).toBeVisible();
   } else await expect(page.getByRole('heading', { name: /not found/i })).toBeVisible();
   await page.goto('/wallets/w-0001');
@@ -160,7 +160,7 @@ test('URL search and pagination stay client-side; date/type filters reach zinc',
   await expect(page.getByText(/Showing 21–24 of 24/)).toBeVisible();
   let records = await (await request.get(`${zinc}/__money/requests`)).json();
   const before = records.filter((r: { path: string }) => /\/Withdrawal\?/.test(r.path)).length;
-  await page.getByLabel('Search by id, PayNow number, confirmation id, or amount').fill('wd-rmi');
+  await page.getByLabel('Search', { exact: true }).fill('wd-rmi');
   await expect(page).toHaveURL(/search=wd-rmi/);
   await expect(page.getByText(/Showing/)).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'View Details' })).toHaveCount(2);
@@ -389,4 +389,24 @@ test('320px short viewport keeps receipt and staff actions reachable above phone
   await expect(create.getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
   await expect(create.getByRole('button', { name: 'Review withdrawal' })).toBeInViewport();
   await screen(page, 'small-create-dialog', info.project.name);
+});
+
+test('transactions: credits are green with a plus, debits have a true minus, buckets use plain words', async ({
+  page,
+}) => {
+  // arrange + act
+  await page.goto('/transactions');
+  // desktop is a table, a phone is a list: find the rows by their text either way
+  const deposit = page.locator('tr, li').filter({ hasText: 'Wallet top-up' }).first();
+  const booking = page.locator('tr, li').filter({ hasText: 'Train booking' }).first();
+  // assert
+  const plus = deposit.locator('[data-direction=credit]');
+  await expect(plus).toContainText('+$50.00');
+  await expect(plus).toHaveClass(/text-success/);
+  const minus = booking.locator('[data-direction=debit]');
+  await expect(minus).toContainText('−$12.00');
+  await expect(deposit).toContainText('Card');
+  await expect(deposit).toContainText('Wallet');
+  await expect(booking).toContainText('Held for booking');
+  await expect(page.locator('body')).not.toContainText('BookingReserve');
 });

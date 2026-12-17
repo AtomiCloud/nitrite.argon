@@ -135,3 +135,23 @@ export async function mapped<A, B>(result: Promise<ApiResult<A>>, map: (a: A) =>
   const r = await result;
   return r.ok ? { ok: true, data: map(r.data) } : r;
 }
+
+/**
+ * Which way a transaction moves the customer's usable balance (Mobbin ref: Revolut). Money INTO the usable bucket is a
+ * credit, money OUT of it a debit; a move between two other buckets (a reserve to the outside) leaves it alone.
+ */
+export type AmountDirection = 'credit' | 'debit' | 'none';
+
+export function amountDirection(from: string | null | undefined, to: string | null | undefined): AmountDirection {
+  if (to === 'Usable' && from !== 'Usable') return 'credit';
+  if (from === 'Usable' && to !== 'Usable') return 'debit';
+  return 'none';
+}
+
+/** The buckets zinc names on a transaction that have a plain-words label (`money.buckets.<name>`). */
+export const BUCKETS = ['Usable', 'BookingReserve', 'WithdrawReserve', 'Card'] as const;
+export type Bucket = (typeof BUCKETS)[number];
+
+export function isBucket(v: string | null | undefined): v is Bucket {
+  return v != null && (BUCKETS as readonly string[]).includes(v);
+}

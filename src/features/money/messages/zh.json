@@ -24,6 +24,20 @@
     "colStatus": "状态",
     "colPayout": "付款",
     "colActions": "操作",
-    "colWallet": "钱包"
+    "colWallet": "钱包",
+    "filters": {
+      "search": "搜索",
+      "transactionExample": "例如：钱包充值",
+      "walletExample": "例如：钱包或用户 ID",
+      "withdrawalExample": "例如：金额或 PayNow 号码"
+    },
+    "buckets": {
+      "Usable": "钱包",
+      "BookingReserve": "预订冻结",
+      "WithdrawReserve": "提现冻结",
+      "Card": "银行卡"
+    },
+    "credit": "收入",
+    "debit": "支出"
   }
 }

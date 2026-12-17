@@ -28,7 +28,9 @@
       "progress": "进度",
       "passenger": "乘客",
       "ticketNo": "车票编号",
-      "bookingNo": "预订编号"
+      "bookingNo": "预订编号",
+      "copyTicketNo": "复制车票号码",
+      "copyBookingNo": "复制预订号码"
     },
     "manual": {
       "cancelRefund": "取消（退款）",
@@ -61,6 +63,19 @@
       "colGender": "性别",
       "colExpiry": "护照到期",
       "colActions": "操作"
+    },
+    "statusNote": {
+      "notChargedYet": "尚未扣款"
+    },
+    "passengerSearch": {
+      "label": "搜索",
+      "placeholder": "例如：TAN 或 E1234567"
+    },
+    "queueUpdated": {
+      "label": "更新于{when}"
+    },
+    "passengerDelete": {
+      "title": "删除 {name}？"
     }
   }
 }

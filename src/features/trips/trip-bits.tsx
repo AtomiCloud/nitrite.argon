@@ -1,8 +1,8 @@
 'use client';
-import { ArrowRight, Zap } from 'lucide-react';
+import { ArrowRight, CircleAlert, CircleCheck, Hourglass, Info, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { StatusBadge } from '@/components/data/status-badge';
+import { StatusBadge, type Tone } from '@/components/data/status-badge';
 import { useFormat } from '@/hooks/use-format';
 import { cn } from '@/lib/utils';
 import type { Booking } from './model';
@@ -38,62 +38,106 @@ export function StatusPill({ status, className }: { status: string | null | unde
   );
 }
 
-/** The one marker for a priority booking, used on every card and the detail header. */
+/** The one marker for a priority booking: a 24px bolt chip (the word is for screen readers and the tooltip). */
 export function PriorityBadge({ className }: { className?: string }) {
   const t = useTranslations('bookingActions.priority');
   return (
     <span
+      title={t('badge')}
+      data-testid="priority-badge"
       className={cn(
-        'bg-catch text-catch-foreground inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap',
+        'bg-catch text-catch-foreground inline-flex size-6 shrink-0 items-center justify-center rounded-full',
         className,
       )}
     >
-      <Zap className="size-3 fill-current" aria-hidden="true" />
-      {t('badge')}
+      <Zap className="size-3.5 fill-current" aria-hidden="true" />
+      <span className="sr-only">{t('badge')}</span>
     </span>
   );
 }
 
+const NOTE_TONE: Record<Tone, string> = {
+  success: 'bg-success-soft text-success-soft-foreground',
+  warning: 'bg-warning-soft text-warning-soft-foreground',
+  danger: 'bg-danger-soft text-danger-soft-foreground',
+  info: 'bg-info-soft text-info-soft-foreground',
+  neutral: 'bg-secondary text-foreground/80',
+  primary: 'bg-primary text-primary-foreground',
+};
+
+const NOTE_ICON: Record<Tone, typeof Info> = {
+  success: CircleCheck,
+  warning: CircleAlert,
+  danger: CircleAlert,
+  info: Info,
+  neutral: Info,
+  primary: Info,
+};
+
 /**
- * The payment chip of a card booking (CARD-V1 6.5): waiting, paused, buying, held, paid, a payment issue, not charged, a refund
- * (pending, sent, delayed), or a neutral "card booking". "Paused" is a
- * link to the manage-card page, the one place the customer can fix it. Wallet bookings have no chip.
+ * One plain sentence under the status pill (Mobbin refs: Klook e-ticket status band, Stripe one-badge-per-row).
+ * It folds what used to be three more pills into words: the payment state of a card booking (CARD-V1 6.5: waiting,
+ * paused, buying, held, paid, a payment issue, not charged, a refund) and "waiting for KTMB release". "Paused" is a
+ * link to the manage-card page, the one place the customer can fix it. A wallet booking that is not waiting for
+ * release has nothing to say beyond its status, so it renders nothing.
  */
-export function PaymentChip({ booking, card, className }: { booking: Booking; card: ViewerCard; className?: string }) {
+export function StatusNote({
+  booking,
+  card,
+  awaitingRelease = false,
+  className,
+}: {
+  booking: Booking;
+  card: ViewerCard;
+  awaitingRelease?: boolean;
+  className?: string;
+}) {
   const t = useTranslations('bookingActions.paymentChip');
+  const tn = useTranslations('trips.statusNote');
+  const tr = useTranslations('bookings.release');
   const f = useFormat();
   const chip = paymentChip(booking, card);
-  if (chip == null) return null;
-  const { kind } = chip;
-  // "Paid · S$10.80 · Visa ending 4242": the state, then the amount and the card zinc names, when it names them
-  const label = [
-    t(kind),
-    chip.amount != null ? f.money(chip.amount) : null,
-    chip.card
-      ? chip.card.brand
-        ? t('cardEndingBrand', { brand: chip.card.brand, last4: chip.card.last4 })
-        : t('cardEnding', { last4: chip.card.last4 })
-      : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  const badge = (
-    <StatusBadge tone={chip.tone} className={className}>
-      {label}
-    </StatusBadge>
+  if (chip == null && !awaitingRelease) return null;
+  // "Paid · $10.80 · Visa ending 4242": the state, then the amount and the card zinc names, when it names them
+  const pay = chip
+    ? [
+        t(chip.kind),
+        chip.amount != null ? f.money(chip.amount) : null,
+        chip.card
+          ? chip.card.brand
+            ? t('cardEndingBrand', { brand: chip.card.brand, last4: chip.card.last4 })
+            : t('cardEnding', { last4: chip.card.last4 })
+          : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : null;
+  // a waiting booking says both things at once: "Waiting for KTMB release · not charged yet"
+  const sentence =
+    awaitingRelease && chip?.kind === 'waiting'
+      ? `${tr('badge')} · ${tn('notChargedYet')}`
+      : [awaitingRelease ? tr('badge') : null, pay].filter(Boolean).join(' · ');
+  const tone: Tone = chip?.tone ?? 'info';
+  const Icon = awaitingRelease && (chip == null || chip.tone === 'info') ? Hourglass : NOTE_ICON[tone];
+  const text = chip?.href ? (
+    <Link href={chip.href} className="underline underline-offset-2 hover:no-underline">
+      {sentence}
+    </Link>
+  ) : (
+    sentence
   );
   return (
-    <span data-testid="payment-chip" data-kind={kind}>
-      {chip.href ? (
-        <Link
-          href={chip.href}
-          className="focus-visible:ring-ring inline-flex min-h-6 items-center rounded-full underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:outline-none"
-        >
-          {badge}
-        </Link>
-      ) : (
-        badge
+    <p
+      className={cn(
+        'flex items-start gap-2 rounded-xl px-3 py-2 text-sm leading-snug font-medium',
+        NOTE_TONE[tone],
+        className,
       )}
-    </span>
+      data-testid={chip ? 'payment-chip' : 'status-note'}
+      data-kind={chip?.kind ?? 'release'}
+    >
+      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <span className="min-w-0">{text}</span>
+    </p>
   );
 }

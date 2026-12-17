@@ -1,18 +1,23 @@
 'use client';
-import { BellRing, Check, Copy, Info, ShieldCheck, UserRound } from 'lucide-react';
+import { BellRing, Info, ShieldCheck, SlidersHorizontal, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import { Mascot } from '@/components/brand/mascot';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CopyButton } from '@/components/ui/copy-button';
+import { LanguagePicker } from '@/components/shell/language-picker';
+import { ThemePicker } from '@/components/shell/theme-picker';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
 import { browserApi } from '@/lib/api/browser';
 import { callApi } from '@/lib/api/problem';
 import { signInAgain } from '../sign-in-again';
 import { emailNotificationsOn } from './email-notifications';
+import { initials } from './initials';
 
 export interface ProfileData {
   userId: string;
@@ -36,7 +41,7 @@ export function ProfileView({ data }: { data: ProfileData }) {
         <Avatar className="border-sun size-16 -rotate-3 border-[3px] md:size-24">
           {data.picture ? <AvatarImage src={data.picture} alt="" referrerPolicy="no-referrer" /> : null}
           <AvatarFallback className="bg-sun text-sun-foreground font-display text-xl font-extrabold md:text-3xl">
-            {display.slice(0, 2).toUpperCase()}
+            {initials(display)}
           </AvatarFallback>
         </Avatar>
         <div className="relative z-10 flex min-w-0 flex-col gap-1.5">
@@ -68,13 +73,25 @@ export function ProfileView({ data }: { data: ProfileData }) {
         <EmailNotificationsRow userId={data.userId} initial={emailNotificationsOn(data.emailNotifications)} />
       </section>
 
+      <section aria-labelledby="profile-preferences" className="surface" data-testid="profile-preferences">
+        <SectionTitle
+          id="profile-preferences"
+          icon={<SlidersHorizontal className="size-4" />}
+          title={tp('preferences')}
+        />
+        <div className="flex flex-col gap-5 px-5 py-5">
+          <LanguagePicker />
+          <ThemePicker />
+        </div>
+      </section>
+
       <section aria-labelledby="profile-account" className="surface">
         <SectionTitle id="profile-account" icon={<UserRound className="size-4" />} title={tp('account')} />
         <dl className="divide-y">
-          <Field label={t('usernameTitle')} value={data.username} help={t('usernameImmutable')} mono />
-          <Field label={tf('name')} value={data.name} help={t('nameImmutable')} />
-          <Field label={tf('email')} value={data.email} help={t('emailSource')} />
-          <Field label={t('userIdTitle')} value={data.userId} help={t('userIdHelp')} mono copy />
+          <Field label={t('usernameTitle')} value={data.username} hint={t('usernameImmutable')} mono />
+          <Field label={tf('name')} value={data.name} help={tp('nameHelp')} />
+          <Field label={tf('email')} value={data.email} hint={t('emailSource')} />
+          <Field label={t('userIdTitle')} value={data.userId} hint={t('userIdHelp')} mono copy />
         </dl>
       </section>
 
@@ -104,51 +121,53 @@ function Field({
   label,
   value,
   help,
+  hint,
   mono,
   copy,
 }: {
   label: string;
   value: string | null | undefined;
-  help: string;
+  /** shown under the value: only where the customer might want to act on it */
+  help?: string;
+  /** the rest of the explanation: behind an info button (focusable, opens on tap), not a line of text (Mobbin refs: Instagram settings, Trainline) */
+  hint?: string;
   mono?: boolean;
   copy?: boolean;
 }) {
+  const tp = useTranslations('accountPages.profile');
   return (
     <div className="flex items-start justify-between gap-3 px-5 py-4">
       <div className="flex min-w-0 flex-col gap-0.5">
         <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
         <dd className={`text-base break-all ${mono ? 'font-mono' : 'font-semibold'}`}>{value || '—'}</dd>
-        <p className="text-muted-foreground text-xs">{help}</p>
+        {help ? <p className="text-muted-foreground text-xs">{help}</p> : null}
       </div>
-      {copy && value ? <CopyButton value={value} label={label} /> : null}
+      <div className="flex shrink-0 items-center">
+        {hint ? <HintButton hint={hint} /> : null}
+        {copy && value ? <CopyButton value={value} label={tp('userIdCopy')} /> : null}
+      </div>
     </div>
   );
 }
 
-function CopyButton({ value, label }: { value: string; label: string }) {
-  const ta = useTranslations('actions');
-  const [done, setDone] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+/** The explanation of a read-only row, one tap or key press away (a native title is not reachable on touch or by keyboard). */
+function HintButton({ hint }: { hint: string }) {
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      className="size-11 shrink-0"
-      aria-label={`${ta('copy')}: ${label}`}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          setDone(true);
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => setDone(false), 1800);
-        } catch {
-          // clipboard blocked (insecure origin): nothing useful to do
-        }
-      }}
-    >
-      {done ? <Check className="text-success" /> : <Copy />}
-    </Button>
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="text-muted-foreground size-11 shrink-0"
+          aria-label={hint}
+          data-testid="profile-hint"
+        >
+          <Info aria-hidden="true" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="max-w-72 text-sm">{hint}</PopoverContent>
+    </Popover>
   );
 }
 

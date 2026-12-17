@@ -346,3 +346,45 @@ test.describe('legal', () => {
     await expect(page.getByText('To be provided').first()).toBeVisible();
   });
 });
+
+test.describe('profile polish (Mobbin)', () => {
+  test('a Preferences group regroups language and theme, nothing new', async ({ page }) => {
+    await page.goto('/profile');
+    const prefs = page.getByTestId('profile-preferences');
+    await expect(prefs.getByRole('heading', { name: 'Preferences' })).toBeVisible();
+    await expect(prefs.getByRole('radio', { name: 'English' })).toBeVisible();
+    await expect(prefs.getByRole('radio', { name: 'Dark' })).toBeVisible();
+  });
+
+  test('the avatar shows first plus last initial and only the editable row keeps a helper line', async ({ page }) => {
+    await page.goto('/profile');
+    await expect(page.getByText('MT', { exact: true })).toBeVisible();
+    await expect(page.getByText('Changing your name is not supported yet.')).toBeVisible();
+    await expect(page.getByText('This value cannot be changed.')).toHaveCount(0);
+    await expect(page.getByText('This is associated with your login method')).toHaveCount(0);
+  });
+
+  test('the read-only rows keep their explanation behind a focusable info button, not a hover title', async ({
+    page,
+  }) => {
+    await page.goto('/profile');
+    const hint = page.getByRole('button', { name: 'This is associated with your login method' });
+    const box = await hint.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    await hint.focus();
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('dialog').filter({ hasText: 'This is associated with your login method' }),
+    ).toBeVisible();
+  });
+
+  test('the user ID copy target is a 44px thumb target on phones (36px on desktop)', async ({ page }, info) => {
+    await page.goto('/profile');
+    const copy = page.getByRole('button', { name: 'Copy user ID' });
+    const box = await copy.boundingBox();
+    const min = info.project.name === 'mobile' ? 44 : 36;
+    expect(box?.width).toBeGreaterThanOrEqual(min);
+    expect(box?.height).toBeGreaterThanOrEqual(min);
+  });
+});

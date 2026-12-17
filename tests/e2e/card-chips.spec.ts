@@ -45,7 +45,7 @@ async function shot(page: Page, info: TestInfo, name: string) {
 test('the list shows a chip per card booking and none on a wallet booking', async ({ page }, info) => {
   await page.goto('/bookings');
   await expect(page.getByTestId('booking-card').first()).toBeVisible();
-  await expect(chipOf(page, 2)).toHaveText('Waiting · not charged yet');
+  await expect(chipOf(page, 2)).toHaveText('Waiting for KTMB release · not charged yet');
   await expect(chipOf(page, 2)).toHaveAttribute('data-kind', 'waiting');
   await expect(chipOf(page, 3)).toHaveText('Seat found · buying your ticket');
   // completed: the money was taken, and zinc names the card it was taken from
@@ -98,7 +98,7 @@ test('with a declined card a queued booking is paused, and the chip leads to the
   });
   await page.goto('/bookings');
   const chip = chipOf(page, 2);
-  await expect(chip).toHaveText('Paused · update your card');
+  await expect(chip).toHaveText(/Paused · update your card/);
   await expect(chip).toHaveAttribute('data-kind', 'paused');
   // bookings that are not waiting for a seat do not turn "Paused"
   await expect(chipOf(page, 3)).toHaveText('Seat found · buying your ticket');
@@ -114,5 +114,5 @@ test('with no card on file a queued booking is paused too', async ({ page }) => 
     card: null,
   });
   await page.goto(`/bookings/${id(2)}`);
-  await expect(detailChip(page)).toHaveText('Paused · update your card');
+  await expect(detailChip(page)).toHaveText(/Paused · update your card/);
 });

@@ -23,16 +23,21 @@ export function PriceBreakdown({
   price,
   className,
   finalLabel,
+  emphasis = false,
 }: {
   price: PriceLike;
   className?: string;
   finalLabel?: string;
+  /** checkout: the total is the headline (display type, large), the line items step back */
+  emphasis?: boolean;
 }) {
   const t = useTranslations('schedules.breakdown');
   const f = useFormat();
   const signed = (d: number) => `${d >= 0 ? '+' : '−'}${f.money(Math.abs(d))}`;
   const discountLabel = (d: DiscountRecordRes) =>
     d.type === 'Flat' ? `−${f.money(d.amount)}` : `−${f.number(d.amount * 100)}%`;
+  // line values read at 15px in ink under the headline total; the labels stay muted
+  const val = emphasis ? 'text-[15px] text-foreground' : undefined;
   const lines = price.policyLines ?? [];
   const steps = discountSteps(price.subtotal, price.final, price.discounts);
 
@@ -40,12 +45,12 @@ export function PriceBreakdown({
     <dl className={cn('tabular flex flex-col gap-2 text-sm', className)}>
       <div className="flex items-center justify-between gap-6">
         <dt className="text-muted-foreground">{t('base')}</dt>
-        <dd>{f.money(price.baseCost)}</dd>
+        <dd className={val}>{f.money(price.baseCost)}</dd>
       </div>
       {lines.map((line, i) => (
         <div key={`${line.name}-${i}`} className="flex items-center justify-between gap-6">
           <dt className="text-muted-foreground">{line.name}</dt>
-          <dd>{signed(line.delta)}</dd>
+          <dd className={val}>{signed(line.delta)}</dd>
         </div>
       ))}
       {lines.length > 0 ? (
@@ -71,9 +76,14 @@ export function PriceBreakdown({
         </div>
       ))}
       <Separator />
-      <div className="flex items-center justify-between gap-6 text-base font-semibold">
+      <div
+        className={cn(
+          'flex items-center justify-between gap-6',
+          emphasis ? 'font-display text-2xl font-extrabold' : 'text-base font-semibold',
+        )}
+      >
         <dt>{finalLabel ?? t('final')}</dt>
-        <dd>{f.money(price.final)}</dd>
+        <dd data-testid="price-final">{f.money(price.final)}</dd>
       </div>
     </dl>
   );

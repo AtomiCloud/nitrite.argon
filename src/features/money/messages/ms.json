@@ -24,6 +24,20 @@
     "colStatus": "Status",
     "colPayout": "Pembayaran",
     "colActions": "Tindakan",
-    "colWallet": "Dompet"
+    "colWallet": "Dompet",
+    "filters": {
+      "search": "Cari",
+      "transactionExample": "cth. Tambah nilai dompet",
+      "walletExample": "cth. ID dompet atau pengguna",
+      "withdrawalExample": "cth. jumlah atau nombor PayNow"
+    },
+    "buckets": {
+      "Usable": "Dompet",
+      "BookingReserve": "Ditahan untuk tempahan",
+      "WithdrawReserve": "Ditahan untuk pengeluaran",
+      "Card": "Kad"
+    },
+    "credit": "Wang masuk",
+    "debit": "Wang keluar"
   }
 }

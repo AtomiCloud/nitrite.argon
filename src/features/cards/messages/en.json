@@ -13,7 +13,8 @@
       "fallbackBrand": "Card",
       "ending": "•••• {last4}",
       "expires": "Expires {date}",
-      "pendingNote": "We are still confirming this card with your bank."
+      "pendingNote": "We are still confirming this card with your bank.",
+      "expiresSoon": "Expires {date}: replace it before your trip."
     },
     "status": {
       "Pending": "Confirming",
@@ -67,7 +68,8 @@
       "confirm": "Remove card",
       "removing": "Removing…",
       "cancel": "Keep card",
-      "done": "Card removed."
+      "done": "Card removed.",
+      "titleNamed": "Remove {brand} •••• {last4}?"
     },
     "landing": {
       "pageTitle": "Confirm your updated card",

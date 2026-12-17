@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { ArrowRight, CreditCard, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FieldError } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
@@ -163,6 +164,7 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
                   value={amount}
                   onChange={e => changeAmount(e.target.value)}
                   inputMode="decimal"
+                  enterKeyHint="next"
                   className="font-display tabular h-16 text-3xl font-extrabold"
                   autoComplete="off"
                   aria-invalid={amount !== '' && !valid.success}
@@ -248,6 +250,8 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
                       value={payNowNumber}
                       onChange={e => setPayNowNumber(e.target.value)}
                       inputMode="numeric"
+                      enterKeyHint="done"
+                      autoComplete="off"
                       maxLength={8}
                     />
                     <p className="bg-warning-soft text-warning-soft-foreground rounded-xl p-3 text-xs">
@@ -282,9 +286,7 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
               {t('withdrawals.create.durationSuffix')}
             </p>
             {!valid.success && amount !== '' && (
-              <p id="withdraw-validation" role="alert" className="text-destructive text-sm">
-                {valid.error.issues[0].message}
-              </p>
+              <FieldError id="withdraw-validation">{valid.error.issues[0].message}</FieldError>
             )}
             {error && (
               <p role="alert" className="text-destructive text-sm">

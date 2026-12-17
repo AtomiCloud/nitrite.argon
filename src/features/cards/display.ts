@@ -47,3 +47,15 @@ export function cardExpiresBefore(card: Pick<SavedCard, 'expMonth' | 'expYear'>,
   if (card.expMonth == null || card.expYear == null) return false;
   return card.expYear * 12 + (card.expMonth - 1) < date.getFullYear() * 12 + date.getMonth();
 }
+
+/**
+ * True when the card has expired, or its expiry month ends within `days` days of `now` (a card is good through the
+ * end of its expiry month). A card with no expiry on record is never "expiring". Drives the amber "replace it before
+ * your trip" line (Mobbin ref: Klook profile's orange subline).
+ */
+export function cardExpiresSoon(card: Pick<SavedCard, 'expMonth' | 'expYear'>, now: Date, days = 30): boolean {
+  if (card.expMonth == null || card.expYear == null) return false;
+  // day 0 of the next month = the last day of the expiry month
+  const endOfExpiry = new Date(card.expYear, card.expMonth, 0, 23, 59, 59, 999);
+  return endOfExpiry.getTime() <= now.getTime() + days * 86_400_000;
+}

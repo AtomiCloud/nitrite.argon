@@ -8,13 +8,12 @@ import { useFormat } from '@/hooks/use-format';
 import { cn } from '@/lib/utils';
 import type { Booking } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
-import { ReleaseBadge } from '@/features/schedules/release-badge';
 import { ManualInterventionActions, RevertButton } from './admin-actions';
 import { CancelDialog } from './cancel-dialog';
 import { QueuePosition } from './queue-position';
 import { canTerminate, isQueued } from './status';
 import { TerminateDialog } from './terminate-dialog';
-import { PaymentChip, PriorityBadge, RouteTitle, StatusPill } from './trip-bits';
+import { PriorityBadge, RouteTitle, StatusNote, StatusPill } from './trip-bits';
 import type { Actor } from './types';
 
 /** Desktop columns of the trips list: date stub · departure · passenger · status · actions. */
@@ -63,7 +62,12 @@ export function BookingRow({
   const gone = b.status === 'Cancelled' || b.status === 'Refunded' || b.status === 'Terminated';
 
   return (
-    <RowItem data-testid="booking-card" data-status={b.status} data-booking-id={b.id}>
+    <RowItem
+      className="active:bg-secondary/70"
+      data-testid="booking-card"
+      data-status={b.status}
+      data-booking-id={b.id}
+    >
       {/* calendar stub (Klook trips ref) */}
       <RowCell area="lead">
         <div
@@ -133,10 +137,14 @@ export function BookingRow({
       >
         <div className="contents lg:flex lg:flex-wrap lg:items-center lg:gap-1.5">
           <StatusPill status={b.status} className="whitespace-normal" />
-          <PaymentChip booking={b} card={actor.card ?? null} className="whitespace-normal" />
           {b.priority ? <PriorityBadge /> : null}
-          {awaitingRelease ? <ReleaseBadge /> : null}
         </div>
+        <StatusNote
+          booking={b}
+          card={actor.card ?? null}
+          awaitingRelease={awaitingRelease}
+          className="w-fit max-w-full"
+        />
         {showQueue ? (
           <div className="bg-sky-soft text-sky-foreground w-fit max-w-full rounded-xl px-3 py-1 text-sm">
             <QueuePosition bookingId={b.id} priority={b.priority} actor={actor} />
@@ -164,7 +172,7 @@ export function BookingRow({
           <ManualInterventionActions booking={b} className={ACTION} />
         ) : null}
         {/* the whole row opens the trip; on desktop this is a compact chevron, on phones a full button */}
-        <Button asChild variant="secondary" className="h-11 lg:size-9 lg:px-0">
+        <Button asChild variant="ghost" className="h-11 max-lg:justify-between lg:size-9 lg:px-0">
           <Link href={detailHref} tabIndex={-1} title={t('row.viewDetails')}>
             <span className="lg:sr-only">{t('row.viewDetails')}</span>
             <ChevronRight aria-hidden="true" />

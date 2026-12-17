@@ -9,7 +9,10 @@
     },
     "profile": {
       "notifications": "通知",
-      "account": "账户资料"
+      "account": "账户资料",
+      "preferences": "偏好设置",
+      "nameHelp": "暂不支持修改姓名。",
+      "userIdCopy": "复制用户 ID"
     },
     "legal": {
       "onThisPage": "本页目录",

@@ -13,7 +13,8 @@
       "fallbackBrand": "银行卡",
       "ending": "•••• {last4}",
       "expires": "有效期至 {date}",
-      "pendingNote": "我们仍在与你的银行确认这张卡。"
+      "pendingNote": "我们仍在与你的银行确认这张卡。",
+      "expiresSoon": "{date} 到期：请在出行前更换。"
     },
     "status": {
       "Pending": "确认中",
@@ -67,7 +68,8 @@
       "confirm": "移除银行卡",
       "removing": "移除中…",
       "cancel": "保留银行卡",
-      "done": "银行卡已移除。"
+      "done": "银行卡已移除。",
+      "titleNamed": "移除 {brand} •••• {last4}？"
     },
     "landing": {
       "pageTitle": "确认您已更新的银行卡",

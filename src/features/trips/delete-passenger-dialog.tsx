@@ -25,6 +25,7 @@ import { STICKY_FOOTER } from './trip-bits';
 export function DeletePassengerDialog({ passenger, userId }: { passenger: Passenger; userId: string }) {
   const t = useTranslations('passengers');
   const tn = useTranslations('trips.passengers');
+  const tpd = useTranslations('trips.passengerDelete');
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
@@ -70,7 +71,7 @@ export function DeletePassengerDialog({ passenger, userId }: { passenger: Passen
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{t('delete.title')}</DialogTitle>
+          <DialogTitle>{tpd('title', { name })}</DialogTitle>
           <DialogDescription>{t('delete.subtitle')}</DialogDescription>
         </DialogHeader>
         <Alert>

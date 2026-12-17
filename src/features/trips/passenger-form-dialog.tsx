@@ -16,6 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { FieldError } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -56,9 +57,7 @@ function Field({
       </Label>
       {children}
       {error ? (
-        <p id={`${id}-err`} role="alert" className="text-destructive text-sm">
-          {error}
-        </p>
+        <FieldError id={`${id}-err`}>{error}</FieldError>
       ) : hint ? (
         <p id={`${id}-hint`} className="text-muted-foreground text-xs">
           {hint}
@@ -210,6 +209,8 @@ export function PassengerFormDialog({
             <Input
               id={`${ids}-name`}
               autoComplete="off"
+              autoCapitalize="characters"
+              enterKeyHint="next"
               placeholder={t('create.fullNamePlaceholder')}
               value={draft.fullName}
               aria-invalid={shown('fullName') ? true : undefined}
@@ -225,6 +226,7 @@ export function PassengerFormDialog({
               autoCapitalize="characters"
               autoCorrect="off"
               spellCheck={false}
+              enterKeyHint="next"
               placeholder={tf('passportNumber')}
               value={draft.passportNumber}
               aria-invalid={shown('passportNumber') ? true : undefined}

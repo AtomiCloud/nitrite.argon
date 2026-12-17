@@ -245,7 +245,7 @@ export function ConfirmDialog({
               <dd>{priorityFee === 0 ? tb('priorityFree') : `+${f.money(priorityFee)}`}</dd>
             </div>
           ) : null}
-          <div className="flex justify-between border-t pt-2 text-base font-semibold">
+          <div className="font-display flex items-baseline justify-between border-t pt-3 text-2xl font-extrabold">
             <dt>{byCard ? t('cardTotalLabel') : tf('total')}</dt>
             <dd data-testid="confirm-total">{f.money(total)}</dd>
           </div>

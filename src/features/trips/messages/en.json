@@ -28,7 +28,9 @@
       "progress": "Progress",
       "passenger": "Passenger",
       "ticketNo": "Ticket No",
-      "bookingNo": "Booking No"
+      "bookingNo": "Booking No",
+      "copyTicketNo": "Copy ticket number",
+      "copyBookingNo": "Copy booking number"
     },
     "manual": {
       "cancelRefund": "Cancel (Refund)",
@@ -61,6 +63,19 @@
       "colGender": "Gender",
       "colExpiry": "Passport expiry",
       "colActions": "Actions"
+    },
+    "statusNote": {
+      "notChargedYet": "not charged yet"
+    },
+    "passengerSearch": {
+      "label": "Search",
+      "placeholder": "e.g. TAN or E1234567"
+    },
+    "queueUpdated": {
+      "label": "Updated {when}"
+    },
+    "passengerDelete": {
+      "title": "Delete {name}?"
     }
   }
 }

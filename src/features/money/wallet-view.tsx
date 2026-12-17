@@ -83,7 +83,9 @@ export function WalletList({ wallets }: { wallets: WalletPrincipalRes[] }) {
   return (
     <PageContainer className="pb-24 md:pb-10">
       <PageHeader title={t('account.wallets')} />
-      <Filters fields={[{ name: 'search', label: t('wallets.list.searchPlaceholder') }]} />
+      <Filters
+        fields={[{ name: 'search', label: t('money.filters.search'), placeholder: t('money.filters.walletExample') }]}
+      />
       {wallets.length === 0 ? (
         <EmptyState title={t('wallets.list.notFound')} />
       ) : (

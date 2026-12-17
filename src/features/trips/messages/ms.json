@@ -28,7 +28,9 @@
       "progress": "Kemajuan",
       "passenger": "Penumpang",
       "ticketNo": "No. Tiket",
-      "bookingNo": "No. Tempahan"
+      "bookingNo": "No. Tempahan",
+      "copyTicketNo": "Salin nombor tiket",
+      "copyBookingNo": "Salin nombor tempahan"
     },
     "manual": {
       "cancelRefund": "Batal (Bayaran balik)",
@@ -61,6 +63,19 @@
       "colGender": "Jantina",
       "colExpiry": "Tamat pasport",
       "colActions": "Tindakan"
+    },
+    "statusNote": {
+      "notChargedYet": "belum dicaj"
+    },
+    "passengerSearch": {
+      "label": "Cari",
+      "placeholder": "cth. TAN atau E1234567"
+    },
+    "queueUpdated": {
+      "label": "Dikemas kini {when}"
+    },
+    "passengerDelete": {
+      "title": "Padam {name}?"
     }
   }
 }

@@ -208,7 +208,7 @@ export function WithdrawalsView({
         clientSearch
         collapseAdvanced
         fields={[
-          { name: 'search', label: t('withdrawals.list.searchPlaceholder') },
+          { name: 'search', label: t('money.filters.search'), placeholder: t('money.filters.withdrawalExample') },
           {
             name: 'status',
             label: t('fields.status'),

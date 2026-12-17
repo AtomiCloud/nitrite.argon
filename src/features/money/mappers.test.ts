@@ -5,6 +5,8 @@ import type {
   WithdrawalRefundRes as WireRefund,
 } from '@/lib/api/core/data-contracts';
 import {
+  amountDirection,
+  isBucket,
   mapped,
   toDepositIntent,
   toFee,
@@ -226,5 +228,38 @@ describe('money mappers', () => {
     // Assert
     expect(ok).toEqual({ ok: true, data: 4 });
     expect(bad).toEqual({ ok: false, problem });
+  });
+});
+
+describe('amountDirection', () => {
+  it('is a credit when money goes into the usable balance', () => {
+    // arrange + act
+    const direction = amountDirection('Card', 'Usable');
+    // assert
+    expect(direction).toBe('credit');
+  });
+
+  it('is a credit when a held amount is released back to usable', () => {
+    expect(amountDirection('BookingReserve', 'Usable')).toBe('credit');
+  });
+
+  it('is a debit when money leaves the usable balance', () => {
+    expect(amountDirection('Usable', 'BookingReserve')).toBe('debit');
+  });
+
+  it('is neutral when usable is not involved', () => {
+    expect(amountDirection('BookingReserve', 'Card')).toBe('none');
+  });
+
+  it('is neutral when from and to are both missing', () => {
+    expect(amountDirection(null, undefined)).toBe('none');
+  });
+});
+
+describe('isBucket', () => {
+  it('knows the buckets with a plain-words label', () => {
+    expect(isBucket('Usable')).toBe(true);
+    expect(isBucket('Whatever')).toBe(false);
+    expect(isBucket(null)).toBe(false);
   });
 });

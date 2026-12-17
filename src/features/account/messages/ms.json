@@ -9,7 +9,10 @@
     },
     "profile": {
       "notifications": "Pemberitahuan",
-      "account": "Butiran akaun"
+      "account": "Butiran akaun",
+      "preferences": "Keutamaan",
+      "nameHelp": "Menukar nama anda belum disokong.",
+      "userIdCopy": "Salin ID pengguna"
     },
     "legal": {
       "onThisPage": "Dalam halaman ini",

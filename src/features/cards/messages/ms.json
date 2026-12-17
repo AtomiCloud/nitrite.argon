@@ -13,7 +13,8 @@
       "fallbackBrand": "Kad",
       "ending": "•••• {last4}",
       "expires": "Tamat tempoh {date}",
-      "pendingNote": "Kami masih mengesahkan kad ini dengan bank anda."
+      "pendingNote": "Kami masih mengesahkan kad ini dengan bank anda.",
+      "expiresSoon": "Tamat tempoh {date}: gantikannya sebelum perjalanan anda."
     },
     "status": {
       "Pending": "Mengesahkan",
@@ -67,7 +68,8 @@
       "confirm": "Buang kad",
       "removing": "Membuang…",
       "cancel": "Simpan kad",
-      "done": "Kad dibuang."
+      "done": "Kad dibuang.",
+      "titleNamed": "Alih keluar {brand} •••• {last4}?"
     },
     "landing": {
       "pageTitle": "Sahkan kad anda yang dikemas kini",

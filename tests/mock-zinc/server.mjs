@@ -248,6 +248,12 @@ const routes = [
     async (res, _m, _q, req) => {
       const b = (await body(req)) ?? {};
       boostFeeValue = typeof b.boostFee === 'number' ? b.boostFee : 3;
+      // a test can set the viewer's wallet (a short wallet); left alone when not sent
+      if (typeof b.balance === 'number') {
+        balance = b.balance;
+        // account.mjs serves the viewer (GET User/:id) and reads this on every request
+        process.env.MOCK_BALANCE = String(b.balance);
+      }
       replays.length = 0;
       priceGuards.length = 0;
       json(res, 200, { ok: true });

@@ -1,6 +1,6 @@
 'use client';
 import { Info, Loader2, PartyPopper, RotateCw, Users } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -8,6 +8,7 @@ import { bookingApi } from './api';
 import type { BookingQueue } from './model';
 import { queueView } from './queue';
 import type { Actor } from './types';
+import { updatedAgo } from './updated-ago';
 
 /**
  * Live queue position for a booking that is still queued (the parent decides
@@ -26,9 +27,18 @@ export function QueuePosition({
   align?: 'start' | 'center';
 }) {
   const t = useTranslations('bookingActions.queue');
+  const tu = useTranslations('trips.queueUpdated');
+  const locale = useLocale();
   const [queue, setQueue] = useState<BookingQueue | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  // when the position was last fetched, and a clock that ticks so "Updated 12 seconds ago" stays honest
+  const [updatedAt, setUpdatedAt] = useState<number | null>(null);
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(id);
+  }, []);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -37,6 +47,8 @@ export function QueuePosition({
     if (r.ok) {
       setQueue(r.data);
       setFailed(false);
+      setUpdatedAt(Date.now());
+      setNow(Date.now());
     } else {
       console.error(r.problem);
       setFailed(true);
@@ -55,12 +67,12 @@ export function QueuePosition({
       type="button"
       variant="ghost"
       size="icon-sm"
-      className="text-muted-foreground size-8"
+      className="text-muted-foreground size-11 md:size-8"
       disabled={loading}
       onClick={refresh}
       aria-label={t('refresh')}
     >
-      {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RotateCw aria-hidden="true" />}
+      {loading ? <Loader2 className="motion-safe:animate-spin" aria-hidden="true" /> : <RotateCw aria-hidden="true" />}
     </Button>
   );
 
@@ -112,7 +124,7 @@ export function QueuePosition({
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="text-muted-foreground size-8"
+            className="text-muted-foreground size-11 md:size-8"
             aria-label={t('tooltip')}
           >
             <Info aria-hidden="true" />
@@ -121,6 +133,11 @@ export function QueuePosition({
         <PopoverContent className="max-w-72 text-sm">{t('tooltip')}</PopoverContent>
       </Popover>
       {refreshButton}
+      {updatedAt != null && now != null ? (
+        <span className="text-muted-foreground basis-full text-xs" data-testid="queue-updated" aria-live="off">
+          {tu('label', { when: updatedAgo((now - updatedAt) / 1000, locale) })}
+        </span>
+      ) : null}
     </div>
   );
 }

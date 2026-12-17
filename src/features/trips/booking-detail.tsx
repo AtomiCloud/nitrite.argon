@@ -5,10 +5,10 @@ import { useTranslations } from 'next-intl';
 import { Mascot, type MascotMood } from '@/components/brand/mascot';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Button } from '@/components/ui/button';
+import { CopyButton } from '@/components/ui/copy-button';
 import { useFormat } from '@/hooks/use-format';
 import type { BookingWithUser } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
-import { ReleaseBadge } from '@/features/schedules/release-badge';
 import { isKtmbCheckProminent } from '@/lib/ktmb_check';
 import { cn } from '@/lib/utils';
 import { ManualInterventionActions, RevertButton } from './admin-actions';
@@ -18,7 +18,7 @@ import { PrioritizeDialog } from './prioritize-dialog';
 import { QueuePosition } from './queue-position';
 import { canTerminate, isEnded, isQueued, progress, type StepState } from './status';
 import { TerminateDialog } from './terminate-dialog';
-import { PaymentChip, PriorityBadge, RouteTitle, StatusPill } from './trip-bits';
+import { PriorityBadge, RouteTitle, StatusNote, StatusPill } from './trip-bits';
 import type { Actor } from './types';
 
 const DOT: Record<StepState, string> = {
@@ -162,9 +162,7 @@ export function BookingDetail({
           <p className="text-xs font-bold tracking-[0.16em] uppercase opacity-80">{td('trip')}</p>
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             <StatusPill status={b.status} />
-            <PaymentChip booking={b} card={actor.card ?? null} />
             {b.priority ? <PriorityBadge /> : null}
-            {awaitingRelease ? <ReleaseBadge /> : null}
           </div>
         </div>
 
@@ -186,6 +184,7 @@ export function BookingDetail({
             <h1 className="text-lg font-extrabold sm:text-xl">
               <RouteTitle direction={b.direction} />
             </h1>
+            <StatusNote booking={b} card={actor.card ?? null} awaitingRelease={awaitingRelease} />
             <p className="font-display tabular text-2xl font-extrabold sm:text-3xl">
               <span className="whitespace-nowrap">
                 {date
@@ -305,9 +304,15 @@ export function BookingDetail({
           <Card title={t('ticketInformation')} testId="ticket-card">
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               <dt className="text-muted-foreground">{td('ticketNo')}</dt>
-              <dd className="tabular text-right font-mono font-semibold">{b.ticketNo ?? '—'}</dd>
+              <dd className="tabular flex items-center justify-end gap-1 text-right font-mono font-semibold">
+                {b.ticketNo ?? '—'}
+                {b.ticketNo ? <CopyButton value={b.ticketNo} label={td('copyTicketNo')} /> : null}
+              </dd>
               <dt className="text-muted-foreground">{td('bookingNo')}</dt>
-              <dd className="tabular text-right font-mono font-semibold">{b.bookingNo ?? '—'}</dd>
+              <dd className="tabular flex items-center justify-end gap-1 text-right font-mono font-semibold">
+                {b.bookingNo ?? '—'}
+                {b.bookingNo ? <CopyButton value={b.bookingNo} label={td('copyBookingNo')} /> : null}
+              </dd>
             </dl>
             {b.ticketLink ? (
               <Button asChild variant="catch" className="h-11 w-full">
