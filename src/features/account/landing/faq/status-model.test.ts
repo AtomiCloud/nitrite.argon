@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import en from '@/lib/i18n/locales/en.json';
+import ms from '@/lib/i18n/locales/ms.json';
+import zh from '@/lib/i18n/locales/zh.json';
+import { BOOKING_STATUSES, canTerminate, TERMINATE_CUTOFF_MINUTES } from '@/features/trips/status';
+import {
+  ACTION_GROUPS,
+  actionRows,
+  canCancel,
+  canTerminateStatus,
+  GLOSSARY_STATUSES,
+  MONEY_ROWS,
+  TERMINATE_HOURS,
+  WORD_KEYS,
+} from './status-model';
+
+const catalogs = { en, ms, zh } as const;
+const names = ['en', 'ms', 'zh'] as const;
+
+describe('the glossary covers the real statuses', () => {
+  it('lists every status the app knows, once', () => {
+    // arrange
+    const real = [...BOOKING_STATUSES].sort();
+    // act
+    const listed = [...GLOSSARY_STATUSES].sort();
+    // assert
+    expect(listed).toEqual(real);
+  });
+
+  it.each(names)('%s: every status has a one-line meaning and a real chip label', name => {
+    // arrange
+    const { glossary } = catalogs[name].landing.faq.bb;
+    // act + assert
+    for (const s of GLOSSARY_STATUSES) {
+      expect(glossary.status[s].length, `${name} ${s}`).toBeGreaterThan(10);
+      expect(catalogs[name].status.booking[s]).toBeTruthy();
+    }
+  });
+
+  it.each(names)('%s: every word has a term and a line', name => {
+    // arrange
+    const { words } = catalogs[name].landing.faq.bb.glossary;
+    // act + assert
+    for (const k of WORD_KEYS) {
+      expect(words[k].term.length).toBeGreaterThan(1);
+      expect(words[k].line.length).toBeGreaterThan(10);
+    }
+  });
+});
+
+describe('what you can do, by status', () => {
+  it('lets you cancel a Pending booking and nothing else', () => {
+    // arrange
+    const all = [...BOOKING_STATUSES];
+    // act
+    const cancellable = all.filter(canCancel);
+    // assert
+    expect(cancellable).toEqual(['Pending']);
+  });
+
+  it('lets you terminate a Completed ticket and nothing else', () => {
+    // arrange
+    const all = [...BOOKING_STATUSES];
+    // act
+    const terminable = all.filter(canTerminateStatus);
+    // assert
+    expect(terminable).toEqual(['Completed']);
+  });
+
+  it('puts every status in exactly one row', () => {
+    // arrange
+    const flat = ACTION_GROUPS.flat().sort();
+    // act + assert
+    expect(flat).toEqual([...BOOKING_STATUSES].sort());
+  });
+
+  it('has rows whose statuses really share the same actions', () => {
+    // arrange
+    const rows = actionRows();
+    // act + assert
+    for (const r of rows) {
+      for (const s of r.statuses) {
+        expect([canCancel(s), canTerminateStatus(s)]).toEqual([r.cancel, r.terminate]);
+      }
+    }
+  });
+
+  it('says 2 hours, the same cutoff the terminate button uses', () => {
+    // arrange: departure 12-12-2026 09:30 Singapore time = 01:30Z, so the cutoff is 23:30Z the day before
+    const cutoff = Date.parse('2026-12-11T23:30:00Z');
+    // act
+    const atCutoff = canTerminate('12-12-2026', '09:30:00', new Date(cutoff));
+    const afterCutoff = canTerminate('12-12-2026', '09:30:00', new Date(cutoff + 1000));
+    // assert
+    expect(TERMINATE_HOURS).toBe(2);
+    expect(TERMINATE_CUTOFF_MINUTES).toBe(TERMINATE_HOURS * 60);
+    expect(atCutoff).toBe(true);
+    expect(afterCutoff).toBe(false);
+  });
+
+  it.each(names)('%s: the {hours} placeholder is in the lines that need it', name => {
+    // arrange
+    const bb = catalogs[name].landing.faq.bb;
+    // act + assert
+    expect(bb.q4.table.until).toContain('{hours}');
+    expect(bb.q4.detail.d3).toContain('{hours}');
+  });
+});
+
+describe('the money table', () => {
+  it('has a row for every status that has a money fact', () => {
+    // arrange
+    const statuses = MONEY_ROWS.map(r => r.status);
+    // act + assert: Recovering has no money fact of its own, every other status does
+    expect(statuses.sort()).toEqual(BOOKING_STATUSES.filter(s => s !== 'Recovering').sort());
+  });
+
+  it.each(names)('%s: each row has a short result and one line', name => {
+    // arrange
+    const { rows } = catalogs[name].landing.faq.bb.q5;
+    // act + assert
+    for (const { status } of MONEY_ROWS) {
+      const row = (rows as Record<string, { label: string; line: string }>)[status];
+      expect(row.label.length).toBeGreaterThan(2);
+      expect(row.line.length).toBeGreaterThan(8);
+    }
+  });
+});

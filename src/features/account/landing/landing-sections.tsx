@@ -18,15 +18,17 @@ import { DataTiles } from './faq/data-tiles';
 import { dayRails } from './faq/departures';
 import { DayRails } from './faq/day-rails';
 import { GateRails } from './faq/gate-rails';
+import { Glossary } from './faq/glossary';
 import { HowFlow } from './faq/how-flow';
-import { RefundTable } from './faq/refund-table';
-import { RefundToggle } from './faq/refund-toggle';
+import { MoneyTable } from './faq/money-table';
 import { GATE_CLOSE_MIN } from './faq/ride-model';
 import { RideTimeline } from './faq/ride-timeline';
+import { StatusActionsTable } from './faq/status-actions-table';
 import { StatusChips } from './faq/status-chips';
 import { TimetableTable } from './faq/timetable-table';
 import { TrainCompare } from './faq/train-compare';
 import { FaqLead, FaqLinkButton, MoreDetail } from './faq/ui';
+import { TERMINATE_HOURS } from './faq/status-model';
 
 type T = (key: string, values?: Record<string, string | number>) => string;
 
@@ -383,16 +385,6 @@ export async function FaqSection() {
     </div>
   );
   const rails = dayRails();
-  const refundLabels = {
-    group: t('bb.q4.toggle.group'),
-    unsecured: t('bb.cancel.unsecured'),
-    secured: t('bb.cancel.secured'),
-    refundRow: t('bb.cancel.refundRow'),
-    refundFull: t('bb.cancel.refundFull'),
-    refundNone: t('bb.cancel.refundNone'),
-    resultUnsecured: t('bb.q4.toggle.resultUnsecured'),
-    resultSecured: t('bb.q4.toggle.resultSecured'),
-  };
 
   return (
     <section
@@ -450,16 +442,42 @@ export async function FaqSection() {
             </div>
             <StatusChips />
           </Faq>
-          <Faq q={t('bb.q4.question')} lead={t('bb.q4.lead')} detail={<p>{t('bb.q4.answer')}</p>}>
-            <RefundToggle labels={refundLabels} />
+          <Faq id="faq-glossary" q={t('bb.glossary.question')} lead={t('bb.glossary.lead')}>
+            <Glossary />
+          </Faq>
+          <Faq
+            id="faq-change"
+            q={t('bb.q4.question')}
+            lead={t('bb.q4.lead')}
+            detail={
+              <ul className="ml-5 flex list-disc flex-col gap-2">
+                {[1, 2, 3, 4].map(n => (
+                  <li key={n}>{t(`bb.q4.detail.d${n}`, { hours: TERMINATE_HOURS })}</li>
+                ))}
+              </ul>
+            }
+          >
+            <StatusActionsTable />
             {policyLink}
           </Faq>
-          <Faq q={t('bb.q5.question')} lead={t('bb.q5.lead')}>
-            <RefundTable />
+          <Faq
+            id="faq-refunds"
+            q={t('bb.q5.question')}
+            lead={t('bb.q5.lead')}
+            detail={
+              <ul className="ml-5 flex list-disc flex-col gap-2">
+                {[1, 2, 3, 4, 5].map(n => (
+                  <li key={n}>{t(`bb.q5.detail.d${n}`)}</li>
+                ))}
+              </ul>
+            }
+          >
+            <MoneyTable />
             {policyLink}
           </Faq>
           <Faq q={t('bb.q6.question')} lead={t('bb.q6.lead')} />
           <Faq
+            id="faq-data"
             q={t('bb.q7.question')}
             lead={t('bb.q7.lead')}
             detail={

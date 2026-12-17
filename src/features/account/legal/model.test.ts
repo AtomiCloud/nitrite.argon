@@ -119,3 +119,39 @@ describe('card-only terms hold the refund rules (owner direction)', () => {
     expect(keysOf(LEGAL_DOCS.terms)).toContain('fairUseConsequence3');
   });
 });
+
+describe('legal/privacy: who we share data with', () => {
+  const privacy = (locale: string) => catalogs[locale].privacy;
+
+  it('has a sharing section and a staff-access section, in that order, before withdrawing consent', () => {
+    // Arrange
+    const ids = LEGAL_DOCS.privacy.map(s => s.id);
+    // Act
+    const at = (id: string) => ids.indexOf(id);
+    // Assert
+    expect(at('sharing')).toBeGreaterThan(at('collection'));
+    expect(at('safeguards')).toBe(at('sharing') + 1);
+    expect(at('withdrawing')).toBe(at('safeguards') + 1);
+  });
+
+  it.each(Object.keys(catalogs))(
+    '%s: names KTMB, Airwallex, AWS, Google and Cloudflare, and says nothing is sold',
+    locale => {
+      // Arrange
+      const items = [1, 2, 3, 4, 5].map(n => privacy(locale)[`sharingItem${n}`]);
+      // Act
+      const named = ['KTMB', 'Airwallex', 'AWS', 'Google', 'Cloudflare'].map((p, i) => items[i].includes(p));
+      // Assert
+      expect(named).toEqual([true, true, true, true, true]);
+      expect(privacy(locale).sharingNotSold.length).toBeGreaterThan(20);
+    },
+  );
+
+  it.each(Object.keys(catalogs))('%s: the staff-access rule keeps the masked examples', locale => {
+    // Arrange
+    const staff = privacy(locale).staffBody;
+    // Act + Assert
+    expect(staff).toContain('LIM M** L***');
+    expect(staff).toContain('E76****1B');
+  });
+});

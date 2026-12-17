@@ -175,6 +175,8 @@ export const PRIVACY: Section[] = [
       { k: 'purposesContinueItem' },
     ],
   }),
+  sec('sharing', 'sharingHeading', p('sharingIntro'), ul('sharingItem', 5), p('sharingNotSold')),
+  sec('safeguards', 'safeguardHeading', ps('encryptionBody', 'staffBody')),
   sec('withdrawing', 'withdrawingHeading', ol('withdrawingItem', 4)),
   sec('access', 'accessHeading', ol('accessItem', 3)),
   sec('protection', 'protectionHeading', ol('protectionItem', 2)),

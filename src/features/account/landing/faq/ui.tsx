@@ -55,7 +55,7 @@ const CHIP = {
   plain: 'bg-secondary text-secondary-foreground',
 } as const;
 
-/** Small status pill (Purchased / Pending / Full refund …). */
+/** Small status pill (Full refund, Not charged …). */
 export function Chip({
   tone,
   children,

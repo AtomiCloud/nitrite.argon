@@ -840,7 +840,7 @@
           "convenienceBody": "Membeli tiket di __BRAND__ menjimatkan masa dan kerumitan anda daripada sentiasa pergi ke tapak KTMB untuk menyemak ketersediaan tiket kerana sistem kami menyemak dan menempah sebarang tiket yang ada sebaik sahaja ia tersedia.",
           "statusTitle": "Semak status pesanan bila-bila masa, di mana sahaja",
           "statusBody1": "__BRAND__ membenarkan anda menyemak status pesanan anda bila-bila masa yang anda suka, membolehkan anda menentukan langkah seterusnya bagi perjalanan anda.",
-          "statusBody2": "Anda akan dapat menyemak status setiap tiket bagi setiap pesanan, dan ia adalah sama ada \"Dibeli\" atau \"Belum Selesai\".",
+          "statusBody2": "Anda akan dapat menyemak status setiap tiket bagi setiap pesanan, seperti \"Belum Selesai\", \"Membeli\" atau \"Selesai\".",
           "queueTitle": "Semak barisan tiket untuk merancang perjalanan",
           "queueBody1": "__BRAND__ membenarkan anda melihat bilangan tiket yang menunggu di hadapan anda dalam semua slot masa bagi hari dan arah kereta api yang anda pilih.",
           "queueBody2": "cth. Pelanggan 1 membuat pesanan untuk 3 orang bagi CIQ -> JB SENTRAL pada 8.30 PAGI pada 31/12/2023, dan pelanggan 2 ingin membuat pesanan untuk 5 orang bagi arah, tarikh dan masa yang sama. Barisan __BRAND__ akan memaparkan \"3 tiket belum selesai\" untuk Pelanggan 2 membuat pilihan yang berinformasi sama ada dia mahu membuat pesanan untuk slot masa yang sama atau memilih slot masa alternatif.",
@@ -873,18 +873,72 @@
         },
         "q4": {
           "question": "Bolehkah saya menukar pesanan saya selepas pengesahan pesanan?",
-          "answer": "Anda boleh membatalkan tiket pada bila-bila masa. Walau bagaimanapun, jika tiket telah diamankan oleh sistem kami, anda tidak akan dikembalikan wang bagi tiket yang dibatalkan.",
-          "lead": "Batal bila-bila masa. Tiket yang diamankan tidak dikembalikan wang.",
-          "toggle": {
-            "group": "Adakah sistem kami telah mengamankan tiket itu?",
-            "resultUnsecured": "Batalkan sekarang dan anda mendapat pemulangan wang penuh.",
-            "resultSecured": "Batalkan sekarang dan tiket dibatalkan, tetapi tidak dikembalikan wang."
+          "lead": "Batal semasa Belum Selesai. Selepas kami beli, anda boleh menamatkannya.",
+          "table": {
+            "caption": "Apa yang boleh anda buat, mengikut status",
+            "corner": "Status",
+            "cancel": "Batal",
+            "terminate": "Tamatkan",
+            "yes": "Ya",
+            "no": "Tidak",
+            "until": "Sehingga {hours} jam sebelum berlepas"
+          },
+          "detail": {
+            "d1": "Batal: hanya semasa tempahan Belum Selesai. Tiada bayaran dikenakan.",
+            "d2": "Pembatalan juga menggugurkan diskaun dan tempat anda dalam giliran. Jika anda menempah semula, anda bermula di belakang.",
+            "d3": "Tamatkan: hanya untuk tiket Selesai, sehingga {hours} jam sebelum berlepas. Yuran dikenakan (lihat pemulangan wang).",
+            "d4": "Membeli, Dalam Pemulihan dan Memerlukan Campur Tangan Manual: kami sedang menguruskannya, jadi tiada apa yang perlu diubah."
           }
         },
         "q5": {
           "question": "Adakah pemulangan wang dibenarkan?",
-          "answer": "Pemulangan wang penuh disediakan untuk tiket yang belum diamankan oleh sistem kami. Walau bagaimanapun, tiket yang diamankan oleh sistem kami boleh dibatalkan, tetapi tidak layak untuk pemulangan wang.",
-          "lead": "Pemulangan wang penuh jika belum diamankan. Tiada pemulangan selepas diamankan."
+          "lead": "Belum dibeli: tiada bayaran. Ditamatkan: dipulangkan tolak yuran.",
+          "table": {
+            "caption": "Apa berlaku pada wang anda, mengikut status",
+            "corner": "Status",
+            "money": "Wang anda"
+          },
+          "rows": {
+            "Pending": {
+              "label": "Tidak dicaj",
+              "line": "Batalkan dan anda tidak membayar apa-apa."
+            },
+            "Buying": {
+              "label": "Dicaj apabila dibeli",
+              "line": "Jika kami tidak dapat tiket itu, anda tidak membayar apa-apa."
+            },
+            "Completed": {
+              "label": "Dibayar",
+              "line": "Tamatkan untuk pemulangan separa (lihat Ditamatkan)."
+            },
+            "Cancelled": {
+              "label": "Tidak dicaj",
+              "line": "Sebarang tahanan pada kad anda dilepaskan."
+            },
+            "Terminated": {
+              "label": "Pemulangan separa",
+              "line": "Tolak yuran kami (kini 50% harga tiket, maksimum SGD 5) dan caj pembatalan KTMB."
+            },
+            "Refunded": {
+              "label": "Pemulangan penuh",
+              "line": "Kami tidak dapat membeli tiket anda."
+            },
+            "Duplicate": {
+              "label": "Pemulangan penuh",
+              "line": "Anda sudah mempunyai tiket untuk perjalanan ini."
+            },
+            "RequireManualIntervention": {
+              "label": "Wang anda selamat",
+              "line": "Pasukan kami sedang menyemaknya."
+            }
+          },
+          "detail": {
+            "d1": "Belum diamankan: pemulangan wang penuh, termasuk sebarang yuran keutamaan. Kad hanya dicaj apabila kami mengamankan tiket, jadi tempahan Belum Selesai atau Dibatalkan tiada apa-apa untuk dipulangkan.",
+            "d2": "Diamankan kemudian ditamatkan: kami memulangkan jumlah yang anda bayar tolak yuran penamatan kami (kini 50% daripada harga tiket, had SGD 5.00) dan caj pembatalan yang dikenakan KTMB. Yuran keutamaan tidak dipulangkan kerana ia telah digunakan.",
+            "d3": "Pemulangan wang dibuat ke kad yang anda gunakan, mengikut garis masa Airwallex. Berapa cepat ia kelihatan bergantung pada bank anda.",
+            "d4": "Jika kad tidak boleh menerima pemulangan (contohnya pembayaran melebihi kira-kira 180 hari), kami pulangkan melalui PayNow dan menghubungi anda.",
+            "d5": "Jika laman KTMB tergendala lama dan kami tidak dapat menempah, anda mendapat pemulangan wang penuh."
+          }
         },
         "q6": {
           "question": "Adakah __BRAND__ membenarkan prapesanan?",
@@ -893,9 +947,9 @@
         },
         "q7": {
           "question": "Bagaimana data peribadi saya dikendalikan?",
-          "item1": "Semua data peribadi disulitkan semasa rehat dalam pangkalan data",
-          "item2": "Tiada data dikongsi dengan pihak luar",
-          "item3": "Tiada maklumat pengenalan peribadi dibenarkan untuk diakses oleh kakitangan dalaman",
+          "item1": "Pangkalan data dan sandarannya disulitkan semasa rehat (volum disulitkan AWS dan S3, wilayah Singapura)",
+          "item2": "Kami hanya berkongsi data dengan pihak dalam jadual: KTMB (nama penumpang dan butiran pasport, untuk membeli tiket anda), Airwallex (butiran pembayaran, untuk pembayaran), AWS (pengehosan) dan Google (hanya jika anda log masuk dengan Google). Cloudflare hanya untuk DNS. Kami tidak pernah menjual data anda",
+          "item3": "Tiada maklumat yang boleh mengenal pasti diakses oleh kakitangan secara lalai: kami merujuk anda melalui nama pengguna, dan butiran peribadi dipaparkan bertopeng (cth. LIM M** L***, E76****1B). Kakitangan hanya boleh melihat butiran penuh apabila anda meminta bantuan kami dan memberikan nama pengguna anda",
           "item4": "Selepas penolakan kebenaran pemasaran, tiada data peribadi akan dikumpulkan untuk tujuan pemasaran dan hanya maklumat penting untuk menempah tiket akan dikumpulkan",
           "item5": "Selepas pemadaman akaun, semua maklumat berkaitan pengguna akan dipadamkan serta-merta daripada pangkalan data kami",
           "privacyBefore": "Pengendalian data peribadi di atas adalah untuk __BRAND__ sahaja. Klik",
@@ -903,15 +957,49 @@
           "privacyAfter": "untuk membaca lebih lanjut tentang pengendalian data peribadi __BRAND__.",
           "ktmbBefore": "Jika anda ingin mengetahui bagaimana data peribadi anda dikendalikan di laman web KTMB, anda boleh melawati",
           "ktmbLinkText": "di sini",
-          "lead": "Peraturan ini hanya untuk __BRAND__. KTMB mempunyai dasar sendiri.",
+          "lead": "Kami hanya kongsi apa yang perlu untuk tempahan dan bayaran. Tiada dijual.",
           "tilesLabel": "Cara kami mengendalikan data anda",
           "privacyCta": "Baca dasar privasi kami",
           "ktmbCta": "Dasar privasi KTMB",
-          "tile1": "Data peribadi disulitkan semasa rehat dalam pangkalan data.",
-          "tile2": "Tiada data dikongsi dengan pihak luar.",
-          "tile3": "Kakitangan dalaman tidak boleh mengakses maklumat pengenalan peribadi.",
+          "tile1": "Pangkalan data dan sandaran disulitkan semasa rehat (Singapura).",
+          "tile2": "Dikongsi hanya dengan perkhidmatan yang menempah dan membayar untuk anda. Tidak dijual.",
+          "tile3": "Kakitangan melihat anda melalui nama pengguna. Butiran anda dipaparkan bertopeng.",
           "tile4": "Tolak pemasaran: tiada data dikumpul untuknya, hanya yang perlu untuk tempahan.",
-          "tile5": "Padam akaun: semua maklumat anda dipadamkan serta-merta daripada pangkalan data kami."
+          "tile5": "Padam akaun: semua maklumat anda dipadamkan serta-merta daripada pangkalan data kami.",
+          "maskedLabel": "Contoh butiran bertopeng",
+          "table": {
+            "caption": "Siapa mendapat data anda, apa dan mengapa",
+            "corner": "Siapa",
+            "what": "Apa",
+            "why": "Mengapa",
+            "parties": {
+              "ktmb": {
+                "name": "KTMB",
+                "what": "Nama penumpang dan butiran pasport",
+                "why": "Untuk membeli tiket anda"
+              },
+              "airwallex": {
+                "name": "Airwallex",
+                "what": "Butiran pembayaran",
+                "why": "Untuk menerima bayaran"
+              },
+              "aws": {
+                "name": "AWS",
+                "what": "Pengehosan. Data tersulit kami berada di Singapura",
+                "why": "Untuk menjalankan perkhidmatan"
+              },
+              "google": {
+                "name": "Google",
+                "what": "Log masuk anda, hanya jika anda memilih Google",
+                "why": "Untuk log masuk anda"
+              },
+              "cloudflare": {
+                "name": "Cloudflare",
+                "what": "DNS sahaja: alamat web kami",
+                "why": "Untuk membawa anda ke laman kami"
+              }
+            }
+          }
         },
         "q8": {
           "question": "Apakah kadar kejayaan perkhidmatan tempahan __BRAND__?",
@@ -919,20 +1007,64 @@
           "answerAfter": "."
         },
         "status": {
-          "label": "Setiap tiket adalah sama ada",
-          "purchased": "Dibeli",
-          "pending": "Belum Selesai"
+          "label": "Setiap tiket menunjukkan satu status, contohnya"
         },
-        "cancel": {
-          "caption": "Pembatalan sentiasa dibenarkan. Pemulangan mengikut status tiket:",
-          "corner": "Status tiket",
-          "unsecured": "Belum diamankan",
-          "secured": "Diamankan",
-          "refundRow": "Pemulangan wang",
-          "refundFull": "Pemulangan wang penuh",
-          "refundNone": "Tidak layak"
-        },
-        "policyCta": "Dasar penghantaran, pembatalan dan pemulangan wang"
+        "policyCta": "Dasar penghantaran, pembatalan dan pemulangan wang",
+        "glossary": {
+          "question": "Apakah maksud status dan istilah tempahan?",
+          "lead": "Setiap tempahan ada satu status. Inilah maksudnya, dalam kata mudah.",
+          "statusCaption": "Status tempahan",
+          "statusCorner": "Status",
+          "statusMeaning": "Maksudnya",
+          "wordsCaption": "Istilah yang kami guna",
+          "wordsCorner": "Istilah",
+          "wordsMeaning": "Maksudnya",
+          "status": {
+            "Pending": "Menunggu dalam giliran untuk tempat duduk KTMB. Belum ada bayaran dicaj.",
+            "Buying": "Kami menjumpai tempat duduk dan sedang membeli tiket anda.",
+            "Completed": "Kami telah membeli tiket anda. Ia diamankan.",
+            "Cancelled": "Dibatalkan sebelum kami membeli tiket. Tiada bayaran dicaj.",
+            "Terminated": "Anda melepaskan tiket yang dibeli. Dipulangkan tolak yuran.",
+            "Refunded": "Kami tidak dapat membeli tiket anda (masalah sistem), jadi kami pulangkan wang anda sepenuhnya.",
+            "Duplicate": "Anda sudah mempunyai tiket untuk perjalanan ini, jadi kami membatalkan tempahan ini dan memulangkan wang sepenuhnya.",
+            "Recovering": "KTMB berkata pasport ini sudah ada tiket. Kami cuba semula seketika, kemudian menyemak secara manual.",
+            "RequireManualIntervention": "Kami menghadapi masalah dan menghentikannya untuk semakan pasukan kami. Wang anda selamat. Kami akan e-mel anda."
+          },
+          "words": {
+            "priority": {
+              "term": "Giliran keutamaan",
+              "line": "Tempahan keutamaan dibeli sebelum giliran biasa."
+            },
+            "standard": {
+              "term": "Giliran biasa",
+              "line": "Giliran normal. Anda naik apabila tiket di hadapan anda dibeli."
+            },
+            "timeslot": {
+              "term": "Slot masa",
+              "line": "Masa tren berlepas yang boleh ditempah, untuk satu arah pada satu tarikh."
+            },
+            "preorder": {
+              "term": "Prapesanan",
+              "line": "Pesanan untuk tiket yang belum dikeluarkan KTMB. Sejauh mana anda mahu."
+            },
+            "release": {
+              "term": "Pelepasan KTMB",
+              "line": "KTMB menjual semula satu tempat duduk, contohnya selepas pemulangan wang. Kami menempahnya sebaik ia dibuka."
+            },
+            "secured": {
+              "term": "Diamankan",
+              "line": "Kami telah membeli tiket untuk anda di KTMB. Ia dipaparkan sebagai Selesai."
+            },
+            "cancel": {
+              "term": "Batal",
+              "line": "Hentikan tempahan Belum Selesai sebelum kami membelinya. Tiada bayaran dicaj."
+            },
+            "terminate": {
+              "term": "Tamatkan",
+              "line": "Lepaskan tiket Selesai sebelum berlepas. Yuran dikenakan."
+            }
+          }
+        }
       },
       "ktmb": {
         "tenMinutes": "10 minit",
@@ -1043,7 +1175,7 @@
       "privacyBodyLink": "di sini",
       "registrationHeading": "Pendaftaran di Laman Web dan Perkhidmatan Tempahan",
       "registrationBody1": "Maklumat yang dikumpul daripada pengguna kami mungkin digunakan untuk pelbagai sebab.",
-      "registrationBody2": "Kami komited untuk melindungi privasi anda. Kami tidak mendedahkan maklumat khusus tentang pengguna kami kepada mana-mana pihak ketiga melainkan dikehendaki oleh undang-undang atau mana-mana agensi kerajaan. Sekiranya anda menyertai peraduan atau program promosi lain di laman kami yang ditaja atau dianjurkan oleh pihak ketiga atau membeli barangan dan perkhidmatan yang ditawarkan oleh pihak ketiga atau menawarkan barangan dan perkhidmatan kepada pihak ketiga di laman kami, maklumat anda mungkin didedahkan kepada dan digunakan oleh pihak ketiga tersebut.",
+      "registrationBody2": "Kami komited untuk melindungi privasi anda. Kami berkongsi maklumat anda hanya dengan pihak yang disenaraikan dalam Dasar Privasi kami, dan hanya supaya kami dapat menempah, membayar dan menghoskan tiket anda; kami tidak menjualnya. Selain itu, kami tidak mendedahkan maklumat khusus tentang pengguna kami kepada mana-mana pihak ketiga melainkan dikehendaki oleh undang-undang atau mana-mana agensi kerajaan. Sekiranya anda menyertai peraduan atau program promosi lain di laman kami yang ditaja atau dianjurkan oleh pihak ketiga atau membeli barangan dan perkhidmatan yang ditawarkan oleh pihak ketiga atau menawarkan barangan dan perkhidmatan kepada pihak ketiga di laman kami, maklumat anda mungkin didedahkan kepada dan digunakan oleh pihak ketiga tersebut.",
       "accuracyHeading": "Ketepatan Maklumat",
       "accuracyBody1": "Anda menjamin dan berjanji bahawa semua perisytiharan kesihatan yang diserahkan oleh anda adalah perisytiharan yang lengkap dan benar tentang diri anda dan semua orang yang anda belikan tiket.",
       "accuracyBody2": "Sila ambil perhatian bahawa jika anda tidak menyerahkan perisytiharan yang lengkap dan tepat untuk semua pemegang tiket, anda mungkin tidak dapat membeli tiket atau menaiki kereta api. __BRAND__ tidak akan bertanggungjawab atas maklumat tidak tepat yang dimasukkan oleh anda.",
@@ -1181,7 +1313,7 @@
       "retentionItem1": "Kami mungkin menyimpan data peribadi anda selagi ia perlu untuk memenuhi tujuan ia dikumpul, atau sebagaimana dikehendaki atau dibenarkan oleh undang-undang yang terpakai.",
       "retentionItem2": "Kami akan berhenti menyimpan data peribadi anda, atau mengeluarkan cara data tersebut boleh dikaitkan dengan anda, sebaik sahaja munasabah untuk menganggap bahawa penyimpanan tersebut tidak lagi memenuhi tujuan data peribadi itu dikumpul, dan tidak lagi diperlukan untuk tujuan undang-undang atau perniagaan.",
       "transfersHeading": "PEMINDAHAN DATA PERIBADI DI LUAR SINGAPURA",
-      "transfersItem": "Kami secara amnya tidak memindahkan data peribadi anda ke negara di luar Singapura. Walau bagaimanapun, jika kami berbuat demikian, kami akan mendapatkan persetujuan anda untuk pemindahan tersebut dibuat dan kami akan mengambil langkah untuk memastikan data peribadi anda terus menerima standard perlindungan yang sekurang-kurangnya setanding dengan yang disediakan di bawah PDPA.",
+      "transfersItem": "Data kami disimpan di Singapura. Satu-satunya pemindahan rutin ke luar negara adalah kepada KTMB (Malaysia), yang menerima nama penumpang dan butiran pasport anda supaya kami dapat membeli tiket anda; dengan membuat tempahan, anda meminta kami berbuat demikian. Selain itu, kami tidak memindahkan data peribadi anda ke luar Singapura tanpa persetujuan anda, dan kami akan mengambil langkah untuk memastikan data peribadi anda terus menerima standard perlindungan yang sekurang-kurangnya setanding dengan yang disediakan di bawah PDPA.",
       "dpoHeading": "PEGAWAI PERLINDUNGAN DATA",
       "dpoItem": "Anda boleh menghubungi Pegawai Perlindungan Data kami jika anda mempunyai sebarang pertanyaan atau maklum balas tentang dasar dan prosedur perlindungan data peribadi kami, atau jika anda ingin membuat sebarang permintaan, dengan cara berikut:",
       "dpoTitle": "Pegawai Perlindungan Data",
@@ -1193,7 +1325,18 @@
       "effectItem1": "Notis ini terpakai bersama-sama dengan sebarang notis lain, klausa kontrak dan klausa persetujuan yang terpakai berhubung dengan pengumpulan, penggunaan dan pendedahan data peribadi anda oleh kami.",
       "effectItem2": "Kami mungkin menyemak semula Notis ini dari semasa ke semasa tanpa sebarang notis terlebih dahulu. Anda boleh menentukan sama ada sebarang semakan sedemikian telah berlaku dengan merujuk kepada tarikh Notis ini terakhir dikemas kini. Penggunaan berterusan perkhidmatan kami oleh anda merupakan pengakuan dan penerimaan anda terhadap perubahan tersebut.",
       "effectiveDate": "Tarikh berkuat kuasa: 14/12/2026",
-      "lastUpdated": "Kemas kini terakhir: 14/12/2026"
+      "lastUpdated": "Kemas kini terakhir: 14/12/2026",
+      "sharingHeading": "DENGAN SIAPA KAMI BERKONGSI DATA ANDA",
+      "sharingIntro": "Kami berkongsi data peribadi hanya dengan pihak di bawah, dan hanya untuk sebab yang diberikan:",
+      "sharingItem1": "KTMB: nama penumpang dan butiran pasport anda, supaya kami dapat membeli tiket anda.",
+      "sharingItem2": "Airwallex: butiran pembayaran anda, supaya kami dapat menerima bayaran dan membuat pemulangan wang.",
+      "sharingItem3": "Amazon Web Services (AWS): pengehosan. Pangkalan data dan sandaran kami disimpan di AWS, di wilayah Singapura.",
+      "sharingItem4": "Google: hanya jika anda memilih untuk log masuk dengan Google, untuk melog masuk anda.",
+      "sharingItem5": "Cloudflare: DNS sahaja, untuk membawa pelawat ke laman web kami.",
+      "sharingNotSold": "Kami tidak menjual data peribadi anda. Kami juga mungkin mendedahkannya jika dikehendaki oleh undang-undang.",
+      "safeguardHeading": "PENYULITAN DAN AKSES KAKITANGAN",
+      "encryptionBody": "Pangkalan data kami dan sandarannya disulitkan semasa rehat (volum disulitkan AWS dan S3, wilayah Singapura).",
+      "staffBody": "Tiada maklumat yang boleh mengenal pasti diakses oleh kakitangan kami secara lalai: kami merujuk anda melalui nama pengguna, dan butiran peribadi dipaparkan bertopeng (contohnya LIM M** L***, E76****1B). Kakitangan hanya boleh melihat butiran penuh apabila anda meminta bantuan kami dan memberikan nama pengguna anda."
     },
     "policy": {
       "heading": "Dasar Penghantaran, Pembatalan & Bayaran Balik",

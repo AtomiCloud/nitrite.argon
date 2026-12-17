@@ -1,3 +1,4 @@
+import { FaqStatus } from './status-chip';
 import { ListChecks, ShieldCheck, Ticket, Timer, Users, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Chip, faqT, IconTile, panel, type T } from './ui';
@@ -78,8 +79,9 @@ export async function WhyBuyList() {
               ) : null}
               {key === 'status' ? (
                 <div className="mt-1.5 flex flex-wrap gap-2">
-                  <Chip tone="success">{t('bb.status.purchased')}</Chip>
-                  <Chip tone="warning">{t('bb.status.pending')}</Chip>
+                  <FaqStatus status="Pending" />
+                  <FaqStatus status="Buying" />
+                  <FaqStatus status="Completed" />
                 </div>
               ) : null}
             </div>

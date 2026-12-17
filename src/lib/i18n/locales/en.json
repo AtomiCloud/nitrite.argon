@@ -840,7 +840,7 @@
           "convenienceBody": "Buying tickets on __BRAND__ saves you the time and hassle from constantly going to the KTMB site to check on ticket availability as our systems checks and books any available tickets as soon as they are available.",
           "statusTitle": "Check order status anytime, anywhere",
           "statusBody1": "__BRAND__ allows you to check the status of your order whenever you like, allowing you to decide on the next steps of your travel.",
-          "statusBody2": "You will be able to check the status of each ticket per order, and it will be either \"Purchased\" or \"Pending\".",
+          "statusBody2": "You will be able to check the status of each ticket per order, such as \"Pending\", \"Buying\" or \"Completed\".",
           "queueTitle": "Check ticket queue to plan for travels",
           "queueBody1": "__BRAND__ allows you to see the number of tickets pending before you in all the timeslots for the day and train direction you have selected.",
           "queueBody2": "e.g. Customer 1 placed an order for 3 people for CIQ -> JB SENTRAL at 8.30AM on 31/12/2023, and customer 2 is looking to place an order for 5 people for the same direction, date and time. __BRAND__ queue will display \"3 pending tickets\" for Customer 2 to make an informed choice of whether or not she wants to make the order for the same timeslot or choose an alternative timeslot.",
@@ -873,18 +873,72 @@
         },
         "q4": {
           "question": "Can I change my order after order confirmation?",
-          "answer": "You can cancel tickets at any time. However, if the tickets have been secured by our system, you will not be refunded for the cancelled ticket.",
-          "lead": "Cancel any time. Secured tickets are not refunded.",
-          "toggle": {
-            "group": "Has our system secured the ticket yet?",
-            "resultUnsecured": "Cancel now and you get a full refund.",
-            "resultSecured": "Cancel now and the ticket is cancelled, but not refunded."
+          "lead": "Cancel while it is Pending. Once we buy it, you can terminate.",
+          "table": {
+            "caption": "What you can do, by status",
+            "corner": "Status",
+            "cancel": "Cancel",
+            "terminate": "Terminate",
+            "yes": "Yes",
+            "no": "No",
+            "until": "Until {hours} hours before departure"
+          },
+          "detail": {
+            "d1": "Cancel: only while the booking is Pending. Nothing is charged.",
+            "d2": "Cancelling also drops your discounts and your place in the queue. If you book again, you start at the back.",
+            "d3": "Terminate: only for a Completed ticket, until {hours} hours before departure. A fee applies (see refunds).",
+            "d4": "Buying, Recovering and Requires Manual Intervention: we are working on it, so there is nothing to change."
           }
         },
         "q5": {
           "question": "Are refunds allowed?",
-          "answer": "Full refunds are provided for tickets that have not been secured by our system. However, tickets secured by our system can be cancelled, but will not be eligible for refunds.",
-          "lead": "Full refund if not secured yet. No refund once secured."
+          "lead": "Not bought yet: nothing is charged. Terminated: refunded minus fees.",
+          "table": {
+            "caption": "What happens to your money, by status",
+            "corner": "Status",
+            "money": "Your money"
+          },
+          "rows": {
+            "Pending": {
+              "label": "Not charged",
+              "line": "Cancel and you pay nothing."
+            },
+            "Buying": {
+              "label": "Charged when bought",
+              "line": "If we do not get the ticket, you pay nothing."
+            },
+            "Completed": {
+              "label": "Paid",
+              "line": "Terminate for a part refund (see Terminated)."
+            },
+            "Cancelled": {
+              "label": "Not charged",
+              "line": "Any hold on your card is released."
+            },
+            "Terminated": {
+              "label": "Part refund",
+              "line": "Minus our fee (currently 50% of the ticket, max SGD 5) and KTMB’s cancellation charge."
+            },
+            "Refunded": {
+              "label": "Full refund",
+              "line": "We could not buy your ticket."
+            },
+            "Duplicate": {
+              "label": "Full refund",
+              "line": "You already had a ticket for this trip."
+            },
+            "RequireManualIntervention": {
+              "label": "Money is safe",
+              "line": "Our team is checking it."
+            }
+          },
+          "detail": {
+            "d1": "Not secured yet: a full refund, including any priority fee. Cards are charged only when we secure the ticket, so a Pending or Cancelled booking has nothing to refund.",
+            "d2": "Secured and then terminated: we refund the amount you paid minus our termination fee (currently 50% of the ticket amount, capped at SGD 5.00) and the cancellation charge KTMB applies. The priority fee is not refunded, because it was already used.",
+            "d3": "Refunds go back to the card you paid with, on Airwallex’s timeline. How fast it shows depends on your bank.",
+            "d4": "If the card cannot take a refund (for example the payment is over about 180 days old), we refund by PayNow and contact you.",
+            "d5": "If KTMB’s site is down for a long time and we cannot book, you get a full refund."
+          }
         },
         "q6": {
           "question": "Does __BRAND__ allow preorders?",
@@ -893,9 +947,9 @@
         },
         "q7": {
           "question": "How is my personal data handled?",
-          "item1": "All personal data are encrypted at rest in the database",
-          "item2": "No data is shared with external parties",
-          "item3": "No personal identifiable information is allowed to be accessed by internal staff",
+          "item1": "The database and its backups are encrypted at rest (AWS encrypted volumes and S3, Singapore region)",
+          "item2": "We share data only with the parties in the table: KTMB (passenger name and passport details, to buy your ticket), Airwallex (payment details, for payments), AWS (hosting) and Google (only if you sign in with Google). Cloudflare is DNS only. We never sell your data",
+          "item3": "No identifiable information is accessed by staff by default: we reference you by username, and personal details show masked (e.g. LIM M** L***, E76****1B). Staff can see full details only when you ask us for help and give your username",
           "item4": "Upon rejection of marketing permissions, no personal data will be collected for marketing purposes and only essential information for booking tickets will be collected",
           "item5": "Upon deletion of account, all information related to the user will instantly be deleted from our database",
           "privacyBefore": "The above personal data handling is for __BRAND__ only. Click",
@@ -903,15 +957,49 @@
           "privacyAfter": "to read more about __BRAND__'s personal data handling.",
           "ktmbBefore": "If you would like to find out how your personal data is handled on the KTMB website, you may visit",
           "ktmbLinkText": "here",
-          "lead": "These rules cover __BRAND__ only. KTMB has its own policy.",
+          "lead": "We share only what booking and payment need. Nothing is sold.",
           "tilesLabel": "How we handle your data",
           "privacyCta": "Read our privacy policy",
           "ktmbCta": "KTMB's privacy policy",
-          "tile1": "Personal data is encrypted at rest in the database.",
-          "tile2": "No data is shared with external parties.",
-          "tile3": "Internal staff cannot access personally identifiable information.",
+          "tile1": "Database and backups are encrypted at rest (Singapore).",
+          "tile2": "Shared only with the services that book and pay for you. Never sold.",
+          "tile3": "Staff see you by username. Your details show masked.",
           "tile4": "Say no to marketing: nothing is collected for it, only what booking needs.",
-          "tile5": "Delete your account: all your information is deleted instantly from our database."
+          "tile5": "Delete your account: all your information is deleted instantly from our database.",
+          "maskedLabel": "Example of masked details",
+          "table": {
+            "caption": "Who gets your data, what and why",
+            "corner": "Who",
+            "what": "What",
+            "why": "Why",
+            "parties": {
+              "ktmb": {
+                "name": "KTMB",
+                "what": "Passenger name and passport details",
+                "why": "To buy your ticket"
+              },
+              "airwallex": {
+                "name": "Airwallex",
+                "what": "Payment details",
+                "why": "To take payments"
+              },
+              "aws": {
+                "name": "AWS",
+                "what": "Hosting. Our encrypted data sits in Singapore",
+                "why": "To run the service"
+              },
+              "google": {
+                "name": "Google",
+                "what": "Your sign-in, only if you choose Google",
+                "why": "To log you in"
+              },
+              "cloudflare": {
+                "name": "Cloudflare",
+                "what": "DNS only: our web address",
+                "why": "To send you to our site"
+              }
+            }
+          }
         },
         "q8": {
           "question": "What is the success rate of __BRAND__ booking service?",
@@ -919,20 +1007,64 @@
           "answerAfter": "."
         },
         "status": {
-          "label": "Each ticket is either",
-          "purchased": "Purchased",
-          "pending": "Pending"
+          "label": "Each ticket shows a status, for example"
         },
-        "cancel": {
-          "caption": "Cancelling is always allowed. Refund by ticket status:",
-          "corner": "Ticket status",
-          "unsecured": "Not secured yet",
-          "secured": "Secured",
-          "refundRow": "Refund",
-          "refundFull": "Full refund",
-          "refundNone": "Not eligible"
-        },
-        "policyCta": "Delivery, cancellation and refund policy"
+        "policyCta": "Delivery, cancellation and refund policy",
+        "glossary": {
+          "question": "What do the booking statuses and words mean?",
+          "lead": "Every booking has one status. Here is each one, in plain words.",
+          "statusCaption": "Booking statuses",
+          "statusCorner": "Status",
+          "statusMeaning": "What it means",
+          "wordsCaption": "Words we use",
+          "wordsCorner": "Word",
+          "wordsMeaning": "What it means",
+          "status": {
+            "Pending": "Waiting in the queue for a KTMB seat. Nothing is charged yet.",
+            "Buying": "We found a seat and are buying your ticket now.",
+            "Completed": "We bought your ticket. It is secured.",
+            "Cancelled": "Cancelled before we bought a ticket. Nothing was charged.",
+            "Terminated": "You gave up a bought ticket. Refunded minus fees.",
+            "Refunded": "We could not buy your ticket (a system issue), so we refunded you in full.",
+            "Duplicate": "You already had a ticket for this trip, so we cancelled this booking and refunded it in full.",
+            "Recovering": "KTMB said this passport already has a ticket. We retry for a while, then check it by hand.",
+            "RequireManualIntervention": "We hit a snag and paused it for a check by our team. Your money is safe. We will email you."
+          },
+          "words": {
+            "priority": {
+              "term": "Priority queue",
+              "line": "Priority bookings are bought before the standard queue."
+            },
+            "standard": {
+              "term": "Standard queue",
+              "line": "The normal queue. You move up as the tickets ahead of you are bought."
+            },
+            "timeslot": {
+              "term": "Timeslot",
+              "line": "A train departure time you can book, for one direction on one date."
+            },
+            "preorder": {
+              "term": "Pre-order",
+              "line": "An order for tickets KTMB has not released yet. As far ahead as you like."
+            },
+            "release": {
+              "term": "KTMB release",
+              "line": "KTMB puts a seat back on sale, for example after a refund. We book it the moment it opens."
+            },
+            "secured": {
+              "term": "Secured",
+              "line": "We bought the ticket for you on KTMB. It shows as Completed."
+            },
+            "cancel": {
+              "term": "Cancel",
+              "line": "Stop a Pending booking before we buy it. Nothing is charged."
+            },
+            "terminate": {
+              "term": "Terminate",
+              "line": "Give up a Completed ticket before departure. A fee applies."
+            }
+          }
+        }
       },
       "ktmb": {
         "tenMinutes": "10 minutes",
@@ -1043,7 +1175,7 @@
       "privacyBodyLink": "here",
       "registrationHeading": "Registration on Website and Booking Service",
       "registrationBody1": "Information collected from our users may be used for various reasons.",
-      "registrationBody2": "We are committed to safeguarding your privacy. We do not disclose specific information about our users to any third parties unless so required by law or any government agencies. In the event that you participate in contests or other promotional programs on our site sponsored or organized by third parties or purchase goods and services offered by third parties or offer goods and services to third parties on our sites, your information may be disclosed to and used by such third parties.",
+      "registrationBody2": "We are committed to safeguarding your privacy. We share your information only with the parties listed in our Privacy Policy, and only so that we can book, pay for and host your tickets; we do not sell it. We do not otherwise disclose specific information about our users to any third parties unless so required by law or any government agencies. In the event that you participate in contests or other promotional programs on our site sponsored or organized by third parties or purchase goods and services offered by third parties or offer goods and services to third parties on our sites, your information may be disclosed to and used by such third parties.",
       "accuracyHeading": "Accuracy of Information",
       "accuracyBody1": "You warrant and undertake that all health declarations submitted by you are the complete and true declarations of yourself and all the people for whom you are purchasing tickets.",
       "accuracyBody2": "Please note that if you do not submit full and accurate declarations for all ticket holders, you may not be able to purchase tickets to or board the train. __BRAND__ will not be liable for inaccurate information inputted by you.",
@@ -1181,7 +1313,7 @@
       "retentionItem1": "We may retain your personal data for as long as it is necessary to fulfil the purpose for which it was collected, or as required or permitted by applicable laws.",
       "retentionItem2": "We will cease to retain your personal data, or remove the means by which the data can be associated with you, as soon as it is reasonable to assume that such retention no longer serves the purpose for which the personal data was collected, and is no longer necessary for legal or business purposes.",
       "transfersHeading": "TRANSFERS OF PERSONAL DATA OUTSIDE OF SINGAPORE",
-      "transfersItem": "We generally do not transfer your personal data to countries outside of Singapore. However, if we do so, we will obtain your consent for the transfer to be made and we will take steps to ensure that your personal data continues to receive a standard of protection that is at least comparable to that provided under the PDPA.",
+      "transfersItem": "Our data is stored in Singapore. The one routine transfer abroad is to KTMB (Malaysia), which receives your passenger name and passport details so that we can buy your ticket; by placing a booking you ask us to do this. Otherwise we do not transfer your personal data outside of Singapore without your consent, and we will take steps to ensure that your personal data continues to receive a standard of protection that is at least comparable to that provided under the PDPA.",
       "dpoHeading": "DATA PROTECTION OFFICER",
       "dpoItem": "You may contact our Data Protection Officer if you have any enquiries or feedback on our personal data protection policies and procedures, or if you wish to make any request, in the following manner:",
       "dpoTitle": "Data Protection Officer",
@@ -1193,7 +1325,18 @@
       "effectItem1": "This Notice applies in conjunction with any other notices, contractual clauses and consent clauses that apply in relation to the collection, use and disclosure of your personal data by us.",
       "effectItem2": "We may revise this Notice from time to time without any prior notice. You may determine if any such revision has taken place by referring to the date on which this Notice was last updated. Your continued use of our services constitutes your acknowledgement and acceptance of such changes.",
       "effectiveDate": "Effective date: 14/12/2026",
-      "lastUpdated": "Last updated: 14/12/2026"
+      "lastUpdated": "Last updated: 14/12/2026",
+      "sharingHeading": "WHO WE SHARE YOUR DATA WITH",
+      "sharingIntro": "We share personal data only with the parties below, and only for the reason given:",
+      "sharingItem1": "KTMB: your passenger name and passport details, so that we can buy your ticket.",
+      "sharingItem2": "Airwallex: your payment details, so that we can take payments and refunds.",
+      "sharingItem3": "Amazon Web Services (AWS): hosting. Our database and backups are stored on AWS, in the Singapore region.",
+      "sharingItem4": "Google: only if you choose to sign in with Google, to sign you in.",
+      "sharingItem5": "Cloudflare: DNS only, to direct visitors to our website.",
+      "sharingNotSold": "We do not sell your personal data. We may also disclose it where the law requires.",
+      "safeguardHeading": "ENCRYPTION AND STAFF ACCESS",
+      "encryptionBody": "Our database and its backups are encrypted at rest (AWS encrypted volumes and S3, Singapore region).",
+      "staffBody": "No identifiable information is accessed by our staff by default: we reference you by username, and personal details are shown masked (for example LIM M** L***, E76****1B). Staff can see full details only when you ask us for help and give us your username."
     },
     "policy": {
       "heading": "Delivery, Cancellation & Refund Policy",

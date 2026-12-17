@@ -85,10 +85,12 @@ describe('FAQ copy across languages', () => {
     // arrange
     const english = new Map(flatten(en.landing.faq as Tree));
     const translated = flatten(catalogs[name].landing.faq as Tree);
-    const newKeys = /(^moreDetail$|\.lead$|\.flow\.|\.toggle\.|^bb\.cancel\.|\.timeline\.|\.table\.)/;
+    const newKeys = /(^moreDetail$|\.lead$|\.flow\.|\.timeline\.|\.table\.|\.glossary\.|\.q[45]\.(rows|detail)\.)/;
+    // brand names (KTMB, Airwallex …) and the word 'Status' are the same in every language
+    const sameEverywhere = /(\.parties\.\w+\.name$|\.corner$|\.statusCorner$)/;
     // act
     const leaked = translated
-      .filter(([k, v]) => newKeys.test(k) && /\p{L}/u.test(v) && v === english.get(k))
+      .filter(([k, v]) => newKeys.test(k) && !sameEverywhere.test(k) && /\p{L}/u.test(v) && v === english.get(k))
       .map(([k]) => k);
     // assert
     expect(leaked).toEqual([]);
@@ -111,14 +113,18 @@ describe('FAQ leads keep the scope of the original answers', () => {
     },
   );
 
-  it.each(names)('%s: the privacy lead says it covers this service only and points at KTMB’s own policy', name => {
+  it.each(names)('%s: the privacy answer names who gets data and never claims nothing is shared', name => {
     // arrange
-    const lead = catalogs[name].landing.faq.bb.q7.lead;
+    const q7 = catalogs[name].landing.faq.bb.q7;
     // act
-    const brandMentions = lead.split('__BRAND__').length - 1;
-    // assert
-    expect(brandMentions).toBeGreaterThanOrEqual(1);
-    expect(lead).toContain('KTMB');
+    const parties = q7.table.parties;
+    const claims = [q7.lead, q7.tile2, q7.item1, q7.item2, q7.item3].join(' ');
+    // assert: KTMB, Airwallex, AWS, Google and Cloudflare are all named, and the old false claim is gone
+    expect(Object.values(parties).map(p => p.name)).toEqual(['KTMB', 'Airwallex', 'AWS', 'Google', 'Cloudflare']);
+    expect(q7.item2).toContain('KTMB');
+    expect(q7.item2).toContain('Airwallex');
+    expect(q7.item2).toContain('Google');
+    expect(claims).not.toMatch(/No data is shared|Tiada data dikongsi|不与(任何)?外部方共享/);
   });
 
   it.each(names)('%s: the why-train lead ties the 4-hour customs delay to other modes', name => {
