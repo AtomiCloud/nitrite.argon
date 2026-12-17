@@ -135,10 +135,10 @@ test.describe('landing', () => {
     expect(new Set(names)).toEqual(new Set(['none']));
   });
 
-  test('step scenes play on screen and pause off screen or in a hidden tab', async ({ browser, baseURL }) => {
-    // arrange: a visitor without reduced motion
-    const context = await browser.newContext({ baseURL, reducedMotion: 'no-preference' });
-    const page = await context.newPage();
+  test('step scenes play on screen and pause off screen or in a hidden tab', async ({ page }) => {
+    // arrange: a visitor without reduced motion. The test's own page, not a second context: a second browser window
+    // next to the fixture page left the scene unplayed for the whole test in 2 of 6 cold local full runs.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
     const scene = page.getByTestId('step-scene-5');
     const bell = scene.locator('[data-part=bell]');
@@ -166,7 +166,6 @@ test.describe('landing', () => {
     await expect(scene).toHaveAttribute('data-play', 'true');
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(scene).toHaveAttribute('data-play', 'false');
-    await context.close();
   });
 
   test('carries SEO metadata and JSON-LD', async ({ page }) => {
