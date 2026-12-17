@@ -232,11 +232,13 @@ function PickerShell({
           </Button>
         </PopoverTrigger>
         <PopoverContent
+          side="bottom"
           align="start"
+          sideOffset={6}
           collisionPadding={8}
           aria-label={labelId ? undefined : name}
           aria-labelledby={labelId}
-          className="border-ink shadow-pop-sm w-auto max-w-[calc(100vw-1rem)] rounded-2xl border-2 p-3"
+          className="border-ink/25 w-auto max-w-[calc(100vw-1rem)] rounded-2xl border p-3 shadow-[0_12px_32px_-10px_color-mix(in_oklab,var(--ink)_40%,transparent)]"
           // land on the chosen day (or today) instead of the first control, so arrows/Enter work at once
           onOpenAutoFocus={e => {
             e.preventDefault();
