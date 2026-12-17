@@ -120,19 +120,19 @@ export async function HowItWorks() {
           >
             {waveIn ? <Wave fill="var(--block)" back={n === 1 ? 'var(--sky)' : undefined} amp={22} /> : null}
             {ruleAbove ? <hr className="mx-auto max-w-6xl border-t-2 border-dashed" /> : null}
-            <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
+            <div className="mx-auto max-w-6xl px-4 pt-12 pb-10 md:py-24">
               {n === 1 ? (
                 <SectionHeading
                   id="how-title"
                   title={t('heading')}
                   lead={t('lead')}
                   tone="block"
-                  className="mb-12 md:mb-16"
+                  className="mb-8 md:mb-16"
                 />
               ) : null}
               <div
                 className={cn(
-                  'flex flex-col items-center justify-center gap-8 md:gap-12',
+                  'flex flex-col items-center justify-center gap-5 md:gap-12',
                   artFirst ? 'md:flex-row-reverse' : 'md:flex-row',
                 )}
                 data-testid={`how-step-${n}`}
@@ -145,7 +145,7 @@ export async function HowItWorks() {
                 >
                   <p
                     className={cn(
-                      'font-display text-5xl leading-none font-extrabold tracking-tight uppercase md:text-6xl',
+                      'font-display text-[2.75rem] leading-none font-extrabold tracking-tight uppercase md:text-6xl',
                       block ? 'text-sun' : 'text-catch-deep dark:text-catch',
                     )}
                   >
@@ -154,14 +154,14 @@ export async function HowItWorks() {
                   <h3 className="mt-1 text-2xl leading-tight font-bold md:text-3xl">{t(`step${n}.title`)}</h3>
                   <p
                     className={cn(
-                      'mt-2 text-lg leading-8 text-pretty',
+                      'mt-1 text-base leading-7 text-pretty md:mt-2 md:text-lg md:leading-8',
                       block ? 'text-block-foreground/80' : 'text-muted-foreground',
                     )}
                   >
                     {t(`step${n}.body`)}
                   </p>
                 </div>
-                <div className="w-full max-w-[26rem] md:w-1/2 md:max-w-[34rem]">
+                <div className="w-full max-w-[22rem] md:w-1/2 md:max-w-[34rem]">
                   <StepScene step={n} />
                 </div>
               </div>
@@ -204,20 +204,20 @@ export async function Benefits() {
       <Wave fill="var(--block)" />
       <div className="mx-auto max-w-6xl px-4 py-16 md:py-20">
         <SectionHeading id="why-title" title={catalog('heading')} lead={own('whyLead')} tone="block" />
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-12 lg:grid-cols-4 lg:gap-6">
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:mt-12 lg:grid-cols-4 lg:gap-6">
           {items.map(i => (
             <li
               key={i.title}
-              className="bg-card text-card-foreground border-ink flex flex-col items-center gap-3 rounded-[1.25rem] border-2 p-6 text-center shadow-[5px_5px_0_0_var(--sun)]"
+              className="bg-card text-card-foreground border-ink flex flex-col items-center gap-2 rounded-[1.25rem] border-2 px-3 py-4 text-center shadow-[4px_4px_0_0_var(--sun)] sm:gap-3 sm:p-6 sm:shadow-[5px_5px_0_0_var(--sun)]"
             >
               <span
                 aria-hidden="true"
-                className="bg-catch text-catch-foreground border-ink flex size-14 items-center justify-center rounded-full border-2 [&_svg]:size-6"
+                className="bg-catch text-catch-foreground border-ink flex size-11 items-center justify-center rounded-full border-2 sm:size-14 [&_svg]:size-5 sm:[&_svg]:size-6"
               >
                 {i.icon}
               </span>
-              <h3 className="text-lg leading-snug font-bold md:text-xl">{i.title}</h3>
-              <p className="text-muted-foreground text-[15px] leading-6">{i.body}</p>
+              <h3 className="text-[15px] leading-snug font-bold sm:text-lg md:text-xl">{i.title}</h3>
+              <p className="text-muted-foreground text-[13px] leading-5 sm:text-[15px] sm:leading-6">{i.body}</p>
             </li>
           ))}
         </ul>
@@ -238,20 +238,27 @@ export async function Facts() {
   ];
   return (
     <section aria-labelledby="facts-title" className="px-4 pt-24 pb-6 md:pt-32">
-      <div className="surface relative mx-auto max-w-5xl px-6 pt-10 pb-8 md:px-10">
+      <div className="surface relative mx-auto max-w-5xl px-2 pt-8 pb-5 sm:px-6 sm:pt-10 sm:pb-8 md:px-10">
         <Mascot
           mood="idle"
-          className="absolute -top-[4.6rem] right-6 w-24 md:-top-[6.2rem] md:right-12 md:w-32"
+          className="absolute -top-[3.9rem] right-4 w-20 md:-top-[6.2rem] md:right-12 md:w-32"
           sizes="128px"
         />
         <h2 id="facts-title" className="text-center text-2xl font-extrabold md:text-3xl">
           {t('heading')}
         </h2>
-        <dl className="mt-8 grid divide-y-2 divide-dashed sm:grid-cols-3 sm:divide-x-2 sm:divide-y-0">
+        <dl className="mt-5 grid grid-cols-3 divide-x-2 divide-dashed sm:mt-8">
           {facts.map(f => (
-            <div key={f.label} className="flex flex-col-reverse items-center gap-1 py-5 text-center sm:px-6 sm:py-1">
-              <dt className="text-muted-foreground text-base font-medium">{f.label}</dt>
-              <dd className={cn('font-display tabular text-5xl font-extrabold tracking-tighter md:text-6xl', f.tone)}>
+            <div key={f.label} className="flex flex-col-reverse items-center gap-1 px-1.5 py-1 text-center sm:px-6">
+              <dt className="text-muted-foreground text-xs leading-4 font-medium sm:text-base sm:leading-6">
+                {f.label}
+              </dt>
+              <dd
+                className={cn(
+                  'font-display tabular text-[1.9rem] leading-none font-extrabold tracking-tighter sm:text-5xl md:text-6xl',
+                  f.tone,
+                )}
+              >
                 {f.value}
               </dd>
             </div>
@@ -356,7 +363,7 @@ export async function FaqSection() {
       aria-labelledby="faq-title"
       className="bg-sun text-sun-foreground relative mt-24 scroll-mt-20 px-4 pt-14 pb-10 md:mt-32 md:pt-20"
     >
-      <Wave fill="var(--sun)" back="var(--catch)" amp={18} />
+      <Wave fill="var(--sun)" back="var(--catch)" amp={26} className="h-14 md:h-24" />
       <div className="mx-auto max-w-2xl">
         <SectionHeading id="faq-title" title={t('heading')} lead={own('faqLead')} tone="sun" />
         <FaqGroupHeading group="general" className="mt-10">

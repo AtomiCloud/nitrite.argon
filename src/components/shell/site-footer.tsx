@@ -9,7 +9,7 @@ import { Logo } from './logo';
 export async function SiteFooter() {
   const [t, tf] = await Promise.all([getTranslations('shell'), getTranslations('footer')]);
   return (
-    <footer className="bg-block text-block-foreground relative mt-16 mb-20 md:mt-24 md:mb-0">
+    <footer className="bg-block text-block-foreground relative mt-16 pb-20 md:mt-24 md:pb-0">
       <Wave fill="var(--block)" speed="slow" />
       <div className="relative mx-auto grid max-w-6xl gap-8 px-4 pt-10 pb-10 md:grid-cols-[1fr_auto] md:pt-12">
         <Mascot

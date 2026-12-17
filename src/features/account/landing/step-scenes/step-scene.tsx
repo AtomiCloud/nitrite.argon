@@ -56,8 +56,13 @@ function Img({ step, style, className }: { step: StepNo; style?: React.CSSProper
   );
 }
 
+/** Feathered lids fade out over their outer edge, so they are drawn a little bigger than the measured eye box. */
+const LID_GROW = 1.12;
+
 function Lid({ box }: { box: Box }) {
-  return <span className="scene-lid" style={pct(box)} />;
+  const w = box.w * LID_GROW;
+  const h = box.h * LID_GROW;
+  return <span className="scene-lid" style={pct({ x: box.x - (w - box.w) / 2, y: box.y - (h - box.h) / 2, w, h })} />;
 }
 
 function FxLayer({ fx }: { fx: Fx }) {

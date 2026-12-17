@@ -115,8 +115,8 @@ describe('step scenes geometry', () => {
     // act
     const masks = STEPS.map(s => baseMask(scenes[s]));
     // assert
-    expect(withHoles).toEqual([3, 5]);
-    expect(masks[0]).toBeUndefined();
+    expect(withHoles).toEqual([1, 3, 5]);
+    expect(masks[1]).toBeUndefined();
     expect(decodeURIComponent(masks[2]!)).toContain("fill-rule='evenodd'");
   });
 

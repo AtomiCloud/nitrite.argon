@@ -79,9 +79,14 @@ export default async function Home() {
 
   return (
     <>
-      <section aria-label={t('ariaLabel')} className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-x-clip">
-        <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-8 pb-4 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
-          <div className="page-enter flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
+      <section
+        aria-label={t('ariaLabel')}
+        className="relative flex min-h-[calc(100svh-8rem)] flex-col overflow-x-clip md:min-h-[calc(100svh-4rem)]"
+      >
+        <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-4 pb-4 sm:pt-8 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+          <div className="page-enter flex flex-col items-center gap-5 text-center sm:gap-6 lg:items-start lg:text-left">
+            {/* phones: BunnyBooker leads with a big centred mascot; from sm up the hero art sits beside the words */}
+            <Mascot mood="wave" priority className="-mb-2 w-44 sm:hidden" sizes="176px" />
             <p className="text-muted-foreground text-sm font-semibold">{tl('eyebrow')}</p>
             <h1 className="text-[2.9rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[5.25rem]">
               {tl.rich('headlineRich', {
@@ -89,9 +94,7 @@ export default async function Home() {
               })}
             </h1>
             <p className="text-muted-foreground max-w-lg text-lg text-pretty md:text-xl">{t('subtitle')}</p>
-            <div className="relative mt-10 w-full max-w-xl text-left sm:mt-0">
-              {/* phones: the seal peeks over the ticket so it is above the fold */}
-              <Mascot mood="wave" priority className="absolute -top-[5.4rem] right-4 w-24 sm:hidden" sizes="96px" />
+            <div className="relative w-full max-w-xl text-left">
               <div className="relative">
                 <HeroSearch todayIso={todayIso} signedIn={signedIn || !canSignIn} />
               </div>

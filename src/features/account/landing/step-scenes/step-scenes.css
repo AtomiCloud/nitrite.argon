@@ -19,7 +19,8 @@
   --scene-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   --scene-blink: 5.2s;
   /* art colours (fixed: they belong to the raster art, not the theme) */
-  --scene-fur: #e8e8ec;
+  --scene-fur: #e9e8ed;
+  --scene-muzzle: #fdf6ed;
   --scene-outline: #0b1a3a;
   --scene-sky: #5fd6ff;
   --scene-catch: #ff7c6c;
@@ -49,13 +50,25 @@
   mix-blend-mode: screen;
   opacity: 0;
 }
+/*
+ * Eyelid: the eye's own box (measured from the art's pixels) plus a margin,
+ * filled like the face around it (grey fur above, cream muzzle below) with a
+ * feathered edge, so a closed eye reads as fur with a lash line, not a disc.
+ */
 .scene-lid {
   position: absolute;
-  border-radius: 50%;
-  background: var(--scene-fur);
-  border-bottom: max(1.5px, 0.42cqw) solid var(--scene-outline);
+  background: linear-gradient(to bottom, var(--scene-fur) 0 38%, var(--scene-muzzle) 82% 100%);
+  mask-image: radial-gradient(closest-side, #000 84%, transparent 100%);
   transform: scaleY(0);
   transform-origin: 50% 0;
+}
+/* the closed-eye line: a short, thick lash curve like the art's brows */
+.scene-lid::after {
+  content: '';
+  position: absolute;
+  inset: 34% 20% 36%;
+  border-bottom: max(1.5px, 0.5cqw) solid var(--scene-outline);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
 }
 .scene-fx {
   position: absolute;
@@ -195,6 +208,9 @@
   .scene[data-step='1'] [data-part='head'] {
     animation: s1-head var(--scene-loop) var(--scene-ease) infinite;
   }
+  .scene[data-step='1'] [data-part='tail'] {
+    animation: s1-tail 2.8s var(--scene-ease) infinite;
+  }
   .scene[data-step='1'] [data-part='slot'] {
     animation: s1-slot var(--scene-loop) var(--scene-ease) infinite;
   }
@@ -217,6 +233,12 @@
   }
   .scene[data-step='2'] [data-part='head'] {
     animation: scene-breathe 4.2s ease-in-out infinite;
+  }
+  .scene[data-step='2'] [data-part^='foot'] {
+    animation: s2-foot 3.2s var(--scene-ease) infinite;
+  }
+  .scene[data-step='2'] [data-part='foot2'] {
+    animation-delay: 1.6s;
   }
   .scene[data-step='2'] [data-fx='check'] {
     animation: scene-ping 3s ease-out var(--d, 0s) infinite;
@@ -302,8 +324,8 @@
   .scene[data-step='5'] [data-part='sent'] {
     animation: s5-sent var(--scene-loop) var(--scene-ease) infinite;
   }
-  .scene[data-step='5'] [data-part='head'] {
-    animation: scene-breathe 2.8s ease-in-out infinite;
+  .scene[data-step='5'] [data-part='seal'] {
+    animation: s5-seal var(--scene-loop) var(--scene-ease) infinite;
   }
   .scene[data-step='5'] [data-fx='confirmed-shine'] {
     animation: s5-shine-box var(--scene-loop) linear infinite;
@@ -399,16 +421,69 @@
     transform: scaleY(1);
   }
   20% {
-    transform: scale(1.01, 1.04);
+    transform: scale(1.02, 1.065);
   }
   27% {
     transform: scaleY(1);
   }
   33% {
-    transform: scaleY(1.015);
+    transform: scale(1.01, 1.03);
   }
   40% {
     transform: scaleY(1);
+  }
+}
+@keyframes s1-tail {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(-10deg);
+  }
+  30% {
+    transform: rotate(5deg);
+  }
+  45% {
+    transform: rotate(-6deg);
+  }
+  60% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes s2-foot {
+  0%,
+  45%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  15% {
+    transform: scale(1.16) rotate(-6deg);
+  }
+  30% {
+    transform: scale(1.07) rotate(2deg);
+  }
+}
+@keyframes s5-seal {
+  0%,
+  4%,
+  25%,
+  62%,
+  74%,
+  100% {
+    transform: scale(1);
+  }
+  9% {
+    transform: scale(1.045);
+  }
+  14% {
+    transform: scale(1.008);
+  }
+  19% {
+    transform: scale(1.03);
+  }
+  67% {
+    transform: scale(1.03);
   }
 }
 @keyframes s1-slot {
