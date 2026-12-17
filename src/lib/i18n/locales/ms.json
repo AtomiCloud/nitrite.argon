@@ -818,7 +818,20 @@
         "q1": {
           "question": "Bagaimana __BRAND__ berfungsi?",
           "answer1": "Sebaik sahaja anda membuat tempahan, kami akan menggunakan sistem AI kami untuk meramal bila tiket akan dikembalikan atau dikeluarkan semula di tapak KTMB. Sebaik sahaja slot masa yang sepadan dengan tempahan anda telah dikembalikan dan disediakan di tapak KTMB, kami akan menempah tiket bagi pihak anda.",
-          "answer2": "Kami tidak menyimpan stok tiket kereta api dalam sistem kami dan hanya membuat tempahan berdasarkan pesanan yang belum diselesaikan."
+          "answer2": "Kami tidak menyimpan stok tiket kereta api dalam sistem kami dan hanya membuat tempahan berdasarkan pesanan yang belum diselesaikan.",
+          "lead": "Anda membuat pesanan. Kami memantau KTMB dan menempah tiket untuk anda sebaik sahaja slot yang sepadan dibuka.",
+          "flow": {
+            "label": "Bagaimana tempahan dibuat, dalam empat langkah",
+            "s1Title": "Anda memesan",
+            "s1Body": "Anda membuat pesanan.",
+            "s2Title": "AI meramal",
+            "s2Body": "Ia meramal bila KTMB akan memulangkan atau mengeluarkan semula tiket.",
+            "s3Title": "Slot dibuka",
+            "s3Body": "Slot masa yang sepadan dengan pesanan anda dikembalikan dan disediakan di tapak KTMB.",
+            "s4Title": "Kami menempah",
+            "s4Body": "Kami menempah tiket bagi pihak anda.",
+            "stock": "Kami tidak menyimpan stok tiket. Kami hanya menempah untuk pesanan yang belum diselesaikan."
+          }
         },
         "q2": {
           "question": "Mengapa saya patut membeli tiket melalui __BRAND__?",
@@ -831,24 +844,48 @@
           "queueBody1": "__BRAND__ membenarkan anda melihat bilangan tiket yang menunggu di hadapan anda dalam semua slot masa bagi hari dan arah kereta api yang anda pilih.",
           "queueBody2": "cth. Pelanggan 1 membuat pesanan untuk 3 orang bagi CIQ -> JB SENTRAL pada 8.30 PAGI pada 31/12/2023, dan pelanggan 2 ingin membuat pesanan untuk 5 orang bagi arah, tarikh dan masa yang sama. Barisan __BRAND__ akan memaparkan \"3 tiket belum selesai\" untuk Pelanggan 2 membuat pilihan yang berinformasi sama ada dia mahu membuat pesanan untuk slot masa yang sama atau memilih slot masa alternatif.",
           "safeTitle": "Selamat",
-          "safeBody": "__BRAND__ mematuhi PDPA dan hanya menyimpan maklumat yang diberikan secara sukarela oleh anda untuk memenuhi pesanan tempahan, serta maklumat pemasaran hanya jika kebenaran diberikan oleh anda."
+          "safeBody": "__BRAND__ mematuhi PDPA dan hanya menyimpan maklumat yang diberikan secara sukarela oleh anda untuk memenuhi pesanan tempahan, serta maklumat pemasaran hanya jika kebenaran diberikan oleh anda.",
+          "lead": "Kami yang menyemak dan menempah. Anda boleh melihat status pesanan dan barisan.",
+          "convenienceShort": "Kami menyemak KTMB dan menempah sebarang tempat sebaik sahaja ia tersedia, jadi anda tidak perlu berbuat demikian.",
+          "statusShort": "Setiap tiket dalam pesanan anda menunjukkan statusnya sendiri.",
+          "queueShort": "Lihat bilangan tiket yang menunggu di hadapan anda dalam setiap slot masa bagi hari dan arah yang anda pilih.",
+          "safeShort": "Mematuhi PDPA. Kami hanya menyimpan maklumat yang anda berikan secara sukarela untuk memenuhi pesanan tempahan, dan maklumat pemasaran hanya dengan kebenaran anda.",
+          "queueExample": {
+            "label": "Contoh: barisan untuk satu slot masa",
+            "alt": "Contoh: Pelanggan 1 telah membuat pesanan untuk 3 orang pada satu slot masa. Pelanggan 2, yang ingin membuat pesanan untuk 5 orang pada slot masa yang sama, melihat 3 tiket belum selesai, lalu memilih slot masa yang sama atau yang lain.",
+            "customer1": "Pelanggan 1",
+            "customer2": "Pelanggan 2",
+            "orders": "Memesan untuk {n} orang",
+            "wants": "Ingin memesan untuk {n} orang",
+            "sees": "Nampak: {n} tiket belum selesai",
+            "choice": "Slot masa yang sama, atau yang lain?"
+          }
         },
         "q3": {
           "question": "Bagaimana saya boleh menyemak status pembelian pesanan saya?",
           "answerBefore": "Anda boleh log masuk ke",
-          "answerAfter": "dan menyemak status pesanan anda."
+          "answerAfter": "dan menyemak status pesanan anda.",
+          "cta": "Semak tempahan saya"
         },
         "q4": {
           "question": "Bolehkah saya menukar pesanan saya selepas pengesahan pesanan?",
-          "answer": "Anda boleh membatalkan tiket pada bila-bila masa. Walau bagaimanapun, jika tiket telah diamankan oleh sistem kami, anda tidak akan dikembalikan wang bagi tiket yang dibatalkan."
+          "answer": "Anda boleh membatalkan tiket pada bila-bila masa. Walau bagaimanapun, jika tiket telah diamankan oleh sistem kami, anda tidak akan dikembalikan wang bagi tiket yang dibatalkan.",
+          "lead": "Anda boleh membatalkan tiket pada bila-bila masa. Tiket yang telah diamankan tidak dikembalikan wang.",
+          "toggle": {
+            "group": "Adakah sistem kami telah mengamankan tiket itu?",
+            "resultUnsecured": "Batalkan sekarang dan anda mendapat pemulangan wang penuh.",
+            "resultSecured": "Batalkan sekarang dan tiket dibatalkan, tetapi tidak dikembalikan wang."
+          }
         },
         "q5": {
           "question": "Adakah pemulangan wang dibenarkan?",
-          "answer": "Pemulangan wang penuh disediakan untuk tiket yang belum diamankan oleh sistem kami. Walau bagaimanapun, tiket yang diamankan oleh sistem kami boleh dibatalkan, tetapi tidak layak untuk pemulangan wang."
+          "answer": "Pemulangan wang penuh disediakan untuk tiket yang belum diamankan oleh sistem kami. Walau bagaimanapun, tiket yang diamankan oleh sistem kami boleh dibatalkan, tetapi tidak layak untuk pemulangan wang.",
+          "lead": "Pemulangan wang penuh selagi tiket belum diamankan. Tiket yang diamankan boleh dibatalkan tetapi tidak dikembalikan wang."
         },
         "q6": {
           "question": "Adakah __BRAND__ membenarkan prapesanan?",
-          "answer": "Prapesanan untuk tiket yang belum dikeluarkan dibenarkan. Tiada had tentang berapa jauh ke hadapan anda boleh membuat pesanan."
+          "answer": "Prapesanan untuk tiket yang belum dikeluarkan dibenarkan. Tiada had tentang berapa jauh ke hadapan anda boleh membuat pesanan.",
+          "lead": "Ya. Anda boleh membuat prapesanan untuk tiket yang belum dikeluarkan KTMB, sejauh mana pun ke hadapan."
         },
         "q7": {
           "question": "Bagaimana data peribadi saya dikendalikan?",
@@ -861,13 +898,32 @@
           "privacyLinkText": "di sini",
           "privacyAfter": "untuk membaca lebih lanjut tentang pengendalian data peribadi __BRAND__.",
           "ktmbBefore": "Jika anda ingin mengetahui bagaimana data peribadi anda dikendalikan di laman web KTMB, anda boleh melawati",
-          "ktmbLinkText": "di sini"
+          "ktmbLinkText": "di sini",
+          "lead": "Ini hanya untuk __BRAND__ (KTMB mempunyai dasar sendiri). Beginilah cara __BRAND__ mengendalikan data peribadi anda.",
+          "tilesLabel": "Cara kami mengendalikan data anda",
+          "privacyCta": "Baca dasar privasi kami",
+          "ktmbCta": "Dasar privasi KTMB"
         },
         "q8": {
           "question": "Apakah kadar kejayaan perkhidmatan tempahan __BRAND__?",
           "answerBefore": "Sehingga kini, kadar kejayaan adalah",
           "answerAfter": "."
-        }
+        },
+        "status": {
+          "label": "Setiap tiket adalah sama ada",
+          "purchased": "Dibeli",
+          "pending": "Belum Selesai"
+        },
+        "cancel": {
+          "caption": "Pemulangan wang apabila anda membatalkan tiket",
+          "corner": "Status tiket",
+          "unsecured": "Belum diamankan",
+          "secured": "Diamankan",
+          "refundRow": "Pemulangan wang",
+          "refundFull": "Pemulangan wang penuh",
+          "refundNone": "Tidak layak"
+        },
+        "policyCta": "Dasar penghantaran, pembatalan dan pemulangan wang"
       },
       "ktmb": {
         "tenMinutes": "10 minit",
@@ -881,25 +937,64 @@
           "p5": "Pada 9.50 pagi, Destinasi dicapai, anda bebas untuk bersiar-siar!",
           "noteBefore": "NOTA: Kereta api dari JB-> SG ditutup",
           "noteMiddle": "sebelum pelepasan, kereta api dari SG -> JB (dalam contoh di atas) ditutup",
-          "noteAfter": "sebelum pelepasan."
+          "noteAfter": "sebelum pelepasan.",
+          "lead": "Pintu pagar ditutup {sg} minit sebelum kereta api bertolak dari Singapura dan {jb} minit sebelum bertolak dari Johor.",
+          "timeline": {
+            "label": "Contoh: kereta api 9.45 pagi dari SG ke JB",
+            "queue": "Dalam barisan (disyorkan)",
+            "queueBody": "Lebih baik berada dalam barisan sekurang-kurangnya {n} minit sebelum pelepasan.",
+            "gates": "Pintu pagar ditutup, kemudian kastam",
+            "gatesBody": "Pintu pagar ditutup tepat {n} minit sebelum pelepasan. Kastam Singapura dan Malaysia, kedua-duanya sebelum perjalanan.",
+            "departs": "Kereta api berlepas",
+            "arrives": "Tiba di JB Sentral",
+            "arrivesBody": "Anda bebas bersiar-siar."
+          }
         },
         "q2": {
           "question": "Apakah slot masa yang tersedia untuk tempahan?",
           "caption": "Slot masa yang tersedia untuk tempahan",
           "sgToJb": "SG -> JB",
-          "jbToSg": "JB -> SG"
+          "jbToSg": "JB -> SG",
+          "lead": "{sg} slot masa dari SG ke JB, {jb} dari JB ke SG.",
+          "railLabel": "Slot masa sepanjang hari",
+          "railAlt": "{direction}: {count} slot masa, dari {first} hingga {last}.",
+          "count": "{count} slot masa",
+          "range": "Pertama {first} · terakhir {last}",
+          "corner": "Arah",
+          "times": "Slot masa"
         },
         "q3": {
           "question": "Bila pintu pagar ditutup sebelum pelepasan?",
           "sgToJohor": "Singapura ke Johor:",
           "johorToSg": "Johor ke Singapura:",
-          "beforeDeparture": "sebelum pelepasan"
+          "beforeDeparture": "sebelum pelepasan",
+          "lead": "Pintu pagar ditutup {sg} minit sebelum pelepasan dari Singapura dan {jb} minit sebelum dari Johor.",
+          "rail": {
+            "gate": "Pintu pagar ditutup",
+            "departure": "Pelepasan"
+          }
         },
         "q4": {
           "question": "Mengapa saya patut menaiki kereta api ke JB/SG dan bukannya mod pengangkutan lain?",
-          "answer": "Menempah kereta api adalah pilihan yang boleh dipercayai, mengelakkan lalu lintas yang tidak menentu dan kemungkinan kelewatan kastam selama 4 jam dengan mod pengangkutan lain. Tempat duduk kereta api yang terhad dan pemeriksaan kastam khusus (hanya untuk penumpang kereta api) mempercepatkan perjalanan anda, memastikan perjalanan pantas 30 minit ke destinasi anda."
-        }
-      }
+          "answer": "Menempah kereta api adalah pilihan yang boleh dipercayai, mengelakkan lalu lintas yang tidak menentu dan kemungkinan kelewatan kastam selama 4 jam dengan mod pengangkutan lain. Tempat duduk kereta api yang terhad dan pemeriksaan kastam khusus (hanya untuk penumpang kereta api) mempercepatkan perjalanan anda, memastikan perjalanan pantas 30 minit ke destinasi anda.",
+          "lead": "Kereta api mengelakkan trafik yang tidak dapat diramal. Mod pengangkutan lain mungkin menghadapi kelewatan kastam sehingga 4 jam.",
+          "table": {
+            "caption": "Kereta api berbanding mod pengangkutan lain",
+            "corner": "Perkara",
+            "train": "Kereta api",
+            "other": "Mod lain",
+            "trafficRow": "Trafik jalan raya yang tidak dapat diramal",
+            "trafficTrain": "Dielakkan",
+            "trafficOther": "Mungkin",
+            "customsRow": "Kastam",
+            "customsTrain": "Pemeriksaan khas, hanya untuk penumpang kereta api",
+            "customsOther": "Kemungkinan kelewatan 4 jam"
+          },
+          "quick": "Tempat duduk kereta api yang terhad dan pemeriksaan kastam khas mempercepatkan perjalanan: perjalanan pantas {n} minit ke destinasi anda."
+        },
+        "journeyMinutes": "{n} min"
+      },
+      "moreDetail": "Butiran lanjut"
     },
     "finalCta": {
       "heading": "Mulakan Hari Ini",

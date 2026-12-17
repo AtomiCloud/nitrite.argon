@@ -1,5 +1,4 @@
 import { CalendarClock, ChevronDown, ListChecks, MailCheck, Star, Users } from 'lucide-react';
-import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Mascot } from '@/components/brand/mascot';
 import { LiveDot, Sticker } from '@/components/brand/sticker';
@@ -14,11 +13,22 @@ import { faqSealMood, type FaqGroup } from './faq-seals';
 import { stepBands, type BandTone } from './step-bands';
 import { LandingScene, StepScene } from './landing-scenes/landing-scene';
 import { timetable } from './timetable';
+import { WhyBuyList } from './faq/benefits';
+import { DataTiles } from './faq/data-tiles';
+import { dayRails } from './faq/departures';
+import { DayRails } from './faq/day-rails';
+import { GateRails } from './faq/gate-rails';
+import { HowFlow } from './faq/how-flow';
+import { RefundTable } from './faq/refund-table';
+import { RefundToggle } from './faq/refund-toggle';
+import { GATE_CLOSE_MIN } from './faq/ride-model';
+import { RideTimeline } from './faq/ride-timeline';
+import { StatusChips } from './faq/status-chips';
+import { TimetableTable } from './faq/timetable-table';
+import { TrainCompare } from './faq/train-compare';
+import { FaqLead, FaqLinkButton, MoreDetail } from './faq/ui';
 
 type T = (key: string, values?: Record<string, string | number>) => string;
-/** Links inside the FAQ's warm band: ink on sun in both themes. */
-const linkClass =
-  'text-sun-foreground decoration-sun-foreground/40 hover:decoration-sun-foreground font-bold underline underline-offset-4';
 
 /** Centred section heading, BunnyBooker style (big display title, optional short lead). */
 export function SectionHeading({
@@ -304,10 +314,25 @@ export async function Reviews() {
   );
 }
 
-function Faq({ q, children, id }: { q: string; children: React.ReactNode; id?: string }) {
+function Faq({
+  q,
+  lead,
+  children,
+  detail,
+  id,
+}: {
+  q: string;
+  /** The one-line answer, shown first */
+  lead: React.ReactNode;
+  /** The visual (diagram, table, toggle) */
+  children?: React.ReactNode;
+  /** The long wording, behind a "More detail" disclosure */
+  detail?: React.ReactNode;
+  id?: string;
+}) {
   return (
     <details id={id} className="group border-sun-foreground/25 border-b-2 border-dashed">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-[17px] font-semibold transition-opacity hover:opacity-75 [&::-webkit-details-marker]:hidden">
+      <summary className="focus-visible:outline-ink -mx-2 flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-2 py-4 text-left text-[17px] font-semibold transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-0 [&::-webkit-details-marker]:hidden">
         {q}
         <span className="bg-card text-card-foreground border-ink group-open:bg-block group-open:text-block-foreground flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors">
           <ChevronDown
@@ -316,7 +341,11 @@ function Faq({ q, children, id }: { q: string; children: React.ReactNode; id?: s
           />
         </span>
       </summary>
-      <div className="text-sun-foreground/85 flex flex-col gap-3 pb-6 text-[15px] leading-7">{children}</div>
+      <div className="text-sun-foreground flex flex-col gap-4 pb-7 text-[15px] leading-7">
+        <FaqLead>{lead}</FaqLead>
+        {children}
+        {detail ? <MoreDetail>{detail}</MoreDetail> : null}
+      </div>
     </details>
   );
 }
@@ -349,13 +378,21 @@ export async function FaqSection() {
   const t = tf as unknown as T;
   const own = ta as unknown as T;
   const policyLink = (
-    <p>
-      {t('bb.policyLinkBefore')}{' '}
-      <Link href="/policy" className={linkClass}>
-        {t('bb.policyLinkText')}
-      </Link>
-    </p>
+    <div>
+      <FaqLinkButton href="/policy">{t('bb.policyCta')}</FaqLinkButton>
+    </div>
   );
+  const rails = dayRails();
+  const refundLabels = {
+    group: t('bb.q4.toggle.group'),
+    unsecured: t('bb.cancel.unsecured'),
+    secured: t('bb.cancel.secured'),
+    refundRow: t('bb.cancel.refundRow'),
+    refundFull: t('bb.cancel.refundFull'),
+    refundNone: t('bb.cancel.refundNone'),
+    resultUnsecured: t('bb.q4.toggle.resultUnsecured'),
+    resultSecured: t('bb.q4.toggle.resultSecured'),
+  };
 
   return (
     <section
@@ -370,81 +407,72 @@ export async function FaqSection() {
           {own('faqGeneral')}
         </FaqGroupHeading>
         <div className="flex flex-col">
-          <Faq q={t('bb.q1.question')}>
-            <p>{t('bb.q1.answer1')}</p>
-            <p>{t('bb.q1.answer2')}</p>
+          <Faq
+            q={t('bb.q1.question')}
+            lead={t('bb.q1.lead')}
+            detail={
+              <>
+                <p>{t('bb.q1.answer1')}</p>
+                <p>{t('bb.q1.answer2')}</p>
+              </>
+            }
+          >
+            <HowFlow />
           </Faq>
-          <Faq q={t('bb.q2.question')}>
-            {(['convenience', 'status', 'queue'] as const).map(k => (
-              <div key={k} className="flex flex-col gap-1">
-                <p>
-                  <B>{t(`bb.q2.${k}Title`)}</B>
-                </p>
-                <p>{t(`bb.q2.${k}Body${k === 'convenience' ? '' : '1'}`)}</p>
-                {k !== 'convenience' ? <p>{t(`bb.q2.${k}Body2`)}</p> : null}
-              </div>
-            ))}
-            <div className="flex flex-col gap-1">
-              <p>
-                <B>{t('bb.q2.safeTitle')}</B>
-              </p>
-              <p>{t('bb.q2.safeBody')}</p>
+          <Faq
+            q={t('bb.q2.question')}
+            lead={t('bb.q2.lead')}
+            detail={
+              <>
+                {(['convenience', 'status', 'queue'] as const).map(k => (
+                  <div key={k} className="flex flex-col gap-1">
+                    <p>
+                      <B>{t(`bb.q2.${k}Title`)}</B>
+                    </p>
+                    <p>{t(`bb.q2.${k}Body${k === 'convenience' ? '' : '1'}`)}</p>
+                    {k !== 'convenience' ? <p>{t(`bb.q2.${k}Body2`)}</p> : null}
+                  </div>
+                ))}
+                <div className="flex flex-col gap-1">
+                  <p>
+                    <B>{t('bb.q2.safeTitle')}</B>
+                  </p>
+                  <p>{t('bb.q2.safeBody')}</p>
+                </div>
+              </>
+            }
+          >
+            <WhyBuyList />
+          </Faq>
+          <Faq q={t('bb.q3.question')} lead={`${t('bb.q3.answerBefore')} ${brand.name} ${t('bb.q3.answerAfter')}`}>
+            <div>
+              <FaqLinkButton href="/bookings">{t('bb.q3.cta')}</FaqLinkButton>
             </div>
+            <StatusChips />
           </Faq>
-          <Faq q={t('bb.q3.question')}>
-            <p>
-              {t('bb.q3.answerBefore')}{' '}
-              <Link href="/bookings" className={linkClass}>
-                {brand.name}
-              </Link>{' '}
-              {t('bb.q3.answerAfter')}
-            </p>
-          </Faq>
-          <Faq q={t('bb.q4.question')}>
-            <p>{t('bb.q4.answer')}</p>
+          <Faq q={t('bb.q4.question')} lead={t('bb.q4.lead')} detail={<p>{t('bb.q4.answer')}</p>}>
+            <RefundToggle labels={refundLabels} />
             {policyLink}
           </Faq>
-          <Faq q={t('bb.q5.question')}>
-            <p>{t('bb.q5.answer')}</p>
+          <Faq q={t('bb.q5.question')} lead={t('bb.q5.lead')}>
+            <RefundTable />
             {policyLink}
           </Faq>
-          <Faq q={t('bb.q6.question')}>
-            <p>{t('bb.q6.answer')}</p>
-          </Faq>
-          <Faq q={t('bb.q7.question')}>
-            <ul className="ml-5 flex list-disc flex-col gap-1.5">
-              {[1, 2, 3, 4, 5].map(n => (
-                <li key={n}>{t(`bb.q7.item${n}`)}</li>
-              ))}
-            </ul>
-            <p>
-              {t('bb.q7.privacyBefore')}{' '}
-              <Link href="/privacy" className={linkClass}>
-                {t('bb.q7.privacyLinkText')}
-              </Link>{' '}
-              {t('bb.q7.privacyAfter')}
-            </p>
-            <p>
-              {t('bb.q7.ktmbBefore')}{' '}
-              <a
-                href="https://www.ktmb.com.my/assets/pdf/2022/customer_privacy_policy.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={linkClass}
-              >
-                {t('bb.q7.ktmbLinkText')}
-              </a>
-              .
-            </p>
+          <Faq q={t('bb.q6.question')} lead={t('bb.q6.lead')} />
+          <Faq q={t('bb.q7.question')} lead={t('bb.q7.lead')}>
+            <DataTiles />
           </Faq>
           {/* Owner-gated: needs a real measured number (see ./claims.ts) */}
           {landingClaims.successRate && landingClaims.successRatePercent != null ? (
-            <Faq q={t('bb.q8.question')}>
-              <p>
-                {t('bb.q8.answerBefore')} <B>{landingClaims.successRatePercent}%</B>
-                {t('bb.q8.answerAfter')}
-              </p>
-            </Faq>
+            <Faq
+              q={t('bb.q8.question')}
+              lead={
+                <>
+                  {t('bb.q8.answerBefore')} <B>{landingClaims.successRatePercent}%</B>
+                  {t('bb.q8.answerAfter')}
+                </>
+              }
+            />
           ) : null}
         </div>
 
@@ -452,62 +480,43 @@ export async function FaqSection() {
           {own('faqKtmb')}
         </FaqGroupHeading>
         <div className="flex flex-col">
-          <Faq q={t('ktmb.q1.question')}>
-            {[1, 2, 3, 4, 5].map(n => (
-              <p key={n}>{t(`ktmb.q1.p${n}`)}</p>
-            ))}
-            <p>
-              {t('ktmb.q1.noteBefore')} <B>{t('ktmb.tenMinutes')}</B> {t('ktmb.q1.noteMiddle')}{' '}
-              <B>{t('ktmb.twentyMinutes')}</B> {t('ktmb.q1.noteAfter')}
-            </p>
+          <Faq
+            q={t('ktmb.q1.question')}
+            lead={t('ktmb.q1.lead', { sg: GATE_CLOSE_MIN.sgToJb, jb: GATE_CLOSE_MIN.jbToSg })}
+            detail={
+              <>
+                {[1, 2, 3, 4, 5].map(n => (
+                  <p key={n}>{t(`ktmb.q1.p${n}`)}</p>
+                ))}
+                <p>
+                  {t('ktmb.q1.noteBefore')} <B>{t('ktmb.tenMinutes')}</B> {t('ktmb.q1.noteMiddle')}{' '}
+                  <B>{t('ktmb.twentyMinutes')}</B> {t('ktmb.q1.noteAfter')}
+                </p>
+              </>
+            }
+          >
+            <RideTimeline />
           </Faq>
-          <Faq q={t('ktmb.q2.question')} id="timetable">
-            <Timetable />
+          <Faq
+            q={t('ktmb.q2.question')}
+            id="timetable"
+            lead={t('ktmb.q2.lead', { sg: rails.sgToJb.count, jb: rails.jbToSg.count })}
+          >
+            <DayRails />
+            <TimetableTable />
           </Faq>
-          <Faq q={t('ktmb.q3.question')}>
-            <p>
-              <B>{t('ktmb.q3.sgToJohor')}</B> {t('ktmb.twentyMinutes')} {t('ktmb.q3.beforeDeparture')}
-            </p>
-            <p>
-              <B>{t('ktmb.q3.johorToSg')}</B> {t('ktmb.tenMinutes')} {t('ktmb.q3.beforeDeparture')}
-            </p>
+          <Faq
+            q={t('ktmb.q3.question')}
+            lead={t('ktmb.q3.lead', { sg: GATE_CLOSE_MIN.sgToJb, jb: GATE_CLOSE_MIN.jbToSg })}
+          >
+            <GateRails />
           </Faq>
-          <Faq q={t('ktmb.q4.question')}>
-            <p>{t('ktmb.q4.answer')}</p>
+          <Faq q={t('ktmb.q4.question')} lead={t('ktmb.q4.lead')} detail={<p>{t('ktmb.q4.answer')}</p>}>
+            <TrainCompare />
           </Faq>
         </div>
       </div>
     </section>
-  );
-}
-
-/** The departures, one row per time slot, both directions side by side (BunnyBooker's table). */
-async function Timetable() {
-  const t = (await getTranslations('landing.faq.ktmb.q2')) as unknown as T;
-  return (
-    <div className="bg-card text-card-foreground border-ink overflow-x-auto rounded-xl border-2">
-      <table className="tabular w-full text-center text-sm">
-        <caption className="text-muted-foreground bg-secondary border-b-2 px-3 py-2 text-xs">{t('caption')}</caption>
-        <thead>
-          <tr className="bg-secondary/60">
-            <th scope="col" className="w-1/2 px-3 py-2 font-bold">
-              {t('sgToJb')}
-            </th>
-            <th scope="col" className="w-1/2 px-3 py-2 font-bold">
-              {t('jbToSg')}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {timetable.map((r, i) => (
-            <tr key={i} className="even:bg-secondary/40 border-t">
-              <td className="px-3 py-1.5">{r.w2j || '—'}</td>
-              <td className="px-3 py-1.5">{r.j2w || '—'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   );
 }
 
