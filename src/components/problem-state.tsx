@@ -38,8 +38,8 @@ export function ProblemState({
         ) : null}
       </div>
       <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row">
-        <Button onClick={() => start(() => router.refresh())} disabled={pending} className="max-sm:min-h-11">
-          <RotateCw className={pending ? 'animate-spin' : undefined} />
+        <Button onClick={() => start(() => router.refresh())} loading={pending} className="max-sm:min-h-11">
+          <RotateCw />
           {ta('retry')}
         </Button>
         <Button asChild variant="outline" className="max-sm:min-h-11">
