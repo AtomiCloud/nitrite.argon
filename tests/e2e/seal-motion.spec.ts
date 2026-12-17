@@ -179,7 +179,17 @@ test.describe('motion on', () => {
 
     // assert
     await expect(seal).not.toHaveAttribute('data-live', '');
-    expect(await running(page, '.seal[data-mood=idle]:visible')).toBe(0);
+    const runningLoops = await seal.evaluate(
+      el =>
+        el
+          .getAnimations({ subtree: true })
+          .filter(a => a.effect?.getTiming().iterations === Infinity && a.playState === 'running').length,
+    );
+    expect(runningLoops).toBe(0);
+    // Lazy layer decode can start an opacity transition just before the tab
+    // hides. That transition (or an in-flight blink) finishes independently of
+    // the CSS loops, which must already be paused above.
+    await expect.poll(() => running(page, '.seal[data-mood=idle]:visible'), { timeout: 1000 }).toBe(0);
 
     // act: back
     await page.evaluate(() => {
