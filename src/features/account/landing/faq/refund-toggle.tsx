@@ -75,12 +75,7 @@ export function RefundToggle({ labels }: { labels: RefundToggleLabels }) {
           <span>{labels.cancelYes}</span>
         </Stage>
         <Arrow />
-        <Stage
-          key={state}
-          label={labels.refundRow}
-          tone={full ? 'success' : 'danger'}
-          className="faq-pop"
-        >
+        <Stage key={state} label={labels.refundRow} tone={full ? 'success' : 'danger'} className="faq-pop">
           {full ? (
             <Check className="size-5 shrink-0" aria-hidden="true" />
           ) : (
