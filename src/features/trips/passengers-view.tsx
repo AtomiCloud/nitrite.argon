@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { EmptyState } from '@/components/data/empty-state';
 import { RowCell, RowHead, RowHeadCell, RowItem, RowList } from '@/components/data/row-list';
 import { StatusBadge } from '@/components/data/status-badge';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useFormat } from '@/hooks/use-format';
 import type { Passenger } from './model';
@@ -84,6 +85,7 @@ export function PassengersView({
   const t = useTranslations('passengers');
   const tn = useTranslations('trips.passengers');
   const tps = useTranslations('trips.passengerSearch');
+  const ts = useTranslations('system');
   const tg = useTranslations('passengers.gender');
   const f = useFormat();
   const router = useRouter();
@@ -116,8 +118,15 @@ export function PassengersView({
         <EmptyState
           icon={Users}
           title={t('list.emptyState')}
-          body={filters.search ? undefined : tn('emptyBody')}
+          body={filters.search ? ts('noMatches', { query: filters.search }) : tn('emptyBody')}
           action={<PassengerFormDialog userId={filters.userId || actor.userId} />}
+          secondaryAction={
+            filters.search ? (
+              <Button variant="outline" onClick={() => go({ ...filters, search: '' })}>
+                {ts('clearSearch')}
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
         <>

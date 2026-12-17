@@ -2649,6 +2649,8 @@
     "notFoundTitle": "Halaman tidak dijumpai",
     "notFoundBody": "Halaman yang anda cari tidak wujud atau telah dipindahkan.",
     "home": "Ke laman utama",
+    "clearSearch": "Kosongkan carian",
+    "noMatches": "Tiada hasil untuk “{query}”.",
     "signInTitle": "Log masuk ke {brand}",
     "signInBody": "Tempah tiket KTMB Shuttle Tebrau, jejak barisan anda dan urus kad anda.",
     "signInCta": "Teruskan",

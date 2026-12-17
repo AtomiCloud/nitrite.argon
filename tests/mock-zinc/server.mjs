@@ -385,18 +385,20 @@ for (const file of readdirSync(here)
   }
 }
 
-// test hook (loading-state screenshots/specs): POST /__mock/delay {ms, match} slows every request whose path starts with `match`
-let slow = { ms: 0, match: '' };
+// test hook (loading / failure screenshots and specs): POST /__mock/delay {ms, match, fail} slows every request whose
+// path starts with `match` by `ms`, and answers it with a `fail` status problem (e.g. 500) when that is set.
+let slow = { ms: 0, match: '', fail: 0 };
 
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   if (req.method === 'POST' && url.pathname === '/__mock/delay') {
     const b = (await body(req)) ?? {};
-    slow = { ms: Number(b.ms) || 0, match: String(b.match ?? '') };
+    slow = { ms: Number(b.ms) || 0, match: String(b.match ?? ''), fail: Number(b.fail) || 0 };
     return json(res, 200, { ok: true });
   }
-  if (slow.ms > 0 && !url.pathname.startsWith('/__mock') && url.pathname.startsWith(slow.match)) {
-    await new Promise(r => setTimeout(r, slow.ms));
+  if ((slow.ms > 0 || slow.fail) && !url.pathname.startsWith('/__mock') && url.pathname.startsWith(slow.match)) {
+    if (slow.ms > 0) await new Promise(r => setTimeout(r, slow.ms));
+    if (slow.fail) return problem(res, slow.fail, 'Mock Failure', 'the mock was told to fail this request');
   }
   for (const [method, pattern, handler] of routes) {
     const m = req.method === method && url.pathname.match(pattern);

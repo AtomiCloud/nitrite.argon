@@ -2649,6 +2649,8 @@
     "notFoundTitle": "Page not found",
     "notFoundBody": "The page you are looking for does not exist or has moved.",
     "home": "Go home",
+    "clearSearch": "Clear search",
+    "noMatches": "Nothing matches “{query}”.",
     "signInTitle": "Sign in to {brand}",
     "signInBody": "Book KTMB Shuttle Tebrau tickets, track your queue and manage your cards.",
     "signInCta": "Continue",

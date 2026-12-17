@@ -1,17 +1,14 @@
 import { PageContainer } from '@/components/data/page-header';
+import { RowSkeleton } from '@/components/data/row-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Loading() {
   return (
     <PageContainer>
       <div aria-busy="true" className="flex flex-col gap-6">
-        <Skeleton className="h-9 w-56" />
+        <Skeleton className="h-9 w-56 rounded-lg" />
         <Skeleton className="h-12 w-full rounded-xl" />
-        <div className="grid gap-4 lg:grid-cols-2">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-44 w-full rounded-2xl" />
-          ))}
-        </div>
+        <RowSkeleton rows={4} />
       </div>
     </PageContainer>
   );

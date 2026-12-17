@@ -1,5 +1,6 @@
 'use client';
-import { LogOut, Menu } from 'lucide-react';
+import { ChevronDown, LogOut, Menu } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -8,16 +9,13 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { formatMoney } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import { cn } from '@/lib/utils';
+import { initials } from './initials';
 import { LanguagePicker } from './language-picker';
+import { tabBarVisible } from './nav-active';
 import { NavIcon } from './nav-icon';
 import { NavLinkItem } from './nav-link-item';
 import type { NavLink, NavModel } from './nav-model';
 import { ThemePicker } from './theme-picker';
-
-function initials(name: string | null, email: string | null): string {
-  const s = (name ?? email ?? '?').trim();
-  return s.slice(0, 1).toUpperCase();
-}
 
 /**
  * The account sheet: everything that is not a primary destination. Same
@@ -55,7 +53,7 @@ export function AccountSheet({ nav, trigger }: { nav: NavModel; trigger: React.R
       <SheetContent side="right" className="flex w-full max-w-sm flex-col gap-0 overflow-y-auto p-0 sm:max-w-sm">
         <SheetHeader className="border-b p-5 text-left">
           <div className="flex items-center gap-3">
-            <span className="bg-primary text-primary-foreground flex size-11 items-center justify-center rounded-full text-lg font-semibold">
+            <span className="bg-primary text-primary-foreground border-ink font-display flex size-12 shrink-0 items-center justify-center rounded-full border-2 text-lg font-extrabold">
               {initials(nav.name, nav.email)}
             </span>
             <div className="min-w-0">
@@ -79,7 +77,7 @@ export function AccountSheet({ nav, trigger }: { nav: NavModel; trigger: React.R
           {group(t('owner'), nav.owner)}
         </nav>
 
-        <div className="mt-auto flex flex-col gap-4 border-t p-5">
+        <div className="mt-auto flex flex-col gap-4 border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <LanguagePicker />
           <ThemePicker />
           <form action="/sign-out" method="post">
@@ -94,18 +92,34 @@ export function AccountSheet({ nav, trigger }: { nav: NavModel; trigger: React.R
   );
 }
 
+/**
+ * Header account entry. Desktop: avatar + chevron (it is a menu). Phones: the tab bar's "Account" tab opens the
+ * same sheet, so the header button is hidden while the tab bar is on screen (one entry per screen, Klook ref)
+ * and comes back where the tab bar does not (checkout, viewers without a tab bar).
+ */
 export function AccountMenu({ nav }: { nav: NavModel }) {
   const t = useTranslations('shell');
+  const pathname = usePathname();
+  const hideOnPhone = tabBarVisible(nav.registered, pathname);
   return (
     <AccountSheet
       nav={nav}
       trigger={
-        <Button variant="ghost" size="icon" aria-label={t('openMenu')} className={cn('rounded-full')}>
+        <button
+          type="button"
+          aria-label={t('openMenu')}
+          data-testid="account-menu"
+          className={cn(
+            'hover:bg-secondary focus-visible:outline-ink data-[state=open]:bg-secondary inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 md:pr-2 md:pl-1',
+            hideOnPhone && 'max-md:hidden',
+          )}
+        >
           <span className="bg-primary text-primary-foreground hidden size-9 items-center justify-center rounded-full text-sm font-semibold md:flex">
             {initials(nav.name, nav.email)}
           </span>
-          <Menu className="md:hidden" />
-        </Button>
+          <ChevronDown className="text-muted-foreground hidden size-3.5 md:block" aria-hidden="true" />
+          <Menu className="size-5 md:hidden" aria-hidden="true" />
+        </button>
       }
     />
   );

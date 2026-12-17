@@ -1,7 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
-import { sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -19,7 +18,6 @@ test.use({ actionTimeout: 15_000 });
 
 const DIR = 'docs/screens/mobbin-nav';
 const booking = (n: number) => `b0000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-const date = sgtDate(3);
 
 type Size = { name: 'desktop' | 'phone'; width: number; height: number };
 const sizes: Size[] = [
@@ -30,14 +28,16 @@ const sizes: Size[] = [
 type Shot = {
   name: string;
   path: string;
+  /** before the page loads */
+  setup?: (page: Page) => Promise<unknown>;
   act?: (page: Page, size: Size) => Promise<void>;
-  restore?: (page: Page) => Promise<void>;
+  restore?: (page: Page) => Promise<unknown>;
   /** full page instead of the first viewport */
   full?: boolean;
 };
 
-const setDelay = (page: Page, ms: number, match = '') =>
-  page.request.post(`${ZINC_URL}/__mock/delay`, { data: { ms, match } });
+const setDelay = (page: Page, ms: number, match = '', fail = 0) =>
+  page.request.post(`${ZINC_URL}/__mock/delay`, { data: { ms, match, fail } });
 
 const policyToggle = (p: Page) => p.locator('[data-testid=policy-toggle]:visible').first();
 
@@ -57,6 +57,13 @@ const CUSTOMER: Shot[] = [
   { name: 'empty', path: '/passengers?search=zzzzzz' },
   { name: 'error', path: `/bookings/${booking(999)}` },
   { name: 'not-found', path: '/this-page-does-not-exist' },
+  {
+    // the booking API answers 500: the page shows the problem state
+    name: 'problem',
+    path: `/bookings/${booking(1)}`,
+    setup: p => setDelay(p, 0, '/api/v1/Booking', 500),
+    restore: p => setDelay(p, 0),
+  },
 ];
 
 const ADMIN: Shot[] = [
@@ -94,6 +101,7 @@ test(`mobbin nav screens ${PHASE} (${admin ? 'admin' : 'customer'})`, async ({ p
     await page.setViewportSize({ width: s.width, height: s.height });
     for (const shot of (admin ? ADMIN : CUSTOMER).filter(x => !only || only.includes(x.name))) {
       try {
+        await shot.setup?.(page);
         await page.goto(shot.path);
         await expect(page.locator('main, body').first()).toBeVisible();
         await page.waitForLoadState('networkidle').catch(() => undefined);

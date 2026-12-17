@@ -1,5 +1,7 @@
+import { RowSkeleton } from '@/components/data/row-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 
+/** Schedules: the navy header block (date + direction), then the departure rows in their ink frame. */
 export default function Loading() {
   return (
     <div className="flex flex-col gap-6" aria-busy="true">
@@ -10,10 +12,8 @@ export default function Loading() {
           <Skeleton className="h-14 w-full rounded-xl bg-white/20" />
         </div>
       </div>
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4">
-        {Array.from({ length: 5 }, (_, i) => (
-          <Skeleton key={i} className="h-24 w-full rounded-2xl" />
-        ))}
+      <div className="mx-auto w-full max-w-3xl px-4">
+        <RowSkeleton rows={5} />
       </div>
     </div>
   );
