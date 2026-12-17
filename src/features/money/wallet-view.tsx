@@ -1,10 +1,12 @@
 'use client';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { EmptyState } from '@/components/data/empty-state';
+import { RowCell, RowHead, RowHeadCell, RowItem, RowLink, RowList } from '@/components/data/row-list';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -75,6 +77,7 @@ function Transfer({ kind, userId }: { kind: TransferKind; userId: string }) {
     </Dialog>
   );
 }
+const BALANCES = ['usable', 'bookingReserve', 'withdrawReserve'] as const;
 export function WalletList({ wallets }: { wallets: WalletPrincipalRes[] }) {
   const { t, money } = useMoney();
   return (
@@ -84,27 +87,53 @@ export function WalletList({ wallets }: { wallets: WalletPrincipalRes[] }) {
       {wallets.length === 0 ? (
         <EmptyState title={t('wallets.list.notFound')} />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <RowList
+          cols="minmax(0,1.6fr) repeat(3,minmax(0,0.8fr)) 2.25rem"
+          label={t('account.wallets')}
+          data-testid="wallet-list"
+          head={
+            <RowHead>
+              <RowHeadCell>{t('money.colWallet')}</RowHeadCell>
+              {BALANCES.map(key => (
+                <RowHeadCell key={key} align="end">
+                  {t(`wallets.card.${key}`)}
+                </RowHeadCell>
+              ))}
+              <RowHeadCell />
+            </RowHead>
+          }
+        >
           {wallets.map(w => (
-            <section key={w.id} className={panel}>
-              <p className="text-muted-foreground text-xs break-all">{w.id}</p>
-              <Link className="mt-2 block break-all underline" href={`/users/${w.userId}`}>
-                {w.userId}
-              </Link>
-              <dl className="mt-5 grid grid-cols-3 gap-3">
-                {(['usable', 'bookingReserve', 'withdrawReserve'] as const).map(key => (
-                  <div key={key}>
-                    <dt className="text-muted-foreground text-xs">{t(`wallets.card.${key}`)}</dt>
-                    <dd className="tabular mt-2 font-semibold">{money(w[key])}</dd>
-                  </div>
-                ))}
-              </dl>
-              <Button asChild className="mt-5" variant="outline">
-                <Link href={`/wallets/${w.id}`}>{t('wallets.list.viewDetails')}</Link>
-              </Button>
-            </section>
+            <RowItem key={w.id} data-testid="wallet-row">
+              <RowCell area="title" interactive className="flex flex-col gap-0.5">
+                <RowLink href={`/wallets/${w.id}`} className="font-mono text-sm font-semibold break-all">
+                  {w.id}
+                </RowLink>
+                <Link
+                  className="text-muted-foreground relative z-[1] w-fit text-xs break-all hover:underline"
+                  href={`/users/${w.userId}`}
+                >
+                  {w.userId}
+                </Link>
+              </RowCell>
+              {BALANCES.map((key, i) => (
+                <RowCell
+                  key={key}
+                  area={i === 0 ? 'value' : i === 1 ? 'meta' : 'tags'}
+                  align="end"
+                  label={t(`wallets.card.${key}`)}
+                  className={i === 0 ? 'font-display text-lg font-extrabold lg:text-base' : 'text-sm max-lg:mt-0.5'}
+                >
+                  <span className="tabular">{money(w[key])}</span>
+                </RowCell>
+              ))}
+              <RowCell area="none" align="end">
+                <ChevronRight className="text-muted-foreground size-4" aria-hidden="true" />
+                <span className="sr-only">{t('wallets.list.viewDetails')}</span>
+              </RowCell>
+            </RowItem>
           ))}
-        </div>
+        </RowList>
       )}
     </PageContainer>
   );
