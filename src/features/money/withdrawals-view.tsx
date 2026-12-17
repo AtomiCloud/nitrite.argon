@@ -4,10 +4,11 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
-import { Copy } from 'lucide-react';
+import { ChevronRight, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { EmptyState } from '@/components/data/empty-state';
+import { RowCell, RowHead, RowHeadCell, RowItem, RowLink, RowList } from '@/components/data/row-list';
 import { StatusBadge } from '@/components/data/status-badge';
 import type { WithdrawalPrincipalRes, WithdrawalRes, WalletPrincipalRes } from './model';
 import { CreateWithdrawal } from './create-withdrawal';
@@ -210,31 +211,53 @@ export function WithdrawalsView({
       {!visible.length ? (
         <EmptyState title={t('withdrawals.list.notFound')} />
       ) : (
-        <ul className="grid items-start gap-4 md:grid-cols-2">
+        <RowList
+          cols="minmax(0,1.4fr) 12.5rem minmax(0,1fr) minmax(0,1.6fr)"
+          label={t('withdrawals.list.title')}
+          data-testid="withdrawal-list"
+          head={
+            <RowHead>
+              <RowHeadCell>{t('money.colWithdrawal')}</RowHeadCell>
+              <RowHeadCell>{t('money.colStatus')}</RowHeadCell>
+              <RowHeadCell>{t('money.colPayout')}</RowHeadCell>
+              <RowHeadCell align="end">
+                <span className="sr-only">{t('money.colActions')}</span>
+              </RowHeadCell>
+            </RowHead>
+          }
+        >
           {visible.map(w => (
-            <li key={w.id} className={`${panel} flex flex-col gap-4`}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
+            <RowItem key={w.id} data-testid="withdrawal-row" data-status={w.status.status}>
+              <RowCell area="title">
+                <h2 className="font-display text-base leading-snug font-extrabold">
+                  <RowLink href={`/withdrawals/${w.id}`}>
+                    <WithdrawalTitle w={w} />
+                  </RowLink>
+                </h2>
+                <p className="text-muted-foreground tabular mt-0.5 text-xs">{date(w.createAt)}</p>
+              </RowCell>
+              <RowCell area="tags">
                 <WithdrawalStatus status={w.status.status} />
-                <p className="text-muted-foreground text-xs">{date(w.createAt)}</p>
-              </div>
-              <h2 className="text-lg font-extrabold">
-                <Link className="hover:underline" href={`/withdrawals/${w.id}`}>
-                  <WithdrawalTitle w={w} />
-                </Link>
-              </h2>
-              <Payout w={w} />
-              <div className="mt-auto grid gap-3 border-t pt-4">
-                <WithdrawalActions withdrawal={w} admin={admin} cancelUserId={userId} />
-                <Link
-                  className="text-primary inline-flex min-h-11 items-center text-sm font-medium underline"
-                  href={`/withdrawals/${w.id}`}
-                >
-                  {t('withdrawals.card.viewDetails')} →
-                </Link>
-              </div>
-            </li>
+              </RowCell>
+              <RowCell area="meta" className="max-lg:max-w-64">
+                {w.payout ? (
+                  <Payout w={w} />
+                ) : (
+                  <span className="text-muted-foreground hidden text-sm lg:inline">—</span>
+                )}
+              </RowCell>
+              <RowCell area="actions" interactive>
+                <WithdrawalActions withdrawal={w} admin={admin} cancelUserId={userId} compact />
+                <Button asChild variant="secondary" className="h-11 lg:size-9 lg:px-0">
+                  <Link href={`/withdrawals/${w.id}`} tabIndex={-1} title={t('withdrawals.card.viewDetails')}>
+                    <span className="lg:sr-only">{t('withdrawals.card.viewDetails')}</span>
+                    <ChevronRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              </RowCell>
+            </RowItem>
           ))}
-        </ul>
+        </RowList>
       )}
       {filtered.length > WITHDRAWAL_PAGE_SIZE && (
         <nav aria-label={t('withdrawals.list.title')} className="flex flex-wrap items-center justify-between gap-3">

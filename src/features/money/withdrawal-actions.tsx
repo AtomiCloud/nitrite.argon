@@ -17,10 +17,13 @@ export function WithdrawalActions({
   withdrawal: w,
   admin,
   cancelUserId,
+  compact = false,
 }: {
   withdrawal: WithdrawalPrincipalRes;
   admin: boolean;
   cancelUserId: string;
+  /** dense list row: the buttons join the row's action cell and shrink on desktop */
+  compact?: boolean;
 }) {
   const { t, money } = useMoney();
   const router = useRouter();
@@ -141,10 +144,11 @@ export function WithdrawalActions({
   if (action === 'requeue') instructions = t('withdrawals.rmi.requeue.warning', values);
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className={compact ? 'contents' : 'flex flex-wrap gap-2'}>
         {buttons.map(b => (
           <Button
             key={b.action}
+            className={compact ? 'lg:h-9 lg:rounded-lg lg:px-3' : undefined}
             variant={b.action === 'requeue' ? 'destructive' : 'outline'}
             disabled={b.disabled}
             onClick={() => void open(b.action)}

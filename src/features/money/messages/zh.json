@@ -19,6 +19,11 @@
     "advancedFilters": "更多筛选",
     "depositReturned": "付款流程已完成。付款确认后，余额将更新。",
     "refreshBalance": "刷新余额",
-    "handPaidInstructions": "仅在用户已通过人工方式收到全部净额后使用，例如银行卡退款加 PayNow 转账。此处不会发送款项。请将所有付款凭证合并为一个文件上传（建议使用图片或 PDF）。服务器会检查文件格式。尚未发送的退款分笔将取消；若任何分笔在 Airwallex 仍有效，则无法完成。"
+    "handPaidInstructions": "仅在用户已通过人工方式收到全部净额后使用，例如银行卡退款加 PayNow 转账。此处不会发送款项。请将所有付款凭证合并为一个文件上传（建议使用图片或 PDF）。服务器会检查文件格式。尚未发送的退款分笔将取消；若任何分笔在 Airwallex 仍有效，则无法完成。",
+    "colWithdrawal": "提现",
+    "colStatus": "状态",
+    "colPayout": "付款",
+    "colActions": "操作",
+    "colWallet": "钱包"
   }
 }
