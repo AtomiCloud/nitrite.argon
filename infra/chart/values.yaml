@@ -33,6 +33,9 @@ settings:
   airwallexEnv: demo
 
 # Extra non-secret environment variables (name: value).
+# Optional flags (default off):
+#   AUTO_ONBOARDING: "true"  a signed-in visitor with no zinc profile gets one created (username derived from the Logto
+#                            name or email, a numbered suffix when taken) instead of the /register username step.
 env: {}
 
 service:

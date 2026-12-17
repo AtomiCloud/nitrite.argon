@@ -1,15 +1,36 @@
 /**
  * Page group E (account) mock zinc routes, auto-mounted by server.mjs before
  * the base routes: username availability, user create, booking-email opt-out.
- * Test hooks: GET /__mock/account returns what the pages did.
+ * Test hooks: GET /__mock/account returns what the pages did; POST /__mock/account/reset forgets the profiles made
+ * for "mock-auto-*" users (auto-onboarding), whose id rides on the bearer (`mock-access-token:<id>`).
  */
 const TAKEN = new Set(['traveller', 'admin', 'owner', 'nitrite', 'taken-name']);
 
 export function makeRoutes({ json, problem, body, USER_ID }) {
-  const state = { created: [], emailNotifications: true, emailNotificationCalls: 0 };
+  const state = { created: [], emailNotifications: true, emailNotificationCalls: 0, auto: {}, failCreate: 0 };
+  const bearerId = req => String(req.headers.authorization ?? '').replace(/^Bearer mock-access-token:?/, '') || null;
 
   return [
     ['GET', /^\/__mock\/account$/, res => json(res, 200, state)],
+    [
+      // make the next user creations fail with this status (0 = stop failing)
+      'POST',
+      /^\/__mock\/account\/fail-create$/,
+      async (res, _p, _q, req) => {
+        state.failCreate = Number((await body(req))?.status ?? 0);
+        json(res, 200, { ok: true });
+      },
+    ],
+    [
+      'POST',
+      /^\/__mock\/account\/reset$/,
+      res => {
+        for (const name of Object.values(state.auto)) state.created = state.created.filter(n => n !== name);
+        state.auto = {};
+        state.failCreate = 0;
+        json(res, 200, { ok: true });
+      },
+    ],
     [
       'GET',
       /^\/api\/v1\/User\/exist\/([^/]+)$/,
@@ -21,6 +42,8 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       async (res, _p, _q, req) => {
         const b = await body(req);
         const username = b?.username;
+        const who = bearerId(req);
+        if (state.failCreate) return problem(res, state.failCreate, 'Mock failure', 'user creation refused');
         if (typeof username !== 'string' || !/^[a-z](-?[a-z0-9]+)*$/.test(username)) {
           return problem(res, 400, 'Bad Request', 'invalid username');
         }
@@ -28,7 +51,12 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
           return problem(res, 409, 'Conflict', 'username already exists');
         }
         state.created.push(username);
-        return json(res, 200, { id: 'mock-new-user', username });
+        // a user the auto-onboarding tests made now exists for GET User/{id}, like in zinc
+        if (who?.startsWith('mock-auto-')) {
+          if (state.auto[who]) return problem(res, 409, 'Conflict', 'user already exists');
+          state.auto[who] = username;
+        }
+        return json(res, 200, { id: who ?? 'mock-new-user', username });
       },
     ],
     [
@@ -52,11 +80,11 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       'GET',
       /^\/api\/v1\/User\/([^/]+)$/,
       (res, [id]) =>
-        id === USER_ID
+        id === USER_ID || state.auto[id]
           ? json(res, 200, {
               principal: {
                 id,
-                username: 'traveller',
+                username: state.auto[id] ?? 'traveller',
                 email: 'traveller@example.com',
                 emailVerified: true,
                 roles: (process.env.AUTH_MOCK_ROLES ?? '').split(',').filter(Boolean),

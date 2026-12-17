@@ -41,7 +41,8 @@ async function mockSession(): Promise<Session> {
     name: 'Mock Traveller',
     picture: null,
     roles,
-    accessToken: 'mock-access-token',
+    // the user id rides on the token for an overridden user, so the mock zinc can tell who is creating a profile
+    accessToken: override ? `mock-access-token:${override}` : 'mock-access-token',
     idToken: 'mock-id-token',
   };
 }

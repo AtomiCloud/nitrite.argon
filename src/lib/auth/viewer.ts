@@ -7,6 +7,7 @@ import { zincApi } from '@/lib/api/server';
 import { getSession, type Session } from './session';
 import { isAdmin, isOwner, sameRoles } from './roles';
 import { syncBody } from './sync';
+import { autoOnboardingEnabled, autoOnboard } from './onboarding';
 
 export type ViewerState =
   | { status: 'anonymous' }
@@ -36,7 +37,14 @@ export const getViewer = cache(async (): Promise<ViewerState> => {
   if (session == null) return { status: 'anonymous' };
 
   const api = zincApi(session.accessToken);
-  const r = await callApi(() => api.vUserDetail2(session.userId, '1'), 'Failed to load your account');
+  const read = () => callApi(() => api.vUserDetail2(session.userId, '1'), 'Failed to load your account');
+  let r = await read();
+  if (!r.ok && r.problem.status === 404 && (await autoOnboardingEnabled())) {
+    // AUTO_ONBOARDING: no zinc profile yet, so make one instead of sending the visitor to /register. If that does not
+    // work out, the manual form below is still there.
+    const made = await autoOnboard(session);
+    if (made) r = await read();
+  }
   if (!r.ok) {
     if (r.problem.status === 401) return { status: 'anonymous' };
     if (r.problem.status === 404) return { status: 'unregistered', session };

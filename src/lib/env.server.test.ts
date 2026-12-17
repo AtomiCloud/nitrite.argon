@@ -2,9 +2,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-const { parseServerEnv, parseAirwallexEnv, signInStatus, signInEnabled, resetSignInNotice } = await import(
-  './env.server'
-);
+const {
+  parseServerEnv,
+  parseAirwallexEnv,
+  parseFlag,
+  autoOnboardingEnv,
+  signInStatus,
+  signInEnabled,
+  resetSignInNotice,
+} = await import('./env.server');
 const { sdkEnv } = await import('./env.shared');
 
 const good = {
@@ -160,5 +166,24 @@ describe('sign-in status (G13: the cluster may start before Logto exists)', () =
     // Assert
     expect(signInStatus(source)).toEqual({ enabled: true });
     expect(run).toThrow(/LOGTO_COOKIE_SECRET/);
+  });
+});
+
+describe('AUTO_ONBOARDING flag', () => {
+  it.each(['1', 'true', 'TRUE', ' on ', 'yes'])('%s is on', v => {
+    // Arrange / Act / Assert
+    expect(parseFlag(v)).toBe(true);
+    expect(autoOnboardingEnv({ AUTO_ONBOARDING: v })).toBe(true);
+  });
+
+  it.each([undefined, '', '0', 'false', 'off', 'no', 'maybe'])('%s is off (the default)', v => {
+    // Arrange / Act / Assert
+    expect(parseFlag(v)).toBe(false);
+    expect(autoOnboardingEnv({ AUTO_ONBOARDING: v })).toBe(false);
+  });
+
+  it('is off when the variable is not there at all', () => {
+    // Arrange / Act / Assert
+    expect(autoOnboardingEnv({})).toBe(false);
   });
 });
