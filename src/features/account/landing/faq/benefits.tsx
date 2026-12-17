@@ -1,0 +1,79 @@
+import { ListChecks, ShieldCheck, Ticket, Timer, Users, type LucideIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Chip, faqT, panel, type T } from './ui';
+
+const ROWS = [
+  { key: 'convenience', icon: Timer },
+  { key: 'status', icon: ListChecks },
+  { key: 'queue', icon: Users },
+  { key: 'safe', icon: ShieldCheck },
+] as const satisfies readonly { key: string; icon: LucideIcon }[];
+
+/** Customer 1's 3 pending tickets, and what customer 2 sees (the example from the long answer). */
+function QueueExample({ t }: { t: T }) {
+  const first = 3;
+  const second = 5;
+  return (
+    <figure
+      role="img"
+      aria-label={t('bb.q2.queueExample.alt')}
+      className="bg-secondary/60 border-ink/40 mt-3 flex flex-col gap-3 rounded-xl border-2 border-dashed p-3.5"
+    >
+      <figcaption className="text-sm font-semibold opacity-80">{t('bb.q2.queueExample.label')}</figcaption>
+      {(
+        [
+          ['customer1', 'orders', first, 'filled'],
+          ['customer2', 'wants', second, 'outline'],
+        ] as const
+      ).map(([who, what, n, kind]) => (
+        <div key={who} className="flex flex-col gap-1">
+          <p className="text-sm font-bold">
+            {t(`bb.q2.queueExample.${who}`)}
+            <span className="font-medium opacity-80"> · {t(`bb.q2.queueExample.${what}`, { n })}</span>
+          </p>
+          <div className="flex flex-wrap gap-1.5" aria-hidden="true">
+            {Array.from({ length: n }, (_, i) => (
+              <Ticket
+                key={i}
+                className={cn('size-7', kind === 'filled' ? 'text-catch fill-catch/25' : 'text-muted-foreground')}
+                strokeWidth={2}
+                strokeDasharray={kind === 'outline' ? '3 3' : undefined}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className="bg-card border-ink flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border-2 px-3 py-2">
+        <Chip tone="warning">{t('bb.q2.queueExample.sees', { n: first })}</Chip>
+        <span className="text-sm font-semibold">{t('bb.q2.queueExample.choice')}</span>
+      </div>
+    </figure>
+  );
+}
+
+/** Four reasons, one icon + one line each (instead of four titled paragraphs). */
+export async function WhyBuyList() {
+  const t = await faqT();
+  return (
+    <ul className={cn(panel, 'divide-ink/15 flex flex-col divide-y-2 divide-dashed')}>
+      {ROWS.map(({ key, icon: Icon }) => (
+        <li key={key} className="flex gap-3.5 p-4">
+          <span className="bg-sun text-sun-foreground border-ink flex size-11 shrink-0 items-center justify-center rounded-xl border-2">
+            <Icon className="size-5" aria-hidden="true" />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <p className="font-display text-lg leading-tight font-extrabold">{t(`bb.q2.${key}Title`)}</p>
+            <p className="text-[15px] leading-snug">{t(`bb.q2.${key}Short`)}</p>
+            {key === 'status' ? (
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                <Chip tone="success">{t('bb.status.purchased')}</Chip>
+                <Chip tone="warning">{t('bb.status.pending')}</Chip>
+              </div>
+            ) : null}
+            {key === 'queue' ? <QueueExample t={t} /> : null}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
