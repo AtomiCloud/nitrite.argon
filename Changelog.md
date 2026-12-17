@@ -1,3 +1,15 @@
+## [1.10.2](https://github.com/AtomiCloud/nitrite.argon/compare/v1.10.1...v1.10.2) (2026-12-17)
+
+
+### 📜 Documentation 📜
+
+* mobbin component audit ([#46](https://github.com/AtomiCloud/nitrite.argon/issues/46)) ([48cc6cf](https://github.com/AtomiCloud/nitrite.argon/commit/48cc6cf9a7c4d803730eb0c23cb455c70f5c9b91))
+
+
+### 🐛 Bug Fixes 🐛
+
+* rebuild landing scenes as layered Lottie rigs ([#48](https://github.com/AtomiCloud/nitrite.argon/issues/48)) ([d91dbd1](https://github.com/AtomiCloud/nitrite.argon/commit/d91dbd1f758b7f177920ed71d78a0ebb1b98548f))
+
 ## [1.10.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.10.0...v1.10.1) (2026-12-17)
 
 
