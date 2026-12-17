@@ -1,3 +1,12 @@
+## [1.5.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.4.1...v1.5.0) (2026-12-17)
+
+
+### ✨ Features ✨
+
+* booking date picker works like BunnyBooker's ([#38](https://github.com/AtomiCloud/nitrite.argon/issues/38)) ([4d5c703](https://github.com/AtomiCloud/nitrite.argon/commit/4d5c7031f0cbfcc55bfe14170463ce9f66bfa204))
+* **account): AUTO_ONBOARDING flag (default off:** create the zinc profile on first sign-in ([#37](https://github.com/AtomiCloud/nitrite.argon/issues/37)) ([d4d0da2](https://github.com/AtomiCloud/nitrite.argon/commit/d4d0da2b0e0d792f07495476f84696eb9a47ca21))
+* vary the FAQ seals, one small seal per group in a different pose ([#36](https://github.com/AtomiCloud/nitrite.argon/issues/36)) ([19af5e9](https://github.com/AtomiCloud/nitrite.argon/commit/19af5e9846486d615ad0d12678b85a286963c5d9))
+
 ## [1.4.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.4.0...v1.4.1) (2026-12-16)
 
 
