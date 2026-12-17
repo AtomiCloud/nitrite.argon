@@ -34,7 +34,7 @@ import { cn } from '@/lib/utils';
 import { CardEntryPanel } from '@/features/cards/card-entry-panel';
 import { brandLabel, cardExpiresBefore, expiryLabel, isOnFile } from '@/features/cards/display';
 import type { SavedCard } from '@/features/cards/model';
-import { useCardSave } from '@/features/cards/use-card-save';
+import { pathHere, useCardSave } from '@/features/cards/use-card-save';
 import type { CardApi } from '@/features/cards/api';
 import type { AirwallexEnv } from '@/lib/env.shared';
 import { problemMessage } from '@/lib/api/problem';
@@ -149,18 +149,10 @@ export function Checkout({
   }
   const [reactivating, setReactivating] = useState(false);
   const [cardError, setCardError] = useState('');
-  const cardSave = useCardSave({
-    env: airwallexEnv,
-    api: cardApi,
-    onSaved: saved => {
-      setCard(saved);
-      setCardError('');
-      toast.success(tc('form.saved'));
-    },
-  });
+  // saving a card leaves for Airwallex's hosted page and returns to /payment-methods, which offers "continue booking"
+  const cardSave = useCardSave({ env: airwallexEnv, api: cardApi });
   const onFile = isOnFile(card) ? card : null;
-  // leaving the card method detaches the Airwallex input: destroy the SDK entry too, so coming back starts a
-  // fresh form instead of an empty one with Save enabled
+  // leaving the card method drops a half-started setup (the fake test form), so coming back starts clean
   const resetCard = cardSave.reset;
   const resetRef = useRef(resetCard);
   useEffect(() => {
@@ -251,9 +243,8 @@ export function Checkout({
       return;
     }
     if (byCard && !cardReady) {
-      // no usable card yet: show the card step (and open the form when there is nothing on file)
+      // no usable card yet: show the card step (adding one leaves the site, so it is the customer's own click)
       cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (onFile == null && cardSave.phase === 'idle') void cardSave.begin();
       return;
     }
     if (!affordable || quote.length === 0) {
@@ -665,7 +656,7 @@ export function Checkout({
                     variant={onFile ? 'outline' : 'catch'}
                     onClick={() => {
                       setCardError('');
-                      void cardSave.begin();
+                      void cardSave.begin(pathHere());
                     }}
                     data-testid="checkout-add-card"
                   >

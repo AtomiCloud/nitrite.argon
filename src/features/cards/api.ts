@@ -11,7 +11,8 @@ type CardClient = Pick<Api<unknown>, 'request'>;
 export interface CardApi {
   current(failure: string): Promise<ApiResult<SavedCard | null>>;
   setup(failure: string): Promise<ApiResult<CardSetup>>;
-  complete(setupId: string, consentId: string, failure: string): Promise<ApiResult<SavedCard>>;
+  /** zinc reads the consent from the setup's own intent: the call takes no body. */
+  complete(setupId: string, failure: string): Promise<ApiResult<SavedCard>>;
   remove(failure: string): Promise<ApiResult<null>>;
   reactivate(failure: string): Promise<ApiResult<SavedCard>>;
   /** "I have updated my card" from the emailed link: anonymous, authorised by the one-time token. */
@@ -43,10 +44,10 @@ export function cardApi(client: CardClient = browserApi()): CardApi {
         callApi(() => json<WireSetup>('/api/v1/Card/setup', 'POST'), failure),
         toCardSetup,
       ),
-    complete: (setupId, consentId, failure) =>
+    complete: (setupId, failure) =>
       mapped(
         callApi(
-          () => json<WireCard>(`/api/v1/Card/setup/${encodeURIComponent(setupId)}/complete`, 'POST', { consentId }),
+          () => json<WireCard>(`/api/v1/Card/setup/${encodeURIComponent(setupId)}/complete`, 'POST', {}),
           failure,
         ),
         toSavedCard,

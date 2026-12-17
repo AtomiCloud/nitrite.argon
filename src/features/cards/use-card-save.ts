@@ -1,92 +1,66 @@
 'use client';
-import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useRef, useState } from 'react';
 import { problemMessage } from '@/lib/api/problem';
 import { sdkEnv, type AirwallexEnv } from '@/lib/env.shared';
 import { cardApi, type CardApi } from './api';
-import { airwallexEntry, fakeEntry, FAKE_CARDS, type AirwallexSdk, type CardEntry } from './consent';
-import type { CardSetup, SavedCard } from './model';
-import { finishSetup } from './save-flow';
+import { confirmFakeIntent, FAKE_CARDS, redirectToHostedPage, returnUrls, type HostedLocale } from './hosted';
+import type { CardSetup } from './model';
 
+/** preparing = asking zinc / on the way to Airwallex; entering + saving = the fake test form (env=fake only) */
 export type SavePhase = 'idle' | 'preparing' | 'entering' | 'saving';
 
-export const ELEMENT_ID = 'awx-card-element';
 export const FAKE_BRANDS = ['visa', 'mastercard', 'amex'] as const;
 
+/** This page (path + query) as the place to come back to after saving a card; client only. */
+export function pathHere(): string {
+  return window.location.pathname + window.location.search;
+}
+
+const LOCALES: readonly HostedLocale[] = ['en', 'ms', 'zh'];
+export function hostedLocale(locale: string): HostedLocale {
+  return LOCALES.find(l => l === locale) ?? 'en';
+}
+
 /**
- * The save-a-card flow shared by the manage-card page and the checkout (CARD-V1 6.2, 6.3):
- * `POST Card/setup` → the Airwallex card element (or the fake test form) with 3DS → consent →
- * `POST Card/setup/{id}/complete` → wait for Active. The caller owns what happens after a save (`onSaved`).
- * Pair with <CardEntryPanel/>, which renders the form this hook drives.
+ * The save-a-card flow shared by the manage-card page and the checkout: `POST Card/setup` → Airwallex's hosted page
+ * (a full redirect; or the fake test form when env=fake) → back on `/payment-methods?setup=<id>`, where the
+ * <CardReturn/> finishes it. Nothing here survives the redirect: the caller reads the result on the return page.
+ * Pair with <CardEntryPanel/>, which shows the "taking you to Airwallex" line and the fake form.
  */
 export function useCardSave({
   env,
   api,
-  onSaved,
+  navigate = url => window.location.assign(url),
 }: {
   env: AirwallexEnv;
   api?: CardApi;
-  /** the card zinc now reports Active; the flow is already reset to idle */
-  onSaved: (card: SavedCard) => void;
+  /** leaves the site (tests replace it) */
+  navigate?: (url: string) => void;
 }) {
   const t = useTranslations('cards');
+  const locale = hostedLocale(useLocale());
   const [client] = useState<CardApi>(() => api ?? cardApi());
   const [phase, setPhase] = useState<SavePhase>('idle');
   const [setup, setSetup] = useState<CardSetup | null>(null);
-  const [entry, setEntry] = useState<CardEntry | null>(null);
+  const [next, setNext] = useState<string | undefined>();
   const [error, setError] = useState('');
   const [fakeLast4, setFakeLast4] = useState<string>(FAKE_CARDS[0]);
   const [fakeBrand, setFakeBrand] = useState<string>(FAKE_BRANDS[0]);
-  // bumped by reset(): a Card/setup answer that arrives after the customer switched away is ignored, not shown
+  // bumped by reset(): a Card/setup answer that arrives after the customer switched away is ignored, not acted on
   const generation = useRef(0);
-  const entryRef = useRef<CardEntry | null>(null);
-  useEffect(() => {
-    entryRef.current = entry;
-  }, [entry]);
-
-  // the real Airwallex card element is mounted once its container is in the page
-  useEffect(() => {
-    if (phase !== 'entering' || env === 'fake' || !setup) return;
-    let active = true;
-    (async () => {
-      try {
-        const mod = await import('airwallex-payment-elements');
-        const sdk = await mod.default.loadAirwallex({ env: sdkEnv(env) });
-        if (!sdk) throw new Error('sdk');
-        const made = airwallexEntry(sdk as unknown as AirwallexSdk, sdkEnv(env), `#${ELEMENT_ID}`, {
-          sdk: t('errors.sdk'),
-          create: t('errors.create'),
-        });
-        if (!active) {
-          if (made.ok) made.data.destroy();
-          return;
-        }
-        if (!made.ok) throw new Error(made.problem.message);
-        setEntry(made.data);
-      } catch {
-        if (!active) return;
-        setError(t('errors.sdk'));
-        setPhase('idle');
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [phase, env, setup, t]);
-
-  useEffect(() => () => entryRef.current?.destroy(), []);
 
   function reset() {
     generation.current += 1;
-    entry?.destroy();
-    setEntry(null);
     setSetup(null);
     setPhase('idle');
   }
 
-  async function begin() {
+  /** `back`: the same-site path to offer on the return page ("continue booking"). */
+  async function begin(back?: string) {
     setError('');
     setPhase('preparing');
+    setNext(back);
     const mine = ++generation.current;
     const r = await client.setup(t('errors.setup'));
     if (mine !== generation.current) return;
@@ -95,44 +69,46 @@ export function useCardSave({
       setPhase('idle');
       return;
     }
-    setSetup(r.data);
-    setPhase('entering');
-  }
-
-  async function save() {
-    if (!setup) return;
-    const source =
-      env === 'fake' ? fakeEntry(fakeLast4, fakeBrand, { sdk: t('errors.sdk'), create: t('errors.create') }) : entry;
-    if (!source) return;
-    setError('');
-    setPhase('saving');
-    const consent = await source.createConsent(setup);
-    if (!consent.ok) {
-      setError(problemMessage(consent.problem));
+    if (env === 'fake') {
+      setSetup(r.data);
       setPhase('entering');
       return;
     }
-    const done = await finishSetup(client, setup.setupId, consent.data, {
-      complete: t('errors.complete'),
-      poll: t('errors.poll'),
-      notActive: t('errors.notActive'),
-      timeout: t('errors.timeout'),
+    // stays "preparing" while the browser leaves for Airwallex
+    const sent = await redirectToHostedPage(
+      r.data,
+      { origin: window.location.origin, env, locale, next: back },
+      { sdk: t('errors.sdk'), create: t('errors.create') },
+    );
+    if (mine !== generation.current) return;
+    if (!sent.ok) {
+      setError(problemMessage(sent.problem));
+      setPhase('idle');
+    }
+  }
+
+  /** env=fake: confirm the intent with the chosen test card, then come back like the real redirect does. */
+  async function save() {
+    if (!setup || env !== 'fake') return;
+    setError('');
+    setPhase('saving');
+    const done = await confirmFakeIntent(setup, fakeLast4, fakeBrand, {
+      sdk: t('errors.sdk'),
+      create: t('errors.create'),
     });
     if (!done.ok) {
       setError(problemMessage(done.problem));
-      // the consent is spent: ask for a fresh setup before another try
-      reset();
+      setPhase('entering');
       return;
     }
-    reset();
-    onSaved(done.data);
+    navigate(returnUrls(window.location.origin, setup.setupId, next).successUrl);
   }
 
   return {
     env,
+    sdkEnv: sdkEnv(env),
     api: client,
     phase,
-    entry,
     error,
     setError,
     fakeLast4,

@@ -36,14 +36,17 @@ export interface SavedCard {
   canReactivate: boolean;
 }
 
-/** What the browser needs to save a card: the Airwallex customer, its secret, and our reference. */
+/**
+ * What the browser needs to open Airwallex's hosted page and save a card: zinc's amount-0 intent (no charge is made)
+ * and its secret, the Airwallex customer, and the currency/country. zinc owns the setup reference; the browser never sees it.
+ */
 export interface CardSetup {
   setupId: string;
   customerId: string;
+  intentId: string;
   clientSecret: string;
   currency: string;
-  /** The consent must carry metadata { setup_ref: setupRef } or zinc will not accept it. */
-  setupRef: string;
+  countryCode: string;
 }
 
 /** The wallet (nav link, balance, wallet pages) shows while any wallet feature is on. */

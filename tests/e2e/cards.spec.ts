@@ -12,7 +12,7 @@ import { ZINC_URL } from './ports';
 type CardState = {
   features: Record<string, boolean>;
   card: { status: string; last4: string } | null;
-  calls: { method: string; path: string; body?: { consentId?: string } }[];
+  calls: { method: string; path: string; body?: Record<string, unknown> | null }[];
 };
 
 const OFF = {
@@ -73,7 +73,9 @@ test('shows the saved card, its status and the agreement', async ({ page }, info
   expect(errors).toEqual([]);
 });
 
-test('adds a card through the 3DS consent flow (setup, setup_ref consent, complete)', async ({ page }, info) => {
+test('adds a card on the hosted page: setup, confirmed intent, back on the return page, complete', async ({
+  page,
+}, info) => {
   await reset(page.request, { card: null });
   await page.goto('/payment-methods');
   await expect(page.getByTestId('no-card')).toBeVisible();
@@ -83,16 +85,85 @@ test('adds a card through the 3DS consent flow (setup, setup_ref consent, comple
   await shot(page, info, 'add-form');
   await page.getByLabel('Test card').selectOption('4242');
   await page.getByTestId('save-card').click();
+  // the hosted page sends the customer back here with ?setup=<id>; the page completes it with no body
   await expect(page.getByTestId('card-last4')).toHaveText('•••• 4242');
+  const done = page.getByTestId('card-return');
+  await expect(done).toHaveAttribute('data-state', 'saved');
+  await expect(done.getByTestId('card-return-continue')).toHaveAttribute('href', '/schedules');
   await expect(page.getByTestId('card-form')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/payment-methods$/);
+  await shot(page, info, 'return-saved');
   const { calls } = await state(page);
-  // router.refresh() after the save may add one trailing GET Card; the save sequence itself is the first three
-  expect(calls.slice(0, 3).map(c => `${c.method} ${c.path.replace(/[0-9a-f-]{36}/, ':id')}`)).toEqual([
-    'GET /api/v1/Card',
-    'POST /api/v1/Card/setup',
-    'POST /api/v1/Card/setup/:id/complete',
-  ]);
-  expect(calls[2].body?.consentId).toMatch(/^cst_mock_/);
+  const seq = calls.map(c => `${c.method} ${c.path.replace(/[0-9a-f-]{36}/, ':id')}`);
+  expect(seq.slice(0, 2)).toEqual(['GET /api/v1/Card', 'POST /api/v1/Card/setup']);
+  const complete = calls.find(c => c.path.endsWith('/complete'));
+  expect(complete?.method).toBe('POST');
+  expect(complete?.body ?? {}).toEqual({});
+});
+
+test('a cancelled return says the card was not saved, never completes, and try again starts a new setup', async ({
+  page,
+}, info) => {
+  await reset(page.request, { card: null });
+  await page.goto('/payment-methods?setup=00000000-0000-4000-8000-000000000099&cancelled=1&id=int_x&type=SUCCESS_URL');
+  const banner = page.getByTestId('card-return');
+  await expect(banner).toHaveAttribute('data-state', 'cancelled');
+  await expect(banner).toContainText('Card not saved');
+  await noOverflow(page);
+  await shot(page, info, 'return-cancelled');
+  expect((await state(page)).calls.some(c => c.path.endsWith('/complete'))).toBe(false);
+  await banner.getByTestId('card-return-retry').click();
+  await expect(page.getByTestId('fake-card-form')).toBeVisible();
+  await expect(banner).toHaveCount(0);
+  expect((await state(page)).calls.filter(c => c.path.endsWith('/Card/setup'))).toHaveLength(1);
+});
+
+test('a card the bank could not verify (400) says it could not be saved, and try again works', async ({
+  page,
+}, info) => {
+  await reset(page.request, { card: null, refuse: { status: 400, code: 'consent_not_verified' } });
+  await page.goto('/payment-methods');
+  await page.getByRole('button', { name: 'Add a card' }).click();
+  await page.getByTestId('save-card').click();
+  const banner = page.getByTestId('card-return');
+  await expect(banner).toHaveAttribute('data-state', 'failed');
+  await expect(banner).toContainText('couldn’t save this card');
+  await expect(page.getByTestId('no-card')).toBeVisible();
+  await noOverflow(page);
+  await shot(page, info, 'return-failed');
+  // one refusal, no retry loop
+  expect((await state(page)).calls.filter(c => c.path.endsWith('/complete'))).toHaveLength(1);
+  await reset(page.request, { card: null });
+  await banner.getByTestId('card-return-retry').click();
+  await expect(page.getByTestId('fake-card-form')).toBeVisible();
+});
+
+test('zinc still confirming after the retries: "still confirming" with try again', async ({ page }) => {
+  await reset(page.request, { card: null, verifyBeforeActive: 99 });
+  await page.goto('/payment-methods');
+  await page.getByRole('button', { name: 'Add a card' }).click();
+  await page.getByTestId('save-card').click();
+  await expect(page.getByTestId('card-return')).toHaveAttribute('data-state', 'working');
+  await expect(page.getByTestId('card-return')).toHaveAttribute('data-state', 'pending', { timeout: 15_000 });
+  await expect(page.getByTestId('card-return')).toContainText('Still confirming');
+  // 1 call + 3 retries
+  expect((await state(page)).calls.filter(c => c.path.endsWith('/complete'))).toHaveLength(4);
+  await expect(page.getByTestId('card-return-retry')).toBeVisible();
+});
+
+test('reloading the return page is safe: completing twice returns the same card', async ({ page }) => {
+  await reset(page.request, { card: null });
+  await page.goto('/payment-methods');
+  await page.getByRole('button', { name: 'Add a card' }).click();
+  await page.getByTestId('save-card').click();
+  await expect(page.getByTestId('card-last4')).toHaveText('•••• 4242');
+  const complete = (await state(page)).calls.find(c => c.path.endsWith('/complete'));
+  const id = complete?.path.match(/Card\/setup\/([^/]+)\/complete/)?.[1];
+  expect(id).toBeTruthy();
+  // the same return URL again (a reload, the back button): the card is shown, not an error
+  await page.goto(`/payment-methods?setup=${id}&id=int_1&type=SUCCESS_URL`);
+  await expect(page.getByTestId('card-return')).toHaveAttribute('data-state', 'saved');
+  await expect(page.getByTestId('card-last4')).toHaveText('•••• 4242');
 });
 
 test('waits for a card that is still confirming, then shows it Active', async ({ page }) => {
@@ -117,7 +188,6 @@ test('keeps retrying a 409 consent_not_verified until the same setup is verified
   const completes = calls.filter(c => c.path.endsWith('/complete'));
   expect(completes).toHaveLength(3);
   expect(new Set(completes.map(c => c.path)).size).toBe(1);
-  expect(new Set(completes.map(c => c.body?.consentId)).size).toBe(1);
 });
 
 test('replaces the card', async ({ page }) => {

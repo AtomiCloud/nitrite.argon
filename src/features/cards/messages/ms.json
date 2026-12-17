@@ -45,21 +45,21 @@
       "confirming": "Mengesahkan dengan bank anda…",
       "cancel": "Batal",
       "saved": "Kad disimpan.",
-      "elementLabel": "Nombor kad, tarikh tamat dan kod keselamatan",
       "fake": {
         "title": "Kad ujian (Airwallex palsu)",
         "note": "Untuk ujian setempat sahaja. Ini bukan kad sebenar.",
         "card": "Kad ujian",
         "brand": "Jenama",
         "outcome": {
-          "4242": "4242 diluluskan",
-          "0002": "0002 ditolak apabila dicaj",
-          "9995": "9995 ditolak dengan ralat",
           "3220": "3220 memerlukan tindakan pelanggan",
+          "4242": "4242 diluluskan",
+          "9995": "9995 ditolak dengan ralat",
+          "0002": "0002 ditolak apabila dicaj",
           "0119": "0119 perlahan, kemudian diluluskan",
           "0341": "0341 menolak pengambilan caj"
         }
-      }
+      },
+      "redirecting": "Membawa anda ke rakan pembayaran selamat kami…"
     },
     "remove": {
       "title": "Buang kad ini?",
@@ -76,19 +76,34 @@
       "confirmBody": "Semak kad di bawah. Apabila anda menekan butang, kami cuba semula untuk tempahan anda yang menunggu. Tiada caj sekarang.",
       "noToken": "Pautan ini tiada kod. Buka butang dalam e-mel kami sekali lagi, atau urus kad anda sendiri.",
       "manage": "Urus kad saya",
-      "errors": { "preview": "Kami tidak dapat menyemak pautan ini." }
+      "errors": {
+        "preview": "Kami tidak dapat menyemak pautan ini."
+      }
     },
     "errors": {
       "load": "Kami tidak dapat memuatkan kad anda.",
       "setup": "Kami tidak dapat memulakan penyediaan kad. Cuba lagi.",
-      "sdk": "Borang kad tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.",
-      "create": "Borang kad tidak dapat menyimpan kad ini. Semak butiran dan cuba lagi.",
+      "sdk": "Kami tidak dapat membuka halaman kad selamat. Semak sambungan anda dan cuba lagi.",
+      "create": "Kad ujian tidak dapat disimpan. Cuba lagi.",
       "complete": "Kami tidak dapat menyimpan kad. Cuba lagi.",
       "poll": "Kami belum dapat menyemak kad. Muat semula sebentar lagi.",
       "notActive": "Kad ini tidak dapat digunakan. Cuba kad lain.",
-      "timeout": "Bank anda mengambil masa. Muat semula sebentar lagi untuk melihat kad.",
       "reactivate": "Kami tidak dapat mengaktifkan semula kad. Cuba lagi.",
       "remove": "Kami tidak dapat membuang kad. Cuba lagi."
+    },
+    "return": {
+      "confirming": "Mengesahkan kad anda dengan bank…",
+      "stillConfirming": "Masih mengesahkan…",
+      "stillBody": "Bank anda mengambil masa sedikit lagi. Anda boleh tunggu sebentar, atau cuba lagi.",
+      "savedTitle": "Kad disimpan",
+      "savedBody": "Semuanya sedia. Kami hanya mengenakan caj apabila kami berjaya mendapatkan tiket untuk anda.",
+      "continue": "Teruskan tempahan",
+      "toSchedules": "Tempah tiket",
+      "failedTitle": "Kami tidak dapat menyimpan kad ini",
+      "failedBody": "Tiada caj dikenakan. Bank anda mungkin menolaknya atau anda tidak menamatkan semakan. Cuba lagi, atau guna kad lain.",
+      "cancelledTitle": "Kad tidak disimpan",
+      "cancelledBody": "Anda keluar dari halaman kad, jadi tiada apa-apa disimpan atau dicajkan.",
+      "tryAgain": "Cuba lagi"
     }
   }
 }

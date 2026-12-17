@@ -8,7 +8,10 @@
  *  - POST /__mock/cards/reset   { features?: {...}, card?: {...} | null, pollsBeforeActive?: n, verifyBeforeActive?: n } back to the defaults
  *  - POST /__mock/cards/decline simulate zinc's decline: the current card becomes Invalid
  *
- * A saved card is only activated by a consent that carries the setup's setup_ref, like real zinc.
+ * Card save is the HOSTED-page flow (zinc PR 33): POST Card/setup returns an amount-0 intent; the fake "hosted page"
+ * (`POST /_fake/cards { customerId, intentId, last4, brand }`) confirms that intent; POST Card/setup/{id}/complete takes
+ * no body and activates the card only once the setup's own intent was confirmed (else 409 consent_not_verified).
+ * `reset({ refuse: { status, code } })` makes complete refuse (e.g. 400 consent_not_verified = 3DS failed).
  */
 const DEFAULT_FEATURES = {
   cardEnabled: true,
@@ -38,6 +41,8 @@ export function makeRoutes({ json, problem, body, hooks }) {
   let card = activeCard();
   let setups = new Map();
   let consents = new Map();
+  let intentConsents = new Map();
+  let refuse = null;
   let calls = [];
   let purchases = [];
   let n = 0;
@@ -51,6 +56,8 @@ export function makeRoutes({ json, problem, body, hooks }) {
     card = b.card === undefined ? activeCard() : b.card === null ? null : activeCard(b.card);
     setups = new Map();
     consents = new Map();
+    intentConsents = new Map();
+    refuse = b.refuse ?? null;
     calls = [];
     purchases = [];
     pollsBeforeActive = b.pollsBeforeActive ?? 0;
@@ -130,8 +137,10 @@ export function makeRoutes({ json, problem, body, hooks }) {
         const setup = {
           setupId: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
           customerId: 'cus_mock_0001',
+          intentId: `int_mock_${n}`,
           clientSecret: `cs_mock_${n}`,
           currency: 'SGD',
+          countryCode: 'SG',
           setupRef: `setup-ref-${n}`,
         };
         setups.set(setup.setupId, setup);
@@ -146,17 +155,17 @@ export function makeRoutes({ json, problem, body, hooks }) {
         log(req, { body: b });
         if (!features.cardEnabled) return off(res);
         const setup = setups.get(id);
-        const consent = consents.get(b?.consentId);
-        if (!setup) return problem(res, 404, 'Setup not found', id);
-        if (!consent || consent.metadata?.setup_ref !== setup.setupRef) {
-          return problem(res, 422, 'Consent does not match this setup', 'setup_ref mismatch');
-        }
-        // consent recorded but 3DS not finished: zinc answers 409 consent_not_verified and the setup stays pending
-        if (verifyLeft < verifyBeforeActive) {
-          verifyLeft += 1;
+        if (!setup) return cardProblem(res, 404, 'NotFound', 'setup_not_found', 'Setup not found');
+        // completing twice is safe: the second call just returns the card
+        if (setup.done) return json(res, 200, card ?? setup.done);
+        if (refuse)
+          return cardProblem(res, refuse.status, refuse.kind ?? 'Refused', refuse.code, 'The card could not be saved');
+        // the customer has not finished on the hosted page (or 3DS): 409 consent_not_verified, the setup stays pending
+        const consent = intentConsents.get(setup.intentId);
+        if (!consent || verifyLeft < verifyBeforeActive) {
+          if (consent) verifyLeft += 1;
           return cardProblem(res, 409, 'Conflict', 'consent_not_verified', 'The card is not verified yet');
         }
-        setups.delete(id);
         const c = consent.payment_method.card;
         const pending = pollsBeforeActive > 0;
         pollsLeft = pollsBeforeActive;
@@ -169,6 +178,7 @@ export function makeRoutes({ json, problem, body, hooks }) {
           expYear: Number(c.expiry_year),
           canReactivate: true,
         });
+        setup.done = card;
         return json(res, 200, card);
       },
     ],
@@ -213,7 +223,7 @@ export function makeRoutes({ json, problem, body, hooks }) {
       },
     ],
 
-    // the fake Airwallex "browser step": a VERIFIED consent for the customer, carrying the metadata
+    // the fake Airwallex "hosted page": confirming the setup's intent creates a VERIFIED consent for the customer
     [
       'POST',
       /^\/_fake\/cards$/,
@@ -226,7 +236,7 @@ export function makeRoutes({ json, problem, body, hooks }) {
           id: `cst_mock_${n}`,
           customer_id: b.customerId,
           status: 'VERIFIED',
-          metadata: b.metadata ?? {},
+          metadata: {},
           payment_method: {
             id: `mtd_mock_${n}`,
             type: 'card',
@@ -239,6 +249,7 @@ export function makeRoutes({ json, problem, body, hooks }) {
           },
         };
         consents.set(consent.id, consent);
+        if (b.intentId) intentConsents.set(b.intentId, consent);
         return json(res, 201, consent);
       },
     ],

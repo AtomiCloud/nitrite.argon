@@ -114,7 +114,9 @@ test('books by card: zinc gets paymentMethod card, nothing is charged, the succe
   expect(s.purchases[0]?.paymentMethod).toBe('card');
 });
 
-test('no card on file: Book opens the save-card form inline, saves it (3DS), then books', async ({ page }, info) => {
+test('no card on file: Book points at the card step, adding one goes to the hosted page and back, then books', async ({
+  page,
+}, info) => {
   await reset(page.request, { features: CARD_ONLY, card: null });
   await page.goto(checkoutUrl);
   await expect(page.getByTestId('checkout-card-needed')).toContainText('Nothing is charged when you add it');
@@ -123,15 +125,22 @@ test('no card on file: Book opens the save-card form inline, saves it (3DS), the
 
   await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
   await review(page).click();
-  // no Active card: the click opens the inline form instead of the confirmation
-  await expect(page.getByTestId('card-form')).toBeVisible();
+  // no Active card: no confirmation, and nothing leaves the site until the customer chooses to add a card
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByTestId('card-form')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/bookings\/purchase\?/);
+  await page.getByTestId('checkout-add-card').click();
+  await expect(page.getByTestId('card-form')).toBeVisible();
   await shot(page, info, 'inline-save-card');
 
+  // the hosted page returns to /payment-methods, which offers to continue the booking where it was left
   await page.getByTestId('save-card').click();
+  await expect(page.getByTestId('card-return')).toHaveAttribute('data-state', 'saved');
+  await page.getByTestId('card-return-continue').click();
+  await expect(page).toHaveURL(/\/bookings\/purchase\?.*direction=WToJ/);
   await expect(page.getByTestId('checkout-card')).toContainText('4242');
-  await expect(page.getByTestId('card-form')).toHaveCount(0);
   expect((await state(page)).purchases).toHaveLength(0);
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
 
   await review(page).click();
   await page.getByRole('dialog').getByTestId('pay').click();
@@ -500,11 +509,14 @@ test('a confirmation that is open when the card disappears cannot be confirmed',
   await expect(dialog.getByTestId('pay')).toBeDisabled();
 });
 
-test('a card saved inline and then removed behind the page does not survive a refresh', async ({ page }) => {
+test('a card saved on the hosted page and then removed behind the page does not survive a refresh', async ({
+  page,
+}) => {
   await reset(page.request, { features: CARD_ONLY, card: null });
   await page.goto(checkoutUrl);
   await page.getByTestId('checkout-add-card').click();
   await page.getByTestId('save-card').click();
+  await page.getByTestId('card-return-continue').click();
   await expect(page.getByTestId('checkout-card')).toContainText('4242');
   // zinc no longer has it: the server says "no card" again, exactly as it did on the first load
   await reset(page.request, { features: CARD_ONLY, card: null });
