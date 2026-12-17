@@ -21,10 +21,9 @@ const flow = `date=${date}&direction=WToJ&time=09:30:00&userId=mock-user-0001`;
 
 /** [usage, path, which seal (CSS selector; first visible match), optional setup] */
 const USAGES: [string, string, string, ((page: Page) => Promise<void>)?][] = [
-  ['landing-hero', '/', '.mascot[data-mood=wave]'],
-  ['landing-why', '/', '.mascot[data-mood=idle]'],
+  // Hero, Why Choose and CTA illustrations have their own landing-v3 captures.
+  ['landing-facts', '/', '.mascot[data-mood=idle]'],
   ['landing-faq', '/', '.mascot[data-mood=worried]'],
-  ['landing-cta', '/', '.mascot[data-mood=cheer]'],
   ['purchase-success', `/bookings/purchase/success?${flow}&booking=${booking(1)}`, '.mascot'],
   ['booking-detail', `/bookings/${booking(2)}`, '.mascot'],
   ['deposit-success', '/wallets/deposit/success', '.mascot'],

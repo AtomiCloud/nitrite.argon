@@ -1,0 +1,490 @@
+/* Landing-only motion: deliberately independent of the shared seal rig and motion.css. */
+.landing-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  isolation: isolate;
+  contain: layout;
+  pointer-events: none;
+  user-select: none;
+  --art-ease: cubic-bezier(0.45, 0, 0.2, 1);
+  --art-spring: cubic-bezier(0.22, 1.4, 0.42, 1);
+}
+.landing-art-image,
+.landing-art-detail,
+.landing-art-effects {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.landing-art-image {
+  object-fit: contain;
+}
+.landing-art-detail {
+  mask-repeat: no-repeat;
+}
+.landing-art-detail[data-part='wave'] {
+  mask-image: radial-gradient(ellipse 9% 14% at 34% 48%, black 75%, transparent 100%);
+  transform-origin: 43% 61%;
+}
+.landing-art-detail[data-part='flipper'] {
+  mask-image: radial-gradient(ellipse 10% 10% at 46% 61%, black 70%, transparent 100%);
+  transform-origin: 41% 67%;
+}
+.landing-art-detail[data-part='belly'] {
+  mask-image: radial-gradient(ellipse 19% 12% at 53% 62%, black 75%, transparent 100%);
+  transform-origin: 54% 73%;
+}
+.landing-art-detail[data-part='binoculars'] {
+  mask-image: radial-gradient(ellipse 13% 12% at 44% 43%, black 80%, transparent 100%);
+  transform-origin: 54% 44%;
+}
+.landing-art-detail[data-part='leap'] {
+  transform-origin: 20% 78%;
+}
+.landing-art-detail[data-part='peek'] {
+  mask-image: radial-gradient(ellipse 24% 22% at 51% 35%, black 65%, transparent 100%);
+  transform-origin: 50% 57%;
+}
+.landing-art-detail[data-part='shield'] {
+  mask-image: radial-gradient(ellipse 14% 21% at 31% 27%, black 65%, transparent 100%);
+  transform-origin: 36% 43%;
+}
+.landing-art-detail[data-part='goodbye'] {
+  mask-image: radial-gradient(ellipse 9% 14% at 68% 39%, black 65%, transparent 100%);
+  transform-origin: 61% 50%;
+}
+.landing-art-effects {
+  overflow: visible;
+}
+.landing-art-effects g,
+.landing-art-effects circle,
+.landing-art-effects path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.landing-art-rail,
+.landing-art-train,
+.landing-art-tap,
+.landing-art-glint,
+.landing-art-search,
+.landing-art-radar,
+.landing-art-sparkles,
+.landing-art-confetti,
+.landing-art-check,
+.landing-art-heart {
+  opacity: 0;
+}
+.landing-art-flap {
+  transform-origin: center top !important;
+  transform: scaleY(-1);
+}
+.landing-art-ticket {
+  transform: translateY(-6px);
+}
+
+/* A complete, settled illustration is the default, including reduced-motion and no JS. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing-art[data-play='false'] *,
+  .landing-art[data-play='false'] *::before,
+  .landing-art[data-play='false'] *::after {
+    animation-play-state: paused !important;
+  }
+  .landing-art[data-play='true'] .landing-art-detail {
+    will-change: transform;
+  }
+  .landing-art [data-part='wave'] {
+    animation: art-wave 7s var(--art-ease) infinite;
+  }
+  .landing-art-rail {
+    animation: art-rails 2.4s ease-out infinite;
+  }
+  .landing-art [data-part='flipper'] {
+    animation: art-tap-flipper 6s var(--art-spring) infinite;
+  }
+  .landing-art-train {
+    animation: art-arrival 6s var(--art-ease) infinite;
+  }
+  .landing-art-tap {
+    animation: art-tap 6s ease-out infinite;
+  }
+  .landing-art [data-part='belly'] {
+    animation: art-breathe 7.5s ease-in-out infinite;
+  }
+  .landing-art-glint {
+    animation: art-glint 7.5s var(--art-ease) infinite;
+  }
+  .landing-art [data-part='binoculars'] {
+    animation: art-lookout 8s var(--art-ease) infinite;
+  }
+  .landing-art-search {
+    animation: art-search 8s var(--art-ease) infinite;
+  }
+  .landing-art-radar {
+    animation: art-radar 4s ease-out infinite;
+  }
+  .landing-art-radar-late {
+    animation-delay: 1.2s;
+  }
+  .landing-art [data-part='leap'] {
+    animation: art-leap 5.6s var(--art-spring) infinite;
+  }
+  .landing-art-sparkles {
+    animation: art-burst 5.6s var(--art-spring) infinite;
+  }
+  .landing-art-catch-ticket {
+    animation: art-catch-ticket 5.6s var(--art-spring) infinite;
+  }
+  .landing-art [data-part='peek'] {
+    animation: art-peek 6.8s var(--art-spring) infinite;
+  }
+  .landing-art-mail {
+    animation: art-mail 6.8s var(--art-spring) infinite;
+  }
+  .landing-art-flap {
+    animation: art-flap 6.8s var(--art-ease) infinite;
+  }
+  .landing-art-ticket {
+    animation: art-delivery 6.8s var(--art-spring) infinite;
+  }
+  .landing-art-confetti {
+    animation: art-confetti 6.8s ease-out infinite;
+  }
+  .landing-art [data-part='shield'] {
+    animation: art-shield 8s var(--art-spring) infinite;
+  }
+  .landing-art-check {
+    animation: art-check 8s var(--art-spring) infinite;
+  }
+  .landing-art [data-part='goodbye'] {
+    animation: art-goodbye 6s var(--art-ease) infinite;
+  }
+  .landing-art-heart {
+    animation: art-heart 6s ease-out infinite;
+  }
+}
+@keyframes art-wave {
+  0%,
+  8%,
+  35%,
+  100% {
+    transform: scale(1);
+  }
+  14%,
+  26% {
+    transform: scale(1.05) rotate(-3deg);
+  }
+  20% {
+    transform: scale(1.03) rotate(2deg);
+  }
+}
+@keyframes art-rails {
+  0% {
+    opacity: 0;
+    transform: translateX(4px);
+  }
+  20% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+@keyframes art-tap-flipper {
+  0%,
+  18%,
+  38%,
+  100% {
+    transform: scale(1);
+  }
+  24%,
+  31% {
+    transform: scale(1.045) rotate(-1deg);
+  }
+  27% {
+    transform: scale(1.01);
+  }
+}
+@keyframes art-arrival {
+  0%,
+  20% {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  38%,
+  70% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@keyframes art-tap {
+  0%,
+  23% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  27% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  44%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes art-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.012, 1.045);
+  }
+}
+@keyframes art-glint {
+  0%,
+  45%,
+  68%,
+  100% {
+    opacity: 0;
+    transform: translateX(-2px);
+  }
+  53% {
+    opacity: 0.85;
+  }
+  64% {
+    opacity: 0;
+    transform: translateX(3px);
+  }
+}
+@keyframes art-lookout {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(1.025) rotate(-1.5deg);
+  }
+  68% {
+    transform: scale(1.025) rotate(1deg);
+  }
+}
+@keyframes art-search {
+  0%,
+  100% {
+    opacity: 0;
+    transform: rotate(-12deg);
+  }
+  20%,
+  65% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0;
+    transform: rotate(12deg);
+  }
+}
+@keyframes art-radar {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+@keyframes art-leap {
+  0%,
+  10%,
+  65%,
+  100% {
+    transform: scale(1);
+  }
+  18% {
+    transform: translate(-1%, 1%) scale(0.98, 1.02);
+  }
+  30% {
+    transform: translate(2%, -4%) rotate(-3deg) scale(1.025);
+  }
+  43% {
+    transform: translate(1%, -2%) rotate(-1deg);
+  }
+  52% {
+    transform: translate(0, 0.5%) scale(1.015, 0.99);
+  }
+}
+@keyframes art-catch-ticket {
+  0%,
+  18%,
+  70%,
+  100% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(-2px, 2px) rotate(5deg) scale(1.08);
+  }
+  45% {
+    transform: translate(-1px, 1px) rotate(-2deg);
+  }
+}
+@keyframes art-burst {
+  0%,
+  23% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  32% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  52%,
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+@keyframes art-peek {
+  0%,
+  12%,
+  70%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.025);
+  }
+  42% {
+    transform: scale(1.008);
+  }
+}
+@keyframes art-mail {
+  0%,
+  10%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-6deg);
+  }
+  28% {
+    transform: rotate(3deg);
+  }
+  40% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes art-flap {
+  0%,
+  12%,
+  85%,
+  100% {
+    transform: scaleY(1);
+  }
+  30%,
+  70% {
+    transform: scaleY(-1);
+  }
+}
+@keyframes art-delivery {
+  0%,
+  18%,
+  95%,
+  100% {
+    transform: translateY(0);
+  }
+  43%,
+  70% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes art-confetti {
+  0%,
+  27% {
+    opacity: 0;
+    transform: translateY(2px) scale(0.8);
+  }
+  36% {
+    opacity: 1;
+  }
+  65%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(1.1);
+  }
+}
+@keyframes art-shield {
+  0%,
+  15%,
+  55%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.045);
+  }
+  42% {
+    transform: scale(1.012);
+  }
+}
+@keyframes art-check {
+  0%,
+  20% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  32%,
+  48% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  62%,
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+@keyframes art-goodbye {
+  0%,
+  12%,
+  58%,
+  100% {
+    transform: scale(1);
+  }
+  24%,
+  42% {
+    transform: scale(1.04) rotate(1deg);
+  }
+  33% {
+    transform: scale(1.02) rotate(-1deg);
+  }
+}
+@keyframes art-heart {
+  0%,
+  28% {
+    opacity: 0;
+    transform: translateY(2px) scale(0.7);
+  }
+  42% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.8);
+  }
+}
