@@ -1,6 +1,5 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './coverage';
-import { sgtDate } from './helpers';
 
 /**
  * The seal's motion system (src/components/brand/seal.tsx, src/app/motion.css):
@@ -105,23 +104,30 @@ test.describe('motion on', () => {
             if (s.node instanceof Element && s.node.closest('.seal')) w.__shifts.push(s.node.className.toString());
       }).observe({ type: 'layout-shift', buffered: true });
     });
-    await page.goto(
-      `/bookings/purchase/success?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001&booking=${booking(1)}`,
-    );
-    const seal = page.locator('.seal[data-mood=cheer]').first();
-    await expect(seal).toHaveAttribute('data-live', '');
-    const before = await seal.boundingBox();
+    // pages whose seal does not depend on mock state: the 404 (worried loop) and the landing's closing CTA
+    // (cheer: the one-shot squash-and-settle + sparkle burst, the biggest move the seal makes)
+    const cases = [
+      { path: '/this-page-does-not-exist', seal: '.seal[data-mood=worried]' },
+      { path: '/', seal: '.seal[data-mood=cheer]' },
+    ];
+    for (const c of cases) {
+      await page.goto(c.path);
+      const seal = page.locator(c.seal).first();
+      await seal.scrollIntoViewIfNeeded();
+      await expect(seal).toHaveAttribute('data-live', '');
+      const before = await seal.boundingBox();
 
-    // act: the success settle + sparkle burst + idle
-    await page.waitForTimeout(2200);
-    const after = await seal.boundingBox();
-    const parentAfter = await seal.evaluate(el => el.parentElement!.getBoundingClientRect().height);
-    const shifts = await page.evaluate(() => (window as unknown as { __shifts: string[] }).__shifts);
+      // act: let it move (entrance, settle, loops)
+      await page.waitForTimeout(2200);
+      const after = await seal.boundingBox();
+      const shifts = await page.evaluate(() => (window as unknown as { __shifts: string[] }).__shifts);
 
-    // assert
-    for (const k of ['x', 'y', 'width', 'height'] as const) expect(after![k]).toBeCloseTo(before![k], 1);
-    expect(parentAfter).toBeGreaterThan(0);
-    expect(shifts).toEqual([]);
+      // assert
+      for (const k of ['x', 'y', 'width', 'height'] as const)
+        expect(after![k], `${c.path} ${k}`).toBeCloseTo(before![k], 1);
+      expect(after!.height, c.path).toBeGreaterThan(0);
+      expect(shifts, c.path).toEqual([]);
+    }
   });
 
   test('blinks on its own (randomised, within a few seconds)', async ({ page }) => {
