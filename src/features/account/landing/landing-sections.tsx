@@ -1,7 +1,7 @@
-import { ChevronDown, Star } from 'lucide-react';
+import { CalendarClock, ChevronDown, ListChecks, MailCheck, Star, Users } from 'lucide-react';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Mascot, StepArt } from '@/components/brand/mascot';
+import { Mascot } from '@/components/brand/mascot';
 import { LiveDot, Sticker } from '@/components/brand/sticker';
 import { Wave } from '@/components/brand/wave';
 import { brand } from '@/lib/brand';
@@ -11,45 +11,45 @@ import { cn } from '@/lib/utils';
 import { landingClaims } from './claims';
 import { CtaLink } from './cta-link';
 import { faqSealMood, type FaqGroup } from './faq-seals';
+import { stepBands, type BandTone } from './step-bands';
+import { StepScene } from './step-scenes/step-scene';
 import { timetable } from './timetable';
 
 type T = (key: string, values?: Record<string, string | number>) => string;
+/** Links inside the FAQ's warm band: ink on sun in both themes. */
 const linkClass =
-  'text-primary decoration-primary/40 hover:decoration-primary font-semibold underline underline-offset-4 dark:text-foreground';
+  'text-sun-foreground decoration-sun-foreground/40 hover:decoration-sun-foreground font-bold underline underline-offset-4';
 
-/** Left-aligned section heading with an optional eyebrow (no centred title + grey subtitle stack). */
+/** Centred section heading, BunnyBooker style (big display title, optional short lead). */
 export function SectionHeading({
   id,
   title,
   lead,
-  eyebrow,
   className,
-  invert = false,
+  tone = 'paper',
 }: {
   id: string;
   title: string;
   lead?: string;
-  eyebrow?: string;
   className?: string;
-  invert?: boolean;
+  tone?: BandTone | 'sun';
 }) {
   return (
-    <div className={cn('flex max-w-2xl flex-col gap-3', className)}>
-      {eyebrow ? (
-        <p
-          className={cn(
-            'text-xs font-bold tracking-[0.16em] uppercase',
-            invert ? 'text-sun' : 'text-catch-deep dark:text-catch',
-          )}
-        >
-          {eyebrow}
-        </p>
-      ) : null}
-      <h2 id={id} className="text-[2rem] leading-[1.02] font-extrabold text-balance md:text-5xl">
+    <div className={cn('mx-auto flex max-w-4xl flex-col items-center gap-3 text-center', className)}>
+      <h2 id={id} className="text-[2.25rem] leading-[1.02] font-extrabold text-balance md:text-6xl">
         {title}
       </h2>
       {lead ? (
-        <p className={cn('text-lg text-pretty', invert ? 'text-block-foreground/80' : 'text-muted-foreground')}>
+        <p
+          className={cn(
+            'max-w-2xl text-lg text-pretty md:text-xl',
+            tone === 'block'
+              ? 'text-block-foreground/80'
+              : tone === 'sun'
+                ? 'text-sun-foreground/80'
+                : 'text-muted-foreground',
+          )}
+        >
           {lead}
         </p>
       ) : null}
@@ -100,55 +100,134 @@ export async function HeroArt() {
   );
 }
 
-/** Five illustrated steps on a full-bleed navy block with wavy edges (BunnyBooker / FLORA / Fluz refs). */
+/**
+ * "How it works": BunnyBooker's five full-width rows, one step per band,
+ * alternating navy and paper bands with wavy edges, words and art swapping
+ * sides (words lean towards the art). Each illustration is an animated scene.
+ */
 export async function HowItWorks() {
   const t = (await getTranslations('accountPages.landing.how')) as unknown as T;
-  const steps = [1, 2, 3, 4, 5] as const;
   return (
-    <section
-      id="how-it-works"
-      aria-labelledby="how-title"
-      className="bg-block text-block-foreground relative mt-14 scroll-mt-20 md:mt-20"
-    >
-      <Wave fill="var(--block)" back="var(--sky)" />
-      <div className="mx-auto max-w-6xl px-4 pt-10 pb-16 md:pt-16 md:pb-24">
-        <SectionHeading id="how-title" title={t('heading')} lead={t('lead')} invert />
-        <ol className="mt-10 flex flex-col gap-14 md:mt-16 md:gap-6">
-          {steps.map(n => {
-            const flip = n % 2 === 0;
-            return (
-              <li key={n} className="grid items-center gap-6 md:grid-cols-2 md:gap-12" data-testid={`how-step-${n}`}>
-                <div className={cn('flex flex-col gap-3', flip ? 'reveal-right md:order-2' : 'reveal-left')}>
-                  <span
-                    className="font-display text-sun text-[5.5rem] leading-[0.8] font-extrabold tracking-tighter md:text-[8rem]"
-                    aria-hidden="true"
+    <section id="how-it-works" aria-labelledby="how-title" className="relative mt-10 scroll-mt-16 md:mt-14">
+      {stepBands.map(({ step: n, tone, artFirst, waveIn, waveOut, ruleAbove }) => {
+        const block = tone === 'block';
+        return (
+          <div
+            key={n}
+            className={cn('relative', block ? 'bg-block text-block-foreground' : 'bg-background text-foreground')}
+            data-testid={`how-band-${n}`}
+            data-tone={tone}
+          >
+            {waveIn ? <Wave fill="var(--block)" back={n === 1 ? 'var(--sky)' : undefined} amp={22} /> : null}
+            {ruleAbove ? <hr className="mx-auto max-w-6xl border-t-2 border-dashed" /> : null}
+            <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
+              {n === 1 ? (
+                <SectionHeading
+                  id="how-title"
+                  title={t('heading')}
+                  lead={t('lead')}
+                  tone="block"
+                  className="mb-12 md:mb-16"
+                />
+              ) : null}
+              <div
+                className={cn(
+                  'flex flex-col items-center justify-center gap-8 md:gap-12',
+                  artFirst ? 'md:flex-row-reverse' : 'md:flex-row',
+                )}
+                data-testid={`how-step-${n}`}
+              >
+                <div
+                  className={cn(
+                    'flex w-full max-w-md flex-col items-center gap-2 text-center md:w-80 md:shrink-0 lg:w-96',
+                    artFirst ? 'md:items-start md:text-left' : 'md:items-end md:text-right',
+                  )}
+                >
+                  <p
+                    className={cn(
+                      'font-display text-5xl leading-none font-extrabold tracking-tight uppercase md:text-6xl',
+                      block ? 'text-sun' : 'text-catch-deep dark:text-catch',
+                    )}
                   >
-                    {String(n).padStart(2, '0')}
-                  </span>
-                  <p className="text-block-foreground/60 text-xs font-bold tracking-[0.16em] uppercase">
                     {t('stepLabel', { n })}
                   </p>
-                  <h3 className="text-2xl leading-tight font-extrabold md:text-4xl">{t(`step${n}.title`)}</h3>
-                  <p className="text-block-foreground/80 max-w-md text-base leading-7 md:text-lg">
+                  <h3 className="mt-1 text-2xl leading-tight font-bold md:text-3xl">{t(`step${n}.title`)}</h3>
+                  <p
+                    className={cn(
+                      'mt-2 text-lg leading-8 text-pretty',
+                      block ? 'text-block-foreground/80' : 'text-muted-foreground',
+                    )}
+                  >
                     {t(`step${n}.body`)}
                   </p>
                 </div>
-                <div className={cn('reveal', flip ? 'md:order-1' : '')}>
-                  <div className="step-float mx-auto max-w-[22rem] md:max-w-[28rem]">
-                    <StepArt step={n} />
-                  </div>
+                <div className="w-full max-w-[26rem] md:w-1/2 md:max-w-[34rem]">
+                  <StepScene step={n} />
                 </div>
-              </li>
-            );
-          })}
-        </ol>
+              </div>
+            </div>
+            {waveOut ? <Wave fill="var(--block)" flip speed="slow" reverse amp={22} className="z-10" /> : null}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+/** "Why choose": BunnyBooker's band of four centred cards (owner-gated claims stay off, see ./claims.ts). */
+export async function Benefits() {
+  const [t, tw, own] = await Promise.all([
+    getTranslations('accountPages.landing.benefits'),
+    getTranslations('landing.whyChoose'),
+    getTranslations('accountPages.landing'),
+  ]);
+  const b = t as unknown as T;
+  const catalog = tw as unknown as T;
+  const items: { title: string; body: string; icon: React.ReactNode }[] = [
+    { title: b('queue.title'), body: b('queue.body'), icon: <Users /> },
+    { title: b('status.title'), body: b('status.body'), icon: <ListChecks /> },
+    { title: b('preorder.title'), body: b('preorder.body'), icon: <CalendarClock /> },
+    { title: catalog('instantUpdates.title'), body: catalog('instantUpdates.body'), icon: <MailCheck /> },
+    // Owner-gated claims, see ./claims.ts (OFF by default)
+    ...(landingClaims.moneyBack
+      ? [{ title: catalog('moneyBack.title'), body: catalog('moneyBack.body'), icon: <MailCheck /> }]
+      : []),
+    ...(landingClaims.successRate
+      ? [{ title: catalog('successRate.title'), body: catalog('successRate.body'), icon: <ListChecks /> }]
+      : []),
+    ...(landingClaims.alwaysOn
+      ? [{ title: catalog('available.title'), body: catalog('available.body'), icon: <CalendarClock /> }]
+      : []),
+  ];
+  return (
+    <section aria-labelledby="why-title" className="bg-block text-block-foreground relative mt-14 md:mt-16">
+      <Wave fill="var(--block)" />
+      <div className="mx-auto max-w-6xl px-4 py-16 md:py-20">
+        <SectionHeading id="why-title" title={catalog('heading')} lead={own('whyLead')} tone="block" />
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-12 lg:grid-cols-4 lg:gap-6">
+          {items.map(i => (
+            <li
+              key={i.title}
+              className="bg-card text-card-foreground border-ink flex flex-col items-center gap-3 rounded-[1.25rem] border-2 p-6 text-center shadow-[5px_5px_0_0_var(--sun)]"
+            >
+              <span
+                aria-hidden="true"
+                className="bg-catch text-catch-foreground border-ink flex size-14 items-center justify-center rounded-full border-2 [&_svg]:size-6"
+              >
+                {i.icon}
+              </span>
+              <h3 className="text-lg leading-snug font-bold md:text-xl">{i.title}</h3>
+              <p className="text-muted-foreground text-[15px] leading-6">{i.body}</p>
+            </li>
+          ))}
+        </ul>
       </div>
       <Wave fill="var(--block)" flip speed="slow" reverse />
     </section>
   );
 }
 
-/** Big true numbers about the shuttle itself (no unverified business claims). */
+/** BunnyBooker's "trusted by" numbers row, with true numbers about the shuttle (no unverified business claims). */
 export async function Facts() {
   const t = (await getTranslations('accountPages.landing.facts')) as unknown as T;
   const trains = timetable.filter(r => r.w2j).length + timetable.filter(r => r.j2w).length;
@@ -158,71 +237,26 @@ export async function Facts() {
     { value: t('refreshValue'), label: t('refreshLabel'), tone: 'text-sky-foreground dark:text-sky' },
   ];
   return (
-    <section aria-labelledby="facts-title" className="px-4 pt-24 pb-8 md:pt-32">
-      <div className="mx-auto max-w-6xl">
-        <h2 id="facts-title" className="text-muted-foreground mb-6 text-sm font-bold tracking-[0.16em] uppercase">
+    <section aria-labelledby="facts-title" className="px-4 pt-24 pb-6 md:pt-32">
+      <div className="surface relative mx-auto max-w-5xl px-6 pt-10 pb-8 md:px-10">
+        <Mascot
+          mood="idle"
+          className="absolute -top-[4.6rem] right-6 w-24 md:-top-[6.2rem] md:right-12 md:w-32"
+          sizes="128px"
+        />
+        <h2 id="facts-title" className="text-center text-2xl font-extrabold md:text-3xl">
           {t('heading')}
         </h2>
-        <dl className="grid gap-8 sm:grid-cols-3 sm:gap-0 sm:divide-x-2 sm:divide-dashed">
+        <dl className="mt-8 grid divide-y-2 divide-dashed sm:grid-cols-3 sm:divide-x-2 sm:divide-y-0">
           {facts.map(f => (
-            <div key={f.label} className="reveal flex flex-col-reverse gap-1 sm:px-8 sm:first:pl-0">
+            <div key={f.label} className="flex flex-col-reverse items-center gap-1 py-5 text-center sm:px-6 sm:py-1">
               <dt className="text-muted-foreground text-base font-medium">{f.label}</dt>
-              <dd className={cn('font-display tabular text-6xl font-extrabold tracking-tighter md:text-7xl', f.tone)}>
+              <dd className={cn('font-display tabular text-5xl font-extrabold tracking-tighter md:text-6xl', f.tone)}>
                 {f.value}
               </dd>
             </div>
           ))}
         </dl>
-      </div>
-    </section>
-  );
-}
-
-/** Asymmetric "why": a statement on the left, a numbered list on the right (no icon-card grid). */
-export async function Benefits() {
-  const [t, tw, own] = await Promise.all([
-    getTranslations('accountPages.landing.benefits'),
-    getTranslations('landing.whyChoose'),
-    getTranslations('accountPages.landing'),
-  ]);
-  const b = t as unknown as T;
-  const catalog = tw as unknown as T;
-  const items: { title: string; body: string }[] = [
-    { title: b('queue.title'), body: b('queue.body') },
-    { title: b('status.title'), body: b('status.body') },
-    { title: b('preorder.title'), body: b('preorder.body') },
-    { title: catalog('instantUpdates.title'), body: catalog('instantUpdates.body') },
-    // Owner-gated claims, see ./claims.ts (OFF by default)
-    ...(landingClaims.moneyBack ? [{ title: catalog('moneyBack.title'), body: catalog('moneyBack.body') }] : []),
-    ...(landingClaims.successRate ? [{ title: catalog('successRate.title'), body: catalog('successRate.body') }] : []),
-    ...(landingClaims.alwaysOn ? [{ title: catalog('available.title'), body: catalog('available.body') }] : []),
-  ];
-  return (
-    <section aria-labelledby="why-title" className="px-4 py-16 md:py-24">
-      <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
-        <div className="flex flex-col gap-6 md:sticky md:top-28 md:self-start">
-          <SectionHeading id="why-title" eyebrow={catalog('heading')} title={own('whyHeading')} lead={own('whyLead')} />
-          <Mascot mood="idle" className="hidden w-44 md:block" sizes="176px" />
-        </div>
-        <ol className="flex flex-col">
-          {items.map((i, idx) => (
-            <li
-              key={i.title}
-              className="reveal grid grid-cols-[3rem_1fr] gap-x-4 border-t-2 border-dashed py-6 first:border-t-0 first:pt-0 md:grid-cols-[4rem_1fr]"
-            >
-              <span
-                aria-hidden="true"
-                className="font-display text-catch-deep dark:text-catch text-3xl leading-none font-extrabold md:text-4xl"
-              >
-                {idx + 1}.
-              </span>
-              <div className="flex flex-col gap-1.5">
-                <h3 className="text-xl font-bold md:text-2xl">{i.title}</h3>
-                <p className="text-muted-foreground text-base leading-7">{i.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );
@@ -235,9 +269,9 @@ export async function Reviews() {
   const tones = ['bg-block text-block-foreground', 'bg-sun text-sun-foreground', 'bg-sky-soft text-sky-foreground'];
   return (
     <section aria-labelledby="reviews-title" className="px-4 py-16 md:py-24">
-      <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-[0.7fr_1.3fr]">
+      <div className="mx-auto max-w-6xl">
         <SectionHeading id="reviews-title" title={t('heading')} />
-        <ul className="-mx-4 flex snap-x scrollbar-none gap-4 overflow-x-auto px-4 pb-2">
+        <ul className="-mx-4 mt-10 flex snap-x scrollbar-none gap-4 overflow-x-auto px-4 pb-2">
           {landingClaims.reviews.map((r, i) => (
             <li
               key={r.name}
@@ -265,22 +299,22 @@ export async function Reviews() {
 
 function Faq({ q, children, id }: { q: string; children: React.ReactNode; id?: string }) {
   return (
-    <details id={id} className="group border-b-2 border-dashed">
-      <summary className="hover:text-primary dark:hover:text-sky flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-semibold transition-colors [&::-webkit-details-marker]:hidden">
+    <details id={id} className="group border-sun-foreground/25 border-b-2 border-dashed">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-[17px] font-semibold transition-opacity hover:opacity-75 [&::-webkit-details-marker]:hidden">
         {q}
-        <span className="bg-secondary group-open:bg-primary group-open:text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full transition-colors">
+        <span className="bg-card text-card-foreground border-ink group-open:bg-block group-open:text-block-foreground flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors">
           <ChevronDown
             className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
             aria-hidden="true"
           />
         </span>
       </summary>
-      <div className="text-muted-foreground flex flex-col gap-3 pb-6 text-[15px] leading-7">{children}</div>
+      <div className="text-sun-foreground/85 flex flex-col gap-3 pb-6 text-[15px] leading-7">{children}</div>
     </details>
   );
 }
 
-/** Group heading with its own small seal sitting on the dashed rule (decorative; fixed box, so no layout shift). */
+/** Centred group title (BunnyBooker's underlined "BunnyBooker" / "KTMB") with its own small seal beside it. */
 function FaqGroupHeading({
   group,
   children,
@@ -291,15 +325,18 @@ function FaqGroupHeading({
   className?: string;
 }) {
   return (
-    <div className={cn('flex items-end justify-between gap-4', className)}>
-      <h3 className="text-catch-deep dark:text-catch pb-2 text-xs font-bold tracking-[0.16em] uppercase">{children}</h3>
-      <Mascot mood={faqSealMood[group]} className="-mb-px w-[4.5rem] shrink-0 md:w-20" sizes="80px" />
+    <div className={cn('flex items-end justify-center gap-3', className)}>
+      <Mascot mood={faqSealMood[group]} className="-mb-1 w-16 shrink-0 md:w-20" sizes="80px" />
+      <h3 className="decoration-catch-deep pb-2 text-xl font-extrabold underline decoration-[3px] underline-offset-[6px] md:text-2xl">
+        {children}
+      </h3>
     </div>
   );
 }
 
-const B = ({ children }: { children: React.ReactNode }) => <b className="text-foreground font-semibold">{children}</b>;
+const B = ({ children }: { children: React.ReactNode }) => <b className="font-bold">{children}</b>;
 
+/** FAQ on a full-width warm band (BunnyBooker's yellow FAQ block), one centred column. */
 export async function FaqSection() {
   const [tf, ta] = await Promise.all([getTranslations('landing.faq'), getTranslations('accountPages.landing')]);
   const t = tf as unknown as T;
@@ -314,149 +351,151 @@ export async function FaqSection() {
   );
 
   return (
-    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 px-4 py-16 md:py-24">
-      <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-        <div className="flex flex-col gap-6 md:sticky md:top-28 md:self-start">
-          <SectionHeading id="faq-title" title={t('heading')} lead={own('faqLead')} />
-        </div>
-        <div>
-          <FaqGroupHeading group="general">{own('faqGeneral')}</FaqGroupHeading>
-          <div className="flex flex-col">
-            <Faq q={t('bb.q1.question')}>
-              <p>{t('bb.q1.answer1')}</p>
-              <p>{t('bb.q1.answer2')}</p>
-            </Faq>
-            <Faq q={t('bb.q2.question')}>
-              {(['convenience', 'status', 'queue'] as const).map(k => (
-                <div key={k} className="flex flex-col gap-1">
-                  <p>
-                    <B>{t(`bb.q2.${k}Title`)}</B>
-                  </p>
-                  <p>{t(`bb.q2.${k}Body${k === 'convenience' ? '' : '1'}`)}</p>
-                  {k !== 'convenience' ? <p>{t(`bb.q2.${k}Body2`)}</p> : null}
-                </div>
-              ))}
-              <div className="flex flex-col gap-1">
+    <section
+      id="faq"
+      aria-labelledby="faq-title"
+      className="bg-sun text-sun-foreground relative mt-24 scroll-mt-20 px-4 pt-14 pb-10 md:mt-32 md:pt-20"
+    >
+      <Wave fill="var(--sun)" back="var(--catch)" amp={18} />
+      <div className="mx-auto max-w-2xl">
+        <SectionHeading id="faq-title" title={t('heading')} lead={own('faqLead')} tone="sun" />
+        <FaqGroupHeading group="general" className="mt-10">
+          {own('faqGeneral')}
+        </FaqGroupHeading>
+        <div className="flex flex-col">
+          <Faq q={t('bb.q1.question')}>
+            <p>{t('bb.q1.answer1')}</p>
+            <p>{t('bb.q1.answer2')}</p>
+          </Faq>
+          <Faq q={t('bb.q2.question')}>
+            {(['convenience', 'status', 'queue'] as const).map(k => (
+              <div key={k} className="flex flex-col gap-1">
                 <p>
-                  <B>{t('bb.q2.safeTitle')}</B>
+                  <B>{t(`bb.q2.${k}Title`)}</B>
                 </p>
-                <p>{t('bb.q2.safeBody')}</p>
+                <p>{t(`bb.q2.${k}Body${k === 'convenience' ? '' : '1'}`)}</p>
+                {k !== 'convenience' ? <p>{t(`bb.q2.${k}Body2`)}</p> : null}
               </div>
-            </Faq>
-            <Faq q={t('bb.q3.question')}>
+            ))}
+            <div className="flex flex-col gap-1">
               <p>
-                {t('bb.q3.answerBefore')}{' '}
-                <Link href="/bookings" className={linkClass}>
-                  {brand.name}
-                </Link>{' '}
-                {t('bb.q3.answerAfter')}
+                <B>{t('bb.q2.safeTitle')}</B>
               </p>
-            </Faq>
-            <Faq q={t('bb.q4.question')}>
-              <p>{t('bb.q4.answer')}</p>
-              {policyLink}
-            </Faq>
-            <Faq q={t('bb.q5.question')}>
-              <p>{t('bb.q5.answer')}</p>
-              {policyLink}
-            </Faq>
-            <Faq q={t('bb.q6.question')}>
-              <p>{t('bb.q6.answer')}</p>
-            </Faq>
-            <Faq q={t('bb.q7.question')}>
-              <ul className="ml-5 flex list-disc flex-col gap-1.5">
-                {[1, 2, 3, 4, 5].map(n => (
-                  <li key={n}>{t(`bb.q7.item${n}`)}</li>
-                ))}
-              </ul>
-              <p>
-                {t('bb.q7.privacyBefore')}{' '}
-                <Link href="/privacy" className={linkClass}>
-                  {t('bb.q7.privacyLinkText')}
-                </Link>{' '}
-                {t('bb.q7.privacyAfter')}
-              </p>
-              <p>
-                {t('bb.q7.ktmbBefore')}{' '}
-                <a
-                  href="https://www.ktmb.com.my/assets/pdf/2022/customer_privacy_policy.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClass}
-                >
-                  {t('bb.q7.ktmbLinkText')}
-                </a>
-                .
-              </p>
-            </Faq>
-            {/* Owner-gated: needs a real measured number (see ./claims.ts) */}
-            {landingClaims.successRate && landingClaims.successRatePercent != null ? (
-              <Faq q={t('bb.q8.question')}>
-                <p>
-                  {t('bb.q8.answerBefore')} <B>{landingClaims.successRatePercent}%</B>
-                  {t('bb.q8.answerAfter')}
-                </p>
-              </Faq>
-            ) : null}
-          </div>
-
-          <FaqGroupHeading group="ktmb" className="mt-12">
-            {own('faqKtmb')}
-          </FaqGroupHeading>
-          <div className="flex flex-col">
-            <Faq q={t('ktmb.q1.question')}>
+              <p>{t('bb.q2.safeBody')}</p>
+            </div>
+          </Faq>
+          <Faq q={t('bb.q3.question')}>
+            <p>
+              {t('bb.q3.answerBefore')}{' '}
+              <Link href="/bookings" className={linkClass}>
+                {brand.name}
+              </Link>{' '}
+              {t('bb.q3.answerAfter')}
+            </p>
+          </Faq>
+          <Faq q={t('bb.q4.question')}>
+            <p>{t('bb.q4.answer')}</p>
+            {policyLink}
+          </Faq>
+          <Faq q={t('bb.q5.question')}>
+            <p>{t('bb.q5.answer')}</p>
+            {policyLink}
+          </Faq>
+          <Faq q={t('bb.q6.question')}>
+            <p>{t('bb.q6.answer')}</p>
+          </Faq>
+          <Faq q={t('bb.q7.question')}>
+            <ul className="ml-5 flex list-disc flex-col gap-1.5">
               {[1, 2, 3, 4, 5].map(n => (
-                <p key={n}>{t(`ktmb.q1.p${n}`)}</p>
+                <li key={n}>{t(`bb.q7.item${n}`)}</li>
               ))}
+            </ul>
+            <p>
+              {t('bb.q7.privacyBefore')}{' '}
+              <Link href="/privacy" className={linkClass}>
+                {t('bb.q7.privacyLinkText')}
+              </Link>{' '}
+              {t('bb.q7.privacyAfter')}
+            </p>
+            <p>
+              {t('bb.q7.ktmbBefore')}{' '}
+              <a
+                href="https://www.ktmb.com.my/assets/pdf/2022/customer_privacy_policy.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkClass}
+              >
+                {t('bb.q7.ktmbLinkText')}
+              </a>
+              .
+            </p>
+          </Faq>
+          {/* Owner-gated: needs a real measured number (see ./claims.ts) */}
+          {landingClaims.successRate && landingClaims.successRatePercent != null ? (
+            <Faq q={t('bb.q8.question')}>
               <p>
-                {t('ktmb.q1.noteBefore')} <B>{t('ktmb.tenMinutes')}</B> {t('ktmb.q1.noteMiddle')}{' '}
-                <B>{t('ktmb.twentyMinutes')}</B> {t('ktmb.q1.noteAfter')}
+                {t('bb.q8.answerBefore')} <B>{landingClaims.successRatePercent}%</B>
+                {t('bb.q8.answerAfter')}
               </p>
             </Faq>
-            <Faq q={t('ktmb.q2.question')} id="timetable">
-              <Timetable />
-            </Faq>
-            <Faq q={t('ktmb.q3.question')}>
-              <p>
-                <B>{t('ktmb.q3.sgToJohor')}</B> {t('ktmb.twentyMinutes')} {t('ktmb.q3.beforeDeparture')}
-              </p>
-              <p>
-                <B>{t('ktmb.q3.johorToSg')}</B> {t('ktmb.tenMinutes')} {t('ktmb.q3.beforeDeparture')}
-              </p>
-            </Faq>
-            <Faq q={t('ktmb.q4.question')}>
-              <p>{t('ktmb.q4.answer')}</p>
-            </Faq>
-          </div>
+          ) : null}
+        </div>
+
+        <FaqGroupHeading group="ktmb" className="mt-14">
+          {own('faqKtmb')}
+        </FaqGroupHeading>
+        <div className="flex flex-col">
+          <Faq q={t('ktmb.q1.question')}>
+            {[1, 2, 3, 4, 5].map(n => (
+              <p key={n}>{t(`ktmb.q1.p${n}`)}</p>
+            ))}
+            <p>
+              {t('ktmb.q1.noteBefore')} <B>{t('ktmb.tenMinutes')}</B> {t('ktmb.q1.noteMiddle')}{' '}
+              <B>{t('ktmb.twentyMinutes')}</B> {t('ktmb.q1.noteAfter')}
+            </p>
+          </Faq>
+          <Faq q={t('ktmb.q2.question')} id="timetable">
+            <Timetable />
+          </Faq>
+          <Faq q={t('ktmb.q3.question')}>
+            <p>
+              <B>{t('ktmb.q3.sgToJohor')}</B> {t('ktmb.twentyMinutes')} {t('ktmb.q3.beforeDeparture')}
+            </p>
+            <p>
+              <B>{t('ktmb.q3.johorToSg')}</B> {t('ktmb.tenMinutes')} {t('ktmb.q3.beforeDeparture')}
+            </p>
+          </Faq>
+          <Faq q={t('ktmb.q4.question')}>
+            <p>{t('ktmb.q4.answer')}</p>
+          </Faq>
         </div>
       </div>
     </section>
   );
 }
 
+/** The departures, one row per time slot, both directions side by side (BunnyBooker's table). */
 async function Timetable() {
   const t = (await getTranslations('landing.faq.ktmb.q2')) as unknown as T;
   return (
-    <div className="overflow-x-auto rounded-xl border-2">
-      <table className="tabular w-full text-sm">
-        <caption className="text-muted-foreground bg-secondary border-b-2 px-3 py-2 text-left text-xs">
-          {t('caption')}
-        </caption>
+    <div className="bg-card text-card-foreground border-ink overflow-x-auto rounded-xl border-2">
+      <table className="tabular w-full text-center text-sm">
+        <caption className="text-muted-foreground bg-secondary border-b-2 px-3 py-2 text-xs">{t('caption')}</caption>
         <thead>
-          <tr className="bg-secondary/60 text-left">
-            <th scope="col" className="text-foreground px-3 py-2 font-bold">
+          <tr className="bg-secondary/60">
+            <th scope="col" className="w-1/2 px-3 py-2 font-bold">
               {t('sgToJb')}
             </th>
-            <th scope="col" className="text-foreground px-3 py-2 font-bold">
+            <th scope="col" className="w-1/2 px-3 py-2 font-bold">
               {t('jbToSg')}
             </th>
           </tr>
         </thead>
         <tbody>
           {timetable.map((r, i) => (
-            <tr key={i} className="border-t">
-              <td className="text-foreground px-3 py-1.5">{r.w2j || '—'}</td>
-              <td className="text-foreground px-3 py-1.5">{r.j2w || '—'}</td>
+            <tr key={i} className="even:bg-secondary/40 border-t">
+              <td className="px-3 py-1.5">{r.w2j || '—'}</td>
+              <td className="px-3 py-1.5">{r.j2w || '—'}</td>
             </tr>
           ))}
         </tbody>
@@ -465,30 +504,28 @@ async function Timetable() {
   );
 }
 
-/** Full-bleed coral block that the footer's navy wave bites into. */
+/** Closing call to action on the same warm band as the FAQ (BunnyBooker), centred; the footer's wave bites into it. */
 export async function FinalCta({ href }: { href: string }) {
   const [own, tn] = await Promise.all([getTranslations('accountPages.landing'), getTranslations('nav')]);
   return (
     <section
       aria-labelledby="cta-title"
       data-big-seal
-      className="bg-catch text-catch-foreground relative mt-16 -mb-16 md:mt-20 md:-mb-24"
+      className="bg-sun text-sun-foreground relative -mb-16 px-4 pt-6 pb-28 md:-mb-24 md:pb-40"
     >
-      <Wave fill="var(--catch)" />
-      <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 pt-10 pb-28 md:grid-cols-[1fr_auto] md:pt-12 md:pb-40">
-        <div className="flex flex-col items-start gap-5">
-          <h2 id="cta-title" className="text-4xl leading-[1] font-extrabold text-balance md:text-6xl">
-            {own('finalHeading')}
-          </h2>
-          <p className="max-w-xl text-lg font-medium opacity-85">{own('finalSubtitle')}</p>
-          <CtaLink
-            href={href}
-            className="bg-block text-block-foreground focus-visible:ring-ink inline-flex h-14 items-center justify-center rounded-2xl px-8 text-lg font-bold shadow-[0_4px_0_0_var(--shadow-ink)] transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-1 active:shadow-none"
-          >
-            {tn('bookNow')}
-          </CtaLink>
-        </div>
-        <Mascot mood="cheer" className="mx-auto w-44 md:w-64" sizes="256px" />
+      <div className="border-sun-foreground/25 mx-auto flex max-w-2xl flex-col items-center gap-5 border-t-2 border-dashed pt-12 text-center">
+        <Mascot mood="cheer" className="w-36 md:w-44" sizes="176px" />
+        <h2 id="cta-title" className="text-4xl leading-[1] font-extrabold text-balance md:text-5xl">
+          {own('finalHeading')}
+        </h2>
+        <p className="text-sun-foreground/85 max-w-xl text-lg font-medium">{own('finalSubtitle')}</p>
+        <CtaLink
+          href={href}
+          className="bg-catch text-catch-foreground border-ink focus-visible:ring-ink mt-1 inline-flex h-14 items-center justify-center rounded-2xl border-2 px-10 text-lg font-bold shadow-[0_4px_0_0_var(--shadow-ink)] transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-1 active:shadow-none"
+        >
+          {tn('bookNow')}
+        </CtaLink>
+        <p className="text-sun-foreground/75 text-sm">{own('finalNote')}</p>
       </div>
     </section>
   );

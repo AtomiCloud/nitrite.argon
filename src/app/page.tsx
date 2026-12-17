@@ -79,9 +79,9 @@ export default async function Home() {
 
   return (
     <>
-      <section aria-label={t('ariaLabel')} className="relative overflow-x-clip">
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pt-8 pb-6 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-20">
-          <div className="page-enter flex flex-col gap-6">
+      <section aria-label={t('ariaLabel')} className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-x-clip">
+        <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-8 pb-4 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+          <div className="page-enter flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
             <p className="text-muted-foreground text-sm font-semibold">{tl('eyebrow')}</p>
             <h1 className="text-[2.9rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[5.25rem]">
               {tl.rich('headlineRich', {
@@ -89,32 +89,33 @@ export default async function Home() {
               })}
             </h1>
             <p className="text-muted-foreground max-w-lg text-lg text-pretty md:text-xl">{t('subtitle')}</p>
-            <div className="relative mt-10 sm:mt-0">
+            <div className="relative mt-10 w-full max-w-xl text-left sm:mt-0">
               {/* phones: the seal peeks over the ticket so it is above the fold */}
               <Mascot mood="wave" priority className="absolute -top-[5.4rem] right-4 w-24 sm:hidden" sizes="96px" />
               <div className="relative">
                 <HeroSearch todayIso={todayIso} signedIn={signedIn || !canSignIn} />
               </div>
             </div>
-            <a
-              href="#how-it-works"
-              className="group text-foreground focus-visible:ring-ring inline-flex min-h-11 w-fit items-center gap-2 rounded-md text-sm font-bold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
-            >
-              {t('seeHowItWorks')}
-              <span className="bg-secondary flex size-7 items-center justify-center rounded-full transition-transform group-hover:translate-y-0.5">
-                <ChevronDown className="size-4" aria-hidden="true" />
-              </span>
-            </a>
           </div>
           <div className="hidden px-12 pb-6 sm:block lg:px-0">
             <HeroArt />
           </div>
         </div>
+        {/* BunnyBooker: a centred "see how it works" with a bouncing arrow at the foot of the hero */}
+        <a
+          href="#how-it-works"
+          className="group text-foreground focus-visible:ring-ring mx-auto mt-6 mb-2 flex min-h-11 flex-col items-center gap-2 rounded-md px-3 py-2 text-lg font-bold focus-visible:ring-2 focus-visible:outline-none md:text-xl"
+        >
+          {t('seeHowItWorks')}
+          <span className="bg-card border-ink flex size-10 items-center justify-center rounded-full border-2 shadow-[0_3px_0_0_var(--shadow-ink)] motion-safe:animate-bounce">
+            <ChevronDown className="size-5" aria-hidden="true" />
+          </span>
+        </a>
       </section>
 
       <HowItWorks />
-      <Facts />
       <Benefits />
+      <Facts />
       <Reviews />
       <FaqSection />
       <FinalCta href={ctaHref} />

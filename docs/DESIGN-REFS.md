@@ -190,6 +190,13 @@ Playwright runs with `reducedMotion: 'reduce'` (playwright.config.ts) so tests a
 | Buttons                                 | all solid buttons                                         | hover / press                   | lift 1px, press 3px into their bottom edge          |
 | Chips, swap button                      | date chips, swap                                          | hover / select                  | lift, rotate 180° on swap, selected chip tilts      |
 
+**Landing step scenes** (`src/features/account/landing/step-scenes/`): the five "How it works" illustrations act
+out their step, built only from the owner's step art (slices of the same WebP that move, fur-coloured eyelids that
+blink, and light overlays: ripples, radar sweeps, steam, sparkles, a beam, a ringing bell). They play when scrolled
+into view (IntersectionObserver), pause off screen and in hidden tabs, animate `transform`/`opacity` only, and are the
+still art with reduced motion (they replace `step-float` on the landing). Timing is local custom properties (`--scene-*`) to swap for the shared motion tokens.
+Geometry is percentages of each art box, measured on the 960px exports (`scenes.ts`); filmstrips and a recording are
+in `docs/screens/landing-v2/`.
 Screen recordings (motion on) of the key moments (landing hero, ticket secured, order placed) are shared in the PR, not committed.
 
 ## 8. Screens
