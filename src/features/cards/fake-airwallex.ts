@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { edgeProblem, type PortalSettings } from '@/lib/api/edge-problem';
 
 /**
- * Test hook for AIRWALLEX_ENV=fake: stands in for the browser's 3DS card step by asking the local fake
- * Airwallex (zinc scripts/fake-airwallex) for a VERIFIED consent that carries our setup_ref.
+ * Test hook for AIRWALLEX_ENV=fake: stands in for the customer's visit to Airwallex's hosted page: it asks the local fake
+ * Airwallex (zinc scripts/fake-airwallex) to confirm the setup's amount-0 intent with a test card, which creates the VERIFIED
+ * consent (it inherits the intent's metadata).
  * Off (404) in every other environment, and never built into a production run.
  *
  * Every refusal is an `application/problem+json` Problem written by the edge helper (Errors and
@@ -12,7 +13,7 @@ import { edgeProblem, type PortalSettings } from '@/lib/api/edge-problem';
  */
 const body = z.object({
   customerId: z.string().min(1).max(100),
-  setupRef: z.string().min(1).max(100),
+  intentId: z.string().min(1).max(100),
   last4: z.string().regex(/^\d{4}$/),
   brand: z.enum(['visa', 'mastercard', 'amex']).default('visa'),
 });
@@ -35,15 +36,15 @@ export async function fakeCard(request: Request, deps: FakeCardDeps): Promise<Re
   if (!(await deps.authenticated())) return problem('session_expired');
 
   const parsed = body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return problem('invalid_request', 'customerId, setupRef and a four-digit last4 are required');
-  const { customerId, setupRef, last4, brand } = parsed.data;
+  if (!parsed.success) return problem('invalid_request', 'customerId, intentId and a four-digit last4 are required');
+  const { customerId, intentId, last4, brand } = parsed.data;
 
   let upstream: Response;
   try {
     upstream = await deps.fetch(`${deps.upstreamUrl()}/_fake/cards`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ customerId, last4, brand, metadata: { setup_ref: setupRef } }),
+      body: JSON.stringify({ customerId, last4, brand, intentId }),
       cache: 'no-store',
     });
   } catch {

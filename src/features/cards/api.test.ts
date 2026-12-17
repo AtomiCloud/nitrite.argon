@@ -23,13 +23,15 @@ const problem = (status: number) => ({
 });
 
 describe('cardApi', () => {
-  it('starts a setup with a JSON POST and maps the secret and setup_ref', async () => {
+  it('starts a setup with a JSON POST and maps the amount-0 intent for the hosted page', async () => {
     // Arrange
     const { api, calls } = client(() => ({
       setupId: 's1',
       customerId: 'cus_1',
+      intentId: 'int_1',
       clientSecret: 'sec',
       currency: 'SGD',
+      countryCode: 'SG',
       setupRef: 'ref',
     }));
     // Act
@@ -38,20 +40,28 @@ describe('cardApi', () => {
     expect(calls[0]).toMatchObject({ path: '/api/v1/Card/setup', method: 'POST', type: 'application/json' });
     expect(r).toEqual({
       ok: true,
-      data: { setupId: 's1', customerId: 'cus_1', clientSecret: 'sec', currency: 'SGD', setupRef: 'ref' },
+      data: {
+        setupId: 's1',
+        customerId: 'cus_1',
+        intentId: 'int_1',
+        clientSecret: 'sec',
+        currency: 'SGD',
+        countryCode: 'SG',
+      },
     });
   });
 
-  it('completes a setup with the consent id in the body', async () => {
+  it('completes a setup with an empty JSON body (zinc reads the consent from the setup’s intent)', async () => {
     // Arrange
     const { api, calls } = client(() => ({ id: 'c1', status: 'Active', last4: '4242', canReactivate: true }));
     // Act
-    const r = await api.complete('sid 1', 'cst_9', 'failed');
+    const r = await api.complete('sid 1', 'failed');
     // Assert
     expect(calls[0]).toMatchObject({
       path: '/api/v1/Card/setup/sid%201/complete',
       method: 'POST',
-      body: { consentId: 'cst_9' },
+      body: {},
+      type: 'application/json',
     });
     expect(r.ok && r.data.status).toBe('Active');
   });

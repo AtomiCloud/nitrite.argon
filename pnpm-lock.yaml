@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@airwallex/components-sdk':
+        specifier: 1.37.1
+        version: 1.37.1
       '@fontsource-variable/bricolage-grotesque':
         specifier: ^5.3.2
         version: 5.3.2
@@ -128,6 +131,12 @@ importers:
         version: 4.1.12(@types/node@22.20.8)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0))
 
 packages:
+
+  '@airwallex/airtracker@3.5.1':
+    resolution: {integrity: sha512-05j0Vlp1oeq5lGW4bKkIE+KgcXKP7sM/qq6CxGt9nFD9Pp2YJBfq7xMUrs/g0qT8cmI7Jn9IUqcQgQkSbYwNKA==}
+
+  '@airwallex/components-sdk@1.37.1':
+    resolution: {integrity: sha512-hKlji5F4HUF/+w6KWTsZzLEL/9+s4muJVyULq4FIlsxvdwFveC5AcYgz0lw1XCKAHQ74sVQDCTJ0jje/LFCGIw==}
 
   '@alloc/quick-lru@5.3.0':
     resolution: {integrity: sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==}
@@ -4063,6 +4072,12 @@ packages:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
+
+  '@airwallex/airtracker@3.5.1': {}
+
+  '@airwallex/components-sdk@1.37.1':
+    dependencies:
+      '@airwallex/airtracker': 3.5.1
 
   '@alloc/quick-lru@5.3.0': {}
 

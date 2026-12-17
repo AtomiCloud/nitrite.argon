@@ -2,7 +2,7 @@
 import { CreditCard, Loader2, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Mascot } from '@/components/brand/mascot';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
@@ -22,10 +22,23 @@ import { cardApi, type CardApi } from './api';
 import { brandLabel, expiryLabel, isOnFile, STATUS_TONE } from './display';
 import type { SavedCard } from './model';
 import { CardEntryPanel } from './card-entry-panel';
+import { CardReturn, type ReturnState } from './card-return';
+import { type HostedReturn } from './hosted';
+import { completeSetup } from './save-flow';
 import { useCardSave } from './use-card-save';
 
 /** The saved card, with its status (incl. why it was declined), add/replace, remove and "I have updated my card". */
-export function CardView({ initial, env, api }: { initial: SavedCard | null; env: AirwallexEnv; api?: CardApi }) {
+export function CardView({
+  initial,
+  env,
+  api,
+  returning = null,
+}: {
+  initial: SavedCard | null;
+  env: AirwallexEnv;
+  api?: CardApi;
+  returning?: HostedReturn | null;
+}) {
   const t = useTranslations('cards');
   const router = useRouter();
   const [client] = useState<CardApi>(() => api ?? cardApi());
@@ -33,19 +46,39 @@ export function CardView({ initial, env, api }: { initial: SavedCard | null; env
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
-  const save = useCardSave({
-    env,
-    api: client,
-    onSaved: saved => {
-      setCard(saved);
-      toast.success(t('form.saved'));
-      router.refresh();
-    },
-  });
+  const save = useCardSave({ env, api: client });
+  const [back, setBack] = useState<HostedReturn | null>(returning);
+  const [outcome, setOutcome] = useState<ReturnState | null>(
+    returning ? (returning.cancelled ? { kind: 'cancelled' } : { kind: 'working' }) : null,
+  );
+  // the return page reads ?setup once per load: a second run (dev strict mode) would only repeat a safe call
+  const started = useRef(false);
+  useEffect(() => {
+    if (!returning || returning.cancelled || started.current) return;
+    started.current = true;
+    void (async () => {
+      const done = await completeSetup(client, returning.setupId, {
+        complete: t('errors.complete'),
+        poll: t('errors.poll'),
+        notActive: t('errors.notActive'),
+      });
+      setOutcome(done);
+      if (done.kind === 'saved') {
+        setCard(done.card);
+        toast.success(t('form.saved'));
+        router.refresh();
+      }
+    })();
+  }, [returning, client, router, t]);
+  // the result is on screen: drop ?setup so a reload does not confirm the same setup again
+  useEffect(() => {
+    if (outcome && outcome.kind !== 'working') window.history.replaceState(null, '', '/payment-methods');
+  }, [outcome]);
 
   function begin() {
     setError('');
-    return save.begin();
+    setOutcome(null);
+    return save.begin(back?.next ?? undefined);
   }
 
   async function reactivate() {
@@ -82,6 +115,8 @@ export function CardView({ initial, env, api }: { initial: SavedCard | null; env
   return (
     <PageContainer className="max-w-2xl pb-24 md:pb-10">
       <PageHeader eyebrow={t('eyebrow')} title={t('pageTitle')} description={t('description')} />
+
+      {outcome ? <CardReturn state={outcome} next={back?.next} onRetry={begin} /> : null}
 
       {invalid && onFile ? (
         <section

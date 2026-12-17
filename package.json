@@ -23,6 +23,7 @@
     "screens": "playwright test --project=screens"
   },
   "dependencies": {
+    "@airwallex/components-sdk": "1.37.1",
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/figtree": "^5.3.1",
     "@internationalized/date": "^3.12.4",

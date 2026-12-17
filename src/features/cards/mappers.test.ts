@@ -83,12 +83,27 @@ describe('toSavedCard', () => {
 });
 
 describe('toCardSetup', () => {
-  it('carries the setup_ref the consent must be tagged with', () => {
+  it('carries what the hosted page needs and ignores the setup_ref zinc owns', () => {
     // Arrange
-    const wire = { setupId: 's1', customerId: 'cus_1', clientSecret: 'secret', currency: 'SGD', setupRef: 'ref-1' };
+    const wire = {
+      setupId: 's1',
+      customerId: 'cus_1',
+      intentId: 'int_1',
+      clientSecret: 'secret',
+      currency: 'SGD',
+      countryCode: 'SG',
+      setupRef: 'ref-1',
+    };
     // Act
     const setup = toCardSetup(wire);
     // Assert
-    expect(setup).toEqual(wire);
+    expect(setup).toEqual({
+      setupId: 's1',
+      customerId: 'cus_1',
+      intentId: 'int_1',
+      clientSecret: 'secret',
+      currency: 'SGD',
+      countryCode: 'SG',
+    });
   });
 });

@@ -45,21 +45,21 @@
       "confirming": "Confirming with your bank…",
       "cancel": "Cancel",
       "saved": "Card saved.",
-      "elementLabel": "Card number, expiry and security code",
       "fake": {
         "title": "Test card (fake Airwallex)",
         "note": "Local testing only. Nothing here is a real card.",
         "card": "Test card",
         "brand": "Brand",
         "outcome": {
-          "4242": "4242 approves",
-          "0002": "0002 is declined when charged",
-          "9995": "9995 is declined with an error",
           "3220": "3220 needs the customer to act",
+          "4242": "4242 approves",
+          "9995": "9995 is declined with an error",
+          "0002": "0002 is declined when charged",
           "0119": "0119 is slow, then approves",
           "0341": "0341 refuses the capture"
         }
-      }
+      },
+      "redirecting": "Taking you to our secure payment partner…"
     },
     "remove": {
       "title": "Remove this card?",
@@ -76,19 +76,34 @@
       "confirmBody": "Check the card below. When you press the button we try it again for your waiting bookings. Nothing is charged now.",
       "noToken": "This link is missing its code. Open the button in our email again, or manage your card yourself.",
       "manage": "Manage my card",
-      "errors": { "preview": "We couldn’t check this link." }
+      "errors": {
+        "preview": "We couldn’t check this link."
+      }
     },
     "errors": {
       "load": "We couldn’t load your card.",
       "setup": "We couldn’t start card setup. Try again.",
-      "sdk": "The card form couldn’t load. Check your connection and try again.",
-      "create": "The card form couldn’t save this card. Check the details and try again.",
+      "sdk": "We couldn’t open the secure card page. Check your connection and try again.",
+      "create": "The test card couldn’t be saved. Try again.",
       "complete": "We couldn’t save the card. Try again.",
       "poll": "We couldn’t check the card yet. Refresh in a moment.",
       "notActive": "The card couldn’t be used. Try a different card.",
-      "timeout": "Your bank is taking a while. Refresh in a moment to see the card.",
       "reactivate": "We couldn’t reactivate the card. Try again.",
       "remove": "We couldn’t remove the card. Try again."
+    },
+    "return": {
+      "confirming": "Confirming your card with your bank…",
+      "stillConfirming": "Still confirming…",
+      "stillBody": "Your bank is taking a little longer. You can wait a moment, or try again.",
+      "savedTitle": "Card saved",
+      "savedBody": "You are all set. We charge it only when we secure a ticket for you.",
+      "continue": "Continue booking",
+      "toSchedules": "Book tickets",
+      "failedTitle": "We couldn’t save this card",
+      "failedBody": "Nothing was charged. Your bank may have declined or you did not finish the check. Try again, or use a different card.",
+      "cancelledTitle": "Card not saved",
+      "cancelledBody": "You left the card page, so nothing was saved or charged.",
+      "tryAgain": "Try again"
     }
   }
 }

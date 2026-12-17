@@ -22,9 +22,10 @@ export type WireCard = {
 export type WireSetup = {
   setupId?: string;
   customerId?: string;
+  intentId?: string;
   clientSecret?: string;
   currency?: string;
-  setupRef?: string;
+  countryCode?: string;
 };
 export type WireFeatures = {
   cardEnabled?: boolean;
@@ -57,9 +58,10 @@ export function toCardSetup(r: WireSetup): CardSetup {
   return {
     setupId: r.setupId ?? '',
     customerId: r.customerId ?? '',
+    intentId: r.intentId ?? '',
     clientSecret: r.clientSecret ?? '',
     currency: r.currency ?? 'SGD',
-    setupRef: r.setupRef ?? '',
+    countryCode: r.countryCode ?? 'SG',
   };
 }
 

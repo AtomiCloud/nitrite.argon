@@ -6,7 +6,7 @@ const { fakeCard } = await import('./fake-airwallex');
 const { parseFailure } = await import('@/lib/api/problem');
 
 const settings = { origin: 'https://errors.example', landscape: 'lapras' };
-const good = { customerId: 'cus_1', setupRef: 'ref-1', last4: '4242', brand: 'visa' };
+const good = { customerId: 'cus_1', intentId: 'int_1', last4: '4242', brand: 'visa' };
 const req = (b: unknown) =>
   new Request('http://localhost/api/dev/fake-airwallex/cards', { method: 'POST', body: JSON.stringify(b) });
 
@@ -67,7 +67,7 @@ describe('fake Airwallex card route (ARGON-R9-04)', () => {
   it.each([
     ['no body', null],
     ['a bad last4', { ...good, last4: '42' }],
-    ['a missing setupRef', { customerId: 'cus_1', last4: '4242' }],
+    ['a missing intentId', { customerId: 'cus_1', last4: '4242' }],
   ])('is an invalid_request Problem for %s', async (_n, b) => {
     // Arrange
     const d = deps();
