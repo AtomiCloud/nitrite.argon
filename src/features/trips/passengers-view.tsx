@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { EmptyState } from '@/components/data/empty-state';
+import { RowCell, RowHead, RowHeadCell, RowItem, RowList } from '@/components/data/row-list';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Input } from '@/components/ui/input';
 import { useFormat } from '@/hooks/use-format';
@@ -122,53 +123,82 @@ export function PassengersView({
           <p className="text-muted-foreground text-sm" aria-live="polite">
             {tn('count', { count: passengers.length })}
           </p>
-          <ul
-            className={`grid gap-3 transition-opacity md:grid-cols-2 ${pending ? 'opacity-60' : ''}`}
+          <RowList
+            cols="3rem minmax(0,1.5fr) minmax(0,1fr) 6.5rem minmax(0,1fr) 6rem"
+            label={t('list.pageTitle')}
+            busy={pending}
             data-testid="passenger-list"
+            head={
+              <RowHead>
+                <RowHeadCell />
+                <RowHeadCell>{tn('colName')}</RowHeadCell>
+                <RowHeadCell>{tn('colPassport')}</RowHeadCell>
+                <RowHeadCell>{tn('colGender')}</RowHeadCell>
+                <RowHeadCell>{tn('colExpiry')}</RowHeadCell>
+                <RowHeadCell align="end">
+                  <span className="sr-only">{tn('colActions')}</span>
+                </RowHeadCell>
+              </RowHead>
+            }
           >
             {passengers.map(p => {
               const name = p.fullName ?? '';
               const owner = p.userId ?? actor.userId;
               const expiry = fromZincDateString(p.passportExpiry);
               return (
-                <li key={p.id} className="surface flex items-center gap-3 p-3 pl-4 sm:p-4" data-testid="passenger-card">
-                  <span
-                    className="bg-sun text-sun-foreground font-display flex size-12 shrink-0 -rotate-3 items-center justify-center rounded-full text-base font-extrabold"
-                    aria-hidden="true"
-                  >
-                    {initials(name) || <UserRound className="size-5" />}
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <div className="flex flex-col items-start gap-1">
-                      {actor.isAdmin && p.userId ? (
-                        <Link
-                          href={`/users/${p.userId}`}
-                          className="font-display text-lg font-extrabold break-words hover:underline"
-                        >
-                          {name}
-                        </Link>
-                      ) : (
-                        <span className="font-display text-lg font-extrabold break-words">{name}</span>
-                      )}
-                      <StatusBadge tone={p.gender === 'M' ? 'info' : 'warning'}>
-                        {p.gender === 'M' ? tg('male') : p.gender === 'F' ? tg('female') : (p.gender ?? '')}
-                      </StatusBadge>
-                    </div>
-                    <p className="text-muted-foreground tabular text-sm uppercase">{p.passportNumber}</p>
+                <RowItem key={p.id} data-testid="passenger-card">
+                  <RowCell area="lead">
+                    <span
+                      className="bg-sun text-sun-foreground font-display flex size-11 -rotate-3 items-center justify-center rounded-full text-sm font-extrabold"
+                      aria-hidden="true"
+                    >
+                      {initials(name) || <UserRound className="size-5" />}
+                    </span>
+                  </RowCell>
+                  <RowCell area="title" interactive={actor.isAdmin && !!p.userId}>
+                    {actor.isAdmin && p.userId ? (
+                      <Link
+                        href={`/users/${p.userId}`}
+                        className="font-display text-lg leading-tight font-extrabold break-words hover:underline"
+                      >
+                        {name}
+                      </Link>
+                    ) : (
+                      <span className="font-display text-lg leading-tight font-extrabold break-words">{name}</span>
+                    )}
+                  </RowCell>
+                  <RowCell area="sub">
+                    <span className="sr-only">{tn('colPassport')} </span>
+                    <span className="text-muted-foreground lg:text-foreground tabular text-sm tracking-wide uppercase">
+                      {p.passportNumber}
+                    </span>
+                  </RowCell>
+                  <RowCell area="tags">
+                    <StatusBadge tone={p.gender === 'M' ? 'info' : 'warning'}>
+                      {p.gender === 'M' ? tg('male') : p.gender === 'F' ? tg('female') : (p.gender ?? '')}
+                    </StatusBadge>
+                  </RowCell>
+                  <RowCell area="meta">
                     {expiry ? (
-                      <p className="text-muted-foreground text-xs">
-                        {tn('expires', { date: f.calendarDate(expiry, { dateStyle: 'medium' }) })}
-                      </p>
+                      <>
+                        <span className="text-muted-foreground text-xs lg:hidden">
+                          {tn('expires', { date: f.calendarDate(expiry, { dateStyle: 'medium' }) })}
+                        </span>
+                        <span className="tabular hidden text-sm lg:inline">
+                          <span className="sr-only">{tn('colExpiry')} </span>
+                          {f.calendarDate(expiry, { dateStyle: 'medium' })}
+                        </span>
+                      </>
                     ) : null}
-                  </div>
-                  <div className="flex shrink-0 items-center">
+                  </RowCell>
+                  <RowCell area="value" interactive className="flex items-center justify-end">
                     <PassengerFormDialog passenger={p} userId={actor.isAdmin ? owner : actor.userId} />
                     <DeletePassengerDialog passenger={p} userId={actor.isAdmin ? owner : actor.userId} />
-                  </div>
-                </li>
+                  </RowCell>
+                </RowItem>
               );
             })}
-          </ul>
+          </RowList>
         </>
       )}
     </div>
