@@ -5,12 +5,12 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { EmptyState } from '@/components/data/empty-state';
+import { RowList } from '@/components/data/row-list';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
 import type { DiscountPrincipalRes } from '@/lib/api/core/data-contracts';
-import { DiscountCard } from './discount-card';
+import { DISCOUNT_COLS, DiscountCard, DiscountListHead } from './discount-card';
 import { DiscountFormDialog } from './discount-form-dialog';
 import { discountsHref, EMPTY_FILTERS, hasActiveFilters, type DiscountFilters } from './logic';
 import { DISCOUNT_MATCH_MODES, DISCOUNT_STATUSES, DISCOUNT_TYPES } from './status';
@@ -110,15 +110,17 @@ export function DiscountsView({ discounts, filters }: { discounts: DiscountPrinc
       {discounts.length === 0 ? (
         <EmptyState icon={Ticket} title={tl('notFound')} />
       ) : (
-        <ul
-          className={cn('grid gap-4 transition-opacity lg:grid-cols-2', pending && 'opacity-60')}
-          aria-busy={pending}
+        <RowList
+          cols={DISCOUNT_COLS}
+          head={<DiscountListHead />}
+          label={t('pageTitle')}
+          busy={pending}
           data-testid="discount-list"
         >
           {discounts.map(d => (
             <DiscountCard key={d.id} discount={d} />
           ))}
-        </ul>
+        </RowList>
       )}
     </PageContainer>
   );

@@ -56,7 +56,10 @@
       "createdToast": "已成功创建折扣“{name}”",
       "updatedToast": "已成功更新折扣“{name}”",
       "deletedToast": "已成功删除折扣“{name}”",
-      "matchTypeUserId": "用户 ID"
+      "matchTypeUserId": "用户 ID",
+      "colDiscount": "折扣",
+      "colAmount": "金额",
+      "colStatus": "状态"
     },
     "costs": {
       "pageTitle": "费用",

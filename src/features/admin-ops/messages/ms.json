@@ -56,7 +56,10 @@
       "createdToast": "Berjaya mencipta diskaun “{name}”",
       "updatedToast": "Berjaya mengemas kini diskaun “{name}”",
       "deletedToast": "Berjaya memadam diskaun “{name}”",
-      "matchTypeUserId": "ID Pengguna"
+      "matchTypeUserId": "ID Pengguna",
+      "colDiscount": "Diskaun",
+      "colAmount": "Jumlah",
+      "colStatus": "Status"
     },
     "costs": {
       "pageTitle": "Kos",
