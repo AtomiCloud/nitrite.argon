@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { LanguagePicker } from '@/components/shell/language-picker';
 import { ThemePicker } from '@/components/shell/theme-picker';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
 import { browserApi } from '@/lib/api/browser';
 import { callApi } from '@/lib/api/problem';
@@ -127,7 +128,7 @@ function Field({
   value: string | null | undefined;
   /** shown under the value: only where the customer might want to act on it */
   help?: string;
-  /** the rest of the explanation: a tooltip, not a line of text (Mobbin refs: Instagram settings, Trainline) */
+  /** the rest of the explanation: behind an info button (focusable, opens on tap), not a line of text (Mobbin refs: Instagram settings, Trainline) */
   hint?: string;
   mono?: boolean;
   copy?: boolean;
@@ -136,13 +137,35 @@ function Field({
     <div className="flex items-start justify-between gap-3 px-5 py-4">
       <div className="flex min-w-0 flex-col gap-0.5">
         <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
-        <dd title={hint} className={`text-base break-all ${mono ? 'font-mono' : 'font-semibold'}`}>
-          {value || '—'}
-        </dd>
+        <dd className={`text-base break-all ${mono ? 'font-mono' : 'font-semibold'}`}>{value || '—'}</dd>
         {help ? <p className="text-muted-foreground text-xs">{help}</p> : null}
       </div>
-      {copy && value ? <CopyButton value={value} label={label} /> : null}
+      <div className="flex shrink-0 items-center">
+        {hint ? <HintButton hint={hint} /> : null}
+        {copy && value ? <CopyButton value={value} label={label} /> : null}
+      </div>
     </div>
+  );
+}
+
+/** The explanation of a read-only row, one tap or key press away (a native title is not reachable on touch or by keyboard). */
+function HintButton({ hint }: { hint: string }) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="text-muted-foreground size-11 shrink-0"
+          aria-label={hint}
+          data-testid="profile-hint"
+        >
+          <Info aria-hidden="true" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="max-w-72 text-sm">{hint}</PopoverContent>
+    </Popover>
   );
 }
 

@@ -546,7 +546,9 @@ export function Checkout({
                 detail={
                   onFile ? (
                     <>
-                      {brandLabel(onFile.brand) ?? tc('card.fallbackBrand')} <MaskedNumber last4={onFile.last4} />
+                      {brandLabel(onFile.brand) ?? tc('card.fallbackBrand')}{' '}
+                      {/* the digits that identify the card never wrap or clip: the brand name gives way instead */}
+                      <MaskedNumber last4={onFile.last4} className="whitespace-nowrap" />
                     </>
                   ) : (
                     tx('cardNone')
@@ -634,7 +636,8 @@ export function Checkout({
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="shrink-0"
+                      className="h-11 shrink-0 md:h-9"
+                      aria-label={t('changeCard')}
                       onClick={() => {
                         setCardError('');
                         void cardSave.begin(pathHere());
@@ -642,7 +645,6 @@ export function Checkout({
                       data-testid="checkout-add-card"
                     >
                       {tx('change')}
-                      <span className="sr-only"> {t('changeCard')}</span>
                     </Button>
                   ) : null}
                 </div>
@@ -739,7 +741,8 @@ export function Checkout({
             total={f.money(total)}
             summary={summary}
           />
-          <div className="flex-1">{reviewButton}</div>
+          {/* the CTA keeps its own width, so a long disclosure (Malay, Chinese) wraps under the total instead of under the button */}
+          <div className="w-44 shrink-0">{reviewButton}</div>
         </div>
       </div>
 
@@ -866,7 +869,7 @@ function MethodChip({
           {label}
         </span>
         <span
-          className={cn('truncate text-xs', warn ? 'text-destructive font-semibold' : 'text-muted-foreground')}
+          className={cn('text-xs break-words', warn ? 'text-destructive font-semibold' : 'text-muted-foreground')}
           data-testid={`${testId}-detail`}
         >
           {detail}

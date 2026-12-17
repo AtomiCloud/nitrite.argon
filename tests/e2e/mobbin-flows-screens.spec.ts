@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
 import { loadLazy, sgtDate } from './helpers';
+import { ZINC_URL } from './ports';
 
 /**
  * Before/after screenshots for the Mobbin "customer flows" PR (docs/screens/mobbin-flows/<change>/<phase>-<size>.png).
@@ -33,7 +34,26 @@ type Shot = {
   /** only this viewport */
   size?: Size['name'];
   act?: (page: Page, size: Size) => Promise<void>;
+  /** mock state to set before the page loads (and to undo after) */
+  setup?: (page: Page) => Promise<void>;
+  teardown?: (page: Page) => Promise<void>;
+  /** keep only the top N px of the shot */
+  clipH?: number;
+  /** headless Chrome here has no CJK font: borrow one for the language toggle */
+  cjk?: boolean;
 };
+
+const post = (page: Page, path: string, data: object) => page.request.post(`${ZINC_URL}${path}`, { data });
+const setBalance = async (page: Page, balance: number) => {
+  await post(page, '/__mock/purchase/reset', { balance });
+  await post(page, '/__money/reset', { balance });
+};
+const bothWays = (page: Page) => post(page, '/__mock/cards/reset', {});
+/** the status pill row on /bookings, scrolled to its far end */
+const pillsToEnd = (p: Page) =>
+  p.getByRole('group', { name: /status/i }).evaluate(el => {
+    el.scrollLeft = el.scrollWidth;
+  });
 
 const SHOTS: Shot[] = [
   { name: 'booking-status', path: `/bookings/${booking(2)}`, full: true },
@@ -50,7 +70,37 @@ const SHOTS: Shot[] = [
   },
   { name: 'payment-methods', path: '/payment-methods', full: true },
   { name: 'transactions', path: '/transactions' },
-  { name: 'profile', path: '/profile', full: true },
+  { name: 'profile', path: '/profile', full: true, cjk: true },
+  {
+    name: 'checkout-short-wallet',
+    path: `/bookings/purchase?${flow}`,
+    size: 'phone',
+    clipH: 1760,
+    full: true,
+    setup: async p => {
+      await bothWays(p);
+      await setBalance(p, 8.5);
+    },
+    teardown: p => setBalance(p, 48.5),
+  },
+  {
+    name: 'card-remove',
+    path: '/payment-methods',
+    act: p => p.getByRole('button', { name: 'Remove card' }).click(),
+  },
+  {
+    name: 'card-expiring',
+    path: '/payment-methods',
+    setup: p => {
+      const now = new Date();
+      return post(p, '/__mock/cards/reset', {
+        card: { expMonth: now.getMonth() + 1, expYear: now.getFullYear() },
+      }).then(() => undefined);
+    },
+    teardown: p => post(p, '/__mock/cards/reset', {}).then(() => undefined),
+  },
+  { name: 'status-fade', path: '/bookings', size: 'phone', clipH: 330 },
+  { name: 'status-fade-end', path: '/bookings', size: 'phone', clipH: 330, act: pillsToEnd },
   { name: 'schedules-chips', path: `/schedules?date=${date}&direction=WToJ`, size: 'phone' },
   { name: 'cancel-dialog', path: `/bookings/${booking(1)}`, act: p => p.getByTestId('cancel-booking').first().click() },
   { name: 'delete-passenger', path: '/passengers', act: p => p.getByTestId('delete-passenger').first().click() },
@@ -70,6 +120,7 @@ test(`mobbin flows screens (${phase})`, async ({ page }) => {
       try {
         const dir = `docs/screens/mobbin-flows/${shot.name}`;
         await mkdir(dir, { recursive: true });
+        await shot.setup?.(page);
         await page.goto(shot.path);
         await expect(page.locator('main, body').first()).toBeVisible();
         await page.waitForLoadState('networkidle').catch(() => undefined);
@@ -79,13 +130,23 @@ test(`mobbin flows screens (${phase})`, async ({ page }) => {
           if (s.name === 'phone') await page.addStyleTag({ content: '.fixed.bottom-0 { display: none !important; }' });
         }
         await page.waitForTimeout(600);
+        if (shot.cjk)
+          await page
+            .addStyleTag({
+              url: 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500&text=%E4%B8%AD%E6%96%87',
+            })
+            .then(() => page.addStyleTag({ content: "[lang=zh]{font-family:'Noto Sans SC',sans-serif !important}" }))
+            .then(() => page.evaluate(() => document.fonts.ready))
+            .catch(() => undefined);
         if (shot.act) await shot.act(page, s);
         await page.waitForTimeout(500);
         await page.screenshot({
           path: `${dir}/${phase}-${s.name}.png`,
           fullPage: shot.full ?? false,
           animations: 'disabled',
+          ...(shot.clipH ? { clip: { x: 0, y: 0, width: s.width, height: shot.clipH } } : {}),
         });
+        await shot.teardown?.(page);
       } catch (e) {
         problems.push(`${s.name} ${shot.name}: ${(e as Error).message.split('\n')[0]}`);
       }

@@ -94,19 +94,19 @@ export function PriceSummarySheet({
   const t = useTranslations('purchaseFlow');
   const tf = useTranslations('flow');
   return (
-    <Drawer>
+    <Drawer autoFocus>
       <DrawerTrigger asChild>
         <button
           type="button"
           data-testid="price-summary-trigger"
-          className="focus-visible:outline-ink -ml-2 flex min-h-11 min-w-0 flex-col items-start rounded-xl px-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="focus-visible:outline-ink -ml-2 flex min-h-11 min-w-0 flex-1 flex-col items-start rounded-xl px-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <span className="text-muted-foreground text-xs">{caption}</span>
-          <span className="flex items-baseline gap-1.5">
+          <span className="flex flex-wrap items-baseline gap-x-1.5">
             <span className="font-display tabular text-2xl leading-none font-extrabold" data-testid="sticky-total">
               {total}
             </span>
-            <span className="text-primary inline-flex items-center text-xs font-bold whitespace-nowrap">
+            <span className="text-primary inline-flex items-center text-xs font-bold" data-testid="see-details">
               {t('seeDetails')}
               <ChevronUp className="size-3.5" aria-hidden="true" />
             </span>

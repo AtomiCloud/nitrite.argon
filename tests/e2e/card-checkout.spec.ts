@@ -58,6 +58,12 @@ async function noOverflow(page: Page) {
   expect(wide).toBe(false);
 }
 
+/** the viewer's wallet: the base mock and the money mock each keep a copy */
+async function setBalance(page: Page, balance: number) {
+  await page.request.post(`${ZINC_URL}/__mock/purchase/reset`, { data: { balance } });
+  await page.request.post(`${ZINC_URL}/__money/reset`, { data: { balance } });
+}
+
 const review = (page: Page) => page.getByTestId('review').filter({ visible: true });
 
 test('card-only: the card is the only way to pay, nothing is charged now, no wallet copy', async ({ page }, info) => {
@@ -640,14 +646,19 @@ test.describe('checkout polish (Mobbin): radio chips, price sheet, inline change
     await expect(card.getByTestId('method-card-radio').locator('span')).toHaveCount(0);
   });
 
-  test('card row: brand mark, masked number, expiry and an inline Change button', async ({ page }) => {
+  test('card row: brand mark, masked number, expiry and an inline Change button', async ({ page }, info) => {
     await page.goto(checkoutUrl);
     const row = page.getByTestId('checkout-card');
     await expect(row.locator('[data-brand=visa]')).toBeVisible();
     await expect(row).toContainText('Expires 12/31');
     const change = row.getByTestId('checkout-add-card');
     await expect(change).toContainText('Change');
-    expect((await change.boundingBox())?.height).toBeGreaterThanOrEqual(36);
+    // one accessible name (the translated "Change card"), not "Change Change card"
+    await expect(change).toHaveAccessibleName('Change card');
+    // a thumb target on phones, compact on desktop
+    const height = (await change.boundingBox())?.height ?? 0;
+    if (info.project.name === 'mobile') expect(height).toBeGreaterThanOrEqual(44);
+    else expect(height).toBeGreaterThanOrEqual(36);
   });
 
   test('a valid name and passport number get a green check inside the field', async ({ page }) => {
@@ -682,6 +693,90 @@ test.describe('checkout polish (Mobbin): radio chips, price sheet, inline change
     // the same maths as the page: the card on the page shows the same total
     await sheet.getByRole('button', { name: 'Close' }).click();
     await expect(sheet).toHaveCount(0);
+  });
+
+  test('phone: the price sheet takes keyboard focus, traps it, and gives it back on Escape', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'phone only');
+    // arrange
+    await page.goto(checkoutUrl);
+    const trigger = page.getByTestId('price-summary-trigger');
+    const sheet = page.getByTestId('price-summary-sheet');
+    const inSheet = () => page.evaluate(() => !!document.activeElement?.closest('[data-testid=price-summary-sheet]'));
+    // act: open from the keyboard
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(sheet).toBeVisible();
+    // assert: focus moved into the sheet at once, and Tab / Shift+Tab never leave it
+    await expect.poll(inSheet).toBe(true);
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Tab');
+      expect(await inSheet()).toBe(true);
+    }
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Shift+Tab');
+      expect(await inSheet()).toBe(true);
+    }
+    // Escape closes it and the trigger gets focus back
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test('phone, Malay: the price disclosure and the Review & book button never overlap', async ({
+    page,
+    baseURL,
+  }, info) => {
+    test.skip(info.project.name !== 'mobile', 'phone only');
+    // arrange: Malay has the longest labels; 390x844
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.context().addCookies([{ name: 'locale', value: 'ms', url: baseURL! }]);
+    await page.goto(checkoutUrl);
+    // act
+    await expect(page.getByTestId('see-details')).toBeVisible();
+    await expect(review(page)).toBeVisible();
+    const disclosure = await page.getByTestId('see-details').boundingBox();
+    const total = await page.getByTestId('sticky-total').boundingBox();
+    const cta = await review(page).boundingBox();
+    // assert: the visible disclosure and the CTA have disjoint bounds (the page still fits, which is not enough)
+    expect(disclosure && cta).toBeTruthy();
+    expect(disclosure!.x + disclosure!.width).toBeLessThanOrEqual(cta!.x);
+    expect(total!.x + total!.width).toBeLessThanOrEqual(cta!.x);
+    await noOverflow(page);
+  });
+
+  test('phone: a long brand and a short wallet never clip the digits or the amount in the radio chips', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'mobile', 'phone only');
+    // arrange: American Express is the longest brand; an $8.50 wallet is short of the $10.80 total
+    await reset(page.request, { card: { brand: 'american_express', last4: '1005' } });
+    await setBalance(page, 8.5);
+    try {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(checkoutUrl);
+      // act
+      const fits = async (testId: string) =>
+        page.getByTestId(testId).evaluate(chip => {
+          const box = chip.getBoundingClientRect();
+          // every text node of the detail line must sit inside the chip, and nothing may be cut by overflow
+          const detail = chip.querySelector('[data-testid$=-detail]') as HTMLElement;
+          const spans = Array.from(detail.querySelectorAll('span'));
+          return {
+            inside: [detail, ...spans].every(el => {
+              const r = el.getBoundingClientRect();
+              return r.left >= box.left - 0.5 && r.right <= box.right + 0.5;
+            }),
+            uncut: detail.scrollWidth <= detail.clientWidth + 1,
+          };
+        });
+      // assert
+      await expect(page.getByTestId('method-card-detail')).toContainText('1005');
+      expect(await fits('method-card')).toEqual({ inside: true, uncut: true });
+      await expect(page.getByTestId('method-wallet-detail')).toHaveText('Short by $2.30');
+      expect(await fits('method-wallet')).toEqual({ inside: true, uncut: true });
+    } finally {
+      await setBalance(page, 48.5);
+    }
   });
 
   test('"You save" leads with a tag and a bold amount', async ({ page }) => {

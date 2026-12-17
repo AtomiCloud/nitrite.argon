@@ -364,6 +364,21 @@ test.describe('profile polish (Mobbin)', () => {
     await expect(page.getByText('This is associated with your login method')).toHaveCount(0);
   });
 
+  test('the read-only rows keep their explanation behind a focusable info button, not a hover title', async ({
+    page,
+  }) => {
+    await page.goto('/profile');
+    const hint = page.getByRole('button', { name: 'This is associated with your login method' });
+    const box = await hint.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    await hint.focus();
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('dialog').filter({ hasText: 'This is associated with your login method' }),
+    ).toBeVisible();
+  });
+
   test('the user ID copy target is at least 44px', async ({ page }) => {
     await page.goto('/profile');
     const copy = page.getByRole('button', { name: /Copy/ }).first();
