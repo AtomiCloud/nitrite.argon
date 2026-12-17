@@ -10,7 +10,8 @@ polish, why (a cited reference), the files to change, and the effort.
   ergonomics (tap targets of at least 44px, thumb reach, safe areas, keyboard).
 - **SnatcherSeal brand tokens stay** (`src/app/globals.css`, `docs/DESIGN-REFS.md`). Nothing below adds a raw hex.
   The only new tokens are listed in [Token changes](#token-changes).
-- **Every change cites a reference.** Two changes have no Mobbin reference and say so.
+- **Every change cites a reference.** One change (the button `loading` prop) has no Mobbin reference and says so. The
+  two bugs at the end need none.
 
 **How to read it:**
 
