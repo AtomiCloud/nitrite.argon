@@ -58,7 +58,7 @@ export function SlotCard({
           <span className="font-display tabular text-[1.9rem] leading-none font-extrabold tracking-tight whitespace-nowrap md:text-4xl">
             {f.clock(slot.time, { hourCycle: 'h12' })}
           </span>
-          <span className="text-muted-foreground hidden text-xs font-medium sm:inline">{dateLabel}</span>
+          <span className="text-foreground/70 hidden text-sm font-medium sm:inline">{dateLabel}</span>
         </div>
       </RowCell>
       <RowCell area="sub" className="flex flex-col items-start gap-2 max-lg:mt-2.5">
@@ -76,7 +76,7 @@ export function SlotCard({
           </span>
           {slot.count.priority != null && slot.count.normal != null ? (
             <span
-              className="text-muted-foreground text-xs"
+              className="text-foreground/75 text-[13px]"
               aria-label={t('queueSplitAria', { priority: slot.count.priority, normal: slot.count.normal })}
             >
               {t('queueSplit', { priority: slot.count.priority, normal: slot.count.normal })}
@@ -127,7 +127,7 @@ export function SlotCard({
 }
 
 /** Desktop columns of the departures list: time · queue · price + Buy. */
-export const SLOT_COLS = '10rem minmax(0,1fr) 14rem';
+export const SLOT_COLS = 'minmax(10rem,auto) minmax(0,1fr) minmax(14rem,auto)';
 
 export function SlotListHead() {
   const tf = useTranslations('flow');

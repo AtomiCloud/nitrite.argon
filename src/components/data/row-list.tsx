@@ -11,7 +11,7 @@ export type { RowArea };
  * CONTAINER only; rows are flat, split by hairlines, with a coral "catch" bar
  * on hover / keyboard focus.
  *
- * Desktop (lg+): every row is a grid on the same `cols` template, so cells line
+ * Desktop (lg+): the list is one grid on the `cols` template and every row is a subgrid of it, so cells line
  * up in columns under an optional header row (`RowHead`). Cells take the
  * template's columns in DOM order.
  *
@@ -19,7 +19,7 @@ export type { RowArea };
  *   [lead] title            [value]
  *   [lead] sub              [value]
  *   [lead] meta
- *   [lead] tags
+ *   tags (full width: status chips wrap inline)
  *   actions (full width)
  * Each `RowCell` names its phone `area`; `area="none"` hides it on phones
  * (desktop-only detail). Give a cell a `label` to show "Label value" on phones
@@ -39,8 +39,9 @@ export function RowList({
   ...rest
 }: {
   /**
-   * desktop grid-template-columns. Every row is its own grid, so use fixed or fr tracks only
-   * (`auto` would size per row and the columns would not line up), e.g. "7rem minmax(0,1.5fr) minmax(0,1fr) 10rem"
+   * desktop grid-template-columns, shared by the header and every row (subgrid), so `auto`
+   * tracks size to the widest row, e.g. "auto minmax(0,1.5fr) minmax(0,1fr) auto". The rows' side padding
+   * sits inside the first and last tracks, so make those `auto` (or wide enough for content + 1.25rem).
    */
   cols: string;
   /** optional header row (desktop only) */
@@ -54,14 +55,14 @@ export function RowList({
 } & Omit<React.ComponentProps<'ul'>, 'children' | 'className'>) {
   return (
     <div
-      className={cn('bg-card border-ink shadow-pop overflow-hidden rounded-[1.25rem] border-2', className)}
+      className={cn('row-frame bg-card border-ink shadow-pop overflow-hidden rounded-[1.25rem] border-2', className)}
       style={{ '--row-cols': cols } as React.CSSProperties}
     >
       {head}
       <ul
         aria-label={label}
         aria-busy={busy || undefined}
-        className={cn('divide-border flex flex-col divide-y transition-opacity', busy && 'opacity-60')}
+        className={cn('row-span divide-border divide-y transition-opacity', busy && 'opacity-60')}
         {...rest}
       >
         {children}
@@ -76,7 +77,7 @@ export function RowHead({ children, className }: { children: React.ReactNode; cl
     <div
       aria-hidden="true"
       className={cn(
-        'bg-secondary border-ink text-muted-foreground hidden grid-cols-[var(--row-cols)] items-center gap-x-5 border-b-2 px-5 py-2.5 text-[11px] font-bold tracking-[0.12em] uppercase lg:grid',
+        'row-span bg-secondary border-ink text-muted-foreground hidden items-center border-b-2 px-5 py-2.5 text-xs font-bold tracking-[0.08em] uppercase lg:grid',
         className,
       )}
     >

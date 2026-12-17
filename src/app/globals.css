@@ -227,10 +227,26 @@ body:has([data-big-seal]) .footer-seal {
 }
 
 /*
- * A row of a <RowList> (src/components/data/row-list.tsx). Phones: named areas, so one
- * markup collapses to "lead | title/sub/meta/tags | value" with the actions below.
- * lg+: the list's shared column template (--row-cols), cells in DOM order.
+ * <RowList> (src/components/data/row-list.tsx).
+ * row-frame: at lg+ the list is ONE grid on --row-cols; the header, the <ul> and every
+ *   row are subgrids of it, so `auto` / max-content tracks still line up across rows.
+ * row-grid: one row. Phones: named areas, so one markup collapses to
+ *   "lead | title/sub/meta | value", then the chips and the actions full width.
  */
+@utility row-frame {
+  @media (width >= 64rem) {
+    display: grid;
+    grid-template-columns: var(--row-cols);
+    column-gap: 1rem;
+  }
+}
+@utility row-span {
+  @media (width >= 64rem) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+}
 @utility row-grid {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -238,12 +254,12 @@ body:has([data-big-seal]) .footer-seal {
     'lead title value'
     'lead sub value'
     'lead meta meta'
-    'lead tags tags'
+    'tags tags tags'
     'actions actions actions';
   @media (width >= 64rem) {
-    grid-template-columns: var(--row-cols);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     grid-template-areas: none;
     align-items: center;
-    column-gap: 1.25rem;
   }
 }

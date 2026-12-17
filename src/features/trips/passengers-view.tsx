@@ -124,7 +124,7 @@ export function PassengersView({
             {tn('count', { count: passengers.length })}
           </p>
           <RowList
-            cols="3rem minmax(0,1.5fr) minmax(0,1fr) 6.5rem minmax(0,1fr) 6rem"
+            cols="auto minmax(0,1.5fr) minmax(0,1fr) 6.5rem minmax(0,1fr) auto"
             label={t('list.pageTitle')}
             busy={pending}
             data-testid="passenger-list"
@@ -191,7 +191,7 @@ export function PassengersView({
                       </>
                     ) : null}
                   </RowCell>
-                  <RowCell area="value" interactive className="flex items-center justify-end">
+                  <RowCell area="value" interactive className="flex items-center justify-end gap-2">
                     <PassengerFormDialog passenger={p} userId={actor.isAdmin ? owner : actor.userId} />
                     <DeletePassengerDialog passenger={p} userId={actor.isAdmin ? owner : actor.userId} />
                   </RowCell>

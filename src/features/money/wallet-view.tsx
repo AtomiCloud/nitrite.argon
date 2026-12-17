@@ -88,7 +88,7 @@ export function WalletList({ wallets }: { wallets: WalletPrincipalRes[] }) {
         <EmptyState title={t('wallets.list.notFound')} />
       ) : (
         <RowList
-          cols="minmax(0,1.6fr) repeat(3,minmax(0,0.8fr)) 2.25rem"
+          cols="minmax(0,1.6fr) repeat(3,minmax(0,0.8fr)) auto"
           label={t('account.wallets')}
           data-testid="wallet-list"
           head={
@@ -119,16 +119,21 @@ export function WalletList({ wallets }: { wallets: WalletPrincipalRes[] }) {
               {BALANCES.map((key, i) => (
                 <RowCell
                   key={key}
-                  area={i === 0 ? 'value' : i === 1 ? 'meta' : 'tags'}
+                  area={i === 0 ? 'sub' : i === 1 ? 'meta' : 'tags'}
                   align="end"
-                  label={t(`wallets.card.${key}`)}
-                  className={i === 0 ? 'font-display text-lg font-extrabold lg:text-base' : 'text-sm max-lg:mt-0.5'}
+                  // zinc's labels are all caps: read them in sentence case on phones
+                  label={
+                    <span className="inline-block lowercase first-letter:uppercase">{t(`wallets.card.${key}`)}</span>
+                  }
+                  className={
+                    i === 0 ? 'font-display text-lg font-extrabold max-lg:mt-1.5 lg:text-base' : 'text-sm max-lg:mt-0.5'
+                  }
                 >
                   <span className="tabular">{money(w[key])}</span>
                 </RowCell>
               ))}
-              <RowCell area="none" align="end">
-                <ChevronRight className="text-muted-foreground size-4" aria-hidden="true" />
+              <RowCell area="value" align="end" className="max-lg:self-center">
+                <ChevronRight className="text-muted-foreground size-5 lg:size-4" aria-hidden="true" />
                 <span className="sr-only">{t('wallets.list.viewDetails')}</span>
               </RowCell>
             </RowItem>

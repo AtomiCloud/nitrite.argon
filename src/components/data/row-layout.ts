@@ -10,7 +10,7 @@ export const ROW_PHONE_AREAS = [
   ['lead', 'title', 'value'],
   ['lead', 'sub', 'value'],
   ['lead', 'meta', 'meta'],
-  ['lead', 'tags', 'tags'],
+  ['tags', 'tags', 'tags'],
   ['actions', 'actions', 'actions'],
 ] as const;
 

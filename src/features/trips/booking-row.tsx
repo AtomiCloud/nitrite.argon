@@ -18,10 +18,10 @@ import { PaymentChip, PriorityBadge, RouteTitle, StatusPill } from './trip-bits'
 import type { Actor } from './types';
 
 /** Desktop columns of the trips list: date stub · departure · passenger · status · actions. */
-export const BOOKING_COLS = '3.5rem minmax(0,1fr) minmax(0,0.8fr) minmax(0,1.6fr) 20.5rem';
+export const BOOKING_COLS = 'auto minmax(10.5rem,1fr) minmax(8rem,0.8fr) minmax(11rem,1.6fr) minmax(19.5rem,23rem)';
 
 /** Compact row actions: 44px on phones (thumb), 36px in the dense desktop row. */
-const ACTION = 'lg:h-9 lg:rounded-lg lg:px-3';
+const ACTION = 'lg:h-9 lg:rounded-lg lg:px-3 lg:text-[13px]';
 
 export function BookingListHead() {
   const t = useTranslations('trips.list');
@@ -31,9 +31,7 @@ export function BookingListHead() {
       <RowHeadCell>{t('colDeparture')}</RowHeadCell>
       <RowHeadCell>{t('colPassenger')}</RowHeadCell>
       <RowHeadCell>{t('colStatus')}</RowHeadCell>
-      <RowHeadCell align="end">
-        <span className="sr-only">{t('colActions')}</span>
-      </RowHeadCell>
+      <RowHeadCell align="end">{t('colActions')}</RowHeadCell>
     </RowHead>
   );
 }
@@ -77,13 +75,13 @@ export function BookingRow({
         >
           {date ? (
             <>
-              <span className="text-[10px] leading-tight font-bold uppercase opacity-80">
+              <span className="text-[11px] leading-tight font-bold uppercase opacity-85">
                 {f.calendarDate(date, { weekday: 'short' })}
               </span>
               <span className="font-display tabular text-xl leading-none font-extrabold">
                 {f.calendarDate(date, { day: 'numeric' })}
               </span>
-              <span className="text-[10px] leading-tight font-bold uppercase opacity-80">
+              <span className="text-[11px] leading-tight font-bold uppercase opacity-85">
                 {f.calendarDate(date, { month: 'short' })}
               </span>
             </>
@@ -107,7 +105,7 @@ export function BookingRow({
             {b.time ? f.clock(b.time, { hourCycle: 'h12' }) : ''}
           </span>
           <span className="mt-1 block text-sm font-semibold">
-            <RouteTitle direction={b.direction} />
+            <RouteTitle direction={b.direction} className="lg:flex-nowrap" />
           </span>
         </RowLink>
       </RowCell>
@@ -128,15 +126,19 @@ export function BookingRow({
         </p>
       </RowCell>
 
-      <RowCell area="tags" interactive className="flex flex-col items-start gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <RowCell
+        area="tags"
+        interactive
+        className="flex flex-wrap items-center gap-1.5 lg:flex-col lg:items-start lg:gap-2"
+      >
+        <div className="contents lg:flex lg:flex-wrap lg:items-center lg:gap-1.5">
           <StatusPill status={b.status} className="whitespace-normal" />
           <PaymentChip booking={b} card={actor.card ?? null} className="whitespace-normal" />
           {b.priority ? <PriorityBadge /> : null}
           {awaitingRelease ? <ReleaseBadge /> : null}
         </div>
         {showQueue ? (
-          <div className="bg-sky-soft text-sky-foreground w-full rounded-xl px-3 py-1.5 text-sm">
+          <div className="bg-sky-soft text-sky-foreground w-fit max-w-full rounded-xl px-3 py-1 text-sm">
             <QueuePosition bookingId={b.id} priority={b.priority} actor={actor} />
           </div>
         ) : null}

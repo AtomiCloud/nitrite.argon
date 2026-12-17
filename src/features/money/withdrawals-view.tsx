@@ -87,6 +87,25 @@ function Payout({ w }: { w: WithdrawalPrincipalRes }) {
   ) : null;
 }
 
+/** The payout in a list row: net amount, and the fee when there is one. The full breakdown is on the detail page. */
+function PayoutSummary({ w }: { w: WithdrawalPrincipalRes }) {
+  const { t, money } = useMoney();
+  if (!w.payout) return null;
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+      <span>
+        <span className="text-muted-foreground">{t('money.net')} </span>
+        <span className="tabular font-semibold">{money(withdrawalNet(w.record.amount, w.payout.fee)!)}</span>
+      </span>
+      {w.payout.fee !== 0 ? (
+        <span className="text-muted-foreground tabular text-xs">
+          {t('money.fee')} {money(w.payout.fee)}
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
 function ExportWithdrawals({ scopeUserId }: { scopeUserId?: string }) {
   const { t } = useMoney();
   const sp = useSearchParams();
@@ -212,7 +231,7 @@ export function WithdrawalsView({
         <EmptyState title={t('withdrawals.list.notFound')} />
       ) : (
         <RowList
-          cols="minmax(0,1.4fr) 12.5rem minmax(0,1fr) minmax(0,1.6fr)"
+          cols="minmax(0,1.5fr) auto minmax(0,1fr) 23rem"
           label={t('withdrawals.list.title')}
           data-testid="withdrawal-list"
           head={
@@ -220,9 +239,7 @@ export function WithdrawalsView({
               <RowHeadCell>{t('money.colWithdrawal')}</RowHeadCell>
               <RowHeadCell>{t('money.colStatus')}</RowHeadCell>
               <RowHeadCell>{t('money.colPayout')}</RowHeadCell>
-              <RowHeadCell align="end">
-                <span className="sr-only">{t('money.colActions')}</span>
-              </RowHeadCell>
+              <RowHeadCell align="end">{t('money.colActions')}</RowHeadCell>
             </RowHead>
           }
         >
@@ -239,9 +256,9 @@ export function WithdrawalsView({
               <RowCell area="tags">
                 <WithdrawalStatus status={w.status.status} />
               </RowCell>
-              <RowCell area="meta" className="max-lg:max-w-64">
+              <RowCell area="meta">
                 {w.payout ? (
-                  <Payout w={w} />
+                  <PayoutSummary w={w} />
                 ) : (
                   <span className="text-muted-foreground hidden text-sm lg:inline">—</span>
                 )}

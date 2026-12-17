@@ -69,10 +69,7 @@ export function DiscountCard({ discount: d }: { discount: DiscountPrincipalRes }
 
       <RowCell area="value" align="end">
         <span className="sr-only">{t('providesDiscount', { amount: displayDiscount(d.record, f) })}</span>
-        <span
-          aria-hidden="true"
-          className="font-display tabular text-catch-deep dark:text-catch text-xl font-extrabold"
-        >
+        <span aria-hidden="true" className="font-display tabular text-primary text-xl font-extrabold">
           {displayDiscount(d.record, f)}
         </span>
       </RowCell>
@@ -139,7 +136,7 @@ export function DiscountCard({ discount: d }: { discount: DiscountPrincipalRes }
 }
 
 /** Desktop columns of the discounts list. */
-export const DISCOUNT_COLS = 'minmax(0,1.3fr) 6.5rem minmax(0,1.6fr) 9rem 6rem';
+export const DISCOUNT_COLS = 'minmax(0,1.3fr) 6.5rem minmax(0,1.6fr) 9rem auto';
 
 export function DiscountListHead() {
   const to = useTranslations('adminOps.discounts');
