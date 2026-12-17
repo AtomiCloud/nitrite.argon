@@ -50,6 +50,7 @@ const REACHED_FROM_ELSEWHERE: Record<string, string> = {
   '/sign-in/unavailable': '/sign-in redirects here while the Logto app is not configured',
   '/card/updated': 'declined-card email button (zinc emails /card/updated?t=<token>)',
   '/ui-gallery': 'design-review page for screenshots (AUTH_MOCK only, 404s otherwise)',
+  '/ui-gallery/card-hosted': 'hosted card hand-over with a stub SDK for e2e (AUTH_MOCK only, 404s otherwise)',
 };
 
 describe('navigation covers every page', () => {

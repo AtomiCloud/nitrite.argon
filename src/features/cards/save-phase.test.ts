@@ -33,6 +33,17 @@ describe('save phase', () => {
     expect(canPress(run('idle', 'press', 'failed'))).toBe(true);
   });
 
+  it('restores the page when the hosted redirect never leaves (the watchdog fails a "redirected" page)', () => {
+    // arrange: the hand-over was sent, so the page is on the full-screen "redirected" state
+    const redirected = run('idle', 'press', 'sent');
+    // act
+    const after = nextPhase(redirected, 'failed');
+    // assert: back to idle, with the opening screen gone and another press allowed
+    expect(after).toBe('idle');
+    expect(showsOpeningScreen(after)).toBe(false);
+    expect(canPress(after)).toBe(true);
+  });
+
   it('a late failure after the page was restored changes nothing', () => {
     expect(run('idle', 'press', 'restored', 'failed')).toBe('idle');
     expect(run('idle', 'press', 'restored', 'sent')).toBe('idle');
@@ -54,6 +65,7 @@ describe('save phase', () => {
     expect(nextPhase('idle', 'sent')).toBe('idle');
     expect(nextPhase('idle', 'submit')).toBe('idle');
     expect(nextPhase('entering', 'failed')).toBe('entering');
+    expect(nextPhase('saving', 'failed')).toBe('saving');
     expect(nextPhase('redirected', 'ready')).toBe('redirected');
   });
 });

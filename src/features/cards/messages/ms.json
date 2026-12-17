@@ -89,6 +89,7 @@
       "load": "Kami tidak dapat memuatkan kad anda.",
       "setup": "Kami tidak dapat memulakan penyediaan kad. Cuba lagi.",
       "sdk": "Kami tidak dapat membuka halaman kad selamat. Semak sambungan anda dan cuba lagi.",
+      "returned": "Anda kembali sebelum kad disimpan. Tekan Tambah kad untuk cuba lagi.",
       "create": "Kad ujian tidak dapat disimpan. Cuba lagi.",
       "complete": "Kami tidak dapat menyimpan kad. Cuba lagi.",
       "poll": "Kami belum dapat menyemak kad. Muat semula sebentar lagi.",

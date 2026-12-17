@@ -89,6 +89,7 @@
       "load": "We couldn’t load your card.",
       "setup": "We couldn’t start card setup. Try again.",
       "sdk": "We couldn’t open the secure card page. Check your connection and try again.",
+      "returned": "You came back before the card was saved. Press Add a card to try again.",
       "create": "The test card couldn’t be saved. Try again.",
       "complete": "We couldn’t save the card. Try again.",
       "poll": "We couldn’t check the card yet. Refresh in a moment.",

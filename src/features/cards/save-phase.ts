@@ -15,7 +15,7 @@ export type SavePhase = 'idle' | 'opening' | 'redirected' | 'entering' | 'saving
 export type SaveEvent =
   /** the customer pressed "Add a card" */
   | 'press'
-  /** Card/setup (or the SDK) failed */
+  /** Card/setup (or the SDK) failed, or the hosted-page redirect never left (the 30 s watchdog) */
   | 'failed'
   /** Card/setup answered and env=fake: show the test form */
   | 'ready'
@@ -37,7 +37,7 @@ export function nextPhase(phase: SavePhase, event: SaveEvent): SavePhase {
     case 'press':
       return phase === 'idle' ? 'opening' : phase;
     case 'failed':
-      return phase === 'opening' ? 'idle' : phase;
+      return phase === 'opening' || phase === 'redirected' ? 'idle' : phase;
     case 'ready':
       return phase === 'opening' ? 'entering' : phase;
     case 'sent':

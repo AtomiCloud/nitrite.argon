@@ -4,7 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import { problemMessage } from '@/lib/api/problem';
 import { sdkEnv, type AirwallexEnv } from '@/lib/env.shared';
 import { cardApi, type CardApi } from './api';
-import { confirmFakeIntent, FAKE_CARDS, redirectToHostedPage, returnUrls, type HostedLocale } from './hosted';
+import {
+  confirmFakeIntent,
+  FAKE_CARDS,
+  loadSdk as loadAirwallexSdk,
+  redirectToHostedPage,
+  returnUrls,
+  type AirwallexSdk,
+  type HostedLocale,
+} from './hosted';
 import type { CardSetup } from './model';
 import { canPress, nextPhase, showsOpeningScreen, type SaveEvent, type SavePhase } from './save-phase';
 
@@ -36,11 +44,14 @@ export function useCardSave({
   env,
   api,
   navigate = url => window.location.assign(url),
+  loadSdk = loadAirwallexSdk,
 }: {
   env: AirwallexEnv;
   api?: CardApi;
   /** leaves the site (tests replace it) */
   navigate?: (url: string) => void;
+  /** loads the Airwallex SDK for the hosted hand-over (tests replace it) */
+  loadSdk?: () => Promise<AirwallexSdk>;
 }) {
   const t = useTranslations('cards');
   const locale = hostedLocale(useLocale());
@@ -66,16 +77,18 @@ export function useCardSave({
     go('reset');
   }
 
-  // Back from Airwallex (browser back / the back-forward cache) lands on this page frozen on "opening": restore it
+  // Back from Airwallex (browser back / the back-forward cache) lands on this page frozen on "opening": restore it,
+  // and say so (the customer pressed Add a card and nothing was saved)
   useEffect(() => {
     const onShow = (e: PageTransitionEvent) => {
       if (!e.persisted || !showsOpeningScreen(phaseRef.current)) return;
       generation.current += 1;
+      setError(t('errors.returned'));
       go('restored');
     };
     window.addEventListener('pageshow', onShow);
     return () => window.removeEventListener('pageshow', onShow);
-  }, []);
+  }, [t]);
   // the redirect was handed over but the browser never left: do not trap the customer behind the loading screen
   useEffect(() => {
     if (phase !== 'redirected') return;
@@ -112,6 +125,7 @@ export function useCardSave({
       r.data,
       { origin: window.location.origin, env, locale, next: back },
       { sdk: t('errors.sdk'), create: t('errors.create') },
+      loadSdk,
     );
     if (mine !== generation.current) return;
     if (!sent.ok) {

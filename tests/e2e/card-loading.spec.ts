@@ -45,6 +45,8 @@ const FLOWS: Flow[] = [
 ];
 
 const overlay = (page: Page) => page.getByTestId('card-loading');
+const RETURNED = 'You came back before the card was saved. Press Add a card to try again.';
+const SDK_ERROR = 'We couldn’t open the secure card page. Check your connection and try again.';
 
 for (const flow of FLOWS) {
   test.describe(flow.name, () => {
@@ -69,11 +71,27 @@ for (const flow of FLOWS) {
       await expect(overlay(page).getByTestId('card-loading-title')).toHaveText('Opening secure card page…');
       await expect(overlay(page)).toContainText('Secured by Airwallex');
       await expect(overlay(page).locator('.seal[data-mood="loading"]')).toBeVisible();
-      // role and aria: a polite live region, busy, focus on it
-      await expect(overlay(page)).toHaveAttribute('role', 'status');
-      await expect(overlay(page)).toHaveAttribute('aria-live', 'polite');
+      // role and aria: a modal dialog named by its visible title and holding focus; a mounted, NON-busy polite status
+      // that gets filled; aria-busy only on the background main
+      await expect(overlay(page)).toHaveAttribute('role', 'dialog');
+      await expect(overlay(page)).toHaveAttribute('aria-modal', 'true');
+      await expect(overlay(page)).not.toHaveAttribute('aria-busy');
       await expect(overlay(page)).toBeFocused();
+      await expect(page.getByRole('dialog', { name: 'Opening secure card page…' })).toBeVisible();
+      const status = overlay(page).getByTestId('card-loading-status');
+      await expect(status).toHaveAttribute('role', 'status');
+      await expect(status).toHaveAttribute('aria-live', 'polite');
+      await expect(status).not.toHaveAttribute('aria-busy');
+      await expect(status).toHaveText('Opening secure card page…');
       await expect(page.locator('#main')).toHaveAttribute('aria-busy', 'true');
+      expect(await page.locator('[aria-busy="true"]').count()).toBe(1);
+      // double click: the title is not selectable, so the second click leaves the loading state intact
+      expect(
+        await overlay(page)
+          .getByTestId('card-loading-title')
+          .evaluate(el => getComputedStyle(el).userSelect),
+      ).toBe('none');
+      expect(await page.evaluate(() => window.getSelection()?.toString() ?? '')).toBe('');
       // covers the whole viewport, including the header / tab bar, and sits above everything
       const viewport = page.viewportSize()!;
       await expect
@@ -126,14 +144,17 @@ for (const flow of FLOWS) {
       // the browser shows the page again from its back/forward cache
       await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
       await expect(overlay(page)).toHaveCount(0);
+      // the customer is told nothing was saved, next to the Add a card control (not a silent return to idle)
+      await expect(page.getByTestId(flow.error)).toHaveText(RETURNED);
       expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
       await page.waitForTimeout(2200);
       await expect(page.getByTestId('fake-card-form')).toHaveCount(0);
       await expect(overlay(page)).toHaveCount(0);
-      // and it can be tried again
+      // and it can be tried again: the message clears and the test form opens
       await reset(page.request, { card: null, features: flow.features });
       await flow.add(page);
       await expect(page.getByTestId('fake-card-form')).toBeVisible();
+      await expect(page.getByTestId(flow.error)).toHaveCount(0);
     });
 
     test('back on the return page the whole screen says "Saving your card…" until the result shows', async ({
@@ -174,6 +195,102 @@ test('the return page ends in "try again" when the card could not be saved, with
   await expect(page.getByTestId('card-return')).toHaveAttribute('data-state', 'failed', { timeout: 25_000 });
   await expect(overlay(page)).toHaveCount(0);
   await expect(page.getByTestId('card-return-retry')).toBeVisible();
+});
+
+/** Hosted mode (env=demo) with a stub SDK whose hand-over returns without navigating (dev-only /ui-gallery/card-hosted). */
+test.describe('hosted hand-over that never leaves the page', () => {
+  const stubUrl = '/ui-gallery/card-hosted';
+  const add = (page: Page) => page.getByTestId('no-card').getByRole('button');
+  const requests = (page: Page) => page.evaluate(() => window.__hostedRequests?.length ?? 0);
+  async function pressAndWaitForRedirected(page: Page) {
+    await reset(page.request, { card: null });
+    await page.clock.install();
+    await page.goto(stubUrl);
+    await add(page).click();
+    // the stub SDK was handed the request, and the page stays on the full-screen opening state (it never left)
+    await expect.poll(() => requests(page)).toBe(1);
+    await expect(overlay(page)).toHaveAttribute('data-kind', 'opening');
+  }
+  async function expectRestored(page: Page, message: string) {
+    await expect(overlay(page)).toHaveCount(0);
+    await expect(page.getByTestId('card-error')).toHaveText(message);
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+    expect(await page.evaluate(() => document.querySelectorAll('[inert]').length)).toBe(0);
+    await expect(page.locator('#main')).not.toHaveAttribute('aria-busy', 'true');
+    expect(await page.evaluate(() => document.activeElement?.closest('#main') != null)).toBe(true);
+    // the page is usable again: scrolls, and Add a card is pressable
+    await expect(add(page)).toBeEnabled();
+  }
+  async function retryOpensAgain(page: Page) {
+    await add(page).click();
+    await expect.poll(() => requests(page)).toBe(2);
+    await expect(overlay(page)).toHaveAttribute('data-kind', 'opening');
+    await expect(page.getByTestId('card-error')).toHaveCount(0);
+  }
+
+  test('after 30 s the watchdog gives the page back: overlay gone, error shown, scroll/focus/inert restored, retry works', async ({
+    page,
+  }) => {
+    // arrange: the hand-over went out and nothing navigated
+    await pressAndWaitForRedirected(page);
+    // act: the redirect patience runs out
+    await page.clock.fastForward(31_000);
+    // assert
+    await expectRestored(page, SDK_ERROR);
+    await retryOpensAgain(page);
+  });
+
+  test('coming back from the back/forward cache while redirected shows the recovery error and retry works', async ({
+    page,
+  }) => {
+    // arrange
+    await pressAndWaitForRedirected(page);
+    // act: the browser shows the page again from its cache
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    // assert
+    await expectRestored(page, RETURNED);
+    await retryOpensAgain(page);
+  });
+});
+
+/** Scripts blocked = the server render only (what the customer sees before hydration), with motion ON. */
+test.describe('saving screen before hydration', () => {
+  test('covers the whole viewport (header and tab bar not hittable) even with motion on and no client script', async ({
+    page,
+  }) => {
+    // arrange: no client scripts, so there is no portal and no effect: only the server HTML
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.route(/\/_next\/static\/.*\.js(\?.*)?$/, route => route.abort());
+    await reset(page.request, { card: null, completeDelayMs: 6000 });
+    // act
+    await page.goto('/payment-methods?setup=pre-hydration', { waitUntil: 'domcontentloaded' });
+    await expect(overlay(page)).toHaveAttribute('data-kind', 'saving');
+    // assert: the overlay is the viewport, and every edge point (header, tab bar, gutters) hits it
+    const viewport = page.viewportSize()!;
+    await expect
+      .poll(() => overlay(page).boundingBox())
+      .toMatchObject({ x: 0, y: 0, width: viewport.width, height: viewport.height });
+    const misses = await page.evaluate(() => {
+      const w = innerWidth;
+      const h = innerHeight;
+      const points: [number, number][] = [
+        [2, 2],
+        [w - 3, 2],
+        [2, h - 3],
+        [w - 3, h - 3],
+        [w / 2, 30],
+        [w / 2, h - 30],
+        [30, h / 2],
+        [w - 30, h / 2],
+      ];
+      return points.filter(
+        ([x, y]) => document.elementFromPoint(x, y)?.closest('[data-testid="card-loading"]') == null,
+      );
+    });
+    expect(misses).toEqual([]);
+    // and it does not sit inside the animated page container
+    expect(await overlay(page).evaluate(el => el.closest('.page-enter') === null)).toBe(true);
+  });
 });
 
 test('reduced motion: the seal keeps a still pose and nothing runs', async ({ page }) => {

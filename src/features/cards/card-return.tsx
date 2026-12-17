@@ -4,24 +4,25 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Mascot } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
-import { CardLoadingScreen } from './card-loading-screen';
 import { safeNext } from './hosted';
 import type { SetupOutcome } from './save-flow';
-import { returnPhase } from './save-phase';
 
 /** Where the customer stands after coming back from Airwallex's hosted page. */
 export type ReturnState = { kind: 'working' } | { kind: 'cancelled' } | SetupOutcome;
 
+/** What <CardReturn/> shows: every state but `working` (the full-screen "Saving your card…", which <CardView/> renders outside the animated page). */
+export type ReturnResult = Exclude<ReturnState, { kind: 'working' }>;
+
 /**
- * The result of the hosted card page (`/payment-methods?setup=<id>`): confirming, saved, still confirming, or
- * "could not save" with a try-again that starts a new setup. `next` is the same-site page to continue to.
+ * The result of the hosted card page (`/payment-methods?setup=<id>`): saved, still confirming, or "could not save"
+ * with a try-again that starts a new setup. `next` is the same-site page to continue to.
  */
 export function CardReturn({
   state,
   next,
   onRetry,
 }: {
-  state: ReturnState;
+  state: ReturnResult;
   next?: string | null;
   onRetry: () => void;
 }) {
@@ -32,9 +33,6 @@ export function CardReturn({
       {t('tryAgain')}
     </Button>
   );
-
-  // saving: the whole screen is the loading state until the result is known
-  if (returnPhase(state) === 'saving') return <CardLoadingScreen kind="saving" />;
 
   if (state.kind === 'saved') {
     return (
