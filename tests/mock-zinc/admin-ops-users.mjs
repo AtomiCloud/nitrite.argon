@@ -65,7 +65,7 @@ export function makeRoutes({ json, problem }) {
     ],
     [
       'GET',
-      /^\/api\/v1\/User\/(?!mock-user-0001$)([^/]+)$/,
+      /^\/api\/v1\/User\/(?!mock-user-0001$|mock-auto-)([^/]+)$/,
       (res, [id]) => {
         const u = find(id);
         return u ? json(res, 200, detail(u)) : problem(res, 404, 'Not Found', 'user not found');

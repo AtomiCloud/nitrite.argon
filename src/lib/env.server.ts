@@ -120,6 +120,19 @@ export function airwallexEnv(): AirwallexEnv {
   return parseAirwallexEnv(process.env.AIRWALLEX_ENV);
 }
 
+/** A boolean setting: "1", "true", "yes" or "on" (any case) is on; anything else, or unset, is off. */
+export function parseFlag(value: string | undefined): boolean {
+  return ['1', 'true', 'yes', 'on'].includes((value ?? '').trim().toLowerCase());
+}
+
+/**
+ * AUTO_ONBOARDING: a signed-in visitor who has no zinc profile gets one created for them (a username derived from
+ * their Logto name or email) instead of being sent to the /register username step. OFF unless set.
+ */
+export function autoOnboardingEnv(source: Readonly<Record<string, string | undefined>> = process.env): boolean {
+  return parseFlag(source.AUTO_ONBOARDING);
+}
+
 /** Base URL of the local fake Airwallex (only used when AIRWALLEX_ENV=fake). */
 export function fakeAirwallexUrl(): string {
   return (process.env.FAKE_AIRWALLEX_URL ?? 'http://localhost:9988').replace(/\/+$/, '');
