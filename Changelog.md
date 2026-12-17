@@ -1,3 +1,10 @@
+## [1.12.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.11.0...v1.12.0) (2026-12-17)
+
+
+### ✨ Features ✨
+
+* polish booking, checkout and payment details ([#49](https://github.com/AtomiCloud/nitrite.argon/issues/49)) ([f531013](https://github.com/AtomiCloud/nitrite.argon/commit/f5310130448f0acc0846eed443debbc5d3737f05))
+
 ## [1.11.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.10.2...v1.11.0) (2026-12-17)
 
 
