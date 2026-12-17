@@ -385,8 +385,19 @@ for (const file of readdirSync(here)
   }
 }
 
+// test hook (loading-state screenshots/specs): POST /__mock/delay {ms, match} slows every request whose path starts with `match`
+let slow = { ms: 0, match: '' };
+
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
+  if (req.method === 'POST' && url.pathname === '/__mock/delay') {
+    const b = (await body(req)) ?? {};
+    slow = { ms: Number(b.ms) || 0, match: String(b.match ?? '') };
+    return json(res, 200, { ok: true });
+  }
+  if (slow.ms > 0 && !url.pathname.startsWith('/__mock') && url.pathname.startsWith(slow.match)) {
+    await new Promise(r => setTimeout(r, slow.ms));
+  }
   for (const [method, pattern, handler] of routes) {
     const m = req.method === method && url.pathname.match(pattern);
     if (m) {
