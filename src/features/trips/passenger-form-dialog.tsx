@@ -174,9 +174,9 @@ export function PassengerFormDialog({
       <DialogTrigger asChild>
         {edit ? (
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
-            className="size-11"
+            className="size-11 lg:size-9 lg:rounded-lg"
             aria-label={tn('editLabel', { name: passenger.fullName ?? '' })}
             data-testid="edit-passenger"
           >

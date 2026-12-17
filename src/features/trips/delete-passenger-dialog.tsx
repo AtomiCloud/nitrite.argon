@@ -61,7 +61,7 @@ export function DeletePassengerDialog({ passenger, userId }: { passenger: Passen
         <Button
           variant="ghost"
           size="icon"
-          className="text-destructive hover:text-destructive size-11"
+          className="bg-danger-soft text-destructive hover:bg-destructive size-11 rounded-xl hover:text-white lg:size-9 lg:rounded-lg"
           aria-label={tn('deleteLabel', { name })}
           data-testid="delete-passenger"
         >
