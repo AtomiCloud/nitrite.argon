@@ -1,3 +1,11 @@
+## [1.7.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.6.0...v1.7.0) (2026-12-17)
+
+
+### ✨ Features ✨
+
+* landing page in BunnyBooker's structure, with animated step illustrations ([#40](https://github.com/AtomiCloud/nitrite.argon/issues/40)) ([7130342](https://github.com/AtomiCloud/nitrite.argon/commit/71303424f0e38bc8e75915a1ef912b582ffd8c4c))
+* one shared DatePicker used everywhere a date is picked (BunnyBooker look + behaviour) ([#43](https://github.com/AtomiCloud/nitrite.argon/issues/43)) ([3ad2fde](https://github.com/AtomiCloud/nitrite.argon/commit/3ad2fded5b3852633476895a88a53bb24d049f98))
+
 ## [1.6.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.5.0...v1.6.0) (2026-12-17)
 
 
