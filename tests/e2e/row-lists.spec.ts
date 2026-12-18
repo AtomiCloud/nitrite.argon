@@ -106,22 +106,23 @@ test.describe('list footer and sticky header', () => {
     const last = page.getByTestId('booking-card').last();
     await expect(footer).toBeVisible();
 
-    // act: the list settles (fonts, the count arriving) before it is measured; measuring mid-settle read a footer
-    // that had not yet moved below the last row
-    await expect
-      .poll(async () => {
-        const b = await footer.boundingBox();
-        const l = await last.boundingBox();
-        return b && l ? b.y - (l.y + l.height) : -1e9;
-      })
-      .toBeGreaterThanOrEqual(-1);
-    const frame = await footer.locator('xpath=..').boundingBox();
-    const bar = await footer.boundingBox();
-    const lastRow = await last.boundingBox();
+    // act: read the three boxes together, and again until the rows stop growing (a status line that arrives late
+    // makes a row taller, so boxes read at different moments can disagree)
+    const read = async () => ({
+      frame: await footer.locator('xpath=..').boundingBox(),
+      bar: await footer.boundingBox(),
+      lastRow: await last.boundingBox(),
+    });
 
     // assert
-    expect(frame && bar && lastRow).toBeTruthy();
-    expect(bar!.y).toBeGreaterThanOrEqual(lastRow!.y + lastRow!.height - 1);
+    await expect
+      .poll(async () => {
+        const { bar, lastRow } = await read();
+        return bar && lastRow ? bar.y - (lastRow.y + lastRow.height - 1) >= 0 : false;
+      })
+      .toBe(true);
+    const { frame, bar } = await read();
+    expect(frame && bar).toBeTruthy();
     expect(bar!.x).toBeGreaterThanOrEqual(frame!.x);
     expect(bar!.x + bar!.width).toBeLessThanOrEqual(frame!.x + frame!.width + 1);
     await expect(footer).toContainText(/1–20 of \d+ results/);

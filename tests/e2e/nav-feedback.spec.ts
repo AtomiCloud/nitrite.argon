@@ -192,46 +192,58 @@ test.describe('toasts', () => {
 test.describe('states', () => {
   test.skip(ADMIN_RUN, 'customer pass');
 
-  test('an error toast never covers the sheet own actions, and tapping it does not close the sheet', async ({
-    page,
-  }) => {
-    // Arrange: cancelling fails (500); the cancel sheet stays open with its destructive button
-    await page.request.post(`${ZINC_URL}/__mock/delay`, {
-      data: { ms: 0, match: '/api/v1/Booking/cancel|/api/v1.0/Booking/cancel', fail: 500 },
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 390, height: 500 },
+  ]) {
+    test(`a failed cancellation is a persistent inline error above the actions, and both targets stay reachable at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      // Arrange: cancelling fails (500); the cancel sheet stays open with its destructive button
+      await page.setViewportSize(size);
+      await page.request.post(`${ZINC_URL}/__mock/delay`, {
+        data: { ms: 0, match: '/api/v1/Booking/cancel|/api/v1.0/Booking/cancel', fail: 500 },
+      });
+      try {
+        await page.goto(`/bookings/${booking(2)}`);
+        await page.waitForLoadState('networkidle');
+        await page.waitForTimeout(500);
+        await page.getByTestId('cancel-booking').click();
+        const dialog = page.getByRole('dialog');
+        await dialog.getByRole('button', { name: 'Still Cancel' }).click();
+        await dialog.getByRole('textbox').fill('LIM MEI LING');
+        const confirm = dialog.getByTestId('confirm-cancel');
+        await expect(confirm).toBeEnabled();
+        // Act
+        await confirm.click();
+        const error = dialog.getByTestId('cancel-error');
+        await expect(error).toBeVisible();
+        await page.waitForTimeout(600);
+        // Assert: the error lives in the sheet, announced, and no toast competes with the sheet's header
+        await expect(error).toHaveAttribute('role', 'alert');
+        await expect(page.locator('[data-sonner-toast][data-type=error]')).toHaveCount(0);
+        const e = (await error.boundingBox())!;
+        const c = (await confirm.boundingBox())!;
+        expect(e.y + e.height).toBeLessThanOrEqual(c.y + 1); // directly above the actions
+        // both the close and the destructive button are what a tap lands on
+        for (const target of [dialog.getByRole('button', { name: 'Close' }), confirm]) {
+          const b = (await target.boundingBox())!;
+          const hit = await target.evaluate(
+            (el, p) => document.elementFromPoint(p.x, p.y) === el || el.contains(document.elementFromPoint(p.x, p.y)),
+            { x: b.x + b.width / 2, y: b.y + b.height / 2 },
+          );
+          expect(hit).toBe(true);
+        }
+        // Act: retrying clears the old message while the new attempt runs; leaving the step clears it too
+        await dialog.getByRole('button', { name: 'Back' }).click();
+        await dialog.getByRole('button', { name: 'Still Cancel' }).click();
+        // Assert
+        await expect(dialog.getByTestId('cancel-error')).toHaveCount(0);
+      } finally {
+        await page.request.post(`${ZINC_URL}/__mock/delay`, { data: { ms: 0, match: '' } });
+      }
     });
-    try {
-      await page.goto(`/bookings/${booking(2)}`);
-      await page.waitForLoadState('networkidle');
-      await page.waitForTimeout(500);
-      await page.getByTestId('cancel-booking').click();
-      const dialog = page.getByRole('dialog');
-      await dialog.getByRole('button', { name: 'Still Cancel' }).click();
-      await dialog.getByRole('textbox').fill('LIM MEI LING');
-      const confirm = dialog.getByTestId('confirm-cancel');
-      await expect(confirm).toBeEnabled();
-      // Act
-      await confirm.click();
-      const toast = page.locator('[data-sonner-toast][data-type=error]').first();
-      await expect(toast).toBeVisible();
-      await page.waitForTimeout(600);
-      // Assert: no overlap with the destructive button, and a press on that button still lands on it
-      const t = (await toast.boundingBox())!;
-      const c = (await confirm.boundingBox())!;
-      const overlap = t.x < c.x + c.width && c.x < t.x + t.width && t.y < c.y + c.height && c.y < t.y + t.height;
-      expect(overlap).toBe(false);
-      const hit = await page.evaluate(
-        ({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-testid=confirm-cancel]') !== null,
-        { x: c.x + c.width / 2, y: c.y + c.height / 2 },
-      );
-      expect(hit).toBe(true);
-      // the toast itself is tappable while the sheet is open, and tapping its close leaves the sheet open
-      await toast.locator('[data-close-button]').click();
-      await expect(toast).toBeHidden();
-      await expect(dialog).toBeVisible();
-    } finally {
-      await page.request.post(`${ZINC_URL}/__mock/delay`, { data: { ms: 0, match: '' } });
-    }
-  });
+  }
 
   test('Clear search hands keyboard focus to the search field', async ({ page }) => {
     // Arrange
@@ -243,6 +255,23 @@ test.describe('states', () => {
     await page.keyboard.press('Enter');
     // Assert
     await expect(page.getByRole('textbox', { name: 'Search', exact: true })).toBeFocused();
+    await expect(page.getByText('Nothing matches')).toHaveCount(0);
+  });
+
+  test('Clear search wins over a keystroke still waiting in the debounce', async ({ page }) => {
+    // Arrange: an empty result, then new text typed so a 300ms commit is queued
+    await page.goto('/passengers?search=zzzzzz');
+    await expect(page.getByText('Nothing matches')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    const search = page.getByRole('textbox', { name: 'Search', exact: true });
+    await search.fill('qqqqqq');
+    // Act: Clear search inside the debounce window
+    await page.getByRole('button', { name: 'Clear search' }).click();
+    // wait past the debounce: a late commit would put the discarded query back
+    await page.waitForTimeout(900);
+    // Assert: the URL, the field and the list all stay clear
+    await expect(page).toHaveURL(/\/passengers(\?userId=[^&]*)?$/);
+    await expect(search).toHaveValue('');
     await expect(page.getByText('Nothing matches')).toHaveCount(0);
   });
 
@@ -345,4 +374,43 @@ test.describe('states', () => {
       await page.request.post(`${ZINC_URL}/__mock/delay`, { data: { ms: 0, match: '' } });
     }
   });
+});
+
+/** The ink frame's box: the frame around the element, or the first frame inside it. */
+const frameBox = (page: Page, testId: string) =>
+  page.getByTestId(testId).evaluate(el => {
+    const frame = el.closest('.row-frame') ?? el.querySelector('.row-frame');
+    const r = (frame ?? el).getBoundingClientRect();
+    return { x: r.x, y: r.y + window.scrollY, width: r.width };
+  });
+
+test.describe('loading frame', () => {
+  const routes = [
+    { path: '/bookings', loaded: 'booking-list', delay: '/api/v1/Booking' },
+    { path: '/passengers', loaded: 'passenger-list', delay: '/api/v1/Passenger' },
+  ];
+  for (const route of routes) {
+    test(`${route.path}: the skeleton frame starts where the loaded frame starts, and is as wide`, async ({ page }) => {
+      // Arrange: slow the API so loading.tsx stays on screen long enough to measure
+      await page.request.post(`${ZINC_URL}/__mock/delay`, { data: { ms: 3000, match: route.delay } });
+      try {
+        // Act
+        await page.goto(route.path, { waitUntil: 'commit' });
+        await expect(page.getByTestId('row-skeleton')).toBeVisible();
+        await page.waitForTimeout(400); // past the page-enter fade
+        const loading = await frameBox(page, 'row-skeleton');
+        await expect(page.getByTestId(route.loaded)).toBeVisible({ timeout: 15_000 });
+        await page.waitForTimeout(400);
+        const loaded = await frameBox(page, route.loaded);
+        // Assert: nothing shifts sideways, nothing moves down, the frame keeps its width
+        expect(loading.x).toBeCloseTo(loaded.x, 0);
+        expect(loading.width).toBeCloseTo(loaded.width, 0);
+        // the skeleton is laid out for the customer view: an admin's extra fields sit above the frame, so only
+        // the customer pass pins the top edge (the left edge and width hold for both)
+        if (!ADMIN_RUN) expect(Math.abs(loading.y - loaded.y)).toBeLessThanOrEqual(2);
+      } finally {
+        await page.request.post(`${ZINC_URL}/__mock/delay`, { data: { ms: 0, match: '' } });
+      }
+    });
+  }
 });
