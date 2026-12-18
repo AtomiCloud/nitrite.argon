@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './coverage';
-import { pickDay, sgtDate } from './helpers';
+import { ADMIN_RUN, pickDay, sgtDate } from './helpers';
 
 /** /partners/invoices is owner-only (requireOwner), not just admin. */
 const ROLES = (process.env.AUTH_MOCK_ROLES ?? '').split(',');
@@ -16,6 +16,13 @@ test.describe.configure({ mode: 'serial' });
 
 test.afterEach(async () => {
   await slowZinc(0);
+});
+
+// the loaders and buttons are the same in the admin run (same shell, same code), so only the customer job runs them:
+// the admin job is near its time limit. The admin-only checks (invoice Reload) run only in the admin job.
+test.beforeEach(({}, info) => {
+  const adminOnly = info.title.startsWith('invoice');
+  test.skip(ADMIN_RUN && !adminOnly, 'covered by the customer run; the admin job only runs the admin-only checks');
 });
 
 const trips = (page: Page) => page.locator('a[href="/bookings"]:visible, a[href^="/bookings?"]:visible').first();
