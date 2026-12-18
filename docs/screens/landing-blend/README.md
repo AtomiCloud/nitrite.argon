@@ -19,3 +19,9 @@ Each page capture is a lossless browser screenshot at twice the CSS resolution. 
 - The booking box ends 13 px above the fold on both signed-out phones. See the 360 × 740 [light](page/light-360-hero.webp) and [dark](page/dark-360-hero.webp) captures alongside the 390 × 844 hero above.
 - The strips show unscaled crops of the 1536 × 1024 canvas. Read down from frame 0 to 150 at 25-frame intervals. Compare a support with the edges of the crop. The carriages and water move independently in Hero, Watch and Catch. The station trains stay parked.
 - Run `bun scripts/brand/render-landing.mjs --check-rail` with Chromium available to compare the pier pixels across all 150 frames and verify motion in both the train and water. Set `PW_CHROMIUM_PATH` to use a system browser.
+
+## Hero loading
+
+The poster generator uses the same feathering as the page to soften fine background texture at the perimeter before encoding. The face stays sharp. The 672w WebP fell from 33,956 to 25,976 bytes and the 1008w AVIF from 30,443 to 20,478 bytes.
+
+On local production builds, median Largest Contentful Paint was 304 ms versus 320 ms on main at 390 × 844 (3×), and 324 ms versus 328 ms at 1440 × 960 (1×). Each comparison alternated the order of the builds across 15 fresh Chrome contexts per build after warm-up, with 35 ms latency and 1.5 MB/s download. These are local checks. The small desktop difference is within normal run-to-run variation.

@@ -18,21 +18,52 @@ const bundle = await Bun.build({
 if (!bundle.success) throw new AggregateError(bundle.logs);
 const code = await bundle.outputs[0].text();
 
+// Spend the hero's byte budget on the subject. Keep full detail in the
+// opaque centre and soften texture under the translucent outer washes.
+// Read the production mask so the focus follows changes to the painting.
+async function heroPoster(browser, still) {
+  const page = await browser.newPage({ viewport: { width: 1536, height: 1024 } });
+  try {
+    await page.setContent(
+      '<body style="margin:0"><div data-scene="hero" class="landing-art" style="background:black"></div>',
+    );
+    await page.addStyleTag({ path: 'src/features/account/landing/landing-scenes/landing-scenes.css' });
+    const mask = await page.screenshot({ omitBackground: true });
+    const sharpCentre = await sharp(still)
+      .ensureAlpha()
+      .composite([{ input: mask, blend: 'dest-in' }])
+      .png()
+      .toBuffer();
+    return sharp(still)
+      .blur(20)
+      .composite([{ input: sharpCentre }])
+      .png()
+      .toBuffer();
+  } finally {
+    await page.close();
+  }
+}
+
 async function posters(name, still) {
   const widths = name === 'hero' ? [480, 672, 960, 1008, 1200] : [480, 960, 1088];
   await mkdir(join(root, name), { recursive: true });
   for (const width of widths) {
     if (width === 1008) {
       await sharp(still)
+        .removeAlpha()
         .resize(width)
-        .avif({ quality: 42, effort: 5 })
+        .avif({ quality: 40, effort: 5 })
         .toFile(join(root, name, 'poster-1008.avif'));
       continue;
     }
     const limit =
-      name === 'hero' ? { 480: 23000, 672: 34000, 960: 45000, 1200: 90000 }[width] : width === 480 ? 22000 : 80000;
+      name === 'hero' ? { 480: 18500, 672: 26000, 960: 40000, 1200: 55000 }[width] : width === 480 ? 22000 : 80000;
     for (let quality = 84; quality >= 30; quality -= 3) {
-      const image = await sharp(still).resize(width).webp({ quality, effort: 5, smartSubsample: true }).toBuffer();
+      const image = await sharp(still)
+        .removeAlpha()
+        .resize(width)
+        .webp({ quality, effort: 5, smartSubsample: true })
+        .toBuffer();
       if (image.length > limit) {
         assert(quality > 30, name + ' poster exceeds budget at ' + width);
         continue;
@@ -130,7 +161,7 @@ try {
     }, name);
     const still = await render(0);
     assert(still.equals(await render(150)), name + ' loop did not close');
-    await posters(name, still);
+    await posters(name, name === 'hero' ? await heroPoster(browser, still) : still);
     await sharp(still)
       .webp({ quality: 94 })
       .toFile(join(out, 'full', name + '.webp'));
