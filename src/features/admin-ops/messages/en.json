@@ -119,7 +119,8 @@
         "showing": "{count, plural, one {Full details showing for # customer.} other {Full details showing for # customers.}}",
         "remasks": "Hides again in {time}.",
         "hideNow": "Hide now",
-        "hiddenAgain": "Personal details are hidden again."
+        "hiddenAgain": "Personal details are hidden again.",
+        "partial": "Older bookings beyond the newest 200 stay masked."
       },
       "log": {
         "title": "PII access log",
@@ -186,7 +187,8 @@
         "fraud_review": "Fraud review",
         "legal_request": "Legal request"
       },
-      "searchHint": "Names, passport numbers and emails are masked for staff, so they can't be searched. Search by username or user ID."
+      "searchHint": "Names, passport numbers and emails are masked for staff, so they can't be searched. Search by username or user ID.",
+      "notIncluded": "Not in this reveal (older than the newest 200)"
     }
   }
 }

@@ -2028,7 +2028,8 @@
       "hint": "Nombor PayNow disembunyikan secara lalai. Memaparkannya direkodkan.",
       "working": "Memaparkan…",
       "failed": "Tidak dapat memaparkan nombor bayaran. Cuba lagi.",
-      "notDue": "Tidak tersedia: bayaran ini tidak lagi perlu dibuat."
+      "notDue": "Tidak tersedia: bayaran ini tidak lagi perlu dibuat.",
+      "maskedHint": "Nombor PayNow disembunyikan. Ia dipaparkan, dan direkodkan, hanya apabila bayaran manual perlu dibuat."
     }
   },
   "status": {

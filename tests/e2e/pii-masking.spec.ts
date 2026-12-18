@@ -270,6 +270,35 @@ test.describe('staff', () => {
     await expect(again.getByTestId('reveal-submit')).toBeDisabled();
   });
 
+  test('editing the username during a cooldown keeps the cooldown visible and submit off', async ({ page }) => {
+    await page.goto(OTHER);
+    for (let i = 0; i < 5; i++) {
+      const d = await submitReveal(page, `guess-${i}`);
+      await expect(d.getByTestId('reveal-errors')).toContainText("That username doesn't match");
+      await page.keyboard.press('Escape');
+      await expect(d).toBeHidden();
+    }
+    const dialog = await submitReveal(page, 'wong-kx');
+    await expect(dialog.getByTestId('reveal-errors')).toContainText(/Try again in 4:5\d|Try again in 5:00/);
+    await dialog.getByLabel("Customer's username").fill('something-else');
+    await expect(dialog.getByTestId('reveal-errors')).toContainText(/Try again in \d+:\d{2}/);
+    await expect(dialog.getByTestId('reveal-submit')).toBeDisabled();
+  });
+
+  test('a customer with more bookings than one reveal covers says the rest stay masked', async ({ page }) => {
+    // zinc returns the newest 200 bookings: this answer is cut short and flagged
+    await page.route('**/pii/reveal', async route => {
+      const response = await route.fetch();
+      const body = await response.json();
+      await route.fulfill({ response, json: { ...body, bookings: [], bookingsTruncated: true } });
+    });
+    await page.goto(OTHER);
+    await submitReveal(page, 'wong-kx');
+    await expect(page.getByTestId('reveal-banner')).toContainText('Older bookings beyond the newest 200 stay masked');
+    await expect(page.getByTestId('reveal-not-included').first()).toBeVisible();
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG_MASKED);
+  });
+
   test('a real name pasted into a delete confirmation is gone when the reveal ends', async ({ page, request }) => {
     await request.post(`${ZINC_URL}/__mock/pii/reset`, { data: { ttlSeconds: 3 } });
     await page.goto('/passengers?userId=mock-user-0002');

@@ -1,4 +1,5 @@
 'use client';
+import { isMaskedNumber } from '@/features/pii/logic';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
@@ -329,6 +330,11 @@ export function WithdrawalView({ withdrawal: w, admin }: { withdrawal: Withdrawa
         <h2 className="text-2xl font-extrabold">
           <WithdrawalTitle w={p} />
         </h2>
+        {isMaskedNumber(p.record.payNowNumber) ? (
+          <p className="text-muted-foreground text-xs" data-testid="payout-masked-hint">
+            {t('withdrawals.payout.maskedHint')}
+          </p>
+        ) : null}
         <p className="text-muted-foreground text-sm">{date(p.createAt)}</p>
         <Payout w={p} />
         <div className="text-sm">

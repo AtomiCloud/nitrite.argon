@@ -27,7 +27,9 @@ function useNow(active: boolean): number {
  */
 export function RevealBanner() {
   const t = useTranslations('adminOps.pii.banner');
-  const { live, hideAll } = useReveals();
+  const { live, hideAll, get } = useReveals();
+  // zinc returns the newest 200 bookings per reveal: when a customer has more, older ones stay masked
+  const partial = live.some(l => get(l.userId)?.truncated === true);
   const soonest = live[0]?.until ?? null;
   const now = useNow(soonest !== null);
   const [wasLive, setWasLive] = useState(false);
@@ -47,7 +49,7 @@ export function RevealBanner() {
           <div className="bg-sun text-sun-foreground border-ink shadow-pop pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-2xl border-2 py-2 ps-4 pe-2">
             <LockOpen className="size-4 shrink-0" aria-hidden="true" />
             <p className="min-w-0 flex-1 text-sm leading-snug font-semibold">
-              {t('showing', { count: live.length })}{' '}
+              {t('showing', { count: live.length })} {partial ? t('partial') + ' ' : null}
               {now === 0 ? null : (
                 <span className="font-normal">{t('remasks', { time: clock((soonest ?? now) - now) })}</span>
               )}

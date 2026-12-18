@@ -10,6 +10,7 @@ import type { Booking } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
 import { isMaskedFor } from '@/features/pii/logic';
 import { useRevealedBooking } from '@/features/pii/overlay';
+import { useReveals } from '@/features/pii/reveal-provider';
 import { PiiText } from '@/features/pii/pii-text';
 import { RevealButton } from '@/features/pii/reveal-button';
 import { ScopedAccessButton } from '@/features/pii/scoped-access';
@@ -58,6 +59,7 @@ export function BookingRow({
   now: number;
 }) {
   const t = useTranslations('bookingActions');
+  const tPii = useTranslations('adminOps.pii');
   const f = useFormat();
   // staff see other users' passenger details masked until they reveal that user (src/features/pii)
   const masked = isMaskedFor(actor, listed.userId);
@@ -65,6 +67,9 @@ export function BookingRow({
   // confirmation dialogs keep what the screen showed BEFORE any reveal: a typed name or a toast must never carry a
   // revealed name past the life of the grant
   const dialogBooking = masked ? listed : b;
+  // a reveal covers the newest 200 bookings: an older one of the same customer stays masked, and says so
+  const reveals = useReveals();
+  const notIncluded = masked && !revealed && !!listed.userId && reveals.get(listed.userId) !== null;
   const date = fromZincDateString(b.date);
   // queue position on the user's own rows only: the admin list shows other users' bookings
   const showQueue = !actor.isAdmin && isQueued(b.status);
@@ -142,6 +147,11 @@ export function BookingRow({
               revealed={revealed}
               className="text-muted-foreground tabular text-xs tracking-wide"
             />
+            {notIncluded ? (
+              <span className="text-muted-foreground text-xs" data-testid="reveal-not-included">
+                {tPii('notIncluded')}
+              </span>
+            ) : null}
           </span>
           {masked && b.userId ? (
             <RevealButton

@@ -119,7 +119,8 @@
         "showing": "{count, plural, other {正在显示 # 位客户的完整详情。}}",
         "remasks": "{time} 后自动隐藏。",
         "hideNow": "立即隐藏",
-        "hiddenAgain": "个人信息已再次隐藏。"
+        "hiddenAgain": "个人信息已再次隐藏。",
+        "partial": "最新 200 条之外的较早订单仍保持隐藏。"
       },
       "log": {
         "title": "个人信息访问日志",
@@ -186,7 +187,8 @@
         "fraud_review": "欺诈审查",
         "legal_request": "法律要求"
       },
-      "searchHint": "姓名、护照号码和电子邮件对员工隐藏，因此无法搜索。请按用户名或用户 ID 搜索。"
+      "searchHint": "姓名、护照号码和电子邮件对员工隐藏，因此无法搜索。请按用户名或用户 ID 搜索。",
+      "notIncluded": "不在本次显示范围内（早于最新 200 条）"
     }
   }
 }

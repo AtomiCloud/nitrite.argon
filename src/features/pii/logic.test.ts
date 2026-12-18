@@ -4,6 +4,7 @@ import {
   REASON_CODES,
   clock,
   deadlineFor,
+  isMaskedEmail,
   isLive,
   isMaskedFor,
   isMaskedNumber,
@@ -27,8 +28,9 @@ describe('isMaskedFor', () => {
   });
 
   it('does not mask when the subject is unknown', () => {
-    expect(isMaskedFor(staff, null)).toBe(false);
-    expect(isMaskedFor(staff, undefined)).toBe(false);
+    // an owner zinc did not name is masked too (fail closed)
+    expect(isMaskedFor(staff, null)).toBe(true);
+    expect(isMaskedFor(staff, undefined)).toBe(true);
   });
 });
 
@@ -309,5 +311,20 @@ describe('monotonic deadlines', () => {
     const until = deadlineFor(100, 1000);
     // Act / Assert
     expect(isLive(until, 1900)).toBe(false);
+  });
+});
+
+describe('countdown rounding and masked labels', () => {
+  it('a wait never shows more time than is left (floor); a lifetime never less (ceil)', () => {
+    // Arrange / Act / Assert
+    expect(clock(299_400, 'floor')).toBe('4:59');
+    expect(clock(299_400)).toBe('5:00');
+    expect(clock(-5, 'floor')).toBe('0:00');
+  });
+
+  it('knows an email in the masked shape', () => {
+    expect(isMaskedEmail('j***@e***.com')).toBe(true);
+    expect(isMaskedEmail('john@example.com')).toBe(false);
+    expect(isMaskedEmail(null)).toBe(false);
   });
 });

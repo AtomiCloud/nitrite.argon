@@ -2028,7 +2028,8 @@
       "hint": "The PayNow number is hidden by default. Showing it is logged.",
       "working": "Showing…",
       "failed": "Couldn't show the payout number. Try again.",
-      "notDue": "Not available: this payout is no longer due."
+      "notDue": "Not available: this payout is no longer due.",
+      "maskedHint": "The PayNow number is masked. It is shown, and logged, only when a manual payout is due."
     }
   },
   "status": {

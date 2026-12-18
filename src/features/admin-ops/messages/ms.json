@@ -119,7 +119,8 @@
         "showing": "{count, plural, other {Butiran penuh dipaparkan untuk # pelanggan.}}",
         "remasks": "Disembunyikan semula dalam {time}.",
         "hideNow": "Sembunyikan sekarang",
-        "hiddenAgain": "Butiran peribadi disembunyikan semula."
+        "hiddenAgain": "Butiran peribadi disembunyikan semula.",
+        "partial": "Tempahan lama melebihi 200 terbaru kekal disembunyikan."
       },
       "log": {
         "title": "Log akses PII",
@@ -186,7 +187,8 @@
         "fraud_review": "Semakan penipuan",
         "legal_request": "Permintaan undang-undang"
       },
-      "searchHint": "Nama, nombor pasport dan e-mel disembunyikan untuk kakitangan, jadi tidak boleh dicari. Cari mengikut nama pengguna atau ID pengguna."
+      "searchHint": "Nama, nombor pasport dan e-mel disembunyikan untuk kakitangan, jadi tidak boleh dicari. Cari mengikut nama pengguna atau ID pengguna.",
+      "notIncluded": "Tiada dalam paparan ini (lebih lama daripada 200 terbaru)"
     }
   }
 }

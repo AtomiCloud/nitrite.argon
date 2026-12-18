@@ -20,7 +20,8 @@ export type ReasonCode = (typeof REASON_CODES)[number];
  * This only mirrors zinc's rule to decide what to label; zinc is what actually masks.
  */
 export function isMaskedFor(actor: { isAdmin: boolean; userId: string }, subjectUserId?: string | null): boolean {
-  return actor.isAdmin && !!subjectUserId && subjectUserId !== actor.userId;
+  // an unknown owner is masked too (zinc fails closed): staff are only unmasked on their own account
+  return actor.isAdmin && subjectUserId !== actor.userId;
 }
 
 export type RevealField = 'username' | 'reason';
@@ -56,6 +57,11 @@ export function revealFailureKind(f: Pick<Failure, 'code' | 'reason' | 'status'>
   return 'other';
 }
 
+/** An email in zinc's masked shape (j***@e***.com): staff-only views label it without knowing the owner. */
+export function isMaskedEmail(value: string | null | undefined): boolean {
+  return typeof value === 'string' && /\*{3}@/.test(value);
+}
+
 /**
  * The MONOTONIC clock (milliseconds since the page started; it never steps, whatever happens to the wall clock).
  * Every reveal deadline and countdown uses it, so a system clock set back can never keep a grant alive.
@@ -72,9 +78,9 @@ export function isLive(until: number, now: number): boolean {
   return now < until;
 }
 
-/** "4:07" for a remaining time; never negative. */
-export function clock(ms: number): string {
-  const total = Math.max(0, Math.ceil(ms / 1000));
+/** "4:07" for a remaining time; never negative. `floor` never shows more time than is left (a wait), `ceil` never less. */
+export function clock(ms: number, round: 'ceil' | 'floor' = 'ceil'): string {
+  const total = Math.max(0, round === 'floor' ? Math.floor(ms / 1000) : Math.ceil(ms / 1000));
   const m = Math.floor(total / 60);
   const s = total % 60;
   return `${m}:${String(s).padStart(2, '0')}`;

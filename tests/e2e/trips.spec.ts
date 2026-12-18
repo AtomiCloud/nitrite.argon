@@ -209,7 +209,7 @@ test.describe('bookings list: admin', () => {
     });
     await page.goto('/bookings?status=Pending&passengerName=wong&passportNumber=G55&sortBy=PassportNumber');
     await expect(page.getByTestId('booking-card').first()).toBeVisible();
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.locator('[role=alert]:not(#__next-route-announcer__)')).toHaveCount(0);
     // the URL itself is cleaned, other filters stay
     await expect(page).toHaveURL(/status=Pending/);
     await expect(page).not.toHaveURL(/passengerName|passportNumber|PassportNumber/);

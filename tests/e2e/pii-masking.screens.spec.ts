@@ -62,9 +62,15 @@ for (const size of sizes) {
     await expect(page.getByTestId('passenger-name')).toContainText('WONG K** X**');
     await shot('after-booking');
 
-    await page.goto('/pii-access-log');
-    await expect(page.getByText('Wrong username').locator('visible=true').first()).toBeVisible();
-    await shot('after-log');
+    await page.goto('/passengers?userId=mock-user-0002');
+    await expect(page.getByTestId('passenger-card').first()).toContainText('WONG K** X**');
+    await shot('after-passengers');
+
+    await page.goto('/bookings/b0000000-0000-4000-8000-000000000014');
+    await page.getByTestId('repair-ticket').click();
+    await expect(page.getByRole('dialog', { name: 'Repair this ticket' })).toBeVisible();
+    await shot('after-repair');
+    await page.keyboard.press('Escape');
 
     await page.goto('/withdrawals?userId=mock-user-0002');
     await page.getByRole('button', { name: 'Complete manually' }).first().click();
@@ -74,6 +80,39 @@ for (const size of sizes) {
     await page.getByTestId('show-payout-number').click();
     await expect(page.getByRole('dialog')).toContainText('91234567');
     await shot('after-payout-shown');
+    await page.keyboard.press('Escape');
+
+    // dark theme, same dialog
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto(OTHER);
+    await openDialog(page);
+    await shot('after-dialog-dark');
+    await page.keyboard.press('Escape');
+    await page.emulateMedia({ colorScheme: 'light' });
+
+    // two attempts are already spent above (one wrong, one right): three more wrong guesses, then the sixth is refused
+    await page.goto(OTHER);
+    for (let i = 0; i < 3; i++) {
+      const d = await openDialog(page);
+      await d.getByLabel("Customer's username").fill(`guess-${i}`);
+      await d.getByTestId('reason-support_request').check();
+      await d.getByTestId('reveal-submit').click();
+      await expect(d.getByTestId('reveal-errors')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+    }
+    const last = await openDialog(page);
+    await last.getByLabel("Customer's username").fill('wong-kx');
+    await last.getByTestId('reason-support_request').check();
+    await last.getByTestId('reveal-submit').click();
+    await expect(last.getByTestId('reveal-errors')).toContainText('Try again in');
+    await shot('after-ratelimit');
+    await page.keyboard.press('Escape');
+
+    // the log, with every kind of entry made above
+    await page.goto('/pii-access-log');
+    await expect(page.getByText('Wrong username').locator('visible=true').first()).toBeVisible();
+    await shot('after-log');
   });
 }
 

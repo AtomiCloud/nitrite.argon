@@ -106,7 +106,15 @@ test.describe('list footer and sticky header', () => {
     const last = page.getByTestId('booking-card').last();
     await expect(footer).toBeVisible();
 
-    // act
+    // act: the list settles (fonts, the count arriving) before it is measured; measuring mid-settle read a footer
+    // that had not yet moved below the last row
+    await expect
+      .poll(async () => {
+        const b = await footer.boundingBox();
+        const l = await last.boundingBox();
+        return b && l ? b.y - (l.y + l.height) : -1e9;
+      })
+      .toBeGreaterThanOrEqual(-1);
     const frame = await footer.locator('xpath=..').boundingBox();
     const bar = await footer.boundingBox();
     const lastRow = await last.boundingBox();

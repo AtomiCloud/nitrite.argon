@@ -125,16 +125,17 @@ export function RevealDialog({
     }
     setBusy(true);
     const ticket = reveals.begin();
+    // zinc's wait counts from its answer, so counting from the moment the request LEFT can only be shorter, never longer
+    const sentAt = monoNow();
     const r = await piiApi().reveal(userId, { username, reason }, te('other'));
     setBusy(false);
     if (!r.ok) {
       const kind = revealFailureKind(r.problem);
       setFailure({ kind, trace: r.problem.traceId });
       if (kind === 'rateLimited' && r.problem.retryAfterSeconds) {
-        const t0 = monoNow();
-        setNow(t0);
-        setRetryUntil(t0 + r.problem.retryAfterSeconds * 1000);
-        waitUntilBySubject.set(userId, t0 + r.problem.retryAfterSeconds * 1000);
+        setNow(monoNow());
+        setRetryUntil(sentAt + r.problem.retryAfterSeconds * 1000);
+        waitUntilBySubject.set(userId, sentAt + r.problem.retryAfterSeconds * 1000);
       }
       setFocusTick(n => n + 1);
       return;
@@ -163,7 +164,7 @@ export function RevealDialog({
                   field: mismatch ? ('username' as const) : null,
                   text:
                     failure.kind === 'rateLimited' && waiting
-                      ? te('rateLimitedIn', { time: clock(waitMs) })
+                      ? te('rateLimitedIn', { time: clock(waitMs, 'floor') })
                       : te(failure.kind),
                 },
               ]
@@ -228,7 +229,8 @@ export function RevealDialog({
               value={username}
               onChange={e => {
                 setUsername(e.target.value);
-                setFailure(null);
+                // a wrong-username message goes when the username is edited; the cooldown stays while it runs
+                setFailure(f => (f?.kind === 'rateLimited' && waiting ? f : null));
               }}
               onBlur={() => setTouched(s => ({ ...s, username: true }))}
               className="h-11"
