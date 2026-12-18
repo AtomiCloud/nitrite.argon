@@ -1,5 +1,7 @@
 # Railway crossings
 
+This folder preserves the round 8 crossing study. See the [current paintings and motion checks](../landing-sgmy/README.md) for the artwork now on the page.
+
 The [hero](loop/hero.webp) now shows the bridge curving to shore. Follow the gold face of each pier down to the broken reflection below it. [Watch](loop/watch.webp) and [Catch](loop/catch.webp) use the nearer spans of the same bridge painting. The sea moves below the piers. The [closing station](loop/cta.webp) is a control. The train is parked on the tiled platform behind the waterfront railing.
 
 ## Screenshots
@@ -15,9 +17,9 @@ Chromium captured the signed-out production page at 2× device density with redu
 
 ## Motion and loading
 
-Read the strips from top to bottom. They sample the original 1536 × 1024 canvas at frames 0, 25, 50, 75, 100, 125 and 150 of a five-second loop. The first and last frames match.
+The [current strips](../landing-sgmy/strips/) run left to right in pairs. They sample frames 0, 18, 38, 55, 75, 92, 95, 112, 131 and 149 of each five-second loop. The renderer separately compares frame 150 with frame 0 to check the join.
 
-Run `bun scripts/brand/render-landing.mjs --check-rail` with Chromium available. It compares deck and pier pixels in all 150 frames of each crossing and checks for motion in the train and open water. Set `PW_CHROMIUM_PATH` to select a system browser.
+Run `node scripts/brand/render-landing.mjs --check-rail` with Chromium available. It compares deck and pier pixels in all 150 frames of each crossing and checks for motion in the train and open water. Set `PW_CHROMIUM_PATH` to select a system browser.
 
 The first frame supplies the stills. The loading order and responsive sizes are unchanged. Each hero poster is smaller than its counterpart on main at ed535033.
 
