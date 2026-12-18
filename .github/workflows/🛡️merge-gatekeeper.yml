@@ -11,7 +11,7 @@ permissions:
 jobs:
   merge-gatekeeper:
     runs-on: ubuntu-22.04
-    timeout-minutes: 50
+    timeout-minutes: 75
     permissions:
       checks: read
       statuses: read
@@ -21,4 +21,4 @@ jobs:
         uses: upsidr/merge-gatekeeper@b4c7f4e9c642b0f8430923df38afdcb6f34a90f4 # v2.1.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          timeout: 2700
+          timeout: 4200
