@@ -51,6 +51,16 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
     c.globalCompositeOperation = 'destination-in';
     c.fillStyle = wash;
     c.fillRect(-1, -1, 2, 2);
+    if (scene === 'hero') {
+      // Dissolve the outer window rim behind the cheek while keeping the sill under the paw.
+      const rim = c.createLinearGradient(0.42, 0, 0.8, -0.06);
+      rim.addColorStop(0, '#000');
+      rim.addColorStop(0.25, '#000d');
+      rim.addColorStop(0.75, '#0002');
+      rim.addColorStop(1, 'transparent');
+      c.fillStyle = rim;
+      c.fillRect(-1, -1, 2, 2);
+    }
     c.restore();
   }
 

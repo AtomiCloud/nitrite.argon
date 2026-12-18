@@ -26,7 +26,7 @@ The poster generator renders each scene’s first frame to transparent AVIF. The
 
 | Hero slot        |         Main | With transparent scenery |
 | ---------------- | -----------: | -----------------------: |
-| 600 CSS px at 1× | 33,956 bytes |             16,766 bytes |
-| 336 CSS px at 2× | 33,956 bytes |             19,443 bytes |
-| 336 CSS px at 3× | 30,443 bytes |             26,161 bytes |
-| 600 CSS px at 2× | 82,970 bytes |             41,347 bytes |
+| 600 CSS px at 1× | 33,956 bytes |             16,185 bytes |
+| 336 CSS px at 2× | 33,956 bytes |             18,665 bytes |
+| 336 CSS px at 3× | 30,443 bytes |             25,349 bytes |
+| 600 CSS px at 2× | 82,970 bytes |             40,368 bytes |
