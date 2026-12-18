@@ -1,3 +1,20 @@
+## [1.18.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.17.0...v1.18.0) (2026-12-18)
+
+
+### ✨ Features ✨
+
+* paint the SnatcherSeal landing journey in eight scenes ([#65](https://github.com/AtomiCloud/nitrite.argon/issues/65)) ([28efb75](https://github.com/AtomiCloud/nitrite.argon/commit/28efb757967f4e24a43962170ecc11970c27776c))
+
+
+### 🐛 Bug Fixes 🐛
+
+* **landing:** FAQ follow-up: privacy lead matches the table, card-only policy/terms hold vs refund wording, original card in Q5, zh Terms fixes ([#67](https://github.com/AtomiCloud/nitrite.argon/issues/67)) ([2dadcb2](https://github.com/AtomiCloud/nitrite.argon/commit/2dadcb2174190db2783ded04f401a14a29ef3f45))
+
+
+### 🧪 Tests 🧪
+
+* make hero font loading deterministic ([#68](https://github.com/AtomiCloud/nitrite.argon/issues/68)) ([82c82cc](https://github.com/AtomiCloud/nitrite.argon/commit/82c82cc1ebce43f1596f2f3d5c2fea55624101b1))
+
 ## [1.17.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.16.0...v1.17.0) (2026-12-18)
 
 
