@@ -7,21 +7,22 @@ import { test } from './coverage';
  */
 const faq = (page: Page) => page.locator('#faq');
 const questions = (page: Page) => faq(page).locator('details.group');
-const QUESTION_COUNT = 11; // q8 (success rate) is owner-gated off, see claims.ts
+const QUESTION_COUNT = 12; // q8 (success rate) is owner-gated off, see claims.ts
 
 // question indexes (page order)
 const Q = {
   how: 0,
   why: 1,
   status: 2,
-  change: 3,
-  refunds: 4,
-  preorders: 5,
-  data: 6,
-  ride: 7,
-  slots: 8,
-  gates: 9,
-  train: 10,
+  glossary: 3,
+  change: 4,
+  refunds: 5,
+  preorders: 6,
+  data: 7,
+  ride: 8,
+  slots: 9,
+  gates: 10,
+  train: 11,
 } as const;
 
 async function open(page: Page, n: number) {
@@ -76,10 +77,14 @@ test.describe('FAQ: one-line answers and visuals', () => {
     await expect(steps.nth(1)).toContainText('AI predicts');
     await expect(steps.nth(2)).toContainText('made available on the KTMB site');
     await expect(more).not.toHaveAttribute('open', '');
-    await expect(q.getByText('We do not keep stock of any train tickets')).toBeHidden();
+    await expect(q.getByText('We keep no train tickets in stock')).toBeHidden();
     await more.locator('summary').click();
-    await expect(q.getByText('We do not keep stock of any train tickets')).toBeVisible();
-    await expect(q.getByText('use our AI systems to predict')).toBeVisible();
+    await expect(q.getByText('We keep no train tickets in stock. We only book for pending orders.')).toBeVisible();
+    // the long wording is four ordered steps plus the no-stock line, each short
+    const detailSteps = more.locator('ol > li');
+    await expect(detailSteps).toHaveCount(4);
+    await expect(detailSteps.nth(1)).toContainText('use our AI systems to predict');
+    await expect(detailSteps.nth(2)).toContainText('A timeslot that matches your order');
   });
 
   test('why buy: the queue example is full card width and the 3 pending tickets sit with customer 2', async ({
@@ -117,49 +122,70 @@ test.describe('FAQ: one-line answers and visuals', () => {
     await expect(link).toHaveAttribute('href', '/bookings');
     expect(box!.height).toBeGreaterThanOrEqual(43.5);
     expect(box!.width).toBeGreaterThanOrEqual(43.5);
-    await expect(q.getByText('Purchased')).toBeVisible();
+    // the chips are the app's own status chips, with the real labels
+    for (const label of ['Pending', 'Buying', 'Completed'])
+      await expect(q.getByText(label, { exact: true })).toBeVisible();
+    await expect(q.getByText('Purchased')).toHaveCount(0);
   });
 
-  test('refund wording survives: the original cancel sentence is in More detail, the policy link stays', async ({
-    page,
-  }) => {
+  test('change order: the answer matches the product, and the policy link stays', async ({ page }) => {
     // arrange
     await page.goto('/');
     const change = await open(page, Q.change);
     // act
     await change.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
-    // assert: Q4 keeps the original sentence word for word
-    await expect(
-      change.getByText(
-        'You can cancel tickets at any time. However, if the tickets have been secured by our system, you will not be refunded for the cancelled ticket.',
-      ),
-    ).toBeVisible();
-    // Q5 has no nested detail repeating the lead and the table, only the direct policy link
+    // assert: cancel while Pending, terminate once bought (the old "cancel any time" claim is gone)
+    await expect(change.getByTestId('faq-lead')).toHaveText(
+      'Cancel while Pending. Terminate up to 2 hours before departure.',
+    );
+    await expect(change.getByText('Cancel: only while the booking is Pending.')).toBeVisible();
+    await expect(change.getByText('Terminate: Completed tickets only, until 2 hours before departure.')).toBeVisible();
+    await expect(change.getByText('Secured tickets are not refunded')).toHaveCount(0);
+    await expect(change.getByRole('link', { name: 'Delivery, cancellation and refund policy' })).toHaveAttribute(
+      'href',
+      '/policy',
+    );
+    // refunds: lead and policy link
     await change.locator(':scope > summary').click();
     const refunds = await open(page, Q.refunds);
-    await expect(refunds.locator('details')).toHaveCount(0);
     await expect(refunds.getByRole('link', { name: 'Delivery, cancellation and refund policy' })).toHaveAttribute(
       'href',
       '/policy',
     );
-    await expect(refunds.getByTestId('faq-lead')).toHaveText('Full refund if not secured yet. No refund once secured.');
+    await expect(refunds.getByTestId('faq-lead')).toHaveText(
+      'Not bought yet: nothing is charged. Terminated: refunded minus our fee.',
+    );
   });
 
-  test('the refund comparison is a real table, focused on eligibility', async ({ page }) => {
+  test('the refund answer is a real table with one row per status', async ({ page }) => {
     // arrange
     await page.goto('/');
     const q = await open(page, Q.refunds);
     // act
-    const table = q.getByRole('table', { name: 'Cancelling is always allowed. Refund by ticket status:' });
+    const table = q.getByRole('table', { name: 'What happens to your money, by status' });
     // assert
     await expect(table).toBeVisible();
-    await expect(table.getByRole('columnheader')).toHaveText(['Ticket status', 'Refund']);
-    await expect(table.getByRole('rowheader')).toHaveText(['Not secured yet', 'Secured']);
-    // on a phone each cell also carries its (aria-hidden) column label
-    await expect(table.getByRole('cell')).toContainText(['Full refund', 'Not eligible']);
+    await expect(table.getByRole('columnheader')).toHaveText(['Status', 'Your money']);
+    await expect(table.getByRole('rowheader')).toHaveText([
+      'Pending',
+      'Buying',
+      'Completed',
+      'Cancelled',
+      'Terminated',
+      'Refunded',
+      'Duplicate',
+      'Requires Manual Intervention',
+    ]);
     await expect(table.locator('caption')).toBeVisible();
     await expect(table.locator('th[scope=col]')).toHaveCount(2);
-    await expect(table.locator('th[scope=row]')).toHaveCount(2);
+    await expect(table.locator('th[scope=row]')).toHaveCount(8);
+    const terminated = table
+      .getByRole('row')
+      .filter({ has: page.getByRole('rowheader', { name: 'Terminated', exact: true }) });
+    await expect(terminated).toContainText('Part refund');
+    await expect(terminated).toContainText('Returned to your card once KTMB confirms the cancellation');
+    await expect(terminated).toContainText('Minus our fee');
+    await expect(terminated).not.toContainText('cancellation charge');
   });
 
   test('on a phone the tables stack into small cards, and the column label is read once', async ({ page }) => {
@@ -232,8 +258,7 @@ test.describe('FAQ: one-line answers and visuals', () => {
     const more = q.locator('details').filter({ hasText: 'More detail' });
     // assert: with More detail still shut, both cutoffs are in the lead
     await expect(more).not.toHaveAttribute('open', '');
-    await expect(q.getByTestId('faq-lead')).toContainText('20 minutes before departure from Singapore');
-    await expect(q.getByTestId('faq-lead')).toContainText('10 from Johor');
+    await expect(q.getByTestId('faq-lead')).toHaveText('Gates close 20 min before departure in SG, 10 min in JB.');
     await expect(stops).toHaveCount(5);
     await expect(stops.nth(0)).toContainText('9:15');
     await expect(stops.nth(0)).toContainText('recommended');
@@ -247,7 +272,9 @@ test.describe('FAQ: one-line answers and visuals', () => {
     await expect(stops.nth(4)).toContainText('9:50');
     // the original note about the other direction is still in More detail
     await more.locator('summary').click();
-    await expect(q.getByText('NOTE: Train from JB-> SG closes')).toBeVisible();
+    await expect(
+      q.getByText('Note: gates close 20 minutes before departure from Singapore and 10 from Johor.'),
+    ).toBeVisible();
   });
 
   test('gates: both closing times are on screen and drawn to scale', async ({ page }) => {
@@ -274,7 +301,7 @@ test.describe('FAQ: one-line answers and visuals', () => {
     expect(b).toBeLessThan(0.55);
   });
 
-  test('data handling: five scoped promises in the original words, both privacy links one tap away', async ({
+  test('data handling: says who gets what, no false "nothing is shared", both privacy links one tap away', async ({
     page,
   }) => {
     // arrange
@@ -282,24 +309,31 @@ test.describe('FAQ: one-line answers and visuals', () => {
     const q = await open(page, Q.data);
     // act
     const tiles = q.getByRole('list', { name: 'How we handle your data' }).getByRole('listitem');
-    // assert: the scope is visible and the qualifiers are intact
-    await expect(q.getByTestId('faq-lead')).toContainText('These rules cover SnatcherSeal only');
-    expect((await q.getByTestId('faq-lead').innerText()).startsWith('These rules cover')).toBe(true);
-    await expect(q.getByTestId('faq-lead')).toContainText('KTMB has its own policy');
+    const table = q.getByRole('table', { name: 'Who gets your data, what and why' });
+    // assert
+    await expect(q.getByTestId('faq-lead')).toHaveText('We share only what booking and payment need. Nothing is sold.');
     await expect(tiles).toHaveCount(5);
-    await expect(tiles.nth(0)).toHaveText('Personal data is encrypted at rest in the database.');
-    await expect(tiles.nth(1)).toHaveText('No data is shared with external parties.');
-    await expect(tiles.nth(2)).toHaveText('Internal staff cannot access personally identifiable information.');
+    await expect(tiles.nth(0)).toContainText('Database and backups are encrypted at rest');
+    await expect(tiles.nth(1)).toContainText('Never sold');
+    await expect(tiles.nth(2)).toContainText('Staff see masked details by default');
+    await expect(tiles.nth(2).getByTestId('masked-samples')).toContainText('LIM M** L***');
+    await expect(tiles.nth(2).getByTestId('masked-samples')).toContainText('E76****1B');
     await expect(tiles.nth(3)).toContainText('nothing is collected for it, only what booking needs');
-    await expect(tiles.nth(4)).toContainText('deleted instantly from our database');
-    // the original wording is one tap away
+    await expect(tiles.nth(4)).toContainText('once payments are settled');
+    await expect(table.getByRole('rowheader')).toHaveText(['KTMB', 'Airwallex', 'AWS', 'Google', 'Cloudflare']);
+    await expect(table.getByRole('row').filter({ hasText: 'KTMB' })).toContainText(
+      'Passenger name and passport details',
+    );
+    await expect(table.getByRole('row').filter({ hasText: 'Airwallex' })).toContainText('Payment details');
+    await expect(table.getByRole('row').filter({ hasText: 'Cloudflare' })).toContainText('DNS only');
+    await expect(q.getByText('No data is shared with external parties')).toHaveCount(0);
+    // the staff-access wording and the rest are one tap away
     await q.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
-    await expect(
-      q.getByText('No personal identifiable information is allowed to be accessed by internal staff'),
-    ).toBeVisible();
-    await expect(
-      q.getByText('Upon rejection of marketing permissions, no personal data will be collected for marketing purposes'),
-    ).toBeVisible();
+    await expect(q.getByText('Staff see masked details by default (e.g. LIM M** L***, E76****1B).')).toBeVisible();
+    await expect(q.getByText('Full details open only when you ask us for help. We check your username.')).toBeVisible();
+    await expect(q.getByText('Staff can also open them to complete your booking or a payout.')).toBeVisible();
+    await expect(q.getByText('Every access is logged.', { exact: true })).toBeVisible();
+    await expect(q.getByText('If you refuse marketing, we collect nothing for it.')).toBeVisible();
     await expect(q.getByRole('link', { name: 'Read our privacy policy' })).toHaveAttribute('href', '/privacy');
     await expect(q.getByRole('link', { name: /KTMB's privacy policy/ })).toHaveAttribute('target', '_blank');
   });
@@ -313,93 +347,14 @@ test.describe('FAQ: one-line answers and visuals', () => {
     // act
     const table = q.getByRole('table');
     // assert
-    await expect(q.getByTestId('faq-lead')).toContainText('Other modes risk potential 4-hour customs delays');
+    await expect(q.getByTestId('faq-lead')).toHaveText('The train skips road traffic and has its own customs check.');
     await expect(table.getByRole('rowheader').first()).toHaveText('Unpredictable road traffic');
     await expect(table.getByRole('cell').nth(1)).toContainText('Possible');
     await expect(table.getByText('Dedicated check, train passengers only')).toBeVisible();
-    await expect(q.getByText(/kept quick by limited seats and a dedicated customs check/)).toBeVisible();
-    await expect(q.getByText('30 min', { exact: true })).toBeVisible();
-  });
-});
-
-test.describe('FAQ: charged-vs-refunded toggle', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
-  test('flips the result both ways, with buttons that report their state', async ({ page }) => {
-    // arrange
-    await page.goto('/');
-    const q = await open(page, Q.change);
-    const unsecured = q.getByRole('button', { name: 'Not secured yet', exact: true });
-    const secured = q.getByRole('button', { name: 'Secured', exact: true });
-    const result = q.getByTestId('refund-diagram');
-    // assert: starts on "not secured yet", with exactly ONE refund result on screen
-    await expect(unsecured).toHaveAttribute('aria-pressed', 'true');
-    await expect(secured).toHaveAttribute('aria-pressed', 'false');
-    await expect(result).toHaveCount(1);
-    await expect(result).toContainText('Full refund');
-    await expect(q.getByRole('status')).toContainText('Cancel now and you get a full refund.');
-    // act: secured
-    await secured.click();
-    // assert
-    await expect(secured).toHaveAttribute('aria-pressed', 'true');
-    await expect(unsecured).toHaveAttribute('aria-pressed', 'false');
-    await expect(result).toHaveCount(1);
-    await expect(result).toContainText('Not eligible');
-    await expect(result).not.toContainText('Full refund');
-    await expect(q.getByRole('status')).toContainText('Cancel now and the ticket is cancelled, but not refunded.');
-    // act: and back
-    await unsecured.click();
-    await expect(result).toContainText('Full refund');
-    await expect(result).not.toContainText('Not eligible');
-  });
-
-  test('the pressed button has a shape cue (a check mark), not only a colour', async ({ page }) => {
-    // arrange
-    await page.goto('/');
-    const q = await open(page, Q.change);
-    const unsecured = q.getByRole('button', { name: 'Not secured yet', exact: true });
-    const secured = q.getByRole('button', { name: 'Secured', exact: true });
-    // act + assert
-    await expect(unsecured.locator('svg')).toHaveCount(1);
-    await expect(secured.locator('svg')).toHaveCount(0);
-    await secured.click();
-    await expect(secured.locator('svg')).toHaveCount(1);
-    await expect(unsecured.locator('svg')).toHaveCount(0);
-  });
-
-  test('works from the keyboard', async ({ page }) => {
-    // arrange
-    await page.goto('/');
-    const q = await open(page, Q.change);
-    const secured = q.getByRole('button', { name: 'Secured', exact: true });
-    // act
-    await secured.focus();
-    await page.keyboard.press('Enter');
-    // assert
-    await expect(secured).toHaveAttribute('aria-pressed', 'true');
-    await expect(secured).toBeFocused();
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Space');
-    await expect(q.getByRole('button', { name: 'Not secured yet', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-  });
-
-  test('buttons show a visible focus ring', async ({ page }) => {
-    // arrange
-    await page.goto('/');
-    const q = await open(page, Q.change);
-    const unsecured = q.getByRole('button', { name: 'Not secured yet', exact: true });
-    // act
-    await page.keyboard.press('Tab'); // make the page keyboard-modal
-    await unsecured.focus();
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Tab');
-    // assert
-    await expect(unsecured).toBeFocused();
-    const outline = await unsecured.evaluate(el => getComputedStyle(el).outlineStyle);
-    expect(outline).not.toBe('none');
+    // the 30-minute badge is a standalone label and the caption is a whole sentence
+    await expect(q.getByText('30 min journey', { exact: true })).toBeVisible();
+    await expect(q.getByText('Limited seats and a dedicated customs check keep it quick.')).toBeVisible();
+    await expect(table.getByText('Potential 4-hour delays')).toBeVisible();
   });
 });
 
@@ -538,44 +493,14 @@ test.describe('FAQ: motion', () => {
   test('with reduced motion nothing in the FAQ animates', async ({ page }) => {
     // arrange (the Playwright config runs with reduced motion on)
     await page.goto('/');
-    const q = await open(page, Q.change);
+    await open(page, Q.change);
     // act
-    await q.getByRole('button', { name: 'Secured', exact: true }).click();
     await page.waitForTimeout(100);
     // assert
     const running = await page.evaluate(
       () => document.getAnimations().filter(a => (a.effect as KeyframeEffect | null)?.target?.closest('#faq')).length,
     );
     expect(running).toBe(0);
-  });
-
-  test.describe('when motion is allowed', () => {
-    test.use({ contextOptions: { reducedMotion: 'no-preference' } });
-
-    test('the refund result animates with transform and opacity only', async ({ page }) => {
-      // arrange
-      await page.goto('/');
-      const q = await open(page, Q.change);
-      // act
-      await q.getByRole('button', { name: 'Secured', exact: true }).click();
-      const props = await page.evaluate(() => {
-        const out = new Set<string>();
-        document
-          .getAnimations()
-          .filter(a => (a.effect as KeyframeEffect | null)?.target?.closest('[data-testid=refund-diagram]'))
-          .forEach(a =>
-            (a.effect as KeyframeEffect).getKeyframes().forEach(k =>
-              Object.keys(k).forEach(p => {
-                if (!['offset', 'easing', 'composite', 'computedOffset'].includes(p)) out.add(p);
-              }),
-            ),
-          );
-        return [...out];
-      });
-      // assert
-      expect(props.length).toBeGreaterThan(0);
-      for (const p of props) expect(['opacity', 'transform', 'scale', 'translate', 'rotate']).toContain(p);
-    });
   });
 });
 
@@ -585,19 +510,19 @@ test.describe('FAQ: languages', () => {
   const cases = [
     {
       locale: 'ms' as const,
-      cancelLead: 'Batal bila-bila masa.',
-      toggle: 'Belum diamankan',
+      cancelLead: 'Batal jika Belum Selesai.',
+      table: 'Apa yang boleh anda buat, mengikut status',
       more: 'Butiran lanjut',
       clock: /PG|PTG/,
-      scope: 'Peraturan ini hanya untuk SnatcherSeal',
+      scope: 'Dikongsi hanya untuk tempahan dan bayaran',
     },
     {
       locale: 'zh' as const,
-      cancelLead: '可随时取消。',
-      toggle: '尚未锁定',
+      cancelLead: '待处理时可取消。',
+      table: '各状态下您可以做什么',
       more: '更多详情',
       clock: /上午|下午/,
-      scope: '这些规则仅适用于 SnatcherSeal',
+      scope: '只分享给替您订票和付款的服务',
     },
   ];
 
@@ -615,7 +540,7 @@ test.describe('FAQ: languages', () => {
       await expect(questions(page)).toHaveCount(QUESTION_COUNT);
       await expect(faq(page).getByTestId('faq-lead')).toHaveCount(QUESTION_COUNT);
       await expect(faq(page).getByText(c.cancelLead).first()).toBeVisible();
-      await expect(faq(page).getByRole('button', { name: c.toggle, exact: true })).toBeVisible();
+      await expect(faq(page).getByRole('table', { name: c.table })).toBeVisible();
       await expect(faq(page).getByText(c.more).first()).toBeVisible();
       await expect(faq(page).getByText(c.scope).first()).toBeVisible();
       // no English left in the new copy
@@ -660,18 +585,6 @@ test.describe('FAQ: languages', () => {
       await expect(slots.getByTestId('times-sgToJb').getByRole('listitem')).toHaveCount(13);
     });
   }
-
-  test('zh: refund toggle works and speaks Chinese', async ({ page, baseURL }) => {
-    // arrange
-    await setLocale(page, baseURL, 'zh');
-    await page.goto('/');
-    const q = await open(page, Q.change);
-    // act
-    await q.getByRole('button', { name: '已锁定', exact: true }).click();
-    // assert
-    await expect(q.getByRole('status')).toContainText('现在取消，车票会被取消，但不予退款。');
-    await expect(q.getByTestId('refund-diagram')).toContainText('不予退款');
-  });
 });
 
 test.describe('FAQ: desktop layout', () => {

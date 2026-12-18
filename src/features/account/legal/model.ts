@@ -175,6 +175,8 @@ export const PRIVACY: Section[] = [
       { k: 'purposesContinueItem' },
     ],
   }),
+  sec('sharing', 'sharingHeading', p('sharingIntro'), ul('sharingItem', 5), p('sharingNotSold')),
+  sec('safeguards', 'safeguardHeading', ps('encryptionBody', 'staffBody')),
   sec('withdrawing', 'withdrawingHeading', ol('withdrawingItem', 4)),
   sec('access', 'accessHeading', ol('accessItem', 3)),
   sec('protection', 'protectionHeading', ol('protectionItem', 2)),
@@ -189,7 +191,7 @@ export const PRIVACY: Section[] = [
 function policy(cardOnly: boolean): Section[] {
   const c = (k: string) => (cardOnly ? `${k}CardOnly` : k);
   return [
-    sec('ticket-refunds', 'ticketRefundsHeading', { t: 'ul', ks: [c('ticketRefundsItem1'), 'ticketRefundsItem2'] }),
+    sec('ticket-refunds', 'ticketRefundsHeading', { t: 'ul', ks: [c('ticketRefundsItem1'), c('ticketRefundsItem2')] }),
     sec('cancellations', 'cancellationsHeading', p('cancellationsBody')),
     cardOnly
       ? sec(

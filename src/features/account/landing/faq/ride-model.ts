@@ -46,5 +46,5 @@ export function clock(minutes: number, locale: string): string {
   );
 }
 
-/** "a swift 30-minute journey to your destination" (landing.faq.ktmb.q4.answer) */
+/** "a swift 30-minute journey to your destination" (landing.faq.ktmb.q4.detail) */
 export const JOURNEY_MIN = 30;

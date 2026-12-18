@@ -33,14 +33,14 @@ export async function DayRails() {
     .join(' ');
   return (
     <figure role="img" aria-label={alt} className={cn(panel, 'flex flex-col gap-4 p-4')}>
-      <figcaption aria-hidden="true" className="text-muted-foreground text-sm font-semibold">
+      <figcaption aria-hidden="true" className="text-muted-foreground text-base font-semibold">
         {t('ktmb.q2.railLabel')}
       </figcaption>
       {dirs.map(d => (
         <div key={d.key} aria-hidden="true" className="flex flex-col gap-1.5">
           <p className="font-display flex flex-wrap items-baseline justify-between gap-x-3 text-base font-extrabold">
             <span>{label(d.key)}</span>
-            <span className="text-sm font-bold">{t('ktmb.q2.count', { count: d.rail.count })}</span>
+            <span className="text-base font-bold">{t('ktmb.q2.count', { count: d.rail.count })}</span>
           </p>
           <div className="bg-secondary border-ink/40 relative h-9 rounded-lg border-2">
             {hours.map(h => (
@@ -58,7 +58,7 @@ export async function DayRails() {
               />
             ))}
           </div>
-          <p className="text-sm">
+          <p className="text-base">
             {t('ktmb.q2.range', { first: clock(d.rail.first, locale), last: clock(d.rail.last, locale) })}
           </p>
         </div>
@@ -66,6 +66,7 @@ export async function DayRails() {
       <div aria-hidden="true" className="relative -mt-1 h-5">
         {hours.map(h => (
           <span
+            data-chart-tick
             key={h}
             // the label at the very end hangs left of its tick so it never spills out of the card
             className={cn(

@@ -19,15 +19,19 @@ export async function TimetableTable() {
   return (
     <div className={cn(panel, 'overflow-hidden')}>
       <table role="table" className="tabular w-full text-left text-base max-sm:block">
-        <caption className="bg-secondary border-ink/20 border-b-2 px-4 py-3 text-left text-sm font-bold max-sm:block">
+        <caption className="bg-secondary border-ink/20 border-b-2 px-4 py-3 text-left text-base font-bold max-sm:block">
           {t('ktmb.q2.caption')}
         </caption>
         <thead role="rowgroup" className="max-sm:sr-only">
           <tr role="row" className="border-ink/20 border-b-2">
-            <th role="columnheader" scope="col" className="text-muted-foreground w-36 px-4 py-3 text-sm font-semibold">
+            <th
+              role="columnheader"
+              scope="col"
+              className="text-muted-foreground w-36 px-4 py-3 text-base font-semibold"
+            >
               {t('ktmb.q2.corner')}
             </th>
-            <th role="columnheader" scope="col" className="px-4 py-3 text-sm font-bold">
+            <th role="columnheader" scope="col" className="px-4 py-3 text-base font-bold">
               {t('ktmb.q2.times')}
             </th>
           </tr>
@@ -45,7 +49,7 @@ export async function TimetableTable() {
                 className="font-display px-4 py-3.5 align-top text-base font-extrabold max-sm:p-0"
               >
                 {t(`ktmb.q2.${d.key}`)}
-                <span className="block text-sm font-bold opacity-75">
+                <span className="block text-base font-bold opacity-75">
                   {t('ktmb.q2.count', { count: d.rail.count })}
                 </span>
               </th>

@@ -29,7 +29,7 @@ export async function TrainCompare() {
           },
         ]}
       />
-      <p className="bg-card/70 text-card-foreground border-ink/40 flex items-center gap-3 rounded-xl border-2 border-dashed px-3.5 py-3 text-base leading-snug font-semibold">
+      <p className="bg-card/70 text-card-foreground border-ink/40 flex items-center gap-3 rounded-xl border-2 border-dashed px-3.5 py-3 text-base leading-snug font-semibold max-sm:flex-col max-sm:items-start">
         <span className="bg-catch text-catch-foreground border-ink font-display shrink-0 rounded-lg border-2 px-2.5 py-1 text-lg font-extrabold">
           {t('ktmb.journeyMinutes', { n: JOURNEY_MIN })}
         </span>

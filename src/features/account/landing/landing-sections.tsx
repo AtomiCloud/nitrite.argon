@@ -3,7 +3,6 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Mascot } from '@/components/brand/mascot';
 import { LiveDot, Sticker } from '@/components/brand/sticker';
 import { Wave } from '@/components/brand/wave';
-import { brand } from '@/lib/brand';
 import { formatDate } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import { cn } from '@/lib/utils';
@@ -18,15 +17,18 @@ import { DataTiles } from './faq/data-tiles';
 import { dayRails } from './faq/departures';
 import { DayRails } from './faq/day-rails';
 import { GateRails } from './faq/gate-rails';
+import { Glossary } from './faq/glossary';
 import { HowFlow } from './faq/how-flow';
-import { RefundTable } from './faq/refund-table';
-import { RefundToggle } from './faq/refund-toggle';
+import { MoneyTable } from './faq/money-table';
 import { GATE_CLOSE_MIN } from './faq/ride-model';
 import { RideTimeline } from './faq/ride-timeline';
+import { StatusActionsTable } from './faq/status-actions-table';
 import { StatusChips } from './faq/status-chips';
 import { TimetableTable } from './faq/timetable-table';
 import { TrainCompare } from './faq/train-compare';
-import { FaqLead, FaqLinkButton, MoreDetail } from './faq/ui';
+import { QueueExampleRows } from './faq/benefits';
+import { DetailList, FaqLead, FaqLinkButton, MoreDetail } from './faq/ui';
+import { TERMINATE_HOURS } from './faq/status-model';
 
 type T = (key: string, values?: Record<string, string | number>) => string;
 
@@ -383,16 +385,6 @@ export async function FaqSection() {
     </div>
   );
   const rails = dayRails();
-  const refundLabels = {
-    group: t('bb.q4.toggle.group'),
-    unsecured: t('bb.cancel.unsecured'),
-    secured: t('bb.cancel.secured'),
-    refundRow: t('bb.cancel.refundRow'),
-    refundFull: t('bb.cancel.refundFull'),
-    refundNone: t('bb.cancel.refundNone'),
-    resultUnsecured: t('bb.q4.toggle.resultUnsecured'),
-    resultSecured: t('bb.q4.toggle.resultSecured'),
-  };
 
   return (
     <section
@@ -412,8 +404,8 @@ export async function FaqSection() {
             lead={t('bb.q1.lead')}
             detail={
               <>
-                <p>{t('bb.q1.answer1')}</p>
-                <p>{t('bb.q1.answer2')}</p>
+                <DetailList ordered items={[1, 2, 3, 4].map(n => t(`bb.q1.detail.s${n}`))} />
+                <p>{t('bb.q1.detail.stock')}</p>
               </>
             }
           >
@@ -424,51 +416,65 @@ export async function FaqSection() {
             lead={t('bb.q2.lead')}
             detail={
               <>
-                {(['convenience', 'status', 'queue'] as const).map(k => (
-                  <div key={k} className="flex flex-col gap-1">
-                    <p>
-                      <B>{t(`bb.q2.${k}Title`)}</B>
-                    </p>
-                    <p>{t(`bb.q2.${k}Body${k === 'convenience' ? '' : '1'}`)}</p>
-                    {k !== 'convenience' ? <p>{t(`bb.q2.${k}Body2`)}</p> : null}
-                  </div>
-                ))}
                 <div className="flex flex-col gap-1">
                   <p>
-                    <B>{t('bb.q2.safeTitle')}</B>
+                    <B>{t('bb.q2.convenienceTitle')}</B>
                   </p>
-                  <p>{t('bb.q2.safeBody')}</p>
+                  <DetailList items={[t('bb.q2.detail.convenience.c1'), t('bb.q2.detail.convenience.c2')]} />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <p>
+                    <B>{t('bb.q2.statusTitle')}</B>
+                  </p>
+                  <DetailList items={[t('bb.q2.detail.status.s1'), t('bb.q2.detail.status.s2')]} />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <p>
+                    <B>{t('bb.q2.queueTitle')}</B>
+                  </p>
+                  <DetailList items={[t('bb.q2.detail.queue.q1'), t('bb.q2.detail.queue.q2')]} />
+                  <QueueExampleRows t={t} />
                 </div>
               </>
             }
           >
             <WhyBuyList />
           </Faq>
-          <Faq q={t('bb.q3.question')} lead={`${t('bb.q3.answerBefore')} ${brand.name} ${t('bb.q3.answerAfter')}`}>
+          <Faq q={t('bb.q3.question')} lead={t('bb.q3.lead')}>
             <div>
               <FaqLinkButton href="/bookings">{t('bb.q3.cta')}</FaqLinkButton>
             </div>
             <StatusChips />
           </Faq>
-          <Faq q={t('bb.q4.question')} lead={t('bb.q4.lead')} detail={<p>{t('bb.q4.answer')}</p>}>
-            <RefundToggle labels={refundLabels} />
+          <Faq id="faq-glossary" q={t('bb.glossary.question')} lead={t('bb.glossary.lead')}>
+            <Glossary />
+          </Faq>
+          <Faq
+            id="faq-change"
+            q={t('bb.q4.question')}
+            lead={t('bb.q4.lead', { hours: TERMINATE_HOURS })}
+            detail={
+              <DetailList items={[1, 2, 3, 4, 5].map(n => t(`bb.q4.detail.d${n}`, { hours: TERMINATE_HOURS }))} />
+            }
+          >
+            <StatusActionsTable />
             {policyLink}
           </Faq>
-          <Faq q={t('bb.q5.question')} lead={t('bb.q5.lead')}>
-            <RefundTable />
+          <Faq
+            id="faq-refunds"
+            q={t('bb.q5.question')}
+            lead={t('bb.q5.lead')}
+            detail={<DetailList items={[1, 2, 3, 4, 5, 6, 7, 8].map(n => t(`bb.q5.detail.d${n}`))} />}
+          >
+            <MoneyTable />
             {policyLink}
           </Faq>
           <Faq q={t('bb.q6.question')} lead={t('bb.q6.lead')} />
           <Faq
+            id="faq-data"
             q={t('bb.q7.question')}
             lead={t('bb.q7.lead')}
-            detail={
-              <ul className="ml-5 flex list-disc flex-col gap-2">
-                {[1, 2, 3, 4, 5].map(n => (
-                  <li key={n}>{t(`bb.q7.item${n}`)}</li>
-                ))}
-              </ul>
-            }
+            detail={<DetailList items={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => t(`bb.q7.detail.d${n}`))} />}
           >
             <DataTiles />
           </Faq>
@@ -495,13 +501,8 @@ export async function FaqSection() {
             lead={t('ktmb.q1.lead', { sg: GATE_CLOSE_MIN.sgToJb, jb: GATE_CLOSE_MIN.jbToSg })}
             detail={
               <>
-                {[1, 2, 3, 4, 5].map(n => (
-                  <p key={n}>{t(`ktmb.q1.p${n}`)}</p>
-                ))}
-                <p>
-                  {t('ktmb.q1.noteBefore')} <B>{t('ktmb.tenMinutes')}</B> {t('ktmb.q1.noteMiddle')}{' '}
-                  <B>{t('ktmb.twentyMinutes')}</B> {t('ktmb.q1.noteAfter')}
-                </p>
+                <DetailList items={[1, 2, 3, 4, 5].map(n => t(`ktmb.q1.detail.d${n}`))} />
+                <p>{t('ktmb.q1.detail.note', { sg: GATE_CLOSE_MIN.sgToJb, jb: GATE_CLOSE_MIN.jbToSg })}</p>
               </>
             }
           >
@@ -521,7 +522,11 @@ export async function FaqSection() {
           >
             <GateRails />
           </Faq>
-          <Faq q={t('ktmb.q4.question')} lead={t('ktmb.q4.lead')} detail={<p>{t('ktmb.q4.answer')}</p>}>
+          <Faq
+            q={t('ktmb.q4.question')}
+            lead={t('ktmb.q4.lead')}
+            detail={<DetailList items={[1, 2, 3, 4].map(n => t(`ktmb.q4.detail.d${n}`))} />}
+          >
             <TrainCompare />
           </Faq>
         </div>
