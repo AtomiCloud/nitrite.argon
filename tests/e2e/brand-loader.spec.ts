@@ -251,10 +251,13 @@ test.describe('signed out (zinc no longer accepts the session, so the header off
     await expect(signIn).toHaveAttribute('aria-disabled', 'true');
     await expect(loader).toBeVisible();
     if (!isMobile) {
-      // a new-tab click is never blocked, even while busy
+      // a new-tab click is never blocked, even during the guard (force: Playwright would otherwise wait for
+      // aria-disabled to clear before clicking)
+      await expect(signIn).toHaveAttribute('aria-disabled', 'true');
       const opened = page.context().waitForEvent('page');
-      await signIn.click({ modifiers: ['ControlOrMeta'] });
+      await signIn.click({ modifiers: ['ControlOrMeta'], force: true });
       await (await opened).close();
+      await expect(signIn).toHaveAttribute('aria-busy', 'true'); // and this tab is untouched
     }
     // after the guard it is still busy (nothing clears it on a timer) but a press can retry
     await expect(signIn).not.toHaveAttribute('aria-disabled', 'true', { timeout: 5000 });
@@ -299,7 +302,7 @@ test('sign-out: pressing Log out shows the loader in it until the page leaves', 
   expectAnsweredAtOnce(await busySnapshot(page));
 });
 
-test('sign-out: a stopped log out stays busy across closing the sheet, then a press retries', async ({
+test('sign-out: a stopped log out stays busy and guarded across closing the sheet and the other account entry, then retries', async ({
   page,
   isMobile,
 }) => {
@@ -318,17 +321,34 @@ test('sign-out: a stopped log out stays busy across closing the sheet, then a pr
     await expect(button).toBeVisible();
     return button;
   };
+  /** Still inside the repeat-press guard (LEAVING_GUARD_MS = 3s, with margin), so "disabled" must still hold. */
+  let pressed = 0;
+  const inGuard = () => Date.now() - pressed < 2500;
+  const expectBusyAndGuarded = async (button: typeof logout) => {
+    await expect(button).toHaveAttribute('aria-busy', 'true');
+    await expect(button.locator('[data-slot=button-busy] [data-brand-loader]')).toBeVisible();
+    if (inGuard()) expect(await button.isDisabled()).toBe(true);
+    else
+      test.info().annotations.push({ type: 'slow', description: 'guard over before the check; disabled not asserted' });
+  };
   // Act: press; the hop is stopped
   let logout = await open();
+  pressed = Date.now();
   await logout.click({ noWaitAfter: true });
-  await expect(logout).toHaveAttribute('aria-busy', 'true');
   await expect(logout).toBeDisabled();
   // close and reopen the sheet: still busy, still guarded
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   logout = await open();
-  await expect(logout).toHaveAttribute('aria-busy', 'true');
-  await expect(logout.locator('[data-slot=button-busy] [data-brand-loader]')).toBeVisible();
+  await expectBusyAndGuarded(logout);
+  // the other account entry (a resize to a phone: the tab bar's Account opens its own sheet): the same log out state
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Account' }).click();
+  logout = page.getByRole('dialog').getByRole('button', { name: 'Log out' });
+  await expect(logout).toBeVisible();
+  await expectBusyAndGuarded(logout);
   // after the guard: still busy, pressable again, and the retry logs out
   await expect(logout).toBeEnabled({ timeout: 5000 });
   await expect(logout).toHaveAttribute('aria-busy', 'true');

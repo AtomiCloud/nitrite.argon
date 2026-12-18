@@ -1,10 +1,48 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { BusyLayers } from '@/components/ui/button';
 import { LEAVING_GUARD_MS } from '@/lib/loading';
 
 /** Where a control that leaves the page is: idle, just pressed (repeat presses ignored), or still waiting. */
 export type LeavingPhase = 'idle' | 'leaving' | 'waiting';
+
+/** The phase of one control (or one shared action) and how it moves on; it lives outside React so it can be shared. */
+class LeavingStore {
+  private phase: LeavingPhase = 'idle';
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly listeners = new Set<() => void>();
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+  get = (): LeavingPhase => this.phase;
+  private set(next: LeavingPhase) {
+    if (next === this.phase) return;
+    this.phase = next;
+    for (const l of this.listeners) l();
+  }
+  mark = () => {
+    clearTimeout(this.timer);
+    this.set('leaving');
+    this.timer = setTimeout(() => {
+      if (this.phase === 'leaving') this.set('waiting');
+    }, LEAVING_GUARD_MS);
+  };
+  reset = () => {
+    clearTimeout(this.timer);
+    this.set('idle');
+  };
+}
+
+/** Shared phases by name (one per page: e.g. both account sheets' Log out buttons are one action). */
+const shared = new Map<string, LeavingStore>();
+function sharedStore(name: string): LeavingStore {
+  let store = shared.get(name);
+  if (!store) shared.set(name, (store = new LeavingStore()));
+  return store;
+}
 
 /**
  * Busy-until-the-page-leaves state for a control that starts a FULL-page navigation (sign-in, sign-out, the landing
@@ -14,30 +52,22 @@ export type LeavingPhase = 'idle' | 'leaving' | 'waiting';
  *    control says so (`disabled` / `aria-disabled`).
  *  - `waiting`: still busy after `LEAVING_GUARD_MS`, but a press goes through again, so a navigation the user stopped
  *    (Esc, a dropped connection) can be retried instead of leaving a dead control.
- * Coming back through the back/forward cache returns it to idle.
+ * Coming back through the back/forward cache returns it to idle. Pass `name` when several controls are one action
+ * (Log out sits in the header's account sheet AND the phone tab bar's): they then share one phase, so switching
+ * between them (a resize across the breakpoint) keeps the loader and the guard.
  */
-export function useLeaving(): [phase: LeavingPhase, markLeaving: () => void] {
-  const [phase, setPhase] = useState<LeavingPhase>('idle');
-  const [presses, setPresses] = useState(0);
+export function useLeaving(name?: string): [phase: LeavingPhase, markLeaving: () => void] {
+  const [own] = useState(() => new LeavingStore());
+  const store = name ? sharedStore(name) : own;
+  const phase = useSyncExternalStore(store.subscribe, store.get, () => 'idle' as const);
   useEffect(() => {
     const reset = (e: PageTransitionEvent) => {
-      if (e.persisted) setPhase('idle');
+      if (e.persisted) store.reset();
     };
     window.addEventListener('pageshow', reset);
     return () => window.removeEventListener('pageshow', reset);
-  }, []);
-  useEffect(() => {
-    if (presses === 0) return;
-    const id = window.setTimeout(() => setPhase(p => (p === 'leaving' ? 'waiting' : p)), LEAVING_GUARD_MS);
-    return () => window.clearTimeout(id);
-  }, [presses]);
-  return [
-    phase,
-    () => {
-      setPhase('leaving');
-      setPresses(n => n + 1);
-    },
-  ];
+  }, [store]);
+  return [phase, store.mark];
 }
 
 /** A plain left click that navigates this tab (not a new tab/window, a download or something already handled). */
