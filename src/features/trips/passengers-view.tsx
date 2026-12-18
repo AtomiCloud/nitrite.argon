@@ -3,7 +3,7 @@ import { Search, UserRound, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, useTransition } from 'react';
 import { EmptyState } from '@/components/data/empty-state';
 import { RowCell, RowHead, RowHeadCell, RowItem, RowList } from '@/components/data/row-list';
 import { StatusBadge } from '@/components/data/status-badge';
@@ -22,21 +22,37 @@ function initials(name: string): string {
   return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : '')).toUpperCase();
 }
 
+/** What the parent can ask of a `DebouncedSearch`. */
+type SearchHandle = {
+  /** drop any keystroke still waiting in the debounce, empty the field and put the cursor back in it */
+  clear: () => void;
+};
+
 function DebouncedSearch({
   value,
   onCommit,
   label,
   placeholder,
-  inputRef,
+  handleRef,
 }: {
   value: string;
   onCommit: (v: string) => void;
   label: string;
   placeholder: string;
-  inputRef?: React.Ref<HTMLInputElement>;
+  handleRef?: React.Ref<SearchHandle>;
 }) {
   const [text, setText] = useState(value);
+  const inputRef = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useImperativeHandle(handleRef, () => ({
+    clear: () => {
+      // synchronously, before the caller replaces the URL: a queued commit would put the discarded text back
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = null;
+      setText('');
+      inputRef.current?.focus();
+    },
+  }));
   const latest = useRef(onCommit);
   useEffect(() => {
     latest.current = onCommit;
@@ -94,7 +110,7 @@ export function PassengersView({
   const router = useRouter();
   const [pending, start] = useTransition();
   // non-admins keep their own id in the URL, as the nav links do
-  const searchRef = useRef<HTMLInputElement>(null);
+  const searchRef = useRef<SearchHandle>(null);
   const keep = actor.isAdmin ? {} : { userId: filters.userId || actor.userId };
   const go = (next: { userId: string; search: string }) =>
     start(() => router.replace(passengersHref({ ...next, ...keep }), { scroll: false }));
@@ -103,7 +119,7 @@ export function PassengersView({
     <div className="flex flex-col gap-5">
       <div className={`grid gap-3 ${actor.isAdmin ? 'sm:grid-cols-2' : ''}`}>
         <DebouncedSearch
-          inputRef={searchRef}
+          handleRef={searchRef}
           value={filters.search}
           onCommit={v => go({ ...filters, search: v })}
           label={tps('label')}
@@ -130,9 +146,10 @@ export function PassengersView({
               <Button
                 variant="outline"
                 onClick={() => {
+                  // first drop a pending keystroke and hand focus to the search field (the button is about to
+                  // leave the page), then replace the URL
+                  searchRef.current?.clear();
                   go({ ...filters, search: '' });
-                  // the button is about to leave the page: hand focus to the search field, which stays
-                  searchRef.current?.focus();
                 }}
               >
                 {ts('clearSearch')}

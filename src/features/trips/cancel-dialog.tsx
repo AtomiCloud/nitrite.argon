@@ -43,6 +43,8 @@ export function CancelDialog({
   const [step, setStep] = useState<'education' | 'confirm'>('education');
   const [typed, setTyped] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  // a failed cancellation stays in the sheet, in the sticky bar above the actions: a toast would sit over the sheet's header on a short phone
+  const [error, setError] = useState<string | null>(null);
   const name = booking.passenger.fullName ?? '';
   const valid = typed === name;
 
@@ -52,6 +54,7 @@ export function CancelDialog({
     if (!next) {
       setStep('education');
       setTyped('');
+      setError(null);
     }
   }
 
@@ -63,11 +66,12 @@ export function CancelDialog({
   async function cancel() {
     if (!valid || submitting) return;
     setSubmitting(true);
+    setError(null);
     const r = await bookingApi().cancel(booking.id, ownerScope(actor), t('error'));
     setSubmitting(false);
     if (!r.ok) {
       console.error(r.problem);
-      toast.error(problemMessage(r.problem));
+      setError(problemMessage(r.problem));
       return;
     }
     toast.info(t('success'));
@@ -162,28 +166,40 @@ export function CancelDialog({
               {t('typeNameBefore')} <NameChip>{name}</NameChip> {t('typeNameAfter')}
             </p>
             <NameConfirm name={name} value={typed} onChange={setTyped} hint={t('typeNameError')} onEnter={cancel} />
-            <DialogFooter className={`${STICKY_FOOTER} sm:flex-row`}>
-              <Button
-                size="lg"
-                variant="outline"
-                className="sm:flex-1"
-                onClick={() => setStep('education')}
-                disabled={submitting}
-              >
-                {ta('back')}
-              </Button>
-              <Button
-                size="lg"
-                variant="destructive"
-                className="sm:flex-1"
-                onClick={cancel}
-                disabled={submitting || !valid}
-                data-testid="confirm-cancel"
-              >
-                {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-                {t('confirmButton')}
-              </Button>
-            </DialogFooter>
+            {/* the sticky bar carries the error too, so it stays on screen above the actions however the sheet scrolls */}
+            <div className={`${STICKY_FOOTER} flex flex-col gap-3`}>
+              {error ? (
+                <Alert variant="destructive" data-testid="cancel-error">
+                  <AlertTriangle />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              ) : null}
+              <DialogFooter className="sm:flex-row">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="sm:flex-1"
+                  onClick={() => {
+                    setError(null);
+                    setStep('education');
+                  }}
+                  disabled={submitting}
+                >
+                  {ta('back')}
+                </Button>
+                <Button
+                  size="lg"
+                  variant="destructive"
+                  className="sm:flex-1"
+                  onClick={cancel}
+                  disabled={submitting || !valid}
+                  data-testid="confirm-cancel"
+                >
+                  {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+                  {t('confirmButton')}
+                </Button>
+              </DialogFooter>
+            </div>
           </>
         )}
       </DialogContent>
