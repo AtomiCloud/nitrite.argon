@@ -79,15 +79,21 @@ export async function HeroArt() {
     getTranslations('accountPages.landing'),
   ]);
   return (
-    <div aria-hidden="true" className="relative mx-auto w-full max-w-[26rem] select-none">
+    <div
+      aria-hidden="true"
+      className="relative mx-auto w-full max-w-[32rem] select-none lg:max-w-[28rem] xl:max-w-[37.5rem]"
+    >
       <LandingScene scene="hero" />
       <Sticker tone="catch" tilt={-9} float className="absolute top-[6%] -left-2 md:-left-6">
         SG ⇄ JB
       </Sticker>
-      <Sticker tone="card" tilt={7} float className="absolute top-[30%] -right-3 md:-right-8">
+      <Sticker tone="card" tilt={7} float className="absolute top-[30%] -right-3 md:-right-8 lg:right-0 xl:-right-8">
         {own('heroSticker')}
       </Sticker>
-      <div className="bg-card border-ink shadow-pop absolute -bottom-4 -left-4 flex w-56 flex-col gap-2 rounded-2xl border-2 p-3 text-sm md:-left-12">
+      <div
+        data-testid="hero-status-card"
+        className="bg-card border-ink shadow-pop absolute -bottom-4 -left-4 flex w-56 flex-col gap-2 rounded-2xl border-2 p-3 text-sm md:-left-12 xl:-left-6"
+      >
         <div className="text-muted-foreground flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
           <span>{t('shuttle')}</span>
           <span className="text-sky-foreground bg-sky-soft inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 normal-case">

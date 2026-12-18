@@ -1,5 +1,5 @@
 'use client';
-import { ArrowDownUp, ArrowLeftRight, ArrowRight } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useId, useMemo, useState } from 'react';
@@ -44,33 +44,37 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
       className="bg-card text-card-foreground border-ink shadow-pop-lg relative flex flex-col rounded-[1.5rem] border-2"
       data-testid="hero-search"
     >
-      {/* route half of the ticket */}
-      <div className="relative flex items-center gap-3 p-3 sm:p-4">
-        <div className="grid flex-1 grid-cols-1 sm:grid-cols-2">
-          <div className="px-2 py-1.5 sm:px-3">
-            <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('from')}</div>
-            <div className="font-display text-xl font-extrabold sm:text-2xl" data-testid="hero-from">
-              {from}
-            </div>
-          </div>
-          <div className="px-2 py-1.5 sm:px-3 sm:pl-10">
-            <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('to')}</div>
-            <div className="font-display text-xl font-extrabold sm:text-2xl" data-testid="hero-to">
-              {to}
-            </div>
+      {/* Route names reserve two phone lines so wider fallback fonts cannot change the ticket height. The 48px
+          swap owns its own column, and long names wrap inside their column in either direction. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 p-3 sm:gap-x-3 sm:p-4 max-sm:[@media(max-height:760px)]:p-2">
+        <div className="py-1.5 pr-1 pl-2 sm:px-3">
+          <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('from')}</div>
+          <div
+            className="font-display text-[0.9375rem] font-extrabold break-words max-sm:min-h-[3em] min-[375px]:text-base sm:text-2xl"
+            data-testid="hero-from"
+          >
+            {from}
           </div>
         </div>
         <Button
           type="button"
           variant="outline"
           size="icon"
-          className="bg-sun text-sun-foreground border-ink size-12 shrink-0 rounded-full shadow-[0_2px_0_0_var(--shadow-ink)] transition-transform hover:rotate-180 sm:absolute sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2"
+          className="bg-sun text-sun-foreground border-ink size-12 shrink-0 rounded-full shadow-[0_2px_0_0_var(--shadow-ink)] transition-transform hover:rotate-180"
           aria-label={t('swap')}
           onClick={() => setDirection(d => (d === 'WToJ' ? 'JToW' : 'WToJ'))}
         >
-          <ArrowDownUp className="sm:hidden" />
-          <ArrowLeftRight className="hidden sm:block" />
+          <ArrowLeftRight />
         </Button>
+        <div className="py-1.5 pr-2 pl-1 sm:px-3">
+          <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('to')}</div>
+          <div
+            className="font-display text-[0.9375rem] font-extrabold break-words max-sm:min-h-[3em] min-[375px]:text-base sm:text-2xl"
+            data-testid="hero-to"
+          >
+            {to}
+          </div>
+        </div>
       </div>
 
       {/* perforation: dashed tear line with notches on both edges */}
@@ -81,7 +85,7 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
       </div>
 
       {/* date + action half */}
-      <div className="grid gap-3 p-3 sm:grid-cols-[1fr_auto] sm:p-4">
+      <div className="grid gap-3 p-3 sm:grid-cols-[1fr_auto] sm:p-4 max-sm:[@media(max-height:760px)]:p-2">
         <div className="flex flex-col gap-1.5 px-1">
           <Label
             id={`${dateId}-label`}

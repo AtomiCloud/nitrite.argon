@@ -284,11 +284,13 @@ export function LandingScene({
   step,
   instance,
   className,
+  style,
 }: {
   scene: Scene;
   step?: Step;
   instance?: 'mobile';
   className?: string;
+  style?: React.CSSProperties;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useRig(ref, scene);
@@ -304,14 +306,15 @@ export function LandingScene({
       data-lottie-state="static"
       data-segment="still"
       className={cn('landing-art', className)}
+      style={style}
     >
       <img
         className="landing-art-image"
         src={`/brand/landing-lottie/${scene}/poster-960.webp`}
-        srcSet={`/brand/landing-lottie/${scene}/poster-480.webp 480w, /brand/landing-lottie/${scene}/poster-960.webp 960w, /brand/landing-lottie/${scene}/poster-1088.webp 1088w`}
+        srcSet={`/brand/landing-lottie/${scene}/poster-480.webp 480w, ${scene === 'hero' ? `/brand/landing-lottie/${scene}/poster-672.webp 672w, /brand/landing-lottie/${scene}/poster-1008.webp 1008w, /brand/landing-lottie/${scene}/poster-1200.webp 1200w` : `/brand/landing-lottie/${scene}/poster-960.webp 960w, /brand/landing-lottie/${scene}/poster-1088.webp 1088w`}`}
         sizes={
           scene === 'hero'
-            ? '(max-width: 639px) 208px, (min-width: 768px) 544px, 90vw'
+            ? '(max-width: 639px) and (max-height: 660px) 192px, (max-width: 639px) and (max-height: 760px) 300px, (max-width: 639px) min(336px, 100vw - 32px), (min-width: 1280px) 600px, (min-width: 1024px) 448px, 512px'
             : scene === 'why' || scene === 'cta'
               ? '320px'
               : '(min-width: 768px) 544px, 90vw'

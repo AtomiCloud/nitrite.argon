@@ -529,9 +529,16 @@ async function exportScene(scene) {
   const json = JSON.stringify(data, (_, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v)) + '\n';
   await writeFile(`${dir}/animation.json`, json);
   await writeFile(`${DESIGN}/${scene}.svg`, svg(editable.join('')) + '\n');
-  for (const width of [480, 960, 1088])
+  const posterWidths = scene === 'hero' ? [480, 672, 960, 1008, 1200] : [480, 960, 1088];
+  for (const width of posterWidths)
     await sharp(Buffer.from(svg(editable.join(''), width, Math.round((width * 2) / 3))))
-      .webp({ quality: 86, alphaQuality: 100, effort: 5 })
+      .webp(
+        width === 672
+          ? { quality: 74, alphaQuality: 100, effort: 6 }
+          : width === 1008
+            ? { quality: 72, alphaQuality: 60, effort: 6 }
+            : { quality: 86, alphaQuality: 100, effort: 5 },
+      )
       .toFile(`${dir}/poster-${width}.webp`);
   await writeFile(
     `${DESIGN}/layouts/${scene}.json`,
@@ -551,7 +558,7 @@ async function exportScene(scene) {
     ) + '\n',
   );
   const keep = new Set(
-    assets.map(a => a.p).concat(['animation.json', 'poster-480.webp', 'poster-960.webp', 'poster-1088.webp']),
+    assets.map(a => a.p).concat(['animation.json', ...posterWidths.map(width => 'poster-' + width + '.webp')]),
   );
   for (const file of await readdir(dir)) if (!keep.has(file)) await unlink(`${dir}/${file}`);
   console.log(scene, await measure(scene));

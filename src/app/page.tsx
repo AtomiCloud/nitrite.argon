@@ -19,6 +19,19 @@ import { signInEnabled } from '@/lib/env.server';
 import { getViewer } from '@/lib/auth/viewer';
 import { singaporeToday } from '@/lib/time/singapore';
 
+/**
+ * Phone seal: fills the slot's height (an absolutely positioned child resolves `100%` against the slot's final,
+ * flexed size), 3:2 from the aspect box, capped at 336px wide and at the viewport width.
+ */
+const SEAL_FILL: React.CSSProperties = {
+  position: 'absolute',
+  left: '50%',
+  top: '50%',
+  translate: '-50% -50%',
+  width: 'auto',
+  height: 'min(100%, 14rem, calc((100vw - 2rem) / 1.5))',
+};
+
 const OG_LOCALE = { en: 'en_SG', zh: 'zh_CN', ms: 'ms_MY' } as const;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -83,24 +96,41 @@ export default async function Home() {
         aria-label={t('ariaLabel')}
         className="relative flex min-h-[calc(100svh-8rem)] flex-col overflow-x-clip md:min-h-[calc(100svh-4rem)]"
       >
-        <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-1 pb-4 sm:pt-8 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
-          <div className="page-enter flex flex-col items-center gap-2 text-center sm:gap-6 lg:items-start lg:text-left">
+        <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-2 pb-4 sm:pt-8 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 xl:grid-cols-[34rem_minmax(0,1fr)]">
+          {/* Phones: the column is exactly as tall as the room above the fold (and the signed-in tab bar). The seal
+              slot's height depends ONLY on the viewport (room left after a worst-case headline + subtitle + the
+              ticket), the words sit right under it and the ticket is pinned to the bottom. So a web-font swap that
+              re-wraps the copy only moves the spare space between the subtitle and the ticket, never the seal or
+              the ticket (that was a 0.1+ layout shift), and a home-bar inset or long copy shrink the seal smoothly
+              instead of pushing the button under the tab bar. Short phones compact the copy, gaps and ticket
+              padding while keeping the art floor and full-size controls. */}
+          <div
+            style={{ '--hero-reserve': signedIn ? 'var(--tabbar-h)' : '0px' } as React.CSSProperties}
+            className="page-enter flex flex-col items-center gap-3 text-center max-sm:min-h-[calc(100svh-5.375rem-var(--hero-reserve))] sm:gap-6 lg:items-start lg:text-left max-sm:[@media(max-height:760px)]:gap-1.5"
+          >
             {/* Phones retain their leading art slot; larger screens use the full HeroArt beside the words. */}
-            <LandingScene scene="hero" instance="mobile" className="max-w-52 sm:hidden" />
-            <p className="text-muted-foreground text-sm font-semibold">{tl('eyebrow')}</p>
-            <h1 className="text-[2.9rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[5.25rem]">
+            <div
+              data-testid="hero-seal-slot"
+              className="relative h-[clamp(7.5rem,calc(100svh-34.75rem-var(--hero-reserve)),17rem)] w-full shrink-0 sm:hidden"
+            >
+              <LandingScene scene="hero" instance="mobile" style={SEAL_FILL} />
+            </div>
+            <p className="text-muted-foreground text-sm font-semibold max-sm:sr-only">{tl('eyebrow')}</p>
+            <h1 className="text-4xl leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[5.25rem] max-sm:[@media(max-height:760px)]:text-[1.75rem]">
               {tl.rich('headlineRich', {
                 hl: chunks => <span className="marker">{chunks}</span>,
               })}
             </h1>
-            <p className="text-muted-foreground max-w-lg text-lg text-pretty md:text-xl">{t('subtitle')}</p>
-            <div className="relative w-full max-w-xl text-left">
+            <p className="text-muted-foreground max-w-lg text-base text-pretty sm:text-lg md:text-xl max-sm:[@media(max-height:760px)]:text-sm">
+              {t('subtitle')}
+            </p>
+            <div className="relative w-full max-w-xl text-left max-sm:mt-auto">
               <div className="relative">
                 <HeroSearch todayIso={todayIso} signedIn={signedIn || !canSignIn} />
               </div>
             </div>
           </div>
-          <div className="hidden px-12 pb-6 sm:block lg:px-0">
+          <div className="hidden px-6 pb-6 sm:block md:px-12 lg:px-0 xl:-mr-[clamp(2rem,calc((100vw_-_1280px)/2_+_2rem),4.5rem)]">
             <HeroArt />
           </div>
         </div>

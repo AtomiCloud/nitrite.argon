@@ -63,8 +63,8 @@
     {
       "scene": "hero",
       "verdict": "PASS",
-      "reviewedNativeFrames": 29,
-      "reviewedIndividual400PercentCrops": 46,
+      "reviewedNativeFrames": 32,
+      "reviewedIndividual400PercentCrops": 44,
       "animationSha256": "bbaa0591b6531d5a8dede1ad9394951738daeccf74ce69fb5a58615b15e602a4",
       "assetsSha256": {
         "background.webp": "8359cb34ef99dd0bd4b534a52b98d1f0ec338efb39e4db9926840214015aaf9b",
@@ -84,8 +84,8 @@
         "rail-streak.webp": "282e16442a90cae5e36540760b9009f49874802476f546117599f3ea5140febc",
         "sparkle.webp": "775c81720d8e12c549fef93b5f514b20c3af30675cd661d9560c4fbe1c2102ca"
       },
-      "evidence": ["visual-hero-pick.md"],
-      "reviewBasis": "All301 frame hashes per device equal the independently reviewed pixels; current assets also match."
+      "evidence": ["visual-hero.md", "visual-hero-1008-poster.md"],
+      "reviewBasis": "Fresh larger-size desktop1120x747 and phone672x448 exhaustive renders, all602 pixel hashes independently verified, all44 crops opened and exactly reconstructed; current animation and all16 assets match."
     },
     {
       "scene": "pick",
@@ -111,7 +111,7 @@
         "mouth.webp": "5074b44868e745743330949ac178d9543333792c66abfc630de6b4963d563624",
         "sparkle.webp": "000e0559465294051117a3bcfa07d87e4f42571615d1f62d7dd51ff7f6f272f3"
       },
-      "evidence": ["visual-hero-pick.md", "visual-pick-contact.md"],
+      "evidence": ["visual-pick.md", "visual-pick-contact.md"],
       "reviewBasis": "All301 frame hashes per device equal the independently reviewed pixels; current assets also match."
     },
     {

@@ -46,14 +46,23 @@ const compatibleReports = reports.every(
       scene => typeof scene.totals.enclosedJointGapPixels === 'number' && scene.totals.frames === 301,
     ),
 );
+const displaySizes = JSON.parse(await readFile('design/landing-v5/display-sizes.json', 'utf8'));
+const displayBinding = reports.every(report =>
+  report.scenes.every(result => {
+    const measured = displaySizes[result.device].scenes[result.scene];
+    return result.renderSize[0] === measured.width && result.renderSize[1] === measured.height;
+  }),
+);
 const report = {
   criteria: reports[0].criteria,
   compatibleReports,
   probe: !!suffix,
   sourceBinding,
+  displayBinding,
   pass:
     !suffix &&
     sourceBinding &&
+    displayBinding &&
     compatibleReports &&
     statuses.every(s => s.exitCode === 0) &&
     reports.every(r => r.pass),
