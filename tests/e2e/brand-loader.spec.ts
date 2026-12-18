@@ -426,3 +426,69 @@ test.describe('debounced button loader (a fast connection feels snappy: no flick
     expect(span!.last).toBeGreaterThanOrEqual(1450);
   });
 });
+
+test('a page placeholder, once shown, stays at least ~400ms even when the content arrives right after', async ({
+  page,
+}) => {
+  // Arrange: the gallery's section loads for 0.45s behind a page placeholder, then React swaps it for the content
+  // (as it does a route's loading fallback): shown at ~0.3s, it would be on screen ~0.15s without the minimum
+  await page.goto('/ui-gallery');
+  const press = page.getByTestId('g-placeholder');
+  await press.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500); // hydrated
+  // Act: press, and sample every frame for 1.5s
+  const f = await page.evaluate(async () => {
+    const out: { t: number; on: boolean; held: boolean; content: boolean }[] = [];
+    const t0 = performance.now();
+    document.querySelector<HTMLElement>('[data-testid="g-placeholder"]')!.click();
+    await new Promise<void>(done => {
+      const tick = () => {
+        const t = performance.now() - t0;
+        const seal = document.querySelector('[data-testid="loading-seal-ticket"]');
+        let o = 0;
+        if (seal && getComputedStyle(seal).visibility !== 'hidden') {
+          o = 1;
+          for (let n: Element | null = seal; n && n.id !== 'main'; n = n.parentElement)
+            o *= Number(getComputedStyle(n).opacity);
+        }
+        const content = document.querySelector('[data-testid="g-placeholder-content"]');
+        // the content is seen unless the hold layer (opaque paper, above it) covers it
+        const host = document.querySelector('#main > .route-hold')!;
+        const hs = getComputedStyle(host);
+        const covered =
+          !!content &&
+          !!content.closest('[inert]') &&
+          hs.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
+          Number(hs.zIndex) > 10 &&
+          (() => {
+            const a = host.getBoundingClientRect();
+            const b = content.getBoundingClientRect();
+            return a.top <= b.top && a.bottom >= b.bottom && a.left <= b.left && a.right >= b.right;
+          })();
+        out.push({
+          t,
+          on: o > 0.05,
+          held: document.documentElement.hasAttribute('data-route-hold'),
+          content: !!content && !covered,
+        });
+        if (t < 1500) requestAnimationFrame(tick);
+        else done();
+      };
+      requestAnimationFrame(tick);
+    });
+    return out;
+  });
+  // Assert: invisible for the first ~300ms, then one continuous stretch of at least ~400ms (frames of slack)
+  const on = f.filter(x => x.on);
+  expect(on.length, 'placeholder painted').toBeGreaterThan(0);
+  const first = on[0]!.t;
+  const last = on[on.length - 1]!.t;
+  expect(first).toBeGreaterThanOrEqual(280);
+  expect(last - first).toBeGreaterThanOrEqual(360);
+  expect(f.filter(x => x.t > first && x.t < last && !x.on)).toEqual([]);
+  // the content arrived during the minimum, waited hidden underneath (held), then showed
+  expect(f.some(x => x.held)).toBe(true);
+  expect(f.filter(x => x.held && x.content)).toEqual([]);
+  expect(f[f.length - 1]!.content).toBe(true);
+  await expect(page.locator('html')).not.toHaveAttribute('data-route-hold');
+});

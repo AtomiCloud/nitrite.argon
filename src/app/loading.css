@@ -79,14 +79,21 @@ a[data-nav-pending]:not([data-loading]) {
   }
 }
 /* a placeholder kept on screen for the rest of its minimum after the page arrived (route-loader-hold.tsx): already
-   shown, so no second fade; the arrived page waits, hidden, underneath */
+   shown, so no second fade. The arrived page waits underneath (inert) behind plain paper: the hold layer fills <main>
+   only, above the page's own sticky bits (z-10) and below the header and tab bar (z-40). Paper, not `visibility`:
+   Tailwind's `transition` utility animates visibility, which would let the page show through for ~150ms. */
 .route-hold :where(:has(> [data-testid='loading-seal'])),
 .route-hold .loading-seal-delayed {
   animation: none;
   opacity: 1;
 }
-html[data-route-hold] #main > :not(.route-hold) {
-  visibility: hidden;
+/* on and off in one frame: no inherited or catch-all transition may fade the cover */
+#main > .route-hold {
+  transition: none !important;
+}
+html[data-route-hold] #main > .route-hold {
+  z-index: 30;
+  background: var(--background);
 }
 #main {
   position: relative;

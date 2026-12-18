@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { StatusBadge, type Tone } from '@/components/data/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { BrandLoader, LoaderBlock } from '@/components/brand/brand-loader';
+import { LoadingSeal } from '@/components/brand/loading-seal';
 import { PendingLink } from '@/components/shell/pending-link';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -17,6 +18,7 @@ import { FieldError, fieldErrorProps } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Toggle } from '@/components/ui/toggle';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -194,6 +196,46 @@ function TimedSave({ ms, label, testId }: { ms: number; label: string; testId: s
   );
 }
 
+/**
+ * A section that loads for `ms` behind a page placeholder (skeleton + LoadingSeal), then swaps to its content, the way
+ * React swaps a route's loading fallback: shows the page-loader debounce and its minimum (RouteLoaderHold).
+ */
+function PlaceholderDemo({ ms, testId }: { ms: number; testId: string }) {
+  const [phase, setPhase] = React.useState<'idle' | 'loading' | 'done'>('idle');
+  return (
+    <div className="flex flex-col gap-3">
+      <Button
+        variant="outline"
+        size="sm"
+        className="self-start"
+        data-testid={testId}
+        onClick={() => {
+          setPhase('loading');
+          window.setTimeout(() => setPhase('done'), ms);
+        }}
+      >
+        Load a section ({ms / 1000}s)
+      </Button>
+      {phase === 'loading' ? (
+        // keyed, so React swaps the placeholder out whole (as it does a Suspense fallback) instead of reusing its div
+        <div key="placeholder" className="flex h-64 flex-col gap-3" data-testid={`${testId}-placeholder`}>
+          <Skeleton className="h-8 w-48 rounded-lg" />
+          <Skeleton className="h-40 w-full rounded-2xl" />
+          <LoadingSeal className="top-4" />
+        </div>
+      ) : phase === 'done' ? (
+        <div
+          key="content"
+          className="flex h-64 items-center justify-center rounded-2xl border-2"
+          data-testid={`${testId}-content`}
+        >
+          Loaded
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /** Design-review content (AUTH_MOCK only): one of everything in every state, inside the app layout's <main>. */
 export function Gallery() {
   const locale = useLocale();
@@ -317,6 +359,7 @@ export function Gallery() {
           <TimedSave ms={380} label="Just over (0.38s)" testId="g-debounce-edge" />
           <TimedSave ms={1500} label="Slow save (1.5s)" testId="g-debounce-slow" />
         </div>
+        <PlaceholderDemo ms={450} testId="g-placeholder" />
       </Section>
 
       <Section id="g-states" title={c.states}>

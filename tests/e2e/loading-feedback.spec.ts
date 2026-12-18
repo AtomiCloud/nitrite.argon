@@ -206,7 +206,9 @@ test.describe('route loading', () => {
       await trips(page).click();
       const ticket = page.getByTestId('loading-seal-ticket');
       await expect(placeholder(page)).toHaveCSS('opacity', '1', { timeout: 3000 });
-      ys.push(Math.round((await ticket.boundingBox())!.y));
+      // relative to its own placeholder: the route's skeleton can hand over to the page's own (lower) Suspense
+      // placeholder while the data streams, and which one is up at this moment is timing, not motion
+      ys.push(Math.round((await ticket.boundingBox())!.y - (await placeholder(page).boundingBox())!.y));
       await context.close();
       await slowZinc(0);
     }
@@ -235,34 +237,6 @@ test.describe('route loading', () => {
     expect(mounted, 'placeholder mounted').toBeDefined();
     expect(painted, 'placeholder painted').toBeDefined();
     expect(painted!.t - mounted!.t).toBeGreaterThanOrEqual(280);
-  });
-
-  test('once shown, the placeholder stays at least ~400ms even when the page arrives right after', async ({ page }) => {
-    // arrange: the new page's server response lands ~650ms after the press, so the placeholder (shown at ~300ms after
-    // it mounts) would be on screen only briefly without the minimum
-    await warm(page);
-    await page.route(/\/bookings.*_rsc=/, async route => {
-      await new Promise(r => setTimeout(r, 650));
-      await route.continue();
-    });
-    await probe(page, 4000);
-
-    // act
-    await trips(page).click();
-    await bookingsLanded(page);
-    await page.waitForTimeout(600);
-    const f = await frames(page);
-
-    // assert: one continuous stretch on screen, at least the minimum long
-    const on = f.filter(x => x.ticketOpacity > 0.5);
-    expect(on.length, 'placeholder painted').toBeGreaterThan(0);
-    const first = on[0]!.t;
-    const last = on[on.length - 1]!.t;
-    expect(last - first).toBeGreaterThanOrEqual(360);
-    expect(f.filter(x => x.t > first && x.t < last && x.ticketOpacity < 0.5)).toEqual([]);
-    // and it is gone afterwards: the page is shown, nothing held
-    await expect(page.locator('html')).not.toHaveAttribute('data-route-hold');
-    await expect(page.getByTestId('loading-seal')).toHaveCount(0);
   });
 
   test('no layout shift while a slow route loads and lands (every shift counted)', async ({ page }) => {
