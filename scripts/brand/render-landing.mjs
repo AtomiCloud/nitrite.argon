@@ -2,7 +2,7 @@
 // Use the production painter directly, without a Next server or real-time animation.
 import { chromium } from '@playwright/test';
 import { createRequire } from 'node:module';
-import { mkdir, writeFile, readdir } from 'node:fs/promises';
+import { mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { strict as assert } from 'node:assert';
 
@@ -19,28 +19,18 @@ if (!bundle.success) throw new AggregateError(bundle.logs);
 const code = await bundle.outputs[0].text();
 
 async function posters(name, still) {
-  const widths = name === 'hero' ? [480, 672, 960, 1008, 1200] : [480, 960, 1088];
+  const widths = name === 'hero' ? [480, 600, 672, 960, 1008, 1200] : [480, 960, 1088];
   await mkdir(join(root, name), { recursive: true });
-  for (const width of widths) {
-    if (width === 1008) {
-      await sharp(still)
+  // AVIF keeps a smooth alpha channel without spending most of the
+  // poster budget on the fade. Encode from the same transparent first frame.
+  await Promise.all(
+    widths.map(width =>
+      sharp(still)
         .resize(width)
-        .avif({ quality: 42, effort: 5 })
-        .toFile(join(root, name, 'poster-1008.avif'));
-      continue;
-    }
-    const limit =
-      name === 'hero' ? { 480: 23000, 672: 34000, 960: 45000, 1200: 90000 }[width] : width === 480 ? 22000 : 80000;
-    for (let quality = 84; quality >= 30; quality -= 3) {
-      const image = await sharp(still).resize(width).webp({ quality, effort: 5, smartSubsample: true }).toBuffer();
-      if (image.length > limit) {
-        assert(quality > 30, name + ' poster exceeds budget at ' + width);
-        continue;
-      }
-      await writeFile(join(root, name, 'poster-' + width + '.webp'), image);
-      break;
-    }
-  }
+        .avif({ quality: name === 'hero' ? (width === 1008 ? 35 : 42) : 49, effort: 4 })
+        .toFile(join(root, name, 'poster-' + width + '.avif')),
+    ),
+  );
 }
 
 // For every transparent asset, show the complete silhouette at twice its native
@@ -66,6 +56,39 @@ if (process.argv.includes('--edges-only')) {
   await edges();
   process.exit(0);
 }
+async function checkRail(page) {
+  // Fixed patches in the 1536 × 1024 originals. Moving water at the
+  // edges of a pier and the seal passing in front of it are excluded.
+  const samples = {
+    hero: { pier: [330, 825, 18, 54], train: [310, 725, 40, 30], sea: [275, 620, 55, 40] },
+    watch: { pier: [356, 560, 24, 40], train: [357, 516, 32, 18], sea: [370, 664, 120, 16] },
+    catch: { pier: [190, 564, 26, 36], train: [122, 492, 36, 23], sea: [144, 673, 56, 60] },
+  };
+  for (const [scene, regions] of Object.entries(samples)) {
+    await page.evaluate(
+      async ({ scene, regions }) => {
+        const canvas = document.querySelector('canvas');
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        const draw = window.art.painter(canvas, scene, await window.art.loadLayers(scene));
+        const pixels = region => context.getImageData(...region).data;
+        draw(0);
+        const pier = pixels(regions.pier);
+        const train = pixels(regions.train);
+        const sea = pixels(regions.sea);
+        const changed = (region, initial) => pixels(region).some((value, i) => value !== initial[i]);
+        for (let frame = 1; frame <= 150; frame++) {
+          draw((window.art.duration * frame) / 150);
+          if (changed(regions.pier, pier)) throw new Error(scene + ' pier moved at frame ' + frame);
+          if (frame === 38 && (!changed(regions.train, train) || !changed(regions.sea, sea)))
+            throw new Error(scene + ' train or sea stopped');
+        }
+      },
+      { scene, regions },
+    );
+  }
+}
+
+const railOnly = process.argv.includes('--check-rail');
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_PATH });
 try {
   const page = await browser.newPage();
@@ -82,6 +105,7 @@ try {
     window.art = await import('/paint.js');
     return Object.keys(window.art.layers);
   });
+  if (railOnly) await checkRail(page);
   const render = async frame =>
     Buffer.from(
       await page.evaluate(index => {
@@ -90,13 +114,14 @@ try {
       }, frame),
       'base64',
     );
-  for (const name of scenes) {
+  for (const name of railOnly ? [] : scenes) {
     await page.evaluate(async scene => {
       window.paint = window.art.painter(document.querySelector('canvas'), scene, await window.art.loadLayers(scene));
     }, name);
     const still = await render(0);
     assert(still.equals(await render(150)), name + ' loop did not close');
     await posters(name, still);
+    if (process.argv.includes('--posters-only')) continue;
     await sharp(still)
       .webp({ quality: 94 })
       .toFile(join(out, 'full', name + '.webp'));
@@ -116,4 +141,4 @@ try {
 } finally {
   await browser.close();
 }
-await edges();
+if (!railOnly && !process.argv.includes('--posters-only')) await edges();

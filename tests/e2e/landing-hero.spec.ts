@@ -276,7 +276,7 @@ for (const [width, height] of [
 
 for (const [dpr, poster, bytes] of [
   [3, /poster-1008\.avif$/, 55_000],
-  [2, /poster-672\.webp$/, 45_000],
+  [2, /poster-672\.avif$/, 45_000],
 ] as const) {
   test(`DPR ${dpr} phone: the hero fetches a light poster (${poster.source.replace(/\\/g, '')})`, async ({
     browser,
@@ -318,13 +318,13 @@ test('DPR 2 desktop: the larger Hero fetches its 1200w poster within the 150KB b
     const page = await context.newPage();
     let posterBytes = 0;
     page.on('response', async response => {
-      if (/landing\/hero\/poster-1200\.webp$/.test(response.url())) posterBytes = (await response.body()).length;
+      if (/landing\/hero\/poster-1200\.avif$/.test(response.url())) posterBytes = (await response.body()).length;
     });
     await page.goto('/');
     const image = page.locator(`${SEAL} img`).first();
     await expect(image).toHaveJSProperty('complete', true);
     await image.evaluate((element: HTMLImageElement) => element.decode());
-    expect(await image.evaluate((element: HTMLImageElement) => element.currentSrc)).toMatch(/poster-1200\.webp$/);
+    expect(await image.evaluate((element: HTMLImageElement) => element.currentSrc)).toMatch(/poster-1200\.avif$/);
     await expect.poll(() => posterBytes).toBeGreaterThan(0);
     expect(posterBytes).toBeLessThanOrEqual(150_000);
   } finally {

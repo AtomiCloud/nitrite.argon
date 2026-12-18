@@ -27,11 +27,12 @@ describe.each(scenes)('%s painting', scene => {
     const budgets =
       scene === 'hero'
         ? [
-            [480, 33000],
-            [672, 40586],
-            [960, 85000],
-            [1008, 46546],
-            [1200, 105724],
+            [480, 22856],
+            [600, 20000],
+            [672, 33956],
+            [960, 44018],
+            [1008, 30443],
+            [1200, 82970],
           ]
         : [
             [480, 30000],
@@ -39,21 +40,12 @@ describe.each(scenes)('%s painting', scene => {
             [1088, 90000],
           ];
     for (const [width, limit] of budgets) {
-      if (width === 1008) {
-        const avif = readFileSync(join(root, scene, 'poster-1008.avif'));
-        expect(avif.length).toBeLessThan(limit);
-        expect(avif.toString('ascii', 4, 12)).toBe('ftypavif');
-        const size = avif.indexOf('ispe');
-        expect([avif.readUInt32BE(size + 8), avif.readUInt32BE(size + 12)]).toEqual([1008, 672]);
-        continue;
-      }
-      const image = readFileSync(join(root, scene, 'poster-' + width + '.webp'));
-      expect(image.length).toBeLessThan(limit);
-      expect(image.toString('ascii', 8, 12)).toBe('WEBP');
-      // All stills are opaque, lossy VP8 keyframes.
-      expect(image.toString('ascii', 12, 16)).toBe('VP8 ');
-      expect(image.readUInt16LE(26)).toBe(width);
-      expect(image.readUInt16LE(28)).toBe(Math.round((width * 2) / 3));
+      const avif = readFileSync(join(root, scene, 'poster-' + width + '.avif'));
+      expect(avif.length).toBeLessThan(limit);
+      expect(avif.toString('ascii', 4, 12)).toBe('ftypavif');
+      const size = avif.indexOf('ispe');
+      expect([avif.readUInt32BE(size + 8), avif.readUInt32BE(size + 12)]).toEqual([width, Math.round((width * 2) / 3)]);
+      expect(avif.includes('auxl')).toBe(true);
     }
   });
 });
@@ -66,6 +58,14 @@ it.each(scenes.filter(scene => scene !== 'hero'))('%s draws its whole seal once 
   const commands: unknown[][] = [];
   const record = (...args: unknown[]) => commands.push(args);
   const context = {
+    clearRect: record,
+    beginPath: record,
+    moveTo: record,
+    bezierCurveTo: record,
+    lineTo: record,
+    clip: record,
+    rect: record,
+    transform: record,
     save: record,
     restore: record,
     scale: record,
@@ -91,8 +91,8 @@ it.each(scenes.filter(scene => scene !== 'hero'))('%s draws its whole seal once 
   };
   expect(frame(0)).toEqual(frame(duration));
   expect(frame(0)).not.toEqual(frame(duration / 4));
-  // Across the wrap, the distant scenery moves about one pixel in two 30 fps frames.
-  const backdropX = (ms: number) => Number(frame(ms).find(args => args[0] === images[0])?.[1]);
-  const interval = 1000 / 30;
-  expect(Math.abs(backdropX(duration - interval) - backdropX(interval))).toBeLessThan(1.1);
+  for (const ms of [0, duration / 4, duration / 2, (3 * duration) / 4]) {
+    const calls = frame(ms);
+    expect(calls.find(args => args[0] === images[0])).toEqual([images[0], -36, -20, 1608, 1072]);
+  }
 });
