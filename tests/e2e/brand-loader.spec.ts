@@ -229,6 +229,44 @@ test.describe('signed out (zinc no longer accepts the session, so the header off
     await tab.close();
   });
 
+  test('header: a stopped hop stays busy; a new-tab click still works; after the guard a press retries', async ({
+    page,
+    isMobile,
+  }) => {
+    // Arrange: the first hop is stopped (as Esc or a dropped connection would), the retry goes through
+    await page.goto('/terms');
+    const signIn = page.getByTestId('header-sign-in');
+    await expect(signIn).toBeVisible();
+    let stop = true;
+    const hops: string[] = [];
+    await page.route(/\/sign-in$/, route => {
+      hops.push(route.request().url());
+      return stop ? route.abort('aborted') : route.continue();
+    });
+    const loader = signIn.locator('[data-slot=button-busy] [data-brand-loader]');
+    // Act: press; the hop is stopped and the page stays
+    await signIn.click({ noWaitAfter: true });
+    // Assert: busy, and repeat presses are ignored for now
+    await expect(signIn).toHaveAttribute('aria-busy', 'true');
+    await expect(signIn).toHaveAttribute('aria-disabled', 'true');
+    await expect(loader).toBeVisible();
+    if (!isMobile) {
+      // a new-tab click is never blocked, even while busy
+      const opened = page.context().waitForEvent('page');
+      await signIn.click({ modifiers: ['ControlOrMeta'] });
+      await (await opened).close();
+    }
+    // after the guard it is still busy (nothing clears it on a timer) but a press can retry
+    await expect(signIn).not.toHaveAttribute('aria-disabled', 'true', { timeout: 5000 });
+    await expect(signIn).toHaveAttribute('aria-busy', 'true');
+    await expect(loader).toBeVisible();
+    stop = false;
+    const left = page.waitForEvent('framenavigated', f => f === page.mainFrame());
+    await signIn.click({ noWaitAfter: true });
+    await left;
+    expect(hops).toHaveLength(2);
+  });
+
   test('landing: pressing the final CTA goes through sign-in with the loader in it', async ({ page }) => {
     // Arrange
     await page.goto('/');
@@ -259,4 +297,43 @@ test('sign-out: pressing Log out shows the loader in it until the page leaves', 
   await page.waitForURL(url => url.pathname === '/');
   // Assert
   expectAnsweredAtOnce(await busySnapshot(page));
+});
+
+test('sign-out: a stopped log out stays busy across closing the sheet, then a press retries', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the same sheet opens from the tab bar on phones; desktop covers the button');
+  // Arrange
+  await page.goto('/profile');
+  let stop = true;
+  let posts = 0;
+  await page.route(/\/sign-out$/, route => {
+    posts += 1;
+    return stop ? route.abort('aborted') : route.continue();
+  });
+  const open = async () => {
+    await page.getByTestId('account-menu').click();
+    const button = page.getByRole('dialog').getByRole('button', { name: 'Log out' });
+    await expect(button).toBeVisible();
+    return button;
+  };
+  // Act: press; the hop is stopped
+  let logout = await open();
+  await logout.click({ noWaitAfter: true });
+  await expect(logout).toHaveAttribute('aria-busy', 'true');
+  await expect(logout).toBeDisabled();
+  // close and reopen the sheet: still busy, still guarded
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  logout = await open();
+  await expect(logout).toHaveAttribute('aria-busy', 'true');
+  await expect(logout.locator('[data-slot=button-busy] [data-brand-loader]')).toBeVisible();
+  // after the guard: still busy, pressable again, and the retry logs out
+  await expect(logout).toBeEnabled({ timeout: 5000 });
+  await expect(logout).toHaveAttribute('aria-busy', 'true');
+  stop = false;
+  await logout.click({ noWaitAfter: true });
+  await page.waitForURL(url => url.pathname === '/');
+  expect(posts).toBe(2);
 });

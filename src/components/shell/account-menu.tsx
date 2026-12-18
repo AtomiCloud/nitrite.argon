@@ -20,11 +20,13 @@ import { ThemePicker } from './theme-picker';
 
 /**
  * Log out is a plain form POST to /sign-out (a full-page navigation, so React never sees it as an action and
- * `useFormStatus` stays idle): the submit event itself marks the button busy until the page unloads.
+ * `useFormStatus` stays idle): the submit event itself marks the button busy until the page unloads. The busy state
+ * (`useLeaving`) lives in the AccountSheet, which stays mounted: closing and reopening the sheet during a slow log out
+ * must not clear the loader or the repeat-press guard.
  */
-function LogoutForm({ label }: { label: string }) {
-  // busy from the press until the page leaves; a repeat press is ignored for a moment, then can retry (useLeaving)
-  const [phase, markLeaving] = useLeaving();
+function LogoutForm({ label, leaving }: { label: string; leaving: ReturnType<typeof useLeaving> }) {
+  // busy from the press until the page leaves; a repeat press is ignored for a moment, then can retry
+  const [phase, markLeaving] = leaving;
   return (
     <form
       action="/sign-out"
@@ -57,6 +59,7 @@ export function AccountSheet({ nav, trigger }: { nav: NavModel; trigger: React.R
   const ta = useTranslations('account');
   const locale = useLocale() as SupportedLocale;
   const [open, setOpen] = useState(false);
+  const leaving = useLeaving(); // the log out hop; here, not in the sheet's content, so it outlives a close
   const label = (l: NavLink['label']) => (l.ns === 'shell' ? t(l.key) : ta(l.key));
 
   const group = (title: string | null, links: NavLink[]) =>
@@ -111,7 +114,7 @@ export function AccountSheet({ nav, trigger }: { nav: NavModel; trigger: React.R
         <div className="mt-auto flex flex-col gap-4 border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <LanguagePicker />
           <ThemePicker />
-          <LogoutForm label={ta('logout')} />
+          <LogoutForm label={ta('logout')} leaving={leaving} />
         </div>
       </SheetContent>
     </Sheet>
