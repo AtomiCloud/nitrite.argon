@@ -412,6 +412,11 @@
     animation: seal-loader-in var(--motion-base) var(--ease-out) 300ms both;
   }
 
+  /* full-screen card loading (card-loading-screen.tsx): the cover is instant, only its content fades in (opacity only) */
+  .card-loading-in {
+    animation: seal-loader-in var(--motion-base) var(--ease-out) both;
+  }
+
   /* step art floats gently once revealed */
   .step-float {
     animation: step-float 6s ease-in-out infinite;

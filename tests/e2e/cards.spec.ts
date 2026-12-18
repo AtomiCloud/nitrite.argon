@@ -143,7 +143,7 @@ test('zinc still confirming after the retries: "still confirming" with try again
   await page.goto('/payment-methods');
   await page.getByRole('button', { name: 'Add a card' }).click();
   await page.getByTestId('save-card').click();
-  await expect(page.getByTestId('card-return')).toHaveAttribute('data-state', 'working');
+  await expect(page.getByTestId('card-loading')).toHaveAttribute('data-kind', 'saving');
   await expect(page.getByTestId('card-return')).toHaveAttribute('data-state', 'pending', { timeout: 15_000 });
   await expect(page.getByTestId('card-return')).toContainText('Still confirming');
   // 1 call + 3 retries

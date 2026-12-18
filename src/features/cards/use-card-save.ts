@@ -1,14 +1,25 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { problemMessage } from '@/lib/api/problem';
 import { sdkEnv, type AirwallexEnv } from '@/lib/env.shared';
 import { cardApi, type CardApi } from './api';
-import { confirmFakeIntent, FAKE_CARDS, redirectToHostedPage, returnUrls, type HostedLocale } from './hosted';
+import {
+  confirmFakeIntent,
+  FAKE_CARDS,
+  loadSdk as loadAirwallexSdk,
+  redirectToHostedPage,
+  returnUrls,
+  type AirwallexSdk,
+  type HostedLocale,
+} from './hosted';
 import type { CardSetup } from './model';
+import { canPress, nextPhase, showsOpeningScreen, type SaveEvent, type SavePhase } from './save-phase';
 
-/** preparing = asking zinc / on the way to Airwallex; entering + saving = the fake test form (env=fake only) */
-export type SavePhase = 'idle' | 'preparing' | 'entering' | 'saving';
+export type { SavePhase } from './save-phase';
+
+/** How long the page may stay on "opening" after the redirect was handed over before it gives up and restores itself. */
+export const REDIRECT_PATIENCE_MS = 30_000;
 
 export const FAKE_BRANDS = ['visa', 'mastercard', 'amex'] as const;
 
@@ -26,22 +37,32 @@ export function hostedLocale(locale: string): HostedLocale {
  * The save-a-card flow shared by the manage-card page and the checkout: `POST Card/setup` → Airwallex's hosted page
  * (a full redirect; or the fake test form when env=fake) → back on `/payment-methods?setup=<id>`, where the
  * <CardReturn/> finishes it. Nothing here survives the redirect: the caller reads the result on the return page.
- * Pair with <CardEntryPanel/>, which shows the "taking you to Airwallex" line and the fake form.
+ * Pair with <CardEntryPanel/>, which shows the full-screen "opening the secure card page" state (<CardLoadingScreen/>,
+ * from the press until the browser has left) and the fake form. One setup per press: a press while busy is ignored.
  */
 export function useCardSave({
   env,
   api,
   navigate = url => window.location.assign(url),
+  loadSdk = loadAirwallexSdk,
 }: {
   env: AirwallexEnv;
   api?: CardApi;
   /** leaves the site (tests replace it) */
   navigate?: (url: string) => void;
+  /** loads the Airwallex SDK for the hosted hand-over (tests replace it) */
+  loadSdk?: () => Promise<AirwallexSdk>;
 }) {
   const t = useTranslations('cards');
   const locale = hostedLocale(useLocale());
   const [client] = useState<CardApi>(() => api ?? cardApi());
   const [phase, setPhase] = useState<SavePhase>('idle');
+  // the phase as of now (state lags a render behind): the guard that makes one press = one setup
+  const phaseRef = useRef<SavePhase>('idle');
+  function go(event: SaveEvent) {
+    phaseRef.current = nextPhase(phaseRef.current, event);
+    setPhase(phaseRef.current);
+  }
   const [setup, setSetup] = useState<CardSetup | null>(null);
   const [next, setNext] = useState<string | undefined>();
   const [error, setError] = useState('');
@@ -53,52 +74,80 @@ export function useCardSave({
   function reset() {
     generation.current += 1;
     setSetup(null);
-    setPhase('idle');
+    go('reset');
   }
+
+  // Back from Airwallex (browser back / the back-forward cache) lands on this page frozen on "opening": restore it,
+  // and say so (the customer pressed Add a card and nothing was saved)
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted || !showsOpeningScreen(phaseRef.current)) return;
+      generation.current += 1;
+      setError(t('errors.returned'));
+      go('restored');
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, [t]);
+  // the redirect was handed over but the browser never left: do not trap the customer behind the loading screen
+  useEffect(() => {
+    if (phase !== 'redirected') return;
+    const timer = setTimeout(() => {
+      if (phaseRef.current !== 'redirected') return;
+      generation.current += 1;
+      setError(t('errors.sdk'));
+      go('failed');
+    }, REDIRECT_PATIENCE_MS);
+    return () => clearTimeout(timer);
+  }, [phase, t]);
 
   /** `back`: the same-site path to offer on the return page ("continue booking"). */
   async function begin(back?: string) {
+    if (!canPress(phaseRef.current)) return;
     setError('');
-    setPhase('preparing');
+    go('press');
     setNext(back);
     const mine = ++generation.current;
     const r = await client.setup(t('errors.setup'));
     if (mine !== generation.current) return;
     if (!r.ok) {
       setError(problemMessage(r.problem));
-      setPhase('idle');
+      go('failed');
       return;
     }
     if (env === 'fake') {
       setSetup(r.data);
-      setPhase('entering');
+      go('ready');
       return;
     }
-    // stays "preparing" while the browser leaves for Airwallex
+    // stays on the full-screen "opening" state until the browser has left for Airwallex
     const sent = await redirectToHostedPage(
       r.data,
       { origin: window.location.origin, env, locale, next: back },
       { sdk: t('errors.sdk'), create: t('errors.create') },
+      loadSdk,
     );
     if (mine !== generation.current) return;
     if (!sent.ok) {
       setError(problemMessage(sent.problem));
-      setPhase('idle');
+      go('failed');
+      return;
     }
+    go('sent');
   }
 
   /** env=fake: confirm the intent with the chosen test card, then come back like the real redirect does. */
   async function save() {
-    if (!setup || env !== 'fake') return;
+    if (!setup || env !== 'fake' || phaseRef.current !== 'entering') return;
     setError('');
-    setPhase('saving');
+    go('submit');
     const done = await confirmFakeIntent(setup, fakeLast4, fakeBrand, {
       sdk: t('errors.sdk'),
       create: t('errors.create'),
     });
     if (!done.ok) {
       setError(problemMessage(done.problem));
-      setPhase('entering');
+      go('rejected');
       return;
     }
     navigate(returnUrls(window.location.origin, setup.setupId, next).successUrl);

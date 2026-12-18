@@ -23,9 +23,11 @@ import { CardBrand, MaskedNumber } from './card-brand';
 import { brandLabel, cardExpiresSoon, expiryLabel, isOnFile, STATUS_TONE } from './display';
 import type { SavedCard } from './model';
 import { CardEntryPanel } from './card-entry-panel';
+import { CardLoadingScreen } from './card-loading-screen';
 import { CardReturn, type ReturnState } from './card-return';
-import { type HostedReturn } from './hosted';
+import { type AirwallexSdk, type HostedReturn } from './hosted';
 import { completeSetup } from './save-flow';
+import { returnPhase } from './save-phase';
 import { useCardSave } from './use-card-save';
 
 /** The saved card, with its status (incl. why it was declined), add/replace, remove and "I have updated my card". */
@@ -34,11 +36,14 @@ export function CardView({
   env,
   api,
   returning = null,
+  loadSdk,
 }: {
   initial: SavedCard | null;
   env: AirwallexEnv;
   api?: CardApi;
   returning?: HostedReturn | null;
+  /** tests replace the Airwallex SDK (the dev-only hosted stub page) */
+  loadSdk?: () => Promise<AirwallexSdk>;
 }) {
   const t = useTranslations('cards');
   const router = useRouter();
@@ -48,7 +53,7 @@ export function CardView({
   const [busy, setBusy] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [now] = useState(() => new Date());
-  const save = useCardSave({ env, api: client });
+  const save = useCardSave({ env, api: client, loadSdk });
   const [back, setBack] = useState<HostedReturn | null>(returning);
   const [outcome, setOutcome] = useState<ReturnState | null>(
     returning ? (returning.cancelled ? { kind: 'cancelled' } : { kind: 'working' }) : null,
@@ -115,135 +120,142 @@ export function CardView({
   const invalid = onFile?.status === 'Invalid';
 
   return (
-    <PageContainer className="max-w-2xl pb-24 md:pb-10">
-      <PageHeader eyebrow={t('eyebrow')} title={t('pageTitle')} description={t('description')} />
+    <>
+      {/* "Saving your card…" sits OUTSIDE the animated PageContainer: its transform would otherwise shrink the fixed
+          overlay (header and tab bar visible and hittable) until the portal mounts, and the server render has no portal */}
+      {outcome && returnPhase(outcome) === 'saving' ? <CardLoadingScreen kind="saving" /> : null}
+      <PageContainer className="max-w-2xl pb-24 md:pb-10">
+        <PageHeader eyebrow={t('eyebrow')} title={t('pageTitle')} description={t('description')} />
 
-      {outcome ? <CardReturn state={outcome} next={back?.next} onRetry={begin} /> : null}
+        {outcome && outcome.kind !== 'working' ? (
+          <CardReturn state={outcome} next={back?.next} onRetry={begin} />
+        ) : null}
 
-      {invalid && onFile ? (
-        <section
-          role="alert"
-          data-testid="card-invalid"
-          className="bg-danger-soft text-danger-soft-foreground ring-destructive/40 flex flex-col gap-4 rounded-[1.25rem] p-5 ring-2 sm:flex-row sm:items-center"
-        >
-          <Mascot mood="worried" className="mx-auto w-24 shrink-0 sm:mx-0" sizes="96px" />
-          <div className="flex min-w-0 flex-col gap-2">
-            <h2 className="font-display text-xl font-extrabold">{t('invalid.title')}</h2>
-            <p className="text-sm">{t('invalid.body')}</p>
-            {onFile.invalidReason ? (
-              <p className="text-sm font-medium" data-testid="card-invalid-reason">
-                {t('invalid.reason', { reason: onFile.invalidReason })}
-              </p>
-            ) : null}
-            {onFile.canReactivate ? (
-              <Button className="mt-1 w-full sm:w-fit" variant="catch" disabled={busy} onClick={reactivate}>
-                {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-                {busy ? t('invalid.reactivating') : t('invalid.reactivate')}
-              </Button>
-            ) : (
-              <p className="text-sm font-medium">{t('invalid.usedUp')}</p>
-            )}
-          </div>
-        </section>
-      ) : null}
-
-      {onFile ? (
-        <section
-          className="surface flex flex-col gap-5 p-5 sm:p-7"
-          data-testid="saved-card"
-          aria-label={t('card.label')}
-        >
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-              <CardBrand brand={onFile.brand} />
-              {brandLabel(onFile.brand) ?? t('card.fallbackBrand')}
-            </span>
-            <StatusBadge tone={STATUS_TONE[onFile.status]}>{t(`status.${onFile.status}`)}</StatusBadge>
-          </div>
-          <p
-            className="font-display tabular text-3xl font-extrabold tracking-tight sm:text-4xl"
-            data-testid="card-last4"
+        {invalid && onFile ? (
+          <section
+            role="alert"
+            data-testid="card-invalid"
+            className="bg-danger-soft text-danger-soft-foreground ring-destructive/40 flex flex-col gap-4 rounded-[1.25rem] p-5 ring-2 sm:flex-row sm:items-center"
           >
-            <MaskedNumber last4={onFile.last4} />
-          </p>
-          {expiryLabel(onFile.expMonth, onFile.expYear) ? (
-            cardExpiresSoon(onFile, now) && !invalid ? (
-              <p
-                className="bg-warning-soft text-warning-soft-foreground flex items-start gap-2 rounded-xl px-3 py-2 text-sm font-medium"
-                data-testid="card-expiring-soon"
-              >
-                <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                {t('card.expiresSoon', { date: expiryLabel(onFile.expMonth, onFile.expYear) ?? '' })}
-              </p>
-            ) : (
-              <p className="text-muted-foreground text-sm">
-                {t('card.expires', { date: expiryLabel(onFile.expMonth, onFile.expYear) ?? '' })}
-              </p>
-            )
-          ) : null}
-          <div className="flex flex-wrap gap-2 border-t pt-5">
-            <Button variant="outline" disabled={save.phase !== 'idle'} onClick={begin}>
-              {t('actions.replace')}
-            </Button>
-            <Button
-              variant="ghost"
-              className="text-destructive hover:bg-danger-soft hover:text-destructive"
-              disabled={busy}
-              onClick={() => setRemoveOpen(true)}
+            <Mascot mood="worried" className="mx-auto w-24 shrink-0 sm:mx-0" sizes="96px" />
+            <div className="flex min-w-0 flex-col gap-2">
+              <h2 className="font-display text-xl font-extrabold">{t('invalid.title')}</h2>
+              <p className="text-sm">{t('invalid.body')}</p>
+              {onFile.invalidReason ? (
+                <p className="text-sm font-medium" data-testid="card-invalid-reason">
+                  {t('invalid.reason', { reason: onFile.invalidReason })}
+                </p>
+              ) : null}
+              {onFile.canReactivate ? (
+                <Button className="mt-1 w-full sm:w-fit" variant="catch" disabled={busy} onClick={reactivate}>
+                  {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+                  {busy ? t('invalid.reactivating') : t('invalid.reactivate')}
+                </Button>
+              ) : (
+                <p className="text-sm font-medium">{t('invalid.usedUp')}</p>
+              )}
+            </div>
+          </section>
+        ) : null}
+
+        {onFile ? (
+          <section
+            className="surface flex flex-col gap-5 p-5 sm:p-7"
+            data-testid="saved-card"
+            aria-label={t('card.label')}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
+                <CardBrand brand={onFile.brand} />
+                {brandLabel(onFile.brand) ?? t('card.fallbackBrand')}
+              </span>
+              <StatusBadge tone={STATUS_TONE[onFile.status]}>{t(`status.${onFile.status}`)}</StatusBadge>
+            </div>
+            <p
+              className="font-display tabular text-3xl font-extrabold tracking-tight sm:text-4xl"
+              data-testid="card-last4"
             >
-              <Trash2 aria-hidden="true" />
-              {t('actions.remove')}
-            </Button>
-          </div>
-        </section>
-      ) : (
-        <section className="surface flex flex-col items-center gap-3 p-7 text-center" data-testid="no-card">
-          <Mascot mood="sleepy" className="w-32" sizes="128px" />
-          <h2 className="font-display text-2xl font-extrabold">{t('empty.title')}</h2>
-          <p className="text-muted-foreground max-w-sm text-sm">{t('empty.body')}</p>
-          {save.phase === 'idle' ? (
-            <Button className="mt-2" variant="catch" size="lg" onClick={begin}>
-              {t('actions.add')}
-            </Button>
-          ) : null}
-        </section>
-      )}
+              <MaskedNumber last4={onFile.last4} />
+            </p>
+            {expiryLabel(onFile.expMonth, onFile.expYear) ? (
+              cardExpiresSoon(onFile, now) && !invalid ? (
+                <p
+                  className="bg-warning-soft text-warning-soft-foreground flex items-start gap-2 rounded-xl px-3 py-2 text-sm font-medium"
+                  data-testid="card-expiring-soon"
+                >
+                  <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  {t('card.expiresSoon', { date: expiryLabel(onFile.expMonth, onFile.expYear) ?? '' })}
+                </p>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  {t('card.expires', { date: expiryLabel(onFile.expMonth, onFile.expYear) ?? '' })}
+                </p>
+              )
+            ) : null}
+            <div className="flex flex-wrap gap-2 border-t pt-5">
+              <Button variant="outline" disabled={save.phase !== 'idle'} onClick={begin}>
+                {t('actions.replace')}
+              </Button>
+              <Button
+                variant="ghost"
+                className="text-destructive hover:bg-danger-soft hover:text-destructive"
+                disabled={busy}
+                onClick={() => setRemoveOpen(true)}
+              >
+                <Trash2 aria-hidden="true" />
+                {t('actions.remove')}
+              </Button>
+            </div>
+          </section>
+        ) : (
+          <section className="surface flex flex-col items-center gap-3 p-7 text-center" data-testid="no-card">
+            <Mascot mood="sleepy" className="w-32" sizes="128px" />
+            <h2 className="font-display text-2xl font-extrabold">{t('empty.title')}</h2>
+            <p className="text-muted-foreground max-w-sm text-sm">{t('empty.body')}</p>
+            {save.phase === 'idle' ? (
+              <Button className="mt-2" variant="catch" size="lg" onClick={begin}>
+                {t('actions.add')}
+              </Button>
+            ) : null}
+          </section>
+        )}
 
-      <CardEntryPanel save={save} />
+        <CardEntryPanel save={save} />
 
-      {save.error || error ? (
-        <p role="alert" className="text-destructive text-sm" data-testid="card-error">
-          {save.error || error}
+        {save.error || error ? (
+          <p role="alert" className="text-destructive text-sm" data-testid="card-error">
+            {save.error || error}
+          </p>
+        ) : null}
+
+        <p className="text-muted-foreground text-sm" data-testid="card-agreement">
+          {t('agreement')}
         </p>
-      ) : null}
 
-      <p className="text-muted-foreground text-sm" data-testid="card-agreement">
-        {t('agreement')}
-      </p>
-
-      <Dialog open={removeOpen} onOpenChange={o => !busy && setRemoveOpen(o)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {onFile
-                ? t('remove.titleNamed', {
-                    brand: brandLabel(onFile.brand) ?? t('card.fallbackBrand'),
-                    last4: onFile.last4 ?? '••••',
-                  })
-                : t('remove.title')}
-            </DialogTitle>
-            <DialogDescription>{t('remove.body')}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="ghost" disabled={busy} onClick={() => setRemoveOpen(false)}>
-              {t('remove.cancel')}
-            </Button>
-            <Button variant="destructive" disabled={busy} onClick={remove} data-testid="confirm-remove">
-              {busy ? t('remove.removing') : t('remove.confirm')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </PageContainer>
+        <Dialog open={removeOpen} onOpenChange={o => !busy && setRemoveOpen(o)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {onFile
+                  ? t('remove.titleNamed', {
+                      brand: brandLabel(onFile.brand) ?? t('card.fallbackBrand'),
+                      last4: onFile.last4 ?? '••••',
+                    })
+                  : t('remove.title')}
+              </DialogTitle>
+              <DialogDescription>{t('remove.body')}</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="ghost" disabled={busy} onClick={() => setRemoveOpen(false)}>
+                {t('remove.cancel')}
+              </Button>
+              <Button variant="destructive" disabled={busy} onClick={remove} data-testid="confirm-remove">
+                {busy ? t('remove.removing') : t('remove.confirm')}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </PageContainer>
+    </>
   );
 }

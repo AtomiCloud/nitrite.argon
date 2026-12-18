@@ -1,5 +1,5 @@
 'use client';
-import { CheckCircle2, Loader2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Mascot } from '@/components/brand/mascot';
@@ -10,16 +10,19 @@ import type { SetupOutcome } from './save-flow';
 /** Where the customer stands after coming back from Airwallex's hosted page. */
 export type ReturnState = { kind: 'working' } | { kind: 'cancelled' } | SetupOutcome;
 
+/** What <CardReturn/> shows: every state but `working` (the full-screen "Saving your card…", which <CardView/> renders outside the animated page). */
+export type ReturnResult = Exclude<ReturnState, { kind: 'working' }>;
+
 /**
- * The result of the hosted card page (`/payment-methods?setup=<id>`): confirming, saved, still confirming, or
- * "could not save" with a try-again that starts a new setup. `next` is the same-site page to continue to.
+ * The result of the hosted card page (`/payment-methods?setup=<id>`): saved, still confirming, or "could not save"
+ * with a try-again that starts a new setup. `next` is the same-site page to continue to.
  */
 export function CardReturn({
   state,
   next,
   onRetry,
 }: {
-  state: ReturnState;
+  state: ReturnResult;
   next?: string | null;
   onRetry: () => void;
 }) {
@@ -30,20 +33,6 @@ export function CardReturn({
       {t('tryAgain')}
     </Button>
   );
-
-  if (state.kind === 'working') {
-    return (
-      <p
-        role="status"
-        data-testid="card-return"
-        data-state="working"
-        className="surface text-muted-foreground flex items-center gap-3 p-5 text-sm font-medium"
-      >
-        <Loader2 className="size-5 shrink-0 animate-spin" aria-hidden="true" />
-        {t('confirming')}
-      </p>
-    );
-  }
 
   if (state.kind === 'saved') {
     return (

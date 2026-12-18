@@ -39,7 +39,6 @@
     },
     "form": {
       "title": "Butiran kad",
-      "preparing": "Menyediakan borang kad…",
       "secure": "Bank anda mungkin meminta pengesahan 3-D Secure. Kami tidak pernah melihat nombor kad anda.",
       "save": "Simpan kad",
       "saving": "Menyimpan…",
@@ -59,8 +58,12 @@
           "0119": "0119 perlahan, kemudian diluluskan",
           "0341": "0341 menolak pengambilan caj"
         }
-      },
-      "redirecting": "Membawa anda ke rakan pembayaran selamat kami…"
+      }
+    },
+    "loading": {
+      "opening": "Membuka halaman kad yang selamat…",
+      "saving": "Menyimpan kad anda…",
+      "secured": "Dilindungi oleh Airwallex"
     },
     "remove": {
       "title": "Buang kad ini?",
@@ -86,6 +89,7 @@
       "load": "Kami tidak dapat memuatkan kad anda.",
       "setup": "Kami tidak dapat memulakan penyediaan kad. Cuba lagi.",
       "sdk": "Kami tidak dapat membuka halaman kad selamat. Semak sambungan anda dan cuba lagi.",
+      "returned": "Anda kembali sebelum kad disimpan. Tekan Tambah kad untuk cuba lagi.",
       "create": "Kad ujian tidak dapat disimpan. Cuba lagi.",
       "complete": "Kami tidak dapat menyimpan kad. Cuba lagi.",
       "poll": "Kami belum dapat menyemak kad. Muat semula sebentar lagi.",
@@ -94,7 +98,6 @@
       "remove": "Kami tidak dapat membuang kad. Cuba lagi."
     },
     "return": {
-      "confirming": "Mengesahkan kad anda dengan bank…",
       "stillConfirming": "Masih mengesahkan…",
       "stillBody": "Bank anda mengambil masa sedikit lagi. Anda boleh tunggu sebentar, atau cuba lagi.",
       "savedTitle": "Kad disimpan",

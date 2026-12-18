@@ -4,13 +4,15 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { CardLoadingScreen } from './card-loading-screen';
 import { brandLabel } from './display';
 import { FAKE_CARDS } from './hosted';
+import { showsOpeningScreen } from './save-phase';
 import { FAKE_BRANDS, type CardSave } from './use-card-save';
 
 const select = 'bg-card h-11 min-w-0 rounded-xl border-2 px-3 text-sm';
 
-/** The "taking you to Airwallex" line and (env=fake only) the test card form that <useCardSave/> drives; nothing while idle. */
+/** The full-screen "opening the secure card page" state and (env=fake only) the test card form that <useCardSave/> drives; nothing while idle. */
 export function CardEntryPanel({ save, bare = false }: { save: CardSave; bare?: boolean }) {
   const t = useTranslations('cards');
   const { phase, env } = save;
@@ -18,12 +20,7 @@ export function CardEntryPanel({ save, bare = false }: { save: CardSave; bare?: 
 
   return (
     <>
-      {phase === 'preparing' ? (
-        <p role="status" className="text-muted-foreground flex items-center gap-2 text-sm">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          {env === 'fake' ? t('form.preparing') : t('form.redirecting')}
-        </p>
-      ) : null}
+      {showsOpeningScreen(phase) ? <CardLoadingScreen kind="opening" /> : null}
 
       {entering ? (
         <section
