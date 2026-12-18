@@ -3,6 +3,7 @@ import { ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { piiApi } from './api';
 import { purposeForStatus } from './logic';
 import { useReveals } from './reveal-provider';
@@ -43,11 +44,11 @@ export function ScopedAccessButton({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className="flex max-w-full shrink-0 flex-col gap-1">
       <Button
         type="button"
         variant="outline"
-        className={className}
+        className={cn('max-lg:h-auto max-lg:min-h-11 max-lg:py-2 max-lg:whitespace-normal', className)}
         loading={busy}
         loadingLabel={t('working')}
         onClick={() => void open()}

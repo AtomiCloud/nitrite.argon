@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { piiApi } from './api';
 import { NOTE_MAX, REASON_CODES, revealFailureKind, validateReveal, type RevealField } from './logic';
 import { useReveals } from './reveal-provider';
+import { STICKY_FOOTER } from '@/features/trips/trip-bits';
 
 /**
  * "Reveal details": staff type the customer's username EXACTLY as the customer gave it in their support request
@@ -240,7 +241,7 @@ export function RevealDialog({
             </div>
           </div>
 
-          <DialogFooter className="gap-2">
+          <DialogFooter className={cn(STICKY_FOOTER, 'gap-2')}>
             <Button type="button" variant="outline" className="h-11" onClick={() => change(false)} disabled={busy}>
               {t('dialog.cancel')}
             </Button>

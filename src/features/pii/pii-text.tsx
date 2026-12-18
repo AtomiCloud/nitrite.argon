@@ -26,12 +26,12 @@ export function PiiText({
   const shown = value;
   const open = !!revealed;
   return (
-    <span className={cn('inline-flex min-w-0 items-baseline gap-1', className)} data-pii={open ? 'revealed' : 'masked'}>
-      <span className="min-w-0 break-words">{shown}</span>
+    <span className={cn('min-w-0', className)} data-pii={open ? 'revealed' : 'masked'}>
+      <span className="break-words">{shown}</span>{' '}
       {open ? (
-        <LockOpen className="text-muted-foreground size-3 shrink-0 self-center" aria-hidden="true" />
+        <LockOpen className="text-muted-foreground inline size-3 align-[-1px]" aria-hidden="true" />
       ) : (
-        <Lock className="text-muted-foreground size-3 shrink-0 self-center" aria-hidden="true" />
+        <Lock className="text-muted-foreground inline size-3 align-[-1px]" aria-hidden="true" />
       )}
       <span className="sr-only">{open ? t('revealed') : t('masked')}</span>
     </span>
