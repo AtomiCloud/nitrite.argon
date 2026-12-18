@@ -1,3 +1,10 @@
+## [1.15.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.15.0...v1.15.1) (2026-12-18)
+
+
+### 🐛 Bug Fixes 🐛
+
+* PR 51 follow-up (failed-cancel error inline, stable loading frames, Clear search vs debounce) ([#61](https://github.com/AtomiCloud/nitrite.argon/issues/61)) ([dbbeca4](https://github.com/AtomiCloud/nitrite.argon/commit/dbbeca488f79ee1f804fe316467084c06c8c101a))
+
 ## [1.15.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.14.0...v1.15.0) (2026-12-18)
 
 
