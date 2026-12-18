@@ -10,11 +10,11 @@ import { slowZinc } from './loading-helpers';
  * At 390 (phone) and 1440 (desktop):
  *   button-<size>.png     a real Save button mid-submit
  *   cta-<size>.png        the landing CTA, pressed, while the next page loads
- *   sign-in-<size>.png    Sign in (styled like the header's), pressed
+ *   sign-in-<size>.png    the header Sign in, pressed, as a signed-out viewer
  *   toast-<size>.png      a loading toast
  *   page-load-<size>.png  a page navigation mid-load (route loader ticket)
  *   loaders-<size>.png    the gallery's loader section (14/16/20px, on navy/coral/ink, the section size)
- *   video-<size>.webm     button → toast → page load → CTA press, one clip
+ *   video-<size>.webm     button → toast → page load → CTA press → header Sign in (signed out), one clip
  *   closeup.webm          the loader at 6x, for the GIF
  * scripts outside the test (ffmpeg) turn the webm into mp4/gif; sheet.png is built by the last test.
  */
@@ -129,14 +129,19 @@ async function cta(page: Page, shot?: string) {
   await page.waitForTimeout(1600);
 }
 
+/** The real header Sign in, as a signed-out viewer (mock zinc answers 401 for "mock-anon*" ids). */
 async function signIn(page: Page, shot?: string) {
-  await page.goto('/ui-gallery');
+  await page.goto('/terms');
+  await page
+    .context()
+    .addCookies([{ name: 'ss-mock-user', value: 'mock-anon-screens', url: new URL(page.url()).origin }]);
+  await page.reload();
   await settle(page);
-  const link = page.getByTestId('g-sign-in');
+  const link = page.getByTestId('header-sign-in');
   await link.scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   if (shot) await stopNextHop(page);
-  else await hold(page, /\/sign-in\?/, 4000);
+  else await hold(page, /\/sign-in($|\?)/, 4000);
   await link.click({ noWaitAfter: true }).catch(() => undefined);
   await page.waitForTimeout(900);
   if (shot) await page.screenshot({ path: shot });
@@ -176,6 +181,8 @@ for (const size of SIZES) {
     await toast(page);
     await pageLoad(page);
     await cta(page);
+    await signIn(page);
+    await page.waitForTimeout(1600);
     const video = page.video();
     await ctx.close();
     if (video) await rename(await video.path(), `${DIR}/video-${size.name}.webm`);
@@ -231,7 +238,7 @@ test('one-page sheet', async ({ browser }) => {
     `data:image/png;base64,${(await readFile(`${DIR}/${name}.png`)).toString('base64')}`;
   const rows: [string, string][] = [
     ['button', 'Save, mid-submit'],
-    ['sign-in', 'Sign in, pressed'],
+    ['sign-in', 'Header Sign in, pressed (signed out)'],
     ['cta', 'Landing CTA, pressed'],
     ['toast', 'Loading toast'],
     ['page-load', 'Page load'],

@@ -121,6 +121,7 @@ export function DiscountCard({ discount: d }: { discount: DiscountPrincipalRes }
           <Switch
             checked={enabled}
             disabled={busy}
+            aria-busy={busy || undefined}
             onCheckedChange={toggle}
             aria-label={to('enableSwitch', { name })}
             data-testid="discount-switch"

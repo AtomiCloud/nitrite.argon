@@ -2,7 +2,7 @@
 import { ChevronDown, LogOut, Menu } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -14,6 +14,7 @@ import { LanguagePicker } from './language-picker';
 import { tabBarVisible } from './nav-active';
 import { NavIcon } from './nav-icon';
 import { NavLinkItem } from './nav-link-item';
+import { useLeaving } from './pending-link';
 import type { NavLink, NavModel } from './nav-model';
 import { ThemePicker } from './theme-picker';
 
@@ -22,25 +23,24 @@ import { ThemePicker } from './theme-picker';
  * `useFormStatus` stays idle): the submit event itself marks the button busy until the page unloads.
  */
 function LogoutForm({ label }: { label: string }) {
-  const [submitting, setSubmitting] = useState(false);
-  // coming back through the browser's back/forward cache must not leave a stuck spinner
-  useEffect(() => {
-    const reset = (e: PageTransitionEvent) => {
-      if (e.persisted) setSubmitting(false);
-    };
-    window.addEventListener('pageshow', reset);
-    return () => window.removeEventListener('pageshow', reset);
-  }, []);
+  // busy from the press until the page leaves; a repeat press is ignored for a moment, then can retry (useLeaving)
+  const [phase, markLeaving] = useLeaving();
   return (
     <form
       action="/sign-out"
       method="post"
       onSubmit={e => {
-        if (submitting) e.preventDefault();
-        else setSubmitting(true);
+        if (phase === 'leaving') e.preventDefault();
+        else markLeaving();
       }}
     >
-      <Button type="submit" variant="outline" className="w-full" loading={submitting}>
+      <Button
+        type="submit"
+        variant="outline"
+        className="w-full"
+        loading={phase !== 'idle'}
+        busyDisables={phase !== 'waiting'}
+      >
         <LogOut />
         {label}
       </Button>

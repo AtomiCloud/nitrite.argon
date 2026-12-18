@@ -75,6 +75,15 @@ describe('Button loading', () => {
     expect(html).not.toContain('disabled=""');
   });
 
+  it('busyDisables={false}: stays visibly busy but pressable (a full-page hop that can be retried)', () => {
+    // Arrange / Act
+    const html = render({ loading: true, busyDisables: false });
+    // Assert
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain('data-loading="true"');
+    expect(html).not.toContain('disabled=""');
+  });
+
   it('stays disabled when the caller disables it, even if it is not loading', () => {
     // Arrange / Act
     const html = render({ disabled: true });

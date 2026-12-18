@@ -76,6 +76,11 @@ type ButtonProps = React.ComponentProps<'button'> &
     loading?: boolean;
     /** What the busy state says instead of the label ("Saving…"). Defaults to the idle label. */
     loadingLabel?: React.ReactNode;
+    /**
+     * Busy normally disables the button. A full-page hop (log out) passes `false` once its double-press guard is over,
+     * so it stays visibly busy but can retry a navigation the user stopped (see `useLeaving`).
+     */
+    busyDisables?: boolean;
   };
 
 /**
@@ -139,6 +144,7 @@ function Button({
   asChild = false,
   loading,
   loadingLabel,
+  busyDisables = true,
   disabled,
   children,
   ...props
@@ -154,7 +160,7 @@ function Button({
       data-size={size}
       data-loading={busy ? 'true' : undefined}
       aria-busy={busy ? true : undefined}
-      disabled={disabled || busy}
+      disabled={disabled || (busy && busyDisables)}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     >

@@ -29,6 +29,7 @@ export function LanguagePicker() {
         variant="outline"
         value={locale}
         disabled={pending}
+        aria-busy={pending || undefined}
         onValueChange={v => {
           if (!v || v === locale) return;
           start(async () => {

@@ -141,6 +141,7 @@ export function CostsView({
           <Switch
             checked={p.enabled}
             disabled={togglingId != null}
+            aria-busy={togglingId === p.id || undefined}
             aria-label={`${tp('colEnabled')}: ${p.name ?? ''}`}
             onCheckedChange={next => void toggle(p, next)}
             data-testid="policy-toggle"

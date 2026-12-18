@@ -150,7 +150,8 @@ export function UserPayments({ walletId }: { walletId: string }) {
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4" aria-busy={loading}>
+      {/* busy only while refreshing rows already shown: the first-load status below must be announced at once */}
+      <CardContent className="flex flex-col gap-4" aria-busy={(loading && payments.length > 0) || undefined}>
         {payments.length === 0 && loading && !failed ? (
           <LoaderBlock label={tAct('loading')} />
         ) : payments.length === 0 && failed ? (

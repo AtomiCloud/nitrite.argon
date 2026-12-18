@@ -9,6 +9,12 @@
 /** How long a navigation may take before the seal + skeleton fade in. */
 export const LOADER_DELAY_MS = 100;
 
+/**
+ * A control that leaves the page (sign-in, log out, the landing CTA) ignores repeat presses for this long after the
+ * first one; after that it stays busy but a press can retry a navigation the user stopped.
+ */
+export const LEAVING_GUARD_MS = 3_000;
+
 /** The progress bar gives up after this long (a navigation that never lands must not leave it running forever). */
 export const PROGRESS_SAFETY_MS = 15_000;
 
