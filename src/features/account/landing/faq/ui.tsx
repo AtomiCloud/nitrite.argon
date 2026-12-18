@@ -1,4 +1,4 @@
-import { ExternalLink, Plus } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { cn } from '@/lib/utils';
@@ -10,12 +10,6 @@ export async function faqT(): Promise<T> {
   return (await getTranslations('landing.faq')) as unknown as T;
 }
 
-/**
- * A visual sits on the warm band as a paper card: ink outline, a hard offset shadow (the brand's
- * "ticket on a desk" look, same as the timetable card before it).
- */
-export const panel = 'bg-card text-card-foreground border-ink rounded-2xl border-2 shadow-pop-sm';
-
 /** The one-line answer: first thing under every question. */
 export function FaqLead({ children }: { children: React.ReactNode }) {
   return (
@@ -25,25 +19,6 @@ export function FaqLead({ children }: { children: React.ReactNode }) {
     >
       {children}
     </p>
-  );
-}
-
-/** Long wording stays one tap away in a native disclosure instead of being deleted. */
-export async function MoreDetail({ children }: { children: React.ReactNode }) {
-  const t = await faqT();
-  return (
-    <details className="group/more">
-      <summary className="focus-visible:outline-ink -ml-1 flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full px-1 text-base font-bold underline decoration-dashed decoration-2 underline-offset-4 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-        <span className="bg-card text-card-foreground border-ink flex size-6 items-center justify-center rounded-full border-2">
-          <Plus
-            className="size-3.5 transition-transform group-open/more:rotate-45 motion-reduce:transition-none"
-            aria-hidden="true"
-          />
-        </span>
-        {t('moreDetail')}
-      </summary>
-      <div className="mt-1 flex flex-col gap-3 text-base leading-7">{children}</div>
-    </details>
   );
 }
 
@@ -110,14 +85,23 @@ export function StepDisc({ children, className }: { children: React.ReactNode; c
 export function FaqLinkButton({
   href,
   external,
+  anchor,
   children,
 }: {
   href: string;
   external?: boolean;
+  /** an in-page jump (#faq-money): a plain <a>, so the browser scrolls and focus follows */
+  anchor?: boolean;
   children: React.ReactNode;
 }) {
   const className =
     'bg-card text-card-foreground border-ink focus-visible:outline-ink shadow-pop-sm inline-flex min-h-11 min-w-11 items-center gap-2 rounded-full border-2 px-4 py-1.5 text-base leading-tight font-bold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none';
+  if (anchor)
+    return (
+      <a href={href} className={className}>
+        {children}
+      </a>
+    );
   return external ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
       {children}
@@ -130,14 +114,13 @@ export function FaqLinkButton({
   );
 }
 
-/** The long wording behind "More detail", as short bullets (or numbered steps): one idea per line, none longer than ~3 lines. */
-export function DetailList({ items, ordered }: { items: React.ReactNode[]; ordered?: boolean }) {
-  const Tag = ordered ? 'ol' : 'ul';
+/** Short bullets: one idea per line, none longer than ~3 lines. */
+export function DetailList({ items }: { items: React.ReactNode[] }) {
   return (
-    <Tag className={cn('ml-5 flex flex-col gap-2', ordered ? 'list-decimal' : 'list-disc')}>
+    <ul className="ml-5 flex list-disc flex-col gap-2">
       {items.map((item, i) => (
         <li key={i}>{item}</li>
       ))}
-    </Tag>
+    </ul>
   );
 }

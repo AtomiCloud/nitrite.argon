@@ -130,9 +130,8 @@ test.describe('reduced motion (the default for these tests)', () => {
     // assert
     expect(states.length).toBeGreaterThan(2);
     for (const s of states) expect(s).toEqual({ live: false, animations: 0 });
-    // the sleepy FAQ seal still reads as asleep: lids shut without any motion
-    const lid = page.locator('.seal[data-mood=sleepy] .seal-lid-top').first();
-    expect(await lid.evaluate(el => getComputedStyle(el).transform)).toBe('none');
+    // the FAQ's one seal (worried) is among them, still
+    await expect(page.locator('#faq .seal[data-mood=worried]')).toHaveCount(1);
   });
 });
 
@@ -143,14 +142,11 @@ test.describe('motion on', () => {
     // arrange
     await page.goto('/');
     const active = '.seal[data-mood=idle]:visible';
-    const below = page.locator('.seal[data-mood=sleepy]').first();
-    // The hero and CTA use their own illustrated scenes. Exercise the shared
-    // rig at its remaining Facts and FAQ placements instead.
-    await page.locator(active).first().scrollIntoViewIfNeeded();
-    await expect(page.locator(active).first()).toHaveAttribute('data-live', '');
-
-    // act
-    const activeRunning = await running(page, active);
+    // the FAQ's seal is far below the fold at load (on a phone it sits only a screen below the Facts seal, so it is
+    // checked before anything scrolls). It marks itself data-enter on mount when it starts off screen: that is the
+    // sign it is hydrated, so "not live" below is a real pause, not a not-yet-mounted seal.
+    const below = page.locator('#faq .seal[data-mood=worried]').first();
+    await expect(below).toHaveAttribute('data-enter', '');
     // keyframe loops only: the stage's opacity fade-in (a CSS transition, src/app/motion.css) runs whenever its lazy
     // layers finish decoding, live or not, and a mobile run sometimes catches it mid-fade
     const belowBefore = await below.evaluate(el => ({
@@ -158,11 +154,18 @@ test.describe('motion on', () => {
       running: el.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation && a.playState === 'running')
         .length,
     }));
+    // The hero and CTA use their own illustrated scenes. Exercise the shared
+    // rig at its remaining Facts and FAQ placements instead.
+    await page.locator(active).first().scrollIntoViewIfNeeded();
+    await expect(page.locator(active).first()).toHaveAttribute('data-live', '');
+
+    // act
+    const activeRunning = await running(page, active);
     await below.scrollIntoViewIfNeeded();
 
     // assert
-    expect(activeRunning).toBeGreaterThan(0);
     expect(belowBefore).toEqual({ live: false, running: 0 });
+    expect(activeRunning).toBeGreaterThan(0);
     await expect(below).toHaveAttribute('data-live', '');
     await expect(below).toHaveAttribute('data-enter', ''); // it was off screen at load, so it gets an entrance
   });

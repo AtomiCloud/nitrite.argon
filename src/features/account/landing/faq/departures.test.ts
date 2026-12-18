@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { timetable } from '../timetable';
-import { axisHours, dayRails, railPercent, toMinutes } from './departures';
+import { dayRails, toMinutes } from './departures';
 
 describe('toMinutes', () => {
   it.each([
@@ -54,18 +54,6 @@ describe('dayRails', () => {
     });
   });
 
-  it('draws one shared window in whole hours that holds every departure', () => {
-    // arrange
-    const rails = dayRails(timetable);
-    // act
-    const all = [...rails.sgToJb.minutes, ...rails.jbToSg.minutes];
-    // assert
-    expect(rails.from % 60).toBe(0);
-    expect(rails.to % 60).toBe(0);
-    expect(Math.min(...all)).toBeGreaterThanOrEqual(rails.from);
-    expect(Math.max(...all)).toBeLessThanOrEqual(rails.to);
-  });
-
   it('sorts departures even when the source rows are out of order', () => {
     // arrange
     const rows = [
@@ -76,25 +64,5 @@ describe('dayRails', () => {
     const rails = dayRails(rows);
     // assert
     expect(rails.sgToJb.minutes).toEqual([8 * 60, 21 * 60]);
-  });
-});
-
-describe('railPercent / axisHours', () => {
-  it('maps the window ends to 0 and 100', () => {
-    // arrange
-    const [from, to] = [300, 1440];
-    // act
-    const ends = [railPercent(from, from, to), railPercent(to, from, to)];
-    // assert
-    expect(ends).toEqual([0, 100]);
-  });
-
-  it('labels every 6 hours inside the window', () => {
-    // arrange
-    const [from, to] = [300, 1440];
-    // act
-    const hours = axisHours(from, to);
-    // assert
-    expect(hours).toEqual([360, 720, 1080, 1440]);
   });
 });

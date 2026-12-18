@@ -1,4 +1,17 @@
-import { CalendarClock, ChevronDown, ListChecks, MailCheck, Star, Users } from 'lucide-react';
+import {
+  Banknote,
+  CalendarClock,
+  CalendarSearch,
+  ChevronDown,
+  Hourglass,
+  ListChecks,
+  MailCheck,
+  ShieldCheck,
+  Star,
+  TrainFront,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Mascot } from '@/components/brand/mascot';
 import { Wave } from '@/components/brand/wave';
@@ -7,27 +20,26 @@ import type { SupportedLocale } from '@/lib/i18n/resolve';
 import { cn } from '@/lib/utils';
 import { landingClaims } from './claims';
 import { CtaLink } from './cta-link';
-import { faqSealMood, type FaqGroup } from './faq-seals';
 import { stepBands, type BandTone } from './step-bands';
 import { LandingScene, StepScene } from './landing-scenes/landing-scene';
 import { timetable } from './timetable';
-import { WhyBuyList } from './faq/benefits';
-import { DataTiles } from './faq/data-tiles';
+import {
+  ChangeByStatus,
+  DataHandling,
+  HowSteps,
+  MoneyByMoment,
+  StatusMeanings,
+  Timeslots,
+  TrainVsOther,
+  WhyBuy,
+  WordMeanings,
+} from './faq/answers';
 import { dayRails } from './faq/departures';
-import { DayRails } from './faq/day-rails';
-import { GateRails } from './faq/gate-rails';
-import { Glossary } from './faq/glossary';
-import { HowFlow } from './faq/how-flow';
-import { MoneyTable } from './faq/money-table';
 import { GATE_CLOSE_MIN } from './faq/ride-model';
 import { RideTimeline } from './faq/ride-timeline';
-import { StatusActionsTable } from './faq/status-actions-table';
 import { StatusChips } from './faq/status-chips';
-import { TimetableTable } from './faq/timetable-table';
-import { TrainCompare } from './faq/train-compare';
-import { QueueExampleRows } from './faq/benefits';
-import { DetailList, FaqLead, FaqLinkButton, MoreDetail } from './faq/ui';
 import { TERMINATE_HOURS } from './faq/status-model';
+import { FaqLead, FaqLinkButton, IconTile } from './faq/ui';
 
 type T = (key: string, values?: Record<string, string | number>) => string;
 
@@ -288,20 +300,17 @@ function Faq({
   q,
   lead,
   children,
-  detail,
   id,
 }: {
   q: string;
   /** The one-line answer, shown first */
   lead: React.ReactNode;
-  /** The visual (diagram, table, toggle) */
+  /** At most one simple visual: steps, a by-status list, a term list (no boxes, no tables, no second toggle) */
   children?: React.ReactNode;
-  /** The long wording, behind a "More detail" disclosure */
-  detail?: React.ReactNode;
   id?: string;
 }) {
   return (
-    <details id={id} className="group border-sun-foreground/25 border-b-2 border-dashed">
+    <details id={id} className="group border-sun-foreground/25 scroll-mt-24 border-b-2 border-dashed">
       <summary className="focus-visible:outline-ink -mx-2 flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-2 py-4 text-left text-[17px] font-semibold transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-0 [&::-webkit-details-marker]:hidden">
         {q}
         <span className="bg-card text-card-foreground border-ink group-open:bg-block group-open:text-block-foreground flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors">
@@ -311,36 +320,44 @@ function Faq({
           />
         </span>
       </summary>
-      <div className="text-sun-foreground flex flex-col gap-5 pb-8 text-base leading-7">
+      <div className="text-sun-foreground flex flex-col gap-6 pb-8 text-base leading-7">
         <FaqLead>{lead}</FaqLead>
         {children}
-        {detail ? <MoreDetail>{detail}</MoreDetail> : null}
       </div>
     </details>
   );
 }
 
-/** Centred group title (BunnyBooker's underlined "BunnyBooker" / "KTMB") with its own small seal beside it. */
-function FaqGroupHeading({
-  group,
-  children,
-  className,
-}: {
-  group: FaqGroup;
-  children: React.ReactNode;
-  className?: string;
-}) {
+/**
+ * The FAQ groups, by the moment the reader is in (docs/faq-structure.md). Each is a labelled section with its own
+ * anchor, listed in the "jump to a topic" row at the top.
+ */
+const FAQ_GROUPS = [
+  { key: 'before', icon: CalendarSearch },
+  { key: 'waiting', icon: Hourglass },
+  { key: 'after', icon: TrainFront },
+  { key: 'money', icon: Banknote },
+  { key: 'account', icon: ShieldCheck },
+] as const satisfies readonly { key: string; icon: LucideIcon }[];
+type FaqGroupKey = (typeof FAQ_GROUPS)[number]['key'];
+
+function FaqGroup({ group, title, children }: { group: FaqGroupKey; title: string; children: React.ReactNode }) {
+  const { icon: Icon } = FAQ_GROUPS.find(g => g.key === group)!;
   return (
-    <div className={cn('flex items-end justify-center gap-3', className)}>
-      <Mascot mood={faqSealMood[group]} className="-mb-1 w-16 shrink-0 md:w-20" sizes="80px" />
-      <h3 className="decoration-catch-deep pb-2 text-xl font-extrabold underline decoration-[3px] underline-offset-[6px] md:text-2xl">
-        {children}
+    <section id={`faq-${group}`} aria-labelledby={`faq-${group}-title`} className="mt-12 scroll-mt-20">
+      <h3
+        id={`faq-${group}-title`}
+        className="flex items-center gap-3 pb-2 text-xl leading-tight font-extrabold md:text-2xl"
+      >
+        <IconTile className="size-11">
+          <Icon className="size-5" aria-hidden="true" />
+        </IconTile>
+        {title}
       </h3>
-    </div>
+      <div className="flex flex-col">{children}</div>
+    </section>
   );
 }
-
-const B = ({ children }: { children: React.ReactNode }) => <b className="font-bold">{children}</b>;
 
 /** FAQ on a full-width warm band (BunnyBooker's yellow FAQ block), one centred column. */
 export async function FaqSection() {
@@ -353,6 +370,7 @@ export async function FaqSection() {
     </div>
   );
   const rails = dayRails();
+  const gates = { sg: GATE_CLOSE_MIN.sgToJb, jb: GATE_CLOSE_MIN.jbToSg };
 
   return (
     <section
@@ -363,88 +381,37 @@ export async function FaqSection() {
       <Wave fill="var(--sun)" back="var(--catch)" amp={26} className="h-14 md:h-24" />
       <div className="mx-auto max-w-2xl">
         <SectionHeading id="faq-title" title={t('heading')} lead={own('faqLead')} tone="sun" />
-        <FaqGroupHeading group="general" className="mt-10">
-          {own('faqGeneral')}
-        </FaqGroupHeading>
-        <div className="flex flex-col">
-          <Faq
-            q={t('bb.q1.question')}
-            lead={t('bb.q1.lead')}
-            detail={
-              <>
-                <DetailList ordered items={[1, 2, 3, 4].map(n => t(`bb.q1.detail.s${n}`))} />
-                <p>{t('bb.q1.detail.stock')}</p>
-              </>
-            }
-          >
-            <HowFlow />
+        {/* one decorative seal for the whole FAQ: the doubts people bring, answered below */}
+        <Mascot mood="worried" className="mx-auto mt-4 w-16 md:w-20" sizes="80px" />
+        <nav aria-label={t('groups.label')} className="mt-4">
+          <ul className="flex flex-wrap justify-center gap-2.5">
+            {FAQ_GROUPS.map(g => (
+              <li key={g.key}>
+                <FaqLinkButton href={`#faq-${g.key}`} anchor>
+                  {t(`groups.${g.key}`)}
+                </FaqLinkButton>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <FaqGroup group="before" title={t('groups.before')}>
+          <Faq q={t('bb.q1.question')} lead={t('bb.q1.lead')}>
+            <HowSteps />
           </Faq>
-          <Faq
-            q={t('bb.q2.question')}
-            lead={t('bb.q2.lead')}
-            detail={
-              <>
-                <div className="flex flex-col gap-1">
-                  <p>
-                    <B>{t('bb.q2.convenienceTitle')}</B>
-                  </p>
-                  <DetailList items={[t('bb.q2.detail.convenience.c1'), t('bb.q2.detail.convenience.c2')]} />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <p>
-                    <B>{t('bb.q2.statusTitle')}</B>
-                  </p>
-                  <DetailList items={[t('bb.q2.detail.status.s1'), t('bb.q2.detail.status.s2')]} />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <p>
-                    <B>{t('bb.q2.queueTitle')}</B>
-                  </p>
-                  <DetailList items={[t('bb.q2.detail.queue.q1'), t('bb.q2.detail.queue.q2')]} />
-                  <QueueExampleRows t={t} />
-                </div>
-              </>
-            }
-          >
-            <WhyBuyList />
-          </Faq>
-          <Faq q={t('bb.q3.question')} lead={t('bb.q3.lead')}>
-            <div>
-              <FaqLinkButton href="/bookings">{t('bb.q3.cta')}</FaqLinkButton>
-            </div>
-            <StatusChips />
-          </Faq>
-          <Faq id="faq-glossary" q={t('bb.glossary.question')} lead={t('bb.glossary.lead')}>
-            <Glossary />
-          </Faq>
-          <Faq
-            id="faq-change"
-            q={t('bb.q4.question')}
-            lead={t('bb.q4.lead', { hours: TERMINATE_HOURS })}
-            detail={
-              <DetailList items={[1, 2, 3, 4, 5].map(n => t(`bb.q4.detail.d${n}`, { hours: TERMINATE_HOURS }))} />
-            }
-          >
-            <StatusActionsTable />
-            {policyLink}
-          </Faq>
-          <Faq
-            id="faq-refunds"
-            q={t('bb.q5.question')}
-            lead={t('bb.q5.lead')}
-            detail={<DetailList items={[1, 2, 3, 4, 5, 6, 7, 8].map(n => t(`bb.q5.detail.d${n}`))} />}
-          >
-            <MoneyTable />
-            {policyLink}
+          <Faq q={t('bb.q2.question')} lead={t('bb.q2.lead')}>
+            <WhyBuy />
           </Faq>
           <Faq q={t('bb.q6.question')} lead={t('bb.q6.lead')} />
           <Faq
-            id="faq-data"
-            q={t('bb.q7.question')}
-            lead={t('bb.q7.lead')}
-            detail={<DetailList items={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => t(`bb.q7.detail.d${n}`))} />}
+            id="timetable"
+            q={t('ktmb.q2.question')}
+            lead={t('ktmb.q2.lead', { sg: rails.sgToJb.count, jb: rails.jbToSg.count })}
           >
-            <DataTiles />
+            <Timeslots />
+          </Faq>
+          <Faq q={t('ktmb.q4.question')} lead={t('ktmb.q4.lead')}>
+            <TrainVsOther />
           </Faq>
           {/* Owner-gated: needs a real measured number (see ./claims.ts) */}
           {landingClaims.successRate && landingClaims.successRatePercent != null ? (
@@ -452,52 +419,52 @@ export async function FaqSection() {
               q={t('bb.q8.question')}
               lead={
                 <>
-                  {t('bb.q8.answerBefore')} <B>{landingClaims.successRatePercent}%</B>
+                  {t('bb.q8.answerBefore')} <b className="font-bold">{landingClaims.successRatePercent}%</b>
                   {t('bb.q8.answerAfter')}
                 </>
               }
             />
           ) : null}
-        </div>
+        </FaqGroup>
 
-        <FaqGroupHeading group="ktmb" className="mt-14">
-          {own('faqKtmb')}
-        </FaqGroupHeading>
-        <div className="flex flex-col">
-          <Faq
-            q={t('ktmb.q1.question')}
-            lead={t('ktmb.q1.lead', { sg: GATE_CLOSE_MIN.sgToJb, jb: GATE_CLOSE_MIN.jbToSg })}
-            detail={
-              <>
-                <DetailList items={[1, 2, 3, 4, 5].map(n => t(`ktmb.q1.detail.d${n}`))} />
-                <p>{t('ktmb.q1.detail.note', { sg: GATE_CLOSE_MIN.sgToJb, jb: GATE_CLOSE_MIN.jbToSg })}</p>
-              </>
-            }
-          >
+        <FaqGroup group="waiting" title={t('groups.waiting')}>
+          <Faq q={t('bb.q3.question')} lead={t('bb.q3.lead')}>
+            <div>
+              <FaqLinkButton href="/bookings">{t('bb.q3.cta')}</FaqLinkButton>
+            </div>
+            <StatusChips />
+          </Faq>
+          <Faq id="faq-statuses" q={t('bb.statuses.question')} lead={t('bb.statuses.lead')}>
+            <StatusMeanings />
+          </Faq>
+          <Faq id="faq-words" q={t('bb.words.question')} lead={t('bb.words.lead')}>
+            <WordMeanings />
+          </Faq>
+        </FaqGroup>
+
+        <FaqGroup group="after" title={t('groups.after')}>
+          <Faq id="faq-change" q={t('bb.q4.question')} lead={t('bb.q4.lead', { hours: TERMINATE_HOURS })}>
+            <ChangeByStatus />
+            {policyLink}
+          </Faq>
+          <Faq id="faq-ride" q={t('ktmb.q1.question')} lead={t('ktmb.q1.lead', gates)}>
             <RideTimeline />
           </Faq>
-          <Faq
-            q={t('ktmb.q2.question')}
-            id="timetable"
-            lead={t('ktmb.q2.lead', { sg: rails.sgToJb.count, jb: rails.jbToSg.count })}
-          >
-            <DayRails />
-            <TimetableTable />
+          <Faq id="faq-gates" q={t('ktmb.q3.question')} lead={t('ktmb.q3.lead', gates)} />
+        </FaqGroup>
+
+        <FaqGroup group="money" title={t('groups.money')}>
+          <Faq id="faq-refunds" q={t('bb.q5.question')} lead={t('bb.q5.lead')}>
+            <MoneyByMoment />
+            {policyLink}
           </Faq>
-          <Faq
-            q={t('ktmb.q3.question')}
-            lead={t('ktmb.q3.lead', { sg: GATE_CLOSE_MIN.sgToJb, jb: GATE_CLOSE_MIN.jbToSg })}
-          >
-            <GateRails />
+        </FaqGroup>
+
+        <FaqGroup group="account" title={t('groups.account')}>
+          <Faq id="faq-data" q={t('bb.q7.question')} lead={t('bb.q7.lead')}>
+            <DataHandling />
           </Faq>
-          <Faq
-            q={t('ktmb.q4.question')}
-            lead={t('ktmb.q4.lead')}
-            detail={<DetailList items={[1, 2, 3, 4].map(n => t(`ktmb.q4.detail.d${n}`))} />}
-          >
-            <TrainCompare />
-          </Faq>
-        </div>
+        </FaqGroup>
       </div>
     </section>
   );

@@ -51,11 +51,10 @@ test.describe('landing', () => {
   test('full page + FAQ timetable, and no unverified marketing claims', async ({ page }, info) => {
     await page.goto('/');
     await page.getByText('What are the timeslots available for booking?').click();
-    const table = page.getByRole('table');
-    await expect(table).toBeVisible();
-    await expect(table.getByRole('row')).toHaveCount(3); // header + one row per direction
-    await expect(table.getByRole('listitem')).toHaveCount(31); // 13 from Woodlands + 18 from JB Sentral
-    await expect(table.getByText('12:30 PM')).toBeVisible();
+    const slots = page.locator('#timetable');
+    await expect(slots.getByTestId('times-sgToJb').getByRole('listitem')).toHaveCount(13); // from Woodlands
+    await expect(slots.getByTestId('times-jbToSg').getByRole('listitem')).toHaveCount(18); // from JB Sentral
+    await expect(slots.getByText('12:30 PM')).toBeVisible();
     await shot(page, info, 'landing-full');
 
     const text = (await page.locator('main').innerText()).toLowerCase();
@@ -64,29 +63,25 @@ test.describe('landing', () => {
     }
   });
 
-  test('FAQ has one decorative seal per group, each in a different pose', async ({ page }) => {
+  test('FAQ has one decorative seal above its topic row, not announced to screen readers', async ({ page }) => {
     // arrange
     await page.goto('/');
     const faq = page.locator('#faq');
     // act
     const seals = faq.locator('.mascot');
-    // assert: two groups, two seals, distinct poses, none announced to screen readers
-    await expect(seals).toHaveCount(2);
-    await expect(seals.nth(0)).toHaveAttribute('data-mood', 'worried');
-    await expect(seals.nth(1)).toHaveAttribute('data-mood', 'sleepy');
-    for (const i of [0, 1]) {
-      await expect(seals.nth(i)).toHaveAttribute('aria-hidden', 'true');
-      // the seal is three art layers (tail, body, head), plus a closed-mouth patch when sleepy: all decorative
-      await expect(seals.nth(i).locator('img.seal-layer')).toHaveCount(3);
-      for (const img of await seals.nth(i).locator('img').all()) await expect(img).toHaveAttribute('alt', '');
-    }
-    // each seal sits in its group's heading row, so it never shifts the questions
-    await expect(faq.getByRole('heading', { level: 3, name: 'About the service' })).toBeVisible();
-    await expect(faq.getByRole('heading', { level: 3, name: 'Riding the KTMB shuttle' })).toBeVisible();
-    const boxes = await Promise.all([0, 1].map(i => seals.nth(i).boundingBox()));
-    for (const b of boxes) expect(b!.width).toBeGreaterThan(0);
-    const viewport = page.viewportSize()!;
-    for (const b of boxes) expect(b!.x + b!.width).toBeLessThanOrEqual(viewport.width); // no sideways overflow
+    // assert: one seal for the whole FAQ (five groups would be five seals: noise), decorative only
+    await expect(seals).toHaveCount(1);
+    await expect(seals.first()).toHaveAttribute('data-mood', 'worried');
+    await expect(seals.first()).toHaveAttribute('aria-hidden', 'true');
+    // the seal is three art layers (tail, body, head): all decorative
+    await expect(seals.first().locator('img.seal-layer')).toHaveCount(3);
+    for (const img of await seals.first().locator('img').all()) await expect(img).toHaveAttribute('alt', '');
+    // it sits between the heading and the topic row, so it never shifts the questions
+    await expect(faq.getByRole('heading', { level: 3, name: 'Before you book' })).toBeVisible();
+    const [seal, nav] = await Promise.all([seals.first().boundingBox(), faq.getByRole('navigation').boundingBox()]);
+    expect(seal!.width).toBeGreaterThan(0);
+    expect(seal!.y + seal!.height).toBeLessThanOrEqual(nav!.y + 1);
+    expect(seal!.x + seal!.width).toBeLessThanOrEqual(page.viewportSize()!.width); // no sideways overflow
   });
 
   test('every section is reachable: how it works anchor', async ({ page }) => {
