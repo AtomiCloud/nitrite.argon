@@ -79,6 +79,21 @@ async function holdNavigation(page: Page, pattern: RegExp, ms: number) {
   });
 }
 
+/**
+ * The hop to `pattern` takes `ms`, then lands on a still stand-in for Logto's hosted page (mock auth would bounce a
+ * signed-out viewer on through more redirects, so the page would still be moving when the test reads its snapshot).
+ */
+async function standInForLogto(page: Page, pattern: RegExp, ms: number) {
+  await page.route(pattern, async route => {
+    await new Promise(r => setTimeout(r, ms));
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><title>Sign in</title><p>Logto</p>',
+    });
+  });
+}
+
 /** The press answered at once with the brand loader, kept its size and colour, and no pointer went busy. */
 function expectAnsweredAtOnce(snap: BusySnapshot) {
   // the doctrine is ~100ms; the bound is looser so a busy CI runner cannot flake it
@@ -197,16 +212,15 @@ test.describe('signed out (zinc no longer accepts the session, so the header off
     const signIn = page.getByTestId('header-sign-in');
     await expect(signIn).toBeVisible();
     await expect(signIn).toHaveAttribute('href', '/sign-in');
-    await holdNavigation(page, /\/sign-in$/, 1500);
+    await standInForLogto(page, /\/sign-in$/, 1500);
     const hops: string[] = [];
     page.on('request', r => {
       if (r.isNavigationRequest() && new URL(r.url()).pathname === '/sign-in') hops.push(r.url());
     });
     await watchBusy(signIn);
-    // Act: a nervous double press (mock auth: /sign-in returns to the home page)
-    const left = page.waitForEvent('framenavigated', f => f === page.mainFrame());
+    // Act: a nervous double press
     await signIn.dblclick();
-    await left;
+    await page.waitForURL(/\/sign-in$/);
     await page.waitForLoadState('load');
     // Assert
     expectAnsweredAtOnce(await busySnapshot(page));
