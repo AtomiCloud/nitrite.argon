@@ -13,16 +13,24 @@ on:
 permissions:
   contents: read
 
+env:
+  # How many ways each pass is split. Keep in step with the `shard` list in the matrix below.
+  E2E_SHARDS: '3'
+
 jobs:
-  e2e:
-    # The suite runs twice: as a customer and as an admin+owner (AUTH_MOCK_ROLES). Admin-only specs skip in the
-    # customer pass and customer-only checks skip in the admin pass, so each pass alone leaves part of the suite unrun.
-    name: E2E ${{ matrix.viewer }} (mock zinc, fake auth)
+  # The suite runs twice: as a customer and as an admin+owner (AUTH_MOCK_ROLES). Admin-only specs skip in the
+  # customer pass and customer-only checks skip in the admin pass, so each pass alone leaves part of the suite unrun.
+  # Each pass is cut into E2E_SHARDS slices (Playwright --shard=i/n over the same test set), one runner per slice
+  # (one worker each, own default ports), so a pass takes about a third of the wall-clock.
+  shard:
+    name: E2E shard ${{ matrix.viewer }} ${{ matrix.shard }}/3
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
+        viewer: [customer, admin]
+        shard: [1, 2, 3]
         include:
           - viewer: customer
             roles: ''
@@ -49,8 +57,76 @@ jobs:
 
       # Mock zinc + fake auth + fake Airwallex: no real KTMB, no money, no keys, no secrets.
       - name: E2E
+        id: e2e
         run: nix develop .#ci -c ./scripts/ci/e2e.sh
         env:
           CI: 'true'
           AUTH_MOCK: '1'
           AUTH_MOCK_ROLES: ${{ matrix.roles }}
+          E2E_SHARD: ${{ matrix.shard }}/${{ env.E2E_SHARDS }}
+
+      # How many tests this shard passed / skipped / failed (the aggregate job below sums them).
+      - name: Shard summary
+        if: always()
+        run: ./scripts/ci/e2e-shard-summary.sh
+        env:
+          E2E_VIEWER: ${{ matrix.viewer }}
+          E2E_OUTCOME: ${{ steps.e2e.outcome }}
+          E2E_SHARD: ${{ matrix.shard }}/${{ env.E2E_SHARDS }}
+      - name: Upload shard summary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-summary-${{ matrix.viewer }}-${{ matrix.shard }}
+          path: reports/e2e-shard/summary.json
+          if-no-files-found: ignore
+          retention-days: 7
+      # Traces, screenshots and error context of the failing tests (Playwright `trace: retain-on-failure`).
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-failure-${{ matrix.viewer }}-${{ matrix.shard }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      # Coverage is informational (nothing gates on it): this shard's LCOV is kept as-is, not merged across shards.
+      - name: Upload shard coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-lcov-${{ matrix.viewer }}-${{ matrix.shard }}
+          path: reports/e2e/lcov.info
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The two required checks keep their names: "E2E customer (mock zinc, fake auth)" and "E2E admin (mock zinc, fake
+  # auth)". Each goes green only when ALL of that pass's shards reported and none failed.
+  e2e:
+    name: E2E ${{ matrix.viewer }} (mock zinc, fake auth)
+    needs: shard
+    # Run even when a shard failed or was cancelled, so the check always reports (a skipped check can read as passing).
+    if: always()
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        viewer: [customer, admin]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - name: Download shard summaries
+        uses: actions/download-artifact@v8
+        with:
+          pattern: e2e-summary-${{ matrix.viewer }}-*
+          path: shard-summaries
+        continue-on-error: true
+      - name: All shards passed
+        run: ./scripts/ci/e2e-aggregate.sh
+        env:
+          E2E_VIEWER: ${{ matrix.viewer }}
+          SUMMARY_DIR: shard-summaries

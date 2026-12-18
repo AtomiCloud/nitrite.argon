@@ -19,10 +19,21 @@ GitHub Actions only runs `scripts/ci/*.sh` inside `nix develop .#ci`, so every g
 
 `Merge Gatekeeper` runs on pull requests to `main`.
 
+## E2E sharding
+
+The e2e suite runs as two passes (customer, and admin+owner via `AUTH_MOCK_ROLES`). Each pass is split three ways
+(`playwright test --shard=i/3`, one runner and one worker per shard, jobs named `E2E shard <viewer> <i>/3`) so a PR
+waits for about a third of the old wall-clock. The two required checks keep their names, `E2E customer (mock zinc, fake auth)`
+and `E2E admin (mock zinc, fake auth)`: each is an aggregate job (`scripts/ci/e2e-aggregate.sh`) that goes green only when
+all three shards of its pass reported and none failed. The step summary of that job lists passed/skipped per shard and the
+total, which must equal the whole suite. To change the shard count, edit `E2E_SHARDS` and the `shard` matrix list in
+`⚡reusable-e2e.yaml` together. Coverage stays informational: each shard uploads its own `lcov.info` artifact, not merged.
+Run one slice locally with `E2E_SHARD=1/3 ./scripts/ci/e2e.sh`.
+
 ## Rules every workflow follows
 
 - GitHub-hosted runners only (`ubuntu-22.04`); no self-hosted or Namespace runners.
-- Every runner job has a `timeout-minutes` (1 to 60; the policy check enforces it), and the image build is bounded to 15 min per attempt and retried once after a timeout, so a hung step cannot hold a runner for the 6 h default.
+- Every runner job has a `timeout-minutes` (1 to 90; the policy check enforces it), and the image build is bounded to 15 min per attempt and retried once after a timeout, so a hung step cannot hold a runner for the 6 h default.
 - Every `AtomiCloud/actions.*` step sets `namespacelabs: 'false'`.
 - The built-in `GITHUB_TOKEN` is the only secret. No cache credentials, no live keys. Caches use the GitHub Actions cache.
 - Nothing in CI touches real KTMB or money: e2e runs against the mock zinc with fake auth and the fake Airwallex, and
