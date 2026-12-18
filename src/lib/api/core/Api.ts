@@ -83,6 +83,7 @@ import type {
   UpdateUserReq,
   UserExistRes,
   UserPartnerPnlRowRes,
+  SetMarketingConsentReq,
   UserPrincipalRes,
   UserRes,
   UserWipeRes,
@@ -2113,6 +2114,32 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
   ) =>
     this.request<UserPrincipalRes, any>({
       path: `/api/v${version}/User/${id}/email-notifications`,
+      method: 'PUT',
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      format: 'json',
+      ...params,
+    });
+  /**
+   * HAND-ADDED to match AtomiCloud/nitrite.zinc PR #35 until the next swagger
+   * regeneration — the user (or an admin) opts in or out of marketing about other products from
+   * DurianCloud and its network. Idempotent; booking and ticket emails are
+   * unaffected.
+   *
+   * @tags User
+   * @name VUserMarketingConsentUpdate
+   * @request PUT:/api/v{version}/User/{id}/marketing-consent
+   * @secure
+   */
+  vUserMarketingConsentUpdate = (
+    id: string,
+    version: string,
+    data: SetMarketingConsentReq,
+    params: RequestParams = {},
+  ) =>
+    this.request<UserPrincipalRes, any>({
+      path: `/api/v${version}/User/${id}/marketing-consent`,
       method: 'PUT',
       body: data,
       secure: true,

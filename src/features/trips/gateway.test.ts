@@ -118,7 +118,15 @@ describe('trips gateway mappers', () => {
 
   it('toBookingUser keeps id, username and email only', () => {
     // Arrange
-    const res = { id: 'u1', username: 'tan', email: 't@x.io', roles: ['admin'], emailVerified: true };
+    const res = {
+      id: 'u1',
+      username: 'tan',
+      email: 't@x.io',
+      roles: ['admin'],
+      emailVerified: true,
+      marketingConsent: false,
+      marketingConsentAt: null,
+    };
     // Act
     const r = toBookingUser(res);
     // Assert

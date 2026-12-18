@@ -5,14 +5,28 @@
       "checking": "正在检查是否可用…",
       "rules": "小写字母、数字和连字符，须以字母开头。",
       "submit": "创建账户",
-      "signedInAs": "以 {identity} 注册"
+      "signedInAs": "以 {identity} 注册",
+      "consentRequired": "创建账户所必需",
+      "marketingHeading": "可选",
+      "marketingLabel": "向我发送 DurianCloud 及其合作网络其他产品的营销信息。",
+      "marketingNote": "不勾选则不会发送。您的 __BRAND__ 邮件与此无关：车票邮件始终会发送，预订邮件则按您个人资料中的“预订邮件”开关发送。您可随时在个人资料中更改。"
     },
     "profile": {
       "notifications": "通知",
       "account": "账户资料",
       "preferences": "偏好设置",
       "nameHelp": "暂不支持修改姓名。",
-      "userIdCopy": "复制用户 ID"
+      "userIdCopy": "复制用户 ID",
+      "marketing": "营销",
+      "marketingTitle": "来自 DurianCloud 及其网络的营销信息",
+      "marketingDesc": "关于 DurianCloud 及其网络其他产品的营销信息。不开启则不会发送。",
+      "marketingStored": "保存在您的 __BRAND__ 账户中，可随时在此更改。无论如何选择，车票邮件始终会发送，预订邮件则按您的“预订邮件”设置发送。",
+      "marketingSince": "上次更改：{date}",
+      "marketingNever": "您尚未做出选择。",
+      "marketingOn": "已开启营销信息",
+      "marketingOff": "已关闭营销信息",
+      "marketingError": "无法保存您的营销选择，请重试。",
+      "marketingSaving": "正在保存…"
     },
     "legal": {
       "onThisPage": "本页目录",

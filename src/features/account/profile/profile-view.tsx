@@ -1,8 +1,8 @@
 'use client';
-import { BellRing, Info, ShieldCheck, SlidersHorizontal, UserRound } from 'lucide-react';
+import { BellRing, Info, Loader2, Megaphone, ShieldCheck, SlidersHorizontal, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Mascot } from '@/components/brand/mascot';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -15,6 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Switch } from '@/components/ui/switch';
 import { browserApi } from '@/lib/api/browser';
 import { callApi } from '@/lib/api/problem';
+import { marketingConsentDate, marketingConsentOn } from '../marketing-consent';
 import { signInAgain } from '../sign-in-again';
 import { emailNotificationsOn } from './email-notifications';
 import { initials } from './initials';
@@ -27,6 +28,10 @@ export interface ProfileData {
   picture: string | null;
   roles: string[];
   emailNotifications: boolean | null;
+  /** DurianCloud marketing opt-in; null = zinc did not say (read as off) */
+  marketingConsent: boolean | null;
+  /** when the choice last changed (ISO); null = never decided */
+  marketingConsentAt: string | null;
 }
 
 export function ProfileView({ data }: { data: ProfileData }) {
@@ -71,6 +76,15 @@ export function ProfileView({ data }: { data: ProfileData }) {
       <section aria-labelledby="profile-notifications" className="surface">
         <SectionTitle id="profile-notifications" icon={<BellRing className="size-4" />} title={tp('notifications')} />
         <EmailNotificationsRow userId={data.userId} initial={emailNotificationsOn(data.emailNotifications)} />
+      </section>
+
+      <section aria-labelledby="profile-marketing" className="surface" data-testid="profile-marketing">
+        <SectionTitle id="profile-marketing" icon={<Megaphone className="size-4" />} title={tp('marketing')} />
+        <MarketingConsentRow
+          userId={data.userId}
+          initial={marketingConsentOn(data.marketingConsent)}
+          initialAt={data.marketingConsentAt}
+        />
       </section>
 
       <section aria-labelledby="profile-preferences" className="surface" data-testid="profile-preferences">
@@ -230,6 +244,119 @@ function EmailNotificationsRow({ userId, initial }: { userId: string; initial: b
       <p className="bg-secondary text-secondary-foreground rounded-lg px-3 py-2 text-xs">
         {t('emailNotificationsTicketNote')}
       </p>
+    </div>
+  );
+}
+
+/**
+ * DurianCloud marketing opt-in (off by default, stored on the SnatcherSeal account). Flip at once, revert on error,
+ * then show what zinc stored. While the save is in flight the switch stays focusable (aria-disabled + aria-busy, NOT
+ * the native disabled attribute, which would drop keyboard focus to the page body) and an in-flight ref ignores every
+ * further pointer or key activation, so one save is one write. A "Saving…" status (and the inline error, which is not a
+ * toast) lives in a reserved line, so nothing jumps; the helper text says where the choice lives.
+ */
+function MarketingConsentRow({
+  userId,
+  initial,
+  initialAt,
+}: {
+  userId: string;
+  initial: boolean;
+  initialAt: string | null;
+}) {
+  const t = useTranslations('accountPages.profile');
+  const format = useFormatter();
+  const router = useRouter();
+  const [on, setOn] = useState(initial);
+  const [at, setAt] = useState(initialAt);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const inFlight = useRef(false);
+  const labelId = useId();
+  const descId = useId();
+  const storedId = useId();
+
+  async function change(next: boolean) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    const previous = on;
+    setOn(next);
+    setSaving(true);
+    setFailed(false);
+    try {
+      const r = await callApi(
+        () => browserApi().vUserMarketingConsentUpdate(userId, '1', { enabled: next }),
+        t('marketingError'),
+      );
+      if (r.ok) {
+        const saved = marketingConsentOn(r.data?.marketingConsent);
+        setOn(saved);
+        setAt(r.data?.marketingConsentAt ?? null);
+        toast.success(t(saved ? 'marketingOn' : 'marketingOff'));
+        router.refresh();
+      } else if (r.problem.status === 401) {
+        signInAgain('/profile');
+      } else {
+        setOn(previous);
+        setFailed(true);
+      }
+    } finally {
+      inFlight.current = false;
+      setSaving(false);
+    }
+  }
+
+  const when = marketingConsentDate(at);
+
+  return (
+    <div className="flex flex-col gap-3 px-4 py-4">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span id={labelId} className="text-sm font-semibold">
+            {t('marketingTitle')}
+          </span>
+          <span id={descId} className="text-muted-foreground text-sm">
+            {t('marketingDesc')}
+          </span>
+        </div>
+        {/* the track stays 48x28; the ::after pad makes the real hit area 48x44 (WCAG 2.2 target size, thumb reach) */}
+        <Switch
+          checked={on}
+          aria-disabled={saving || undefined}
+          aria-busy={saving}
+          aria-labelledby={labelId}
+          aria-describedby={`${descId} ${storedId}`}
+          onCheckedChange={v => void change(v === true)}
+          className="data-[state=unchecked]:bg-muted-foreground/70 relative shrink-0 after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] aria-disabled:cursor-progress aria-disabled:opacity-70"
+          data-testid="marketing-consent-switch"
+        />
+      </div>
+      <div className="min-h-5 text-sm" data-testid="marketing-consent-status-line">
+        <p role="status" className="text-muted-foreground flex items-center gap-2">
+          {saving ? (
+            <>
+              <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              {t('marketingSaving')}
+            </>
+          ) : null}
+        </p>
+        {failed ? (
+          <p role="alert" className="text-destructive" data-testid="marketing-consent-error">
+            {t('marketingError')}
+          </p>
+        ) : null}
+      </div>
+      <div
+        id={storedId}
+        className="bg-secondary text-secondary-foreground flex flex-col gap-1 rounded-lg px-3 py-2 text-xs"
+      >
+        <p>{t('marketingStored')}</p>
+        <p className="font-semibold" data-testid="marketing-consent-when">
+          {when
+            ? t('marketingSince', { date: format.dateTime(when, { dateStyle: 'medium', timeZone: 'Asia/Singapore' }) })
+            : t('marketingNever')}
+        </p>
+      </div>
     </div>
   );
 }

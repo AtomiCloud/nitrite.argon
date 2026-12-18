@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { browserApi } from '@/lib/api/browser';
 import { callApi, problemMessage } from '@/lib/api/problem';
 import { track } from '@/lib/analytics';
+import { canAcceptTerms } from '../marketing-consent';
 import { signInAgain } from '../sign-in-again';
 import { createAccount } from './actions';
 import { USERNAME_ERROR_KEY, usernameErrors } from './username';
@@ -29,7 +30,8 @@ type Availability =
 /**
  * First-login onboarding (Mobbin refs: Slack / Pi single-field cards). Port of
  * argon's /register: validate locally, check availability (debounced here,
- * argon re-called on every key), require both consents, then create.
+ * argon re-called on every key), require the Terms + Privacy boxes, then create.
+ * The marketing box is separate and optional: unticked by default, never gates submit.
  */
 export function RegisterForm({ identity }: { identity: string | null }) {
   const t = useTranslations('auth');
@@ -42,6 +44,7 @@ export function RegisterForm({ identity }: { identity: string | null }) {
   const [typed, setTyped] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [acceptPrivacy, setAcceptPrivacy] = useState(false);
+  const [marketing, setMarketing] = useState(false);
   const [checked, setChecked] = useState<{
     name: string;
     result: Exclude<Availability, { state: 'idle' | 'checking' }>;
@@ -76,7 +79,10 @@ export function RegisterForm({ identity }: { identity: string | null }) {
   }, [name, valid, t]);
 
   const canSubmit =
-    valid && availability.state !== 'taken' && availability.state !== 'checking' && acceptTerms && acceptPrivacy;
+    valid &&
+    availability.state !== 'taken' &&
+    availability.state !== 'checking' &&
+    canAcceptTerms(acceptTerms, acceptPrivacy);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -84,7 +90,7 @@ export function RegisterForm({ identity }: { identity: string | null }) {
     setCreateError(null);
     startSubmit(async () => {
       track('Sign Up');
-      const r = await createAccount(name);
+      const r = await createAccount(name, marketing);
       if (r.ok) {
         router.replace('/');
         router.refresh();
@@ -157,7 +163,8 @@ export function RegisterForm({ identity }: { identity: string | null }) {
         </p>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <fieldset className="flex flex-col gap-3">
+        <legend className="sr-only">{tr('consentRequired')}</legend>
         <ConsentRow
           id={`${id}-terms`}
           checked={acceptTerms}
@@ -174,7 +181,9 @@ export function RegisterForm({ identity }: { identity: string | null }) {
           linkText={t('privacyLink')}
           prefix={t('acceptPrefix')}
         />
-      </div>
+      </fieldset>
+
+      <MarketingConsent id={`${id}-marketing`} checked={marketing} onChange={setMarketing} locked={submitting} />
 
       {createError ? (
         <Alert variant="destructive">
@@ -240,5 +249,58 @@ function ConsentRow({
         </Link>
       </span>
     </div>
+  );
+}
+
+/**
+ * The optional DurianCloud-marketing box: its own box, label and note, visually apart from the Terms rows, off by
+ * default, and never part of what lets the form submit. The whole sentence is the label, so it is a big tap target.
+ * `locked` (the signup request is in flight) freezes it, box and both labels, so the choice on screen is always the
+ * choice zinc is saving; it unlocks again if the signup fails.
+ */
+function MarketingConsent({
+  id,
+  checked,
+  onChange,
+  locked,
+}: {
+  id: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  locked: boolean;
+}) {
+  const tr = useTranslations('accountPages.register');
+  const lock = locked ? 'pointer-events-none opacity-70' : '';
+  return (
+    <section
+      aria-labelledby={`${id}-heading`}
+      data-testid="marketing-consent"
+      className="bg-secondary/60 flex flex-col gap-2 rounded-2xl border-2 border-dashed px-4 py-3"
+    >
+      <h2 id={`${id}-heading`} className="text-muted-foreground text-xs font-bold tracking-[0.14em] uppercase">
+        {tr('marketingHeading')}
+      </h2>
+      <div className="flex items-start gap-1">
+        <label
+          htmlFor={id}
+          className={`-my-2 -ml-2 flex size-11 shrink-0 cursor-pointer items-center justify-center ${lock}`}
+        >
+          <Checkbox
+            id={id}
+            checked={checked}
+            disabled={locked}
+            aria-describedby={`${id}-note`}
+            onCheckedChange={v => onChange(v === true)}
+            className="border-muted-foreground/70 size-6 rounded-md border-2"
+          />
+        </label>
+        <label htmlFor={id} className={`min-h-11 cursor-pointer pt-0.5 text-sm leading-6 font-medium ${lock}`}>
+          {tr('marketingLabel')}
+        </label>
+      </div>
+      <p id={`${id}-note`} className="text-muted-foreground ps-11 text-xs leading-5">
+        {tr('marketingNote')}
+      </p>
+    </section>
   );
 }

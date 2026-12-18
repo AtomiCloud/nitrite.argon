@@ -5,14 +5,28 @@
       "checking": "Menyemak ketersediaan…",
       "rules": "Huruf kecil, nombor dan sengkang. Mesti bermula dengan huruf.",
       "submit": "Cipta akaun",
-      "signedInAs": "Mendaftar sebagai {identity}"
+      "signedInAs": "Mendaftar sebagai {identity}",
+      "consentRequired": "Diperlukan untuk mencipta akaun anda",
+      "marketingHeading": "Pilihan",
+      "marketingLabel": "Hantar kepada saya pemasaran tentang produk lain daripada DurianCloud dan rangkaiannya.",
+      "marketingNote": "Tidak aktif kecuali anda menandakannya. E-mel __BRAND__ anda adalah berasingan: e-mel tiket sentiasa dihantar, dan e-mel tempahan mengikut suis E-mel tempahan dalam profil anda. Anda boleh mengubahnya bila-bila masa dalam profil anda."
     },
     "profile": {
       "notifications": "Pemberitahuan",
       "account": "Butiran akaun",
       "preferences": "Keutamaan",
       "nameHelp": "Menukar nama anda belum disokong.",
-      "userIdCopy": "Salin ID pengguna"
+      "userIdCopy": "Salin ID pengguna",
+      "marketing": "Pemasaran",
+      "marketingTitle": "Pemasaran daripada DurianCloud dan rangkaiannya",
+      "marketingDesc": "Pemasaran tentang produk lain daripada DurianCloud dan rangkaiannya. Tidak aktif kecuali anda menghidupkannya.",
+      "marketingStored": "Disimpan dalam akaun __BRAND__ anda dan boleh diubah di sini pada bila-bila masa. Walau apa pun pilihan anda, e-mel tiket sentiasa dihantar dan e-mel tempahan mengikut tetapan E-mel tempahan anda.",
+      "marketingSince": "Diubah kali terakhir pada {date}",
+      "marketingNever": "Anda belum membuat pilihan.",
+      "marketingOn": "Pemasaran dihidupkan",
+      "marketingOff": "Pemasaran dimatikan",
+      "marketingError": "Tidak dapat menyimpan pilihan pemasaran anda. Sila cuba lagi.",
+      "marketingSaving": "Menyimpan…"
     },
     "legal": {
       "onThisPage": "Dalam halaman ini",
