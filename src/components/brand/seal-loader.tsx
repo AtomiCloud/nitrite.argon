@@ -4,7 +4,7 @@ import { LOADING_BOUNDARY_ATTR } from '@/lib/loading';
 
 /**
  * Full-page loading state: one large, centred seal keeping watch and one short message
- * (BunnyBooker's loader pattern, with our seal). Like LoadingSeal the ~100ms debounce is CSS only
+ * (BunnyBooker's loader pattern, with our seal), in place of the page. Like LoadingSeal the ~300ms debounce is CSS only
  * (`.loading-seal-delayed`), so a fast navigation never flashes it and a hard load shows it without hydration; the
  * status words are in the DOM from the first paint.
  */

@@ -6,7 +6,7 @@ import { BrandLoader } from '@/components/brand/brand-loader';
 
 /**
  * The results of a server-backed filter / range / search while the next ones load: they dim and stop taking taps at
- * once (`aria-busy`), and after ~100ms a small "Loading…" pill floats over them (a fast load never flashes it). The
+ * once (`aria-busy`), and after ~300ms a small "Loading…" pill shows over them for at least ~400ms (a fast load never flashes it). The
  * pill's words go to a mounted `role=status` outside the busy region, once. Put everything the change replaces inside
  * (rows, counts, the empty state), so a stale count never sits beside the new filter.
  */

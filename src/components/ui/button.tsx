@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { Slot } from 'radix-ui';
-import { BrandLoader } from '@/components/brand/brand-loader';
+import { BusyLayers } from './busy-layers';
 
 /*
  * Chunky buttons with a solid "3D" bottom edge that presses in (Duolingo ref).
@@ -81,61 +81,13 @@ type ButtonProps = React.ComponentProps<'button'> &
      * so it stays visibly busy but can retry a navigation the user stopped (see `useLeaving`).
      */
     busyDisables?: boolean;
+    /**
+     * Show the loader on the press instead of debouncing it (only for a control that leaves the page: log out). Every
+     * other button goes busy (`disabled`, `aria-busy`) at once but shows its loader only if the wait lasts ~300ms,
+     * and then for at least ~400ms (src/lib/loading.ts), so a fast save never flickers.
+     */
+    instantLoader?: boolean;
   };
-
-/**
- * The busy content: the loader takes the leading icon's place, so a first child that is an icon (an <svg> or a
- * component such as a lucide icon) is dropped; a trailing icon stays.
- */
-function withoutLeadingIcon(children: React.ReactNode): React.ReactNode {
-  const kids = React.Children.toArray(children);
-  const first = kids[0];
-  const isIcon = React.isValidElement(first) && (first.type === 'svg' || typeof first.type !== 'string');
-  return isIcon ? kids.slice(1) : kids;
-}
-
-/** One of the two stacked states of a loading-capable button. */
-const LAYER = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-[inherit]';
-
-/**
- * The idle and busy content of a loading-capable control, stacked in one grid cell so it is as wide as the wider of
- * the two and never moves its neighbours. Busy shows the brand loader in place of the leading icon. Used by `Button`
- * and by links drawn as buttons that leave the page (`PendingLink`: sign-in, the landing CTA).
- */
-function BusyLayers({
-  busy,
-  loadingLabel,
-  loaderClassName,
-  children,
-}: {
-  busy: boolean;
-  loadingLabel?: React.ReactNode;
-  /** Size for the loader where no `[&_svg]:size-*` rule sizes it (a link with its own classes). */
-  loaderClassName?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <span className="inline-grid items-center justify-items-center gap-[inherit]">
-      <span
-        data-slot="button-idle"
-        aria-hidden={busy || undefined}
-        inert={busy}
-        className={cn(LAYER, busy && 'invisible')}
-      >
-        {children}
-      </span>
-      <span
-        data-slot="button-busy"
-        aria-hidden={!busy || undefined}
-        inert={!busy}
-        className={cn(LAYER, !busy && 'invisible')}
-      >
-        <BrandLoader data-slot="button-spinner" className={loaderClassName} />
-        {loadingLabel ?? withoutLeadingIcon(children)}
-      </span>
-    </span>
-  );
-}
 
 function Button({
   className,
@@ -145,6 +97,7 @@ function Button({
   loading,
   loadingLabel,
   busyDisables = true,
+  instantLoader = false,
   disabled,
   children,
   ...props
@@ -165,7 +118,7 @@ function Button({
       {...props}
     >
       {capable ? (
-        <BusyLayers busy={busy} loadingLabel={loadingLabel}>
+        <BusyLayers busy={busy} loadingLabel={loadingLabel} delay={instantLoader ? 0 : undefined}>
           {children}
         </BusyLayers>
       ) : (
@@ -175,4 +128,4 @@ function Button({
   );
 }
 
-export { Button, BusyLayers, buttonVariants };
+export { Button, buttonVariants };

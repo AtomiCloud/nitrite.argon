@@ -1,5 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LOADER_DELAY_MS, navigationTarget, startDelayed, trickle, type AnchorLike, type ClickLike } from './loading';
+import { readFileSync } from 'node:fs';
+import {
+  createLoaderGate,
+  LOADER_DELAY_MS,
+  LOADER_MIN_MS,
+  navigationTarget,
+  startDelayed,
+  trickle,
+  type AnchorLike,
+  type ClickLike,
+} from './loading';
 
 const here = new URL('https://snatcherseal.test/schedules?date=18-12-2026');
 const plain: ClickLike = {
@@ -85,8 +95,114 @@ describe('startDelayed', () => {
     expect(show).not.toHaveBeenCalled();
   });
 
-  it('is about 100ms', () => {
-    expect(LOADER_DELAY_MS).toBe(100);
+  it('is ~300ms, and the CSS debounce uses the same numbers', () => {
+    expect(LOADER_DELAY_MS).toBe(300);
+    expect(LOADER_MIN_MS).toBe(400);
+    const css = readFileSync('src/app/loading.css', 'utf8');
+    expect(css).toContain(`--loader-delay: ${LOADER_DELAY_MS}ms;`);
+    expect(css).toContain(`--loader-min: ${LOADER_MIN_MS}ms;`);
+  });
+});
+
+describe('createLoaderGate (show late, never flicker)', () => {
+  afterEach(() => vi.useRealTimers());
+  const gate = (opts: Parameters<typeof createLoaderGate>[1] = {}) => {
+    vi.useFakeTimers();
+    const seen: boolean[] = [];
+    const g = createLoaderGate(v => seen.push(v), { now: () => Date.now(), ...opts });
+    return { g, seen };
+  };
+
+  it('a quick wait (under the delay) never shows the loader', () => {
+    // arrange
+    const { g, seen } = gate();
+    // act
+    g.set(true);
+    vi.advanceTimersByTime(LOADER_DELAY_MS - 1);
+    g.set(false);
+    vi.advanceTimersByTime(2000);
+    // assert
+    expect(seen).toEqual([]);
+  });
+
+  it('a longer wait shows it after the delay', () => {
+    // arrange
+    const { g, seen } = gate();
+    // act
+    g.set(true);
+    vi.advanceTimersByTime(LOADER_DELAY_MS);
+    // assert
+    expect(seen).toEqual([true]);
+  });
+
+  it('once shown it stays at least the minimum, even if the wait ends right after', () => {
+    // arrange
+    const { g, seen } = gate();
+    g.set(true);
+    vi.advanceTimersByTime(LOADER_DELAY_MS + 20); // shown 20ms ago
+    // act
+    g.set(false);
+    vi.advanceTimersByTime(LOADER_MIN_MS - 21);
+    const early = [...seen];
+    vi.advanceTimersByTime(1);
+    // assert
+    expect(early).toEqual([true]);
+    expect(seen).toEqual([true, false]);
+  });
+
+  it('a loader shown longer than the minimum goes as soon as the wait ends', () => {
+    // arrange
+    const { g, seen } = gate();
+    g.set(true);
+    vi.advanceTimersByTime(LOADER_DELAY_MS + LOADER_MIN_MS + 100);
+    // act
+    g.set(false);
+    // assert
+    expect(seen).toEqual([true, false]);
+  });
+
+  it('busy again inside the minimum keeps the same loader (no off-on blink)', () => {
+    // arrange
+    const { g, seen } = gate();
+    g.set(true);
+    vi.advanceTimersByTime(LOADER_DELAY_MS);
+    g.set(false);
+    vi.advanceTimersByTime(100);
+    // act
+    g.set(true);
+    vi.advanceTimersByTime(5000);
+    // assert
+    expect(seen).toEqual([true]);
+  });
+
+  it('delay 0 shows it on the press (a control that leaves the page)', () => {
+    // arrange
+    const { g, seen } = gate({ delay: 0 });
+    // act
+    g.set(true);
+    // assert
+    expect(seen).toEqual([true]);
+  });
+
+  it('busy from the start is shown from the start, and still keeps the minimum', () => {
+    // arrange
+    const { g, seen } = gate({ initial: true });
+    // act
+    g.set(false);
+    vi.advanceTimersByTime(LOADER_MIN_MS);
+    // assert
+    expect(seen).toEqual([false]);
+  });
+
+  it('dispose cancels a pending show', () => {
+    // arrange
+    const { g, seen } = gate();
+    g.set(true);
+    // act
+    g.dispose();
+    vi.advanceTimersByTime(5000);
+    // assert
+    expect(seen).toEqual([]);
   });
 });
 

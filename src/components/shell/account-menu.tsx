@@ -42,6 +42,7 @@ function LogoutForm({ label, leaving }: { label: string; leaving: ReturnType<typ
         className="w-full"
         loading={phase !== 'idle'}
         busyDisables={phase !== 'waiting'}
+        instantLoader
       >
         <LogOut />
         {label}

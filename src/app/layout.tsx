@@ -8,6 +8,7 @@ import { SiteHeader } from '@/components/shell/site-header';
 import { BottomNav } from '@/components/shell/bottom-nav';
 import { Analytics } from '@/components/shell/analytics';
 import { NavProgress } from '@/components/shell/nav-progress';
+import { RouteLoaderHold } from '@/components/shell/route-loader-hold';
 import { brand } from '@/lib/brand';
 import { getViewer } from '@/lib/auth/viewer';
 import { paymentFeatures } from '@/features/cards/gateway';
@@ -64,6 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <SiteHeader nav={nav} />
               <main id="main" className="flex-1">
                 {children}
+                <RouteLoaderHold />
               </main>
               <SiteFooter />
             </div>

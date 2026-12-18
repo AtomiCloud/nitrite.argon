@@ -175,6 +175,25 @@ function LoadDemo({ c }: { c: Copy }) {
   );
 }
 
+/** A save that takes `ms`: shows the debounce (no loader for a quick one; at least ~400ms once it shows). */
+function TimedSave({ ms, label, testId }: { ms: number; label: string; testId: string }) {
+  const [busy, setBusy] = React.useState(false);
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      data-testid={testId}
+      loading={busy}
+      onClick={() => {
+        setBusy(true);
+        window.setTimeout(() => setBusy(false), ms);
+      }}
+    >
+      {label}
+    </Button>
+  );
+}
+
 /** Design-review content (AUTH_MOCK only): one of everything in every state, inside the app layout's <main>. */
 export function Gallery() {
   const locale = useLocale();
@@ -288,6 +307,15 @@ export function Gallery() {
           <Button variant="ghost" size="sm" onClick={() => toast.dismiss('g-loading')}>
             Hide it
           </Button>
+        </div>
+        <p className="text-muted-foreground text-sm">
+          Debounced: a button goes busy at once, but shows the loader only if the wait lasts ~300ms, then keeps it at
+          least ~400ms.
+        </p>
+        <div className="flex flex-wrap items-center gap-3" data-testid="g-debounce">
+          <TimedSave ms={150} label="Quick save (0.15s)" testId="g-debounce-quick" />
+          <TimedSave ms={380} label="Just over (0.38s)" testId="g-debounce-edge" />
+          <TimedSave ms={1500} label="Slow save (1.5s)" testId="g-debounce-slow" />
         </div>
       </Section>
 

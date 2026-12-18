@@ -51,17 +51,45 @@ a[data-nav-pending]:not([data-loading]) {
   --loader-ball: color-mix(in oklab, white 90%, var(--catch));
 }
 
-/* ── loading seal ticket (loading-seal.tsx, seal-loader.tsx) ──────────────
-   The ~100ms debounce is PURE CSS (LOADER_DELAY_MS in src/lib/loading.ts): the loader is server-rendered invisible and
-   a delayed animation fades it in, so it still appears on a hard load whose streamed fallback never hydrates. */
+/* ── debounced loaders (numbers: LOADER_DELAY_MS / LOADER_MIN_MS in src/lib/loading.ts; loading.test.ts checks) ──
+   A loader shows only once a wait has lasted --loader-delay, so a fast connection never flashes one; once shown it
+   stays at least --loader-min (route-loader-hold.tsx for pages, useLoaderGate for buttons and pills). */
+:root {
+  --loader-delay: 300ms;
+  --loader-min: 400ms;
+}
+
+/* The route placeholder (a loading.tsx page skeleton holding <LoadingSeal/>) REPLACES the page content in place: no
+   card, no scrim, header and nav stay. The whole placeholder fades in after the delay. PURE CSS, so it also shows on a
+   hard load whose streamed fallback is never hydrated. */
+:where(:has(> [data-testid='loading-seal'])) {
+  position: relative;
+  opacity: 0;
+  animation: loading-seal-in 180ms var(--ease-out) var(--loader-delay) both;
+}
+/* the full-page seal (seal-loader.tsx) and other one-piece loaders */
 .loading-seal-delayed {
   opacity: 0;
-  animation: loading-seal-in 180ms var(--ease-out) 100ms both;
+  animation: loading-seal-in 180ms var(--ease-out) var(--loader-delay) both;
 }
 @media (prefers-reduced-motion: reduce) {
+  :where(:has(> [data-testid='loading-seal'])),
   .loading-seal-delayed {
-    animation-duration: 1ms; /* same 100ms delay, no fade */
+    animation-duration: 1ms; /* same delay, no fade */
   }
+}
+/* a placeholder kept on screen for the rest of its minimum after the page arrived (route-loader-hold.tsx): already
+   shown, so no second fade; the arrived page waits, hidden, underneath */
+.route-hold :where(:has(> [data-testid='loading-seal'])),
+.route-hold .loading-seal-delayed {
+  animation: none;
+  opacity: 1;
+}
+html[data-route-hold] #main > :not(.route-hold) {
+  visibility: hidden;
+}
+#main {
+  position: relative;
 }
 .loading-seal-in {
   animation: loading-seal-in 180ms var(--ease-out) both;
@@ -88,7 +116,7 @@ a[data-nav-pending]:not([data-loading]) {
   }
 }
 
-/* ── busy / idle swap of a loading-capable control (BusyLayers in button.tsx) ──
+/* ── busy / idle swap of a loading-capable control (BusyLayers in busy-layers.tsx) ──
    The swap is instant. Nothing inside it transitions by default, so the reduced-motion catch-all (a 0.01ms transition
    on every property) can never leave the busy layer, loader included, stuck hidden while the page is leaving. In the
    base layer, so a utility on a child (`transition-transform`...) still wins for its own properties. */

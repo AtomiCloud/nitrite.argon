@@ -1,17 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { startDelayed } from '@/lib/loading';
+import { useLoaderGate } from './use-loader-gate';
 
-/** `flag`, but only once it has been true for the loader delay (~100ms): fast operations never flash a loader. */
+/**
+ * `flag`, debounced like every loader: true only once `flag` has been true for ~300ms (fast operations never flash a
+ * loader), and then for at least ~400ms (src/lib/loading.ts).
+ */
 export function useDelayedFlag(flag: boolean): boolean {
-  const [armed, setArmed] = useState(false);
-  useEffect(() => {
-    if (!flag) return;
-    const cancel = startDelayed(() => setArmed(true));
-    return () => {
-      cancel();
-      setArmed(false);
-    };
-  }, [flag]);
-  return flag && armed;
+  return useLoaderGate(flag);
 }

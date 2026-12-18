@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { BusyLayers } from '@/components/ui/button';
+import { BusyLayers } from '@/components/ui/busy-layers';
 import { LEAVING_GUARD_MS } from '@/lib/loading';
 
 /** Where a control that leaves the page is: idle, just pressed (repeat presses ignored), or still waiting. */
@@ -120,7 +120,7 @@ export function PendingLink({
       }}
       {...rest}
     >
-      <BusyLayers busy={busy} loadingLabel={loadingLabel} loaderClassName={loaderClassName}>
+      <BusyLayers busy={busy} loadingLabel={loadingLabel} loaderClassName={loaderClassName} delay={0}>
         {children}
       </BusyLayers>
     </a>

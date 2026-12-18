@@ -275,12 +275,22 @@ test.describe('signed out (zinc no longer accepts the session, so the header off
     await page.goto('/');
     const cta = page.locator('section[aria-labelledby=cta-title] a');
     await expect(cta).toHaveAttribute('href', /^\/sign-in\?/);
-    await holdNavigation(page, /\/sign-in\?/, 1500);
+    // the hop takes a while, then lands on a stand-in for Logto's page (mock auth would bounce a signed-out viewer from
+    // /sign-in to /schedules and back to /sign-in)
+    await page.route(/\/sign-in\?/, async route => {
+      await new Promise(r => setTimeout(r, 1500));
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: '<!doctype html><title>Sign in</title><p>Logto</p>',
+      });
+    });
     await cta.scrollIntoViewIfNeeded();
     await watchBusy(cta);
     // Act
     await cta.click();
-    await page.waitForURL(url => url.pathname !== '/');
+    await page.waitForURL(/\/sign-in\?/);
+    await page.waitForLoadState('load');
     // Assert
     expectAnsweredAtOnce(await busySnapshot(page));
   });
@@ -356,4 +366,63 @@ test('sign-out: a stopped log out stays busy and guarded across closing the shee
   await logout.click({ noWaitAfter: true });
   await page.waitForURL(url => url.pathname === '/');
   expect(posts).toBe(2);
+});
+
+test.describe('debounced button loader (a fast connection feels snappy: no flicker)', () => {
+  /** Press `testId` and sample every frame for 2.5s: is it busy, and is its loader layer on screen? */
+  async function pressAndSample(page: Page, testId: string) {
+    return page.evaluate(async id => {
+      const el = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
+      const layer = el.querySelector('[data-slot=button-busy]')!;
+      const out: { t: number; busy: boolean; shown: boolean }[] = [];
+      const t0 = performance.now();
+      el.click();
+      await new Promise<void>(done => {
+        const tick = () => {
+          const t = performance.now() - t0;
+          out.push({
+            t,
+            busy: el.getAttribute('aria-busy') === 'true',
+            shown: getComputedStyle(layer).visibility === 'visible',
+          });
+          if (t < 2500) requestAnimationFrame(tick);
+          else done();
+        };
+        requestAnimationFrame(tick);
+      });
+      return out;
+    }, testId);
+  }
+  const shownSpan = (f: { t: number; shown: boolean }[]) => {
+    const on = f.filter(x => x.shown);
+    return on.length ? { first: on[0]!.t, last: on[on.length - 1]!.t } : null;
+  };
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/ui-gallery');
+    await expect(page.getByTestId('g-debounce')).toBeVisible();
+    await page.waitForTimeout(500); // hydrated
+  });
+
+  test('a quick save (0.15s) goes busy at once but never shows the loader', async ({ page }) => {
+    const f = await pressAndSample(page, 'g-debounce-quick');
+    expect(f.some(x => x.busy)).toBe(true);
+    expect(shownSpan(f)).toBeNull();
+  });
+
+  test('a save just over the delay (0.38s) shows the loader after ~300ms and keeps it at least ~400ms', async ({
+    page,
+  }) => {
+    const span = shownSpan(await pressAndSample(page, 'g-debounce-edge'));
+    expect(span).not.toBeNull();
+    expect(span!.first).toBeGreaterThanOrEqual(280);
+    expect(span!.last - span!.first).toBeGreaterThanOrEqual(360);
+  });
+
+  test('a slow save (1.5s) shows the loader after ~300ms until it is done', async ({ page }) => {
+    const span = shownSpan(await pressAndSample(page, 'g-debounce-slow'));
+    expect(span).not.toBeNull();
+    expect(span!.first).toBeGreaterThanOrEqual(280);
+    expect(span!.last).toBeGreaterThanOrEqual(1450);
+  });
 });

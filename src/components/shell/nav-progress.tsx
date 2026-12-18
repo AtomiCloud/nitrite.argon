@@ -12,7 +12,7 @@ import {
 
 /**
  * The instant half of the loading feedback: the moment a link is pressed a bar starts across the top and the link
- * itself shows pending (`data-nav-pending`), long before the next page's skeleton (which waits ~100ms) could.
+ * itself shows pending (`data-nav-pending`), long before the next page's placeholder (which waits ~300ms, src/lib/loading.ts) could.
  * The bar trickles while the route loads. It finishes when the page has SETTLED: the URL (path or search) changed and
  * no route loader (`data-loading-boundary`) is still on screen, so it covers the whole wait, skeleton included. A new
  * press restarts it, Back/Forward ends it, and a safety timer ends it if a navigation never lands. One listener on the

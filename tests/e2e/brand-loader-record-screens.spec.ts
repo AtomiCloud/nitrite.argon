@@ -12,10 +12,11 @@ import { slowZinc } from './loading-helpers';
  *   cta-<size>.png        the landing CTA, pressed, while the next page loads
  *   sign-in-<size>.png    the header Sign in, pressed, as a signed-out viewer
  *   toast-<size>.png      a loading toast
- *   page-load-<size>.png  a page navigation mid-load (route loader ticket)
+ *   page-load-<size>.png  a page navigation mid-load (the page placeholder, in place)
  *   loaders-<size>.png    the gallery's loader section (14/16/20px, on navy/coral/ink, the section size)
  *   video-<size>.webm     button → toast → page load → CTA press → header Sign in (signed out), one clip
  *   closeup.webm          the loader at 6x, for the GIF
+ *   nav-<fast|slow3g>-<size>.webm  the debounce on a fast and a Slow 3G network (see the end of this file)
  * scripts outside the test (ffmpeg) turn the webm into mp4/gif; sheet.png is built by the last test.
  */
 test.skip(!process.env.BRANDLOADER_RECORD, 'set BRANDLOADER_RECORD=1');
@@ -268,3 +269,50 @@ img{width:100%;border:2px solid #0b1a3a;border-radius:12px;display:block}
   await ctx.close();
   await rm(`${DIR}/sheet.html`);
 });
+
+/**
+ * The debounce, recorded at the network a real phone gets: "fast" (no throttling) and Chrome's "Slow 3G" preset
+ * (400ms latency, ~400 kbit/s), applied after the app has loaded so the clip shows navigations, not the first visit.
+ * Same steps in both: open Trips, then back to Book.
+ *   nav-fast-<size>.webm / nav-slow3g-<size>.webm
+ */
+for (const net of ['fast', 'slow3g'] as const) {
+  for (const size of SIZES) {
+    test(`network ${net} at ${size.width}`, async ({ browser }) => {
+      test.setTimeout(240_000);
+      // warm the routes first (next dev compiles a route on its first visit; a user never sees that)
+      const warmCtx = await context(browser, size);
+      const warm = await warmCtx.newPage();
+      for (const p of ['/schedules', '/bookings', '/ui-gallery']) {
+        await warm.goto(p);
+        await settle(warm, 200);
+      }
+      await warmCtx.close();
+
+      const tmp = `${DIR}/tmp-${net}-${size.name}`;
+      const ctx = await context(browser, size, tmp);
+      const page = await ctx.newPage();
+      await page.goto('/schedules');
+      await settle(page, 800);
+      if (net === 'slow3g') {
+        const cdp = await ctx.newCDPSession(page);
+        await cdp.send('Network.emulateNetworkConditions', {
+          offline: false,
+          latency: 400,
+          downloadThroughput: (400 * 1024) / 8,
+          uploadThroughput: (400 * 1024) / 8,
+        });
+      }
+      await page.locator('a[href^="/bookings?"]:visible, a[href="/bookings"]:visible').first().click();
+      await expect(page.getByRole('heading', { level: 1, name: 'Bookings' })).toBeVisible({ timeout: 60_000 });
+      await page.waitForTimeout(1200);
+      await page.locator('a[href="/schedules"]:visible').first().click();
+      await page.waitForURL(/\/schedules/, { timeout: 60_000 });
+      await page.waitForTimeout(1500);
+      const video = page.video();
+      await ctx.close();
+      if (video) await rename(await video.path(), `${DIR}/nav-${net}-${size.name}.webm`);
+      await rm(tmp, { recursive: true, force: true });
+    });
+  }
+}

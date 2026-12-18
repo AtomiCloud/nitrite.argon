@@ -8,8 +8,10 @@ const OWNER_RUN = ROLES.includes('admin') && ROLES.includes('owner');
 import { slowZinc } from './loading-helpers';
 
 /**
- * Loading feedback: every click answers at once (pressed link + top bar), a slow route shows the branded seal over
- * its skeleton only after ~100ms, nothing shifts, reduced motion keeps a still seal, a submit can't be fired twice.
+ * Loading feedback: every click answers at once (pressed link + top bar); a slow route REPLACES the page in place with
+ * its skeleton and the seal (no card, no scrim; header and nav stay) only once the wait has lasted ~300ms, and then
+ * keeps it at least ~400ms; a fast route shows no loader at all; nothing shifts; reduced motion keeps a still seal; a
+ * submit can't be fired twice.
  * Zinc is held with the mock's /__mock/delay hook so the in-flight state can be inspected.
  */
 test.describe.configure({ mode: 'serial' });
@@ -39,6 +41,8 @@ interface Frame {
   barWidth: number;
   barOpacity: number;
   ticketOpacity: number;
+  /** the placeholder is in the DOM (painted or not) */
+  ticketPresent: boolean;
   ticketY: number | null;
   /** nothing painted in <main>: no skeleton, no text, or everything transparent */
   empty: boolean;
@@ -70,6 +74,8 @@ async function probe(page: Page, ms = 9000) {
           const ticket = document.querySelector('[data-testid="loading-seal-ticket"]');
           const ticketBox = ticket?.getBoundingClientRect();
           const main = document.querySelector('main')!;
+          const visibleIn = (el: Element | null) =>
+            el && getComputedStyle(el).visibility !== 'hidden' ? opacityOf(el, main) : 0;
           const painted =
             [...main.querySelectorAll('[data-slot=skeleton], h1, h2, p, img, svg')].some(
               el => el.getBoundingClientRect().height > 4 && opacityOf(el, main) > 0.05,
@@ -79,7 +85,9 @@ async function probe(page: Page, ms = 9000) {
             t,
             barWidth: barBox?.width ?? 0,
             barOpacity: Number(getComputedStyle(document.querySelector('.nav-progress')!).opacity),
-            ticketOpacity: ticket ? opacityOf(ticket, ticket.parentElement!) : 0,
+            // the whole placeholder fades (its root is the seal's parent): measure up to <main>
+            ticketOpacity: visibleIn(ticket),
+            ticketPresent: !!ticket,
             ticketY: ticketBox ? Math.round(ticketBox.y) : null,
             empty: !painted,
             announced: status,
@@ -93,6 +101,9 @@ async function probe(page: Page, ms = 9000) {
   }, ms);
 }
 const frames = (page: Page) => page.evaluate(() => (window as unknown as { __frames: Frame[] }).__frames);
+
+/** The route placeholder: the page skeleton that holds the seal (it fades in as a whole). */
+const placeholder = (page: Page) => page.getByTestId('loading-seal').locator('xpath=..');
 
 async function bookingsLanded(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: 'Bookings' })).toBeVisible({ timeout: 15_000 });
@@ -121,7 +132,11 @@ test.describe('route loading', () => {
     await expect(ticket).toContainText(/loading/i);
     await expect(ticket.locator('[data-mood="loading"]')).toHaveCount(1);
     await expect(page.getByTestId('loading-seal').getByRole('status')).toContainText(/loading/i);
-    await expect(page.getByTestId('loading-seal')).toHaveCSS('position', 'fixed'); // takes no room
+    // in place, part of the page: not fixed over it, no card edge, no shadow; the header stays on screen
+    await expect(page.getByTestId('loading-seal')).toHaveCSS('position', 'absolute');
+    await expect(ticket).toHaveCSS('border-top-width', '0px');
+    await expect(ticket).toHaveCSS('box-shadow', 'none');
+    await expect(page.locator('header').first()).toBeVisible();
     await expect(page.locator('main [data-slot=skeleton]').first()).toBeVisible();
 
     // assert: it ends cleanly
@@ -130,7 +145,7 @@ test.describe('route loading', () => {
     await expect(page.locator('a[data-nav-pending]')).toHaveCount(0);
   });
 
-  test('painted feedback within ~100ms with motion on, the seal after the delay, no empty frame, one announcement', async ({
+  test('painted feedback within ~100ms with motion on, the placeholder only after ~300ms, no blank after it, one announcement', async ({
     browser,
   }, info) => {
     // arrange: normal motion (the suite default is reduced)
@@ -155,12 +170,12 @@ test.describe('route loading', () => {
     const bar = f.find(x => x.barWidth > 2 && x.barOpacity > 0.5);
     expect(bar, 'bar painted').toBeDefined();
     expect(bar!.t).toBeLessThan(150);
-    // assert: the ticket is not there at first (fast navigations never flash it), then fades in after ~100ms
+    // assert: the placeholder is not there at first (a fast navigation never shows one), then fades in after ~300ms
     const seal = f.find(x => x.ticketOpacity > 0.05);
     expect(seal, 'seal painted').toBeDefined();
-    expect(seal!.t).toBeGreaterThanOrEqual(90);
-    // assert: never an empty main area between the press and the landed page (skeleton -> content hand-off included)
-    expect(f.filter(x => x.empty).map(x => Math.round(x.t))).toEqual([]);
+    expect(seal!.t).toBeGreaterThanOrEqual(290);
+    // assert: once it is painted, the main area is never blank again (placeholder -> content hand-off included)
+    expect(f.filter(x => x.empty && x.t > seal!.t + 200).map(x => Math.round(x.t))).toEqual([]);
     // assert: the ticket does not move (same y in every frame it is visible), whatever the page entrance does
     expect(new Set(f.filter(x => x.ticketOpacity > 0.05 && x.ticketY !== null).map(x => x.ticketY)).size).toBe(1);
     // assert: one announcement for the whole slow navigation: one status line, its words in the DOM from the loader's
@@ -190,7 +205,7 @@ test.describe('route loading', () => {
       // act
       await trips(page).click();
       const ticket = page.getByTestId('loading-seal-ticket');
-      await expect(ticket).toHaveCSS('opacity', '1', { timeout: 3000 });
+      await expect(placeholder(page)).toHaveCSS('opacity', '1', { timeout: 3000 });
       ys.push(Math.round((await ticket.boundingBox())!.y));
       await context.close();
       await slowZinc(0);
@@ -198,6 +213,56 @@ test.describe('route loading', () => {
 
     // assert
     expect(ys[0]).toBe(ys[1]);
+  });
+
+  test('a placeholder stays invisible for its first ~300ms, so a route that lands within it shows no loader', async ({
+    page,
+  }) => {
+    // arrange: a slow route, so the placeholder certainly mounts (how long a "fast" route takes depends on the machine;
+    // the rule that makes it loader-free is this one)
+    await warm(page);
+    await slowZinc(1500);
+    await probe(page, 3000);
+
+    // act
+    await trips(page).click();
+    await bookingsLanded(page);
+    const f = await frames(page);
+
+    // assert: from the frame it is in the page to the frame it is first painted: at least the delay
+    const mounted = f.find(x => x.ticketPresent);
+    const painted = f.find(x => x.ticketOpacity > 0.05);
+    expect(mounted, 'placeholder mounted').toBeDefined();
+    expect(painted, 'placeholder painted').toBeDefined();
+    expect(painted!.t - mounted!.t).toBeGreaterThanOrEqual(280);
+  });
+
+  test('once shown, the placeholder stays at least ~400ms even when the page arrives right after', async ({ page }) => {
+    // arrange: the new page's server response lands ~650ms after the press, so the placeholder (shown at ~300ms after
+    // it mounts) would be on screen only briefly without the minimum
+    await warm(page);
+    await page.route(/\/bookings.*_rsc=/, async route => {
+      await new Promise(r => setTimeout(r, 650));
+      await route.continue();
+    });
+    await probe(page, 4000);
+
+    // act
+    await trips(page).click();
+    await bookingsLanded(page);
+    await page.waitForTimeout(600);
+    const f = await frames(page);
+
+    // assert: one continuous stretch on screen, at least the minimum long
+    const on = f.filter(x => x.ticketOpacity > 0.5);
+    expect(on.length, 'placeholder painted').toBeGreaterThan(0);
+    const first = on[0]!.t;
+    const last = on[on.length - 1]!.t;
+    expect(last - first).toBeGreaterThanOrEqual(360);
+    expect(f.filter(x => x.t > first && x.t < last && x.ticketOpacity < 0.5)).toEqual([]);
+    // and it is gone afterwards: the page is shown, nothing held
+    await expect(page.locator('html')).not.toHaveAttribute('data-route-hold');
+    await expect(page.getByTestId('loading-seal')).toHaveCount(0);
   });
 
   test('no layout shift while a slow route loads and lands (every shift counted)', async ({ page }) => {
@@ -223,8 +288,7 @@ test.describe('route loading', () => {
 
     // act
     await trips(page).click();
-    const ticket = page.getByTestId('loading-seal-ticket');
-    await expect(ticket).toHaveCSS('opacity', '1', { timeout: 3000 });
+    await expect(placeholder(page)).toHaveCSS('opacity', '1', { timeout: 3000 });
 
     // assert
     const looping = await page.evaluate(
@@ -267,7 +331,7 @@ test.describe('route loading', () => {
 
 test.describe('hard load: the seal needs no hydration', () => {
   // a streamed Suspense fallback may never hydrate before the content arrives: the debounce is pure CSS, so with every
-  // script blocked the seal must still appear (after ~100ms) and stay until the server response replaces it
+  // script blocked the seal must still appear (after ~300ms) and stay until the server response replaces it
   for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     for (const url of ['/payment-methods', '/card/updated?t=mock-email-token']) {
       test(`${url.split('?')[0]} (motion: ${reducedMotion}) shows the seal with no JavaScript running`, async ({
@@ -286,10 +350,10 @@ test.describe('hard load: the seal needs no hydration', () => {
         // act
         await page.goto(url, { waitUntil: 'commit' });
 
-        // assert: the words are in the DOM, the ticket is painted soon after the ~100ms delay, the page has not landed
+        // assert: the words are in the DOM, the placeholder is painted soon after the ~300ms delay, the page has not landed
         const loader = page.getByTestId('loading-seal');
         await expect(loader.getByRole('status')).toHaveText(/loading/i, { timeout: 2000 });
-        await expect(page.getByTestId('loading-seal-ticket')).toHaveCSS('opacity', '1', { timeout: 1500 });
+        await expect(placeholder(page)).toHaveCSS('opacity', '1', { timeout: 1500 });
         await expect(loader.locator('[data-mood="loading"]')).toHaveCount(1);
         await expect(loader).toHaveCount(1);
         await context.close();
@@ -324,7 +388,9 @@ test.describe('hard load: checkout success', () => {
 });
 
 test.describe('async buttons', () => {
-  test('a submit shows a spinner at once, keeps its width and cannot fire twice', async ({ page }, info) => {
+  test('a submit goes busy at once, shows its loader once the wait lasts, keeps its width and cannot fire twice', async ({
+    page,
+  }, info) => {
     test.skip(info.project.name !== 'desktop', 'creates a passenger in the mock: desktop project only');
     // arrange
     await page.goto('/passengers');
