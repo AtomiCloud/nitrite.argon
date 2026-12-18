@@ -44,7 +44,18 @@ a[data-nav-pending] {
   cursor: progress;
 }
 
-/* ── loading seal ticket (loading-seal.tsx, seal-loader.tsx) ────────────── */
+/* ── loading seal ticket (loading-seal.tsx, seal-loader.tsx) ──────────────
+   The ~100ms debounce is PURE CSS (LOADER_DELAY_MS in src/lib/loading.ts): the loader is server-rendered invisible and
+   a delayed animation fades it in, so it still appears on a hard load whose streamed fallback never hydrates. */
+.loading-seal-delayed {
+  opacity: 0;
+  animation: loading-seal-in 180ms var(--ease-out) 100ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-seal-delayed {
+    animation-duration: 1ms; /* same 100ms delay, no fade */
+  }
+}
 .loading-seal-in {
   animation: loading-seal-in 180ms var(--ease-out) both;
 }

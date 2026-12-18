@@ -1,6 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './coverage';
-import { ADMIN_RUN, pickDay } from './helpers';
+import { pickDay, sgtDate } from './helpers';
+
+/** /partners/invoices is owner-only (requireOwner), not just admin. */
+const ROLES = (process.env.AUTH_MOCK_ROLES ?? '').split(',');
+const OWNER_RUN = ROLES.includes('admin') && ROLES.includes('owner');
 import { slowZinc } from './loading-helpers';
 
 /**
@@ -152,11 +156,10 @@ test.describe('route loading', () => {
     expect(f.filter(x => x.empty).map(x => Math.round(x.t))).toEqual([]);
     // assert: the ticket does not move (same y in every frame it is visible), whatever the page entrance does
     expect(new Set(f.filter(x => x.ticketOpacity > 0.05 && x.ticketY !== null).map(x => x.ticketY)).size).toBe(1);
-    // assert: one announcement for the whole slow navigation
+    // assert: one announcement for the whole slow navigation: one status line, its words in the DOM from the loader's
+    // first frame (so it also works before hydration), never changing text
     const spoken = f.map(x => x.announced).filter(x => /loading/i.test(x));
     expect(spoken.length).toBeGreaterThan(0);
-    // ...and it comes with the seal (after the delay), never before: the status is mounted but empty until then
-    expect(f.find(x => /loading/i.test(x.announced))!.t).toBeGreaterThanOrEqual(90);
     expect(new Set(spoken).size).toBe(1);
     // assert: the bar kept running until the content landed (it did not stop at the URL change + skeleton)
     const lastRunning = [...f].reverse().find(x => x.barWidth > 2 && x.barOpacity > 0.5)!;
@@ -255,6 +258,64 @@ test.describe('route loading', () => {
   });
 });
 
+test.describe('hard load: the seal needs no hydration', () => {
+  // a streamed Suspense fallback may never hydrate before the content arrives: the debounce is pure CSS, so with every
+  // script blocked the seal must still appear (after ~100ms) and stay until the server response replaces it
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    for (const url of ['/payment-methods', '/card/updated?t=mock-email-token']) {
+      test(`${url.split('?')[0]} (motion: ${reducedMotion}) shows the seal with no JavaScript running`, async ({
+        browser,
+      }, info) => {
+        // arrange: scripts blocked; only the card request is slow
+        const context = await browser.newContext({
+          ...info.project.use,
+          reducedMotion,
+          baseURL: info.project.use.baseURL,
+        });
+        await context.route('**/_next/static/**/*.js', route => route.abort());
+        const page = await context.newPage();
+        await slowZinc(3500, '/api/v1/Card|/api/v1.0/Card');
+
+        // act
+        await page.goto(url, { waitUntil: 'commit' });
+
+        // assert: the words are in the DOM, the ticket is painted soon after the ~100ms delay, the page has not landed
+        const loader = page.getByTestId('loading-seal');
+        await expect(loader.getByRole('status')).toHaveText(/loading/i, { timeout: 2000 });
+        await expect(page.getByTestId('loading-seal-ticket')).toHaveCSS('opacity', '1', { timeout: 1500 });
+        await expect(loader.locator('[data-mood="loading"]')).toHaveCount(1);
+        await expect(loader).toHaveCount(1);
+        await context.close();
+      });
+    }
+  }
+});
+
+test.describe('hard load: checkout success', () => {
+  test('the full-page seal shows with no JavaScript running while the booking loads', async ({ browser }, info) => {
+    // arrange: scripts blocked; only the booking request is slow
+    const context = await browser.newContext({ ...info.project.use, baseURL: info.project.use.baseURL });
+    await context.route('**/_next/static/**/*.js', route => route.abort());
+    const page = await context.newPage();
+    await slowZinc(3500, '/api/v1/Booking|/api/v1.0/Booking');
+
+    // act
+    await page.goto(
+      `/bookings/purchase/success?method=card&date=${sgtDate(3)}&time=09:30:00&direction=WToJ&booking=b-0001`,
+      {
+        waitUntil: 'commit',
+      },
+    );
+
+    // assert
+    const loader = page.getByTestId('seal-loader');
+    await expect(loader.getByRole('status')).toHaveText(/\w+/, { timeout: 2000 });
+    await expect(loader.locator('.loading-seal-delayed')).toHaveCSS('opacity', '1', { timeout: 1500 });
+    await expect(loader.locator('[data-mood="loading"]')).toHaveCount(1);
+    await context.close();
+  });
+});
+
 test.describe('async buttons', () => {
   test('a submit shows a spinner at once, keeps its width and cannot fire twice', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'creates a passenger in the mock: desktop project only');
@@ -333,7 +394,7 @@ test.describe('filters and reloads', () => {
   test('invoice Reload stays busy until all its requests settle and a second press starts nothing', async ({
     page,
   }, info) => {
-    test.skip(!ADMIN_RUN, 'admin pages: needs AUTH_MOCK_ROLES=admin');
+    test.skip(!OWNER_RUN, 'owner-only page: needs AUTH_MOCK_ROLES=admin,owner');
     test.skip(info.project.name !== 'desktop', 'one viewport is enough for the request counts');
     // arrange
     await page.goto('/partners/invoices');
