@@ -97,15 +97,21 @@ export default async function Home() {
         className="relative flex min-h-[calc(100svh-8rem)] flex-col overflow-x-clip md:min-h-[calc(100svh-4rem)]"
       >
         <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-2 pb-4 sm:pt-8 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 xl:grid-cols-[34rem_minmax(0,1fr)]">
-          {/* Phones: the column is exactly as tall as the room above the fold (and the signed-in tab bar); the seal
-              slot takes whatever the words and the ticket leave over, so wrapped copy or a home-bar inset shrink the
-              art smoothly instead of pushing the button under the bar. */}
+          {/* Phones: the column is exactly as tall as the room above the fold (and the signed-in tab bar). The seal
+              slot's height depends ONLY on the viewport (room left after a worst-case headline + subtitle + the
+              ticket), the words sit right under it and the ticket is pinned to the bottom. So a web-font swap that
+              re-wraps the copy only moves the spare space between the subtitle and the ticket, never the seal or
+              the ticket (that was a 0.1+ layout shift), and a home-bar inset or long copy shrink the seal smoothly
+              instead of pushing the button under the tab bar. */}
           <div
             style={{ '--hero-reserve': signedIn ? 'var(--tabbar-h)' : '0px' } as React.CSSProperties}
             className="page-enter flex flex-col items-center gap-3 text-center max-sm:min-h-[calc(100svh-5.375rem-var(--hero-reserve))] sm:gap-6 lg:items-start lg:text-left"
           >
             {/* Phones retain their leading art slot; larger screens use the full HeroArt beside the words. */}
-            <div data-testid="hero-seal-slot" className="relative min-h-[7.5rem] w-full flex-1 sm:hidden">
+            <div
+              data-testid="hero-seal-slot"
+              className="relative h-[clamp(7.5rem,calc(100svh-34.75rem-var(--hero-reserve)),17rem)] w-full shrink-0 sm:hidden"
+            >
               <LandingScene scene="hero" instance="mobile" style={SEAL_FILL} />
             </div>
             <p className="text-muted-foreground text-sm font-semibold max-sm:sr-only">{tl('eyebrow')}</p>
@@ -117,7 +123,7 @@ export default async function Home() {
             <p className="text-muted-foreground max-w-lg text-base text-pretty sm:text-lg md:text-xl">
               {t('subtitle')}
             </p>
-            <div className="relative w-full max-w-xl text-left">
+            <div className="relative w-full max-w-xl text-left max-sm:mt-auto">
               <div className="relative">
                 <HeroSearch todayIso={todayIso} signedIn={signedIn || !canSignIn} />
               </div>

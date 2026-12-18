@@ -275,3 +275,35 @@ test('short phones: sizes follow the height-capped seal (320x640 declares 192px,
   expect(sizes).toContain('(max-height: 660px) 192px');
   expect((await rect(page, SEAL)).width).toBeLessThanOrEqual(192);
 });
+
+test('a late web-font swap re-wraps the copy without moving the seal or the ticket (CLS)', async ({ page }) => {
+  // arrange: the fonts arrive 1.5s late, like a slow CI runner or a cold phone: the page paints with the fallback face
+  await page.route(/\.woff2/, async route => {
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { cls: number }).cls = 0;
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries() as unknown as { value: number }[])
+        (window as unknown as { cls: number }).cls += entry.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const positions = async () => ({
+    seal: (await rect(page, SEAL)).y,
+    ticket: (await rect(page, '[data-testid="hero-search"]')).y,
+  });
+  const fallback = await positions();
+  // act: wait for the web fonts to land and re-wrap the text
+  await expect
+    .poll(() => page.evaluate(() => [...document.fonts].some(face => face.status === 'loaded')), { timeout: 15_000 })
+    .toBe(true);
+  await page.waitForTimeout(300);
+  const swapped = await positions();
+  // assert: the art and the ticket stay put; the page's total shift stays well under the 0.1 budget
+  expect(Math.abs(swapped.seal - fallback.seal)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(swapped.ticket - fallback.ticket)).toBeLessThanOrEqual(0.5);
+  expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThanOrEqual(0.05);
+});
