@@ -36,13 +36,24 @@ async function settle(
     .evaluate((el: HTMLImageElement) => el.decode());
 }
 
+const HEADER_BOTTOM = 65; // sticky site header (64px) + its 1px border
+
 const phones = [
   { width: 390, height: 844, inset: 0, minSeal: 300 },
   { width: 390, height: 844, inset: 34, minSeal: 260 },
   { width: 360, height: 740, inset: 0, minSeal: 180 },
   { width: 360, height: 740, inset: 34, minSeal: 180, reachOnly: ['ms'] }, // too short for Malay's 3-line copy: scroll
+  { width: 430, height: 932, inset: 0, minSeal: 320 },
   { width: 430, height: 932, inset: 34, minSeal: 320 },
 ];
+
+/** Does the pixel at (x, y) belong to exactly this submit button (not the tab bar, header or nothing)? */
+const hitsSubmit = (page: Page, at: 'top' | 'bottom') =>
+  page.locator('[data-testid="hero-search"] button[type="submit"]').evaluate((el, edge) => {
+    const r = el.getBoundingClientRect();
+    const y = edge === 'top' ? r.top + 2 : r.bottom - 2;
+    return document.elementFromPoint(r.left + r.width / 2, y)?.closest('button[type="submit"]') === el;
+  }, at);
 
 for (const { width, height, inset, minSeal, reachOnly = [] } of phones as {
   width: number;
@@ -56,45 +67,71 @@ for (const { width, height, inset, minSeal, reachOnly = [] } of phones as {
       page,
       baseURL,
     }) => {
-      // arrange + act
+      // arrange
       await settle(page, width, height, { locale, inset, baseURL });
-      const scrolls = reachOnly.includes(locale);
-      if (scrolls) await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      const seal = await rect(page, SEAL);
-      const box = await rect(page, '[data-testid="hero-search"]');
-      const button = await rect(page, '[data-testid="hero-search"] button[type="submit"]');
       await expect(page.locator(TAB_BAR)).toBeVisible(); // a registered viewer: the bar IS part of the fold
       const bar = (await page.locator(TAB_BAR).boundingBox())!;
       expect(bar.y + bar.height).toBeGreaterThanOrEqual(height - 1);
-      // assert: the bar's top, not the viewport bottom, is the fold. +8: the ticket's drop shadow
+      const scrolls = reachOnly.includes(locale);
+      // act: the documented short-screen exception scrolls by exactly what sticks out, never to the page end
+      if (scrolls) {
+        const before = await rect(page, '[data-testid="hero-search"]');
+        const excess = Math.ceil(before.y + before.height + 8 - bar.y);
+        expect(excess, 'the exception only needs a small scroll').toBeGreaterThan(0);
+        expect(excess).toBeLessThanOrEqual(80);
+        await page.evaluate(by => window.scrollBy(0, by), excess);
+        expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(excess, 0);
+      } else {
+        expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      }
+      const seal = await rect(page, SEAL);
+      const box = await rect(page, '[data-testid="hero-search"]');
+      const button = await rect(page, '[data-testid="hero-search"] button[type="submit"]');
+      // assert: the ticket (+8px drop shadow) and the button are fully inside the visible band, header to bar
       expect(box.y + box.height + 8).toBeLessThanOrEqual(bar.y);
       expect(button.y + button.height).toBeLessThanOrEqual(bar.y);
-      // and the bottom pixel of the button is really the button, not the bar over it
-      const hit = await page.evaluate(
-        ([x, y]) => document.elementFromPoint(x, y)?.closest('button[type="submit"]') !== null,
-        [button.x + button.width / 2, button.y + button.height - 2],
-      );
-      expect(hit).toBe(true);
-      // the swap button sits between the two stations and must not cover either name
-      const swap = await rect(page, '[data-testid="hero-search"] button[aria-label]');
-      for (const id of ['hero-from', 'hero-to']) {
-        const name = await page.getByTestId(id).evaluate(el => {
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          const r = range.getBoundingClientRect();
-          return { x: r.x, y: r.y, width: r.width, height: r.height };
-        });
-        expect(overlaps(name, swap), id).toBe(false);
-      }
+      expect(box.y).toBeGreaterThanOrEqual(scrolls ? HEADER_BOTTOM - 1 : 0);
+      expect(button.y).toBeGreaterThanOrEqual(HEADER_BOTTOM);
+      // the top AND bottom pixel rows of the button are really that button (nothing covers it)
+      expect(await hitsSubmit(page, 'top')).toBe(true);
+      expect(await hitsSubmit(page, 'bottom')).toBe(true);
       expect(seal.width).toBeGreaterThanOrEqual(minSeal); // before: 208
       expect(seal.width / seal.height).toBeCloseTo(1.5, 1);
       expect(seal.x).toBeGreaterThanOrEqual(0);
       expect(seal.x + seal.width).toBeLessThanOrEqual(width);
       if (!scrolls) expect(seal.y + seal.height).toBeLessThanOrEqual(box.y); // art above the box, never behind it
-      if (!scrolls) expect(await page.evaluate(() => window.scrollY)).toBe(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
   }
+}
+
+for (const width of [320, 360, 390]) {
+  test(`phone ${width}px: station names stay inside the ticket and clear of the swap button, both directions`, async ({
+    page,
+  }) => {
+    await settle(page, width, 844);
+    const box = await rect(page, '[data-testid="hero-search"]');
+    const swap = page.locator('[data-testid="hero-search"] button[aria-label]').first();
+    for (const swapped of [false, true]) {
+      if (swapped) await swap.click();
+      const button = (await swap.boundingBox())!;
+      expect(button.width).toBeGreaterThanOrEqual(48);
+      for (const id of ['hero-from', 'hero-to']) {
+        // the text itself (a Range), not its box: the box could be wider than the words
+        const text = await page.getByTestId(id).evaluate(el => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const r = range.getBoundingClientRect();
+          return { x: r.x, y: r.y, width: r.width, height: r.height };
+        });
+        const label = `${id} ${swapped ? 'swapped' : 'default'} at ${width}px`;
+        expect(overlaps(text, button), label).toBe(false);
+        expect(text.x, label).toBeGreaterThanOrEqual(box.x + 4); // inside the ticket's left border
+        expect(text.x + text.width, label).toBeLessThanOrEqual(box.x + box.width - 4); // and its right border
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+  });
 }
 
 test('phone: the seal size is continuous in the viewport height and never collapses', async ({ page }) => {
@@ -104,18 +141,22 @@ test('phone: the seal size is continuous in the viewport height and never collap
     await page.waitForTimeout(60);
     return (await rect(page, SEAL)).width;
   };
-  let previous = await width(900);
+  let previousHeight = 900;
+  let previous = await width(previousHeight);
   for (const height of [860, 844, 800, 780, 762, 761, 760, 759, 740, 700, 640, 600, 540, 480]) {
     const current = await width(height);
+    const step = previousHeight - height;
     expect(current, `${height}px tall`).toBeGreaterThanOrEqual(180); // never zero: a positive floor
     expect(current, `${height}px tall`).toBeLessThanOrEqual(previous + 0.5); // shorter screen, never a bigger seal
-    expect(previous - current, `${height}px tall`).toBeLessThanOrEqual(2 * 1.5 * 100); // no jump at any breakpoint
+    // a 3:2 seal can lose at most 1.5px of width per px of height (+1px for rounding): no jump anywhere
+    expect(previous - current, `${height}px tall`).toBeLessThanOrEqual(1.5 * step + 1);
     previous = current;
+    previousHeight = height;
   }
-  // the threshold the review flagged: 760 -> 761
+  // the threshold the first review flagged: 760 -> 761 differ by about one height pixel's worth
   const at760 = await width(760);
   const at761 = await width(761);
-  expect(Math.abs(at761 - at760)).toBeLessThanOrEqual(3);
+  expect(Math.abs(at761 - at760)).toBeLessThanOrEqual(1.5 + 1);
 });
 
 test('phone 320x640: the seal keeps a floor and the page never scrolls sideways', async ({ page }) => {
@@ -192,19 +233,45 @@ for (const [width, height] of [
     await expect(image).toHaveAttribute('width', '960');
     await expect(image).toHaveAttribute('height', '640');
     await expect(image).toHaveAttribute('sizes', /\S/);
-    await expect(image).toHaveAttribute('srcset', /480w, .*672w, .*960w/);
+    await expect(image).toHaveAttribute('srcset', /480w, .*672w, .*1008w/);
     await expect(image).toHaveJSProperty('complete', true);
     expect((await art.boundingBox())!).toEqual(before);
     expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThanOrEqual(0.1);
   });
 }
 
-test('the hero picks the 672w poster for a 336px seal on a 2x phone (not the 960w)', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, baseURL });
-  const page = await context.newPage();
-  await page.goto('/');
-  const img = page.locator(`${SEAL} img`).first();
-  await expect(img).toHaveJSProperty('complete', true);
-  expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/poster-672\.webp$/);
-  await context.close();
+for (const [dpr, poster, bytes] of [
+  [3, /poster-1008\.webp$/, 55_000],
+  [2, /poster-672\.webp$/, 45_000],
+] as const) {
+  test(`DPR ${dpr} phone: the hero fetches a light poster (${poster.source.replace(/\\/g, '')}, not the 76KB 960w)`, async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: dpr,
+      baseURL,
+    });
+    const page = await context.newPage();
+    const sizes = new Map<string, number>();
+    page.on('response', async response => {
+      if (/landing-lottie\/hero\/poster-\d+\.webp/.test(response.url()))
+        sizes.set(response.url(), (await response.body()).length);
+    });
+    await page.goto('/');
+    const img = page.locator(`${SEAL} img`).first();
+    await expect(img).toHaveJSProperty('complete', true);
+    expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(poster);
+    await expect.poll(() => [...sizes.values()].length).toBeGreaterThan(0);
+    for (const [url, size] of sizes) expect(size, url).toBeLessThanOrEqual(bytes);
+    await context.close();
+  });
+}
+
+test('short phones: sizes follow the height-capped seal (320x640 declares 192px, not 288px)', async ({ page }) => {
+  await settle(page, 320, 640);
+  const sizes = await page.locator(`${SEAL} img`).first().getAttribute('sizes');
+  expect(sizes).toContain('(max-height: 660px) 192px');
+  expect((await rect(page, SEAL)).width).toBeLessThanOrEqual(192);
 });

@@ -16,6 +16,7 @@ const shots = [
   { name: 'phone', width: 390, height: 844, inset: 0, locale: 'en' },
   { name: 'phone-inset34', width: 390, height: 844, inset: 34, locale: 'en' },
   { name: 'phone-360x740-ms', width: 360, height: 740, inset: 0, locale: 'ms' },
+  { name: 'phone-320x640-swapped', width: 320, height: 640, inset: 0, locale: 'en', swap: true },
 ] as const;
 
 for (const shot of shots) {
@@ -30,6 +31,7 @@ for (const shot of shots) {
       });
     }
     await page.goto('/');
+    if ('swap' in shot) await page.getByRole('button', { name: /swap/i }).click();
     await page.evaluate(() => document.fonts.ready);
     await page
       .locator('[data-scene="hero"]:visible img')

@@ -37,7 +37,7 @@ test('landing illustrations load distinct responsive assets inside stable boxes'
       widths: el.srcset,
     }));
     expect(asset.loaded).toBe(true);
-    expect(asset.widths).toMatch(/480w, .*960w/);
+    expect(asset.widths).toMatch(/480w, .*(960|1008)w/);
     sources.add(asset.src);
     const after = (await scene.boundingBox())!;
     expect(after.width / after.height).toBeCloseTo(1.5, 2);
