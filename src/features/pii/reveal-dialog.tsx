@@ -86,6 +86,7 @@ export function RevealDialog({
       return;
     }
     setBusy(true);
+    const ticket = reveals.begin();
     const r = await piiApi().reveal(userId, { username, reason }, te('other'));
     setBusy(false);
     if (!r.ok) {
@@ -93,7 +94,14 @@ export function RevealDialog({
       setFocusTick(n => n + 1);
       return;
     }
-    reveals.put(r.data);
+    const placed = reveals.put(r.data, ticket);
+    if (placed === 'expired') {
+      // the grant was already over by the time it arrived: nothing is shown
+      setFailure({ kind: 'other', trace: null });
+      setFocusTick(n => n + 1);
+      return;
+    }
+    // 'stale': the screen changed or the tab was hidden meanwhile; nothing is shown either, and the dialog closes
     reset();
     onOpenChange(false);
   }

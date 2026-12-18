@@ -62,6 +62,9 @@ export function BookingRow({
   // staff see other users' passenger details masked until they reveal that user (src/features/pii)
   const masked = isMaskedFor(actor, listed.userId);
   const { booking: b, revealed } = useRevealedBooking(listed, masked);
+  // confirmation dialogs keep what the screen showed BEFORE any reveal: a typed name or a toast must never carry a
+  // revealed name past the life of the grant
+  const dialogBooking = masked ? listed : b;
   const date = fromZincDateString(b.date);
   // queue position on the user's own rows only: the admin list shows other users' bookings
   const showQueue = !actor.isAdmin && isQueued(b.status);
@@ -175,7 +178,9 @@ export function BookingRow({
       </RowCell>
 
       <RowCell area="actions" interactive>
-        {b.status === 'Pending' ? <CancelDialog booking={b} actor={actor} triggerClassName={ACTION} /> : null}
+        {b.status === 'Pending' ? (
+          <CancelDialog booking={dialogBooking} actor={actor} triggerClassName={ACTION} />
+        ) : null}
         {terminable ? (
           <>
             {b.ticketLink ? (
@@ -189,7 +194,7 @@ export function BookingRow({
               // zinc sends staff no ticket link: ticket repair (audited, no username) is how they get it
               <ScopedAccessButton bookingId={b.id} status={b.status} className={cn('h-11', ACTION)} />
             ) : null}
-            <TerminateDialog booking={b} actor={actor} triggerClassName={ACTION} />
+            <TerminateDialog booking={dialogBooking} actor={actor} triggerClassName={ACTION} />
           </>
         ) : null}
         {b.status === 'Buying' && actor.isAdmin ? <RevertButton booking={b} className={ACTION} /> : null}

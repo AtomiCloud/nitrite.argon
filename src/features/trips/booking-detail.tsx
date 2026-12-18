@@ -262,10 +262,12 @@ export function BookingDetail({
                   walletPurchase={walletPurchase}
                   triggerClassName="w-full sm:w-auto"
                 />
-                <CancelDialog booking={b} actor={actor} triggerClassName="w-full sm:w-auto" />
+                <CancelDialog booking={data.booking} actor={actor} triggerClassName="w-full sm:w-auto" />
               </>
             ) : null}
-            {terminable ? <TerminateDialog booking={b} actor={actor} triggerClassName="w-full sm:w-auto" /> : null}
+            {terminable ? (
+              <TerminateDialog booking={data.booking} actor={actor} triggerClassName="w-full sm:w-auto" />
+            ) : null}
             {actor.isAdmin && b.status === 'Buying' ? <RevertButton booking={b} className="w-full sm:w-auto" /> : null}
             {actor.isAdmin && b.status === 'RequireManualIntervention' ? (
               <ManualInterventionActions booking={b} className="w-full sm:w-auto" />

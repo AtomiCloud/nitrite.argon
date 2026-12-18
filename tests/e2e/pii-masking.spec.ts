@@ -93,6 +93,89 @@ test.describe('staff', () => {
     await expect(page.getByTestId('booking-card').first()).toContainText(WONG_MASKED);
   });
 
+  test('a hidden tab or a page restored from the back-forward cache masks everything again', async ({ page }) => {
+    await page.goto(OTHER);
+    await submitReveal(page, 'wong-kx');
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG);
+    // the tab is hidden (the user switched away)
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG_MASKED);
+    await expect(page.getByTestId('reveal-banner')).toHaveCount(0);
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    // still masked on return: nothing comes back by itself
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG_MASKED);
+    // a reveal again, then the page comes back from the bfcache (pageshow, persisted)
+    await submitReveal(page, 'wong-kx');
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG);
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG_MASKED);
+  });
+
+  test('a query-only navigation (a filter chip) masks again before anything else shows', async ({ page }) => {
+    await page.goto(OTHER);
+    await submitReveal(page, 'wong-kx');
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG);
+    await page.getByTestId('status-chip-Completed').click();
+    await expect(page).toHaveURL(/status=Completed/);
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG_MASKED);
+    await expect(page.locator('body')).not.toContainText(WONG);
+    await expect(page.getByTestId('reveal-banner')).toHaveCount(0);
+  });
+
+  test('a grant that arrives after its lifetime is discarded, and nothing is shown', async ({ page, request }) => {
+    await request.post(`${ZINC_URL}/__mock/pii/reset`, { data: { ttlSeconds: 2 } });
+    // the answer is held for 3 seconds: by the time it reaches the page the 2-second grant is already over
+    await page.route('**/pii/reveal', async route => {
+      const response = await route.fetch();
+      await new Promise(r => setTimeout(r, 3000));
+      await route.fulfill({ response });
+    });
+    await page.goto(OTHER);
+    const dialog = await submitReveal(page, 'wong-kx');
+    await expect(dialog.getByTestId('reveal-errors')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('reveal-banner')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText(WONG);
+  });
+
+  test('an answer that arrives after Hide/hidden/navigation cannot put data back', async ({ page }) => {
+    await page.route('**/pii/reveal', async route => {
+      const response = await route.fetch();
+      await new Promise(r => setTimeout(r, 1500));
+      await route.fulfill({ response });
+    });
+    await page.goto(OTHER);
+    await submitReveal(page, 'wong-kx');
+    // while the request is in flight the tab is hidden
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.waitForTimeout(2500);
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect(page.getByTestId('reveal-banner')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText(WONG);
+  });
+
+  test('a confirmation dialog never carries the revealed name', async ({ page }) => {
+    await page.goto('/passengers?userId=mock-user-0002');
+    await submitReveal(page, 'wong-kx');
+    const card = page.getByTestId('passenger-card').first();
+    await expect(card).toContainText(WONG);
+    await card.getByRole('button', { name: /^Delete / }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText(WONG_MASKED);
+    await expect(dialog).not.toContainText(WONG);
+  });
+
   test('a reveal ends on navigation: coming back shows everything masked', async ({ page }) => {
     await page.goto(OTHER);
     await submitReveal(page, 'wong-kx');

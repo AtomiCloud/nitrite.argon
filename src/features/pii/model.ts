@@ -38,10 +38,8 @@ export interface RevealBundle {
   truncated: boolean;
 }
 
-/** Longest a reveal may stay on screen, whatever the server says: a clock mistake must not unmask for hours. */
-export const MAX_TTL_MS = 30 * 60_000;
-/** Shortest: a reveal that is already over is not worth showing. */
-export const MIN_TTL_MS = 1_000;
+/** Longest a reveal may stay on screen: zinc grants five minutes; a clock or server mistake must not unmask for longer. */
+export const MAX_TTL_MS = 5 * 60_000;
 
 function passenger(p: PiiRevealPassengerRes | null | undefined): RevealedPassenger | null {
   if (!p || typeof p.fullName !== 'string' || typeof p.passportNumber !== 'string') return null;
@@ -53,7 +51,8 @@ export function toRevealBundle(res: PiiRevealRes | null | undefined): RevealBund
   if (!res || typeof res.subjectUserId !== 'string' || res.subjectUserId === '') return null;
   const revealedAt = Date.parse(res.revealedAt);
   const expiresAt = Date.parse(res.expiresAt);
-  if (!Number.isFinite(revealedAt) || !Number.isFinite(expiresAt)) return null;
+  // a grant with no time left is not a grant: refuse it rather than stretching it
+  if (!Number.isFinite(revealedAt) || !Number.isFinite(expiresAt) || expiresAt <= revealedAt) return null;
   const bookingPassengers: Record<string, RevealedPassenger> = {};
   const ticketLinks: Record<string, string> = {};
   for (const b of res.bookings ?? []) {
@@ -68,7 +67,7 @@ export function toRevealBundle(res: PiiRevealRes | null | undefined): RevealBund
   }
   return {
     subjectUserId: res.subjectUserId,
-    ttlMs: Math.min(MAX_TTL_MS, Math.max(MIN_TTL_MS, expiresAt - revealedAt)),
+    ttlMs: Math.min(MAX_TTL_MS, expiresAt - revealedAt),
     email: typeof res.email === 'string' && res.email !== '' ? res.email : null,
     bookingPassengers,
     passengers,
@@ -101,7 +100,7 @@ export interface PayoutAccess {
 function ttl(revealedAt: string, expiresAt: string): number | null {
   const from = Date.parse(revealedAt);
   const to = Date.parse(expiresAt);
-  return Number.isFinite(from) && Number.isFinite(to) ? Math.min(MAX_TTL_MS, Math.max(MIN_TTL_MS, to - from)) : null;
+  return Number.isFinite(from) && Number.isFinite(to) && to > from ? Math.min(MAX_TTL_MS, to - from) : null;
 }
 
 export function toBookingAccess(res: BookingPiiAccessRes | null | undefined): BookingAccess | null {

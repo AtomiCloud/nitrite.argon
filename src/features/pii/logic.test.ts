@@ -120,8 +120,18 @@ describe('toRevealBundle', () => {
     expect(bundle?.passengers.p1.passportNumber).toBe('G5550123C');
   });
 
-  it('caps a lifetime that is absurdly long', () => {
+  it('never lives longer than five minutes, whatever the server says', () => {
+    expect(MAX_TTL_MS).toBe(300_000);
     expect(toRevealBundle({ ...base, expiresAt: '2027-12-17T10:00:00Z' })?.ttlMs).toBe(MAX_TTL_MS);
+  });
+
+  it('refuses a grant with no time left instead of stretching it', () => {
+    // Arrange: expiresAt not after revealedAt (zero and negative lifetimes)
+    const zero = { ...base, expiresAt: base.revealedAt };
+    const negative = { ...base, expiresAt: '2026-12-17T09:00:00Z' };
+    // Act / Assert
+    expect(toRevealBundle(zero)).toBeNull();
+    expect(toRevealBundle(negative)).toBeNull();
   });
 
   it.each([null, undefined, { ...base, subjectUserId: '' }, { ...base, expiresAt: 'soon' }])(

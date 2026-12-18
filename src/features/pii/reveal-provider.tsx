@@ -1,14 +1,28 @@
 'use client';
-import { usePathname } from 'next/navigation';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { BookingAccess, PayoutAccess, RevealBundle } from './model';
+import { usePathname, useSearchParams } from 'next/navigation';
+import {
+  Suspense,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { MAX_TTL_MS, type BookingAccess, type PayoutAccess, type RevealBundle } from './model';
 
 /**
  * Where revealed personal data lives: React state, in memory, nowhere else. Never localStorage, sessionStorage,
  * the URL or any cache. A reveal is dropped
- *  - when its server-set lifetime ends (`expiresAt`),
- *  - when the route changes (the page the staff member revealed on is gone), and
+ *  - when its server-set lifetime ends (counted from the moment the request left, so a slow answer can never
+ *    outlive the server's five minutes; an answer that is already over is discarded),
+ *  - when the route OR its query changes (the screen the staff member revealed on is gone),
+ *  - when the tab is hidden, the page is hidden or restored from the back-forward cache, and
  *  - when staff tap "Hide details".
+ * Every drop bumps a generation: an answer still in flight when that happens belongs to the old generation and is
+ * discarded on arrival, so it can never put data back on a screen that was just masked.
  * Reloading the page drops everything too, so a reveal can never come back from a previous visit.
  *
  * Three kinds live here, all with the same rules: a whole user (typed-username reveal), one booking (scoped
@@ -25,9 +39,18 @@ interface Active {
   until: number;
 }
 
+/** Taken when a request leaves; handed back with its answer so a late or stale answer can be refused. */
+export interface Ticket {
+  gen: number;
+  startedAt: number;
+}
+export type PutResult = 'ok' | 'stale' | 'expired';
+
 interface State {
   /** the route these reveals belong to: another route = nothing is revealed */
   path: string;
+  /** bumped on every drop: an answer from an older generation is refused */
+  gen: number;
   /** keyed `user:<id>`, `booking:<id>`, `payout:<id>` */
   reveals: Record<string, Active>;
 }
@@ -37,9 +60,11 @@ interface Reveals {
   get: (userId: string | null | undefined) => RevealBundle | null;
   getBooking: (bookingId: string) => BookingAccess | null;
   getPayout: (withdrawalId: string) => PayoutAccess | null;
-  put: (bundle: RevealBundle) => void;
-  putBooking: (access: BookingAccess) => void;
-  putPayout: (access: PayoutAccess) => void;
+  /** call as the request leaves; pass the ticket to put* with the answer */
+  begin: () => Ticket;
+  put: (bundle: RevealBundle, t: Ticket) => PutResult;
+  putBooking: (access: BookingAccess, t: Ticket) => PutResult;
+  putPayout: (access: PayoutAccess, t: Ticket) => PutResult;
   /** drops everything revealed for this user (the reveal, their bookings, their payouts) */
   hide: (userId: string) => void;
   hideAll: () => void;
@@ -52,29 +77,72 @@ const NONE: Reveals = {
   get: () => null,
   getBooking: () => null,
   getPayout: () => null,
-  put: () => {},
-  putBooking: () => {},
-  putPayout: () => {},
+  begin: () => ({ gen: 0, startedAt: 0 }),
+  put: () => 'stale',
+  putBooking: () => 'stale',
+  putPayout: () => 'stale',
   hide: () => {},
   hideAll: () => {},
   live: [],
 };
 const Ctx = createContext<Reveals>(NONE);
 
+/** Reports the query string (it needs Suspense) so a query-only navigation drops the reveals before paint. */
+function SearchWatcher({ onKey }: { onKey: (k: string) => void }) {
+  const key = useSearchParams().toString();
+  useLayoutEffect(() => onKey(key), [key, onKey]);
+  return null;
+}
+
 export function PiiRevealProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [state, setState] = useState<State>({ path: pathname, reveals: {} });
+  const [state, setState] = useState<State>({ path: pathname, gen: 0, reveals: {} });
+  const genRef = useRef(0);
+  const searchRef = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    genRef.current = state.gen;
+  }, [state.gen]);
+
+  const reset = useCallback(() => setState(s => ({ ...s, gen: s.gen + 1, reveals: {} })), []);
 
   // A reveal belongs to the route it was made on: leave the route and it is dropped for good (coming back to the
   // same route later shows everything masked again). Adjusting state while rendering is React's own pattern for
   // "state that follows a prop"; it re-renders at once, before anything unmasked can paint on the new route.
-  if (state.path !== pathname) setState({ path: pathname, reveals: {} });
+  if (state.path !== pathname) setState({ path: pathname, gen: state.gen + 1, reveals: {} });
   const reveals = state.path === pathname ? state.reveals : NONE_REVEALS;
+
+  // the same route with another query is another screen: drop before paint
+  const onSearch = useCallback(
+    (k: string) => {
+      if (searchRef.current !== null && searchRef.current !== k) reset();
+      searchRef.current = k;
+    },
+    [reset],
+  );
+
+  // hidden tab, hidden page, or a page restored from the back-forward cache: nothing stays revealed
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') reset();
+    };
+    const onPageHide = () => reset();
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) reset();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pageshow', onPageShow);
+    };
+  }, [reset]);
 
   const next = Object.values(reveals).reduce<number | null>((m, a) => (m === null || a.until < m ? a.until : m), null);
   useEffect(() => {
     if (next === null) return;
-    // wake at the soonest expiry and drop whatever is over; each drop re-runs this for the next one
+    // wake exactly at the soonest expiry and drop whatever is over; each drop re-runs this for the next one
     const timer = setTimeout(
       () =>
         setState(s => ({
@@ -86,58 +154,73 @@ export function PiiRevealProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timer);
   }, [next]);
 
+  const begin = useCallback((): Ticket => ({ gen: genRef.current, startedAt: Date.now() }), []);
+
   const add = useCallback(
-    (key: string, value: Value, ttlMs: number) =>
-      setState(s => ({
-        path: pathname,
-        reveals: { ...(s.path === pathname ? s.reveals : {}), [key]: { value, until: Date.now() + ttlMs } },
-      })),
+    (key: string, value: Value, ttlMs: number, t: Ticket): PutResult => {
+      // refused: the screen was masked, navigated or hidden since the request left
+      if (t.gen !== genRef.current || document.visibilityState === 'hidden') return 'stale';
+      // counted from when the request LEFT (the grant was made at or after that), never from when it arrived
+      const until = t.startedAt + Math.min(ttlMs, MAX_TTL_MS);
+      if (until <= Date.now()) return 'expired';
+      setState(s =>
+        s.gen !== t.gen
+          ? s
+          : { ...s, path: pathname, reveals: { ...(s.path === pathname ? s.reveals : {}), [key]: { value, until } } },
+      );
+      return 'ok';
+    },
     [pathname],
   );
   const put = useCallback(
-    (bundle: RevealBundle) =>
-      add(`user:${bundle.subjectUserId}`, { kind: 'user', userId: bundle.subjectUserId, bundle }, bundle.ttlMs),
+    (bundle: RevealBundle, t: Ticket) =>
+      add(`user:${bundle.subjectUserId}`, { kind: 'user', userId: bundle.subjectUserId, bundle }, bundle.ttlMs, t),
     [add],
   );
   const putBooking = useCallback(
-    (access: BookingAccess) =>
-      add(`booking:${access.bookingId}`, { kind: 'booking', userId: access.userId, access }, access.ttlMs),
+    (access: BookingAccess, t: Ticket) =>
+      add(`booking:${access.bookingId}`, { kind: 'booking', userId: access.userId, access }, access.ttlMs, t),
     [add],
   );
   const putPayout = useCallback(
-    (access: PayoutAccess) =>
-      add(`payout:${access.withdrawalId}`, { kind: 'payout', userId: access.userId, access }, access.ttlMs),
+    (access: PayoutAccess, t: Ticket) =>
+      add(`payout:${access.withdrawalId}`, { kind: 'payout', userId: access.userId, access }, access.ttlMs, t),
     [add],
   );
   const hide = useCallback(
     (userId: string) =>
       setState(s => ({
         ...s,
+        gen: s.gen + 1,
         reveals: Object.fromEntries(Object.entries(s.reveals).filter(([, a]) => a.value.userId !== userId)),
       })),
     [],
   );
-  const hideAll = useCallback(() => setState(s => ({ ...s, reveals: {} })), []);
+  const hideAll = reset;
 
   const value = useMemo<Reveals>(() => {
+    // every read re-checks the clock: an expired grant is never handed out, even before its timer has fired
+    const alive = (a: Active | undefined) => (a && a.until > Date.now() ? a.value : undefined);
     const live = new Map<string, number>();
     for (const a of Object.values(reveals)) {
+      if (!alive(a)) continue;
       const seen = live.get(a.value.userId);
       if (seen === undefined || a.until < seen) live.set(a.value.userId, a.until);
     }
     return {
       get: userId => {
-        const v = userId ? reveals[`user:${userId}`]?.value : undefined;
+        const v = userId ? alive(reveals[`user:${userId}`]) : undefined;
         return v?.kind === 'user' ? v.bundle : null;
       },
       getBooking: id => {
-        const v = reveals[`booking:${id}`]?.value;
+        const v = alive(reveals[`booking:${id}`]);
         return v?.kind === 'booking' ? v.access : null;
       },
       getPayout: id => {
-        const v = reveals[`payout:${id}`]?.value;
+        const v = alive(reveals[`payout:${id}`]);
         return v?.kind === 'payout' ? v.access : null;
       },
+      begin,
       put,
       putBooking,
       putPayout,
@@ -145,9 +228,16 @@ export function PiiRevealProvider({ children }: { children: React.ReactNode }) {
       hideAll,
       live: [...live].map(([userId, until]) => ({ userId, until })).sort((a, b) => a.until - b.until),
     };
-  }, [reveals, put, putBooking, putPayout, hide, hideAll]);
+  }, [reveals, begin, put, putBooking, putPayout, hide, hideAll]);
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      <Suspense fallback={null}>
+        <SearchWatcher onKey={onSearch} />
+      </Suspense>
+      {children}
+    </Ctx.Provider>
+  );
 }
 
 export function useReveals(): Reveals {

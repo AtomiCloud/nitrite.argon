@@ -79,6 +79,7 @@ export function WithdrawalActions({
     if (payoutBusy) return;
     setPayoutBusy(true);
     setPayoutError('');
+    const ticket = reveals.begin();
     const r = await piiApi().payoutNumber(w.id, t('withdrawals.payout.failed'));
     setPayoutBusy(false);
     if (!r.ok) {
@@ -87,7 +88,7 @@ export function WithdrawalActions({
       );
       return;
     }
-    reveals.putPayout(r.data);
+    if (reveals.putPayout(r.data, ticket) === 'expired') setPayoutError(t('withdrawals.payout.failed'));
   }
   async function submit() {
     if (!action || busy) return;

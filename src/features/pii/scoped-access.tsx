@@ -34,13 +34,14 @@ export function ScopedAccessButton({
     if (busy || !purpose) return;
     setBusy(true);
     setError(null);
+    const ticket = reveals.begin();
     const r = await piiApi().bookingAccess(bookingId, purpose, t('failed'));
     setBusy(false);
     if (!r.ok) {
       setError(r.problem.code === 'pii_scope_not_applicable' ? t('notApplicable') : t('failed'));
       return;
     }
-    reveals.putBooking(r.data);
+    if (reveals.putBooking(r.data, ticket) === 'expired') setError(t('failed'));
   }
 
   return (
