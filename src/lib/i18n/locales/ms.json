@@ -166,10 +166,10 @@
         "deletesHeading": "Apa yang dipadam",
         "deletesPassengers": "Penumpang — nama dan butiran pasport",
         "deletesTickets": "PDF tiket tempahan",
-        "deletesIdentity": "Identiti akaun — nama pengguna ditukar kepada \"deleted-xxxxxxxx\", e-mel dibuang dan log masuk disekat",
+        "deletesIdentity": "Identiti akaun — nama pengguna ditukar kepada \"deleted-xxxxxxxx\", e-mel dibuang, log masuk disekat dan akaun log masuk Logto dipadam",
         "keptHeading": "Apa yang disimpan (dan sebabnya)",
         "keptBody": "Dompet, transaksi, pembayaran dan rekod pengeluaran — termasuk rujukan PayNow, nombor pengesahan dan resit — disimpan untuk perakaunan (penyimpanan 5 tahun IRAS) dan untuk mengenal pasti penerima bayaran.",
-        "descopeReminder": "Juga padam identiti log masuk dalam Logto — platform tidak boleh melakukannya secara automatik.",
+        "descopeReminder": "Akaun log masuk Logto dipadam secara automatik selepas pemadaman. Ia mungkin mengambil masa beberapa minit dan dicuba semula sehingga berjaya.",
         "trigger": "Padam akaun",
         "dialogTitle": "Padam akaun ini?",
         "dialogBody": "Ini memadam data peribadi {username} secara kekal. Untuk sahkan, taip nama pengguna dengan tepat dan tandakan kotak di bawah.",
@@ -188,7 +188,7 @@
       },
       "wiped": {
         "title": "Akaun ini telah dipadam",
-        "body": "Data peribadi pengguna telah dipadam secara kekal atas permintaan PDPA. Dompet, transaksi dan rekod pengeluaran kekal untuk perakaunan. Log masuk disekat, dan identiti log masuk masih perlu dipadam dalam Logto."
+        "body": "Data peribadi pengguna telah dipadam secara kekal atas permintaan PDPA. Dompet, transaksi dan rekod pengeluaran kekal untuk perakaunan. Log masuk disekat, dan akaun log masuk Logto dipadam secara automatik."
       },
       "paymentsCard": {
         "title": "Pembayaran",

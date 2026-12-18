@@ -166,10 +166,10 @@
         "deletesHeading": "What gets deleted",
         "deletesPassengers": "Passengers — names and passport details",
         "deletesTickets": "Booking ticket PDFs",
-        "deletesIdentity": "Account identity — username becomes \"deleted-xxxxxxxx\", the email is removed and sign-in is blocked",
+        "deletesIdentity": "Account identity — username becomes \"deleted-xxxxxxxx\", the email is removed, sign-in is blocked and the Logto sign-in account is deleted",
         "keptHeading": "What is kept (and why)",
         "keptBody": "Wallets, transactions, payments and withdrawal records — including PayNow references, confirmation numbers and receipts — are kept for accounting (IRAS 5-year retention) and to identify payees.",
-        "descopeReminder": "Also delete the login identity in Logto — the platform cannot do this automatically.",
+        "descopeReminder": "The Logto sign-in account is deleted automatically after the wipe. It can take a few minutes and is retried until it succeeds.",
         "trigger": "Wipe account",
         "dialogTitle": "Wipe this account?",
         "dialogBody": "This permanently deletes {username}'s personal data. To confirm, type the username exactly and tick the box below.",
@@ -188,7 +188,7 @@
       },
       "wiped": {
         "title": "This account was wiped",
-        "body": "The user's personal data has been permanently deleted for a PDPA request. Wallets, transactions and withdrawal records remain for accounting. Sign-in is blocked, and the login identity still needs to be deleted in Logto."
+        "body": "The user's personal data has been permanently deleted for a PDPA request. Wallets, transactions and withdrawal records remain for accounting. Sign-in is blocked, and the Logto sign-in account is deleted automatically."
       },
       "paymentsCard": {
         "title": "Payments",
