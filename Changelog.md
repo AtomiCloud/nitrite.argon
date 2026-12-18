@@ -1,3 +1,10 @@
+## [1.15.2](https://github.com/AtomiCloud/nitrite.argon/compare/v1.15.1...v1.15.2) (2026-12-18)
+
+
+### 🐛 Bug Fixes 🐛
+
+* generate complete overlapping landing animation layers ([#60](https://github.com/AtomiCloud/nitrite.argon/issues/60)) ([5e1b083](https://github.com/AtomiCloud/nitrite.argon/commit/5e1b083e34423c40b78953d8f3acd6895f14e96d))
+
 ## [1.15.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.15.0...v1.15.1) (2026-12-18)
 
 
