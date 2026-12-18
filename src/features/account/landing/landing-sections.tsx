@@ -87,7 +87,7 @@ export async function HeroArt() {
       <Sticker tone="catch" tilt={-9} float className="absolute top-[6%] -left-2 md:-left-6">
         SG ⇄ JB
       </Sticker>
-      <Sticker tone="card" tilt={7} float className="absolute top-[30%] -right-3 md:-right-8">
+      <Sticker tone="card" tilt={7} float className="absolute top-[30%] -right-3 md:-right-8 lg:right-0 xl:-right-8">
         {own('heroSticker')}
       </Sticker>
       <div

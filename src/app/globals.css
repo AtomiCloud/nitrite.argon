@@ -87,8 +87,8 @@
   --hero: linear-gradient(var(--p-block), var(--p-block));
 
   /* ---- layout / ergonomics tokens (docs/design/mobbin-audit.md "Token changes") ---- */
-  /* bottom tab bar: 60px + the home-indicator inset. Bar, toaster offset and page padding all read it. */
-  --tabbar-h: calc(3.75rem + env(safe-area-inset-bottom));
+  /* bottom tab bar: 62px (56px tabs + 4px top pad + 2px border) + the home-indicator inset. The landing hero reads it. */
+  --tabbar-h: calc(3.875rem + env(safe-area-inset-bottom));
   /* minimum touch target on phones (44px) */
   --tap: 2.75rem;
   /* one field height: 48px on phones, 44px from md up (Input, SelectTrigger, DatePicker trigger) */

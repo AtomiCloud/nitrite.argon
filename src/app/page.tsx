@@ -19,6 +19,19 @@ import { signInEnabled } from '@/lib/env.server';
 import { getViewer } from '@/lib/auth/viewer';
 import { singaporeToday } from '@/lib/time/singapore';
 
+/**
+ * Phone seal: fills the slot's height (an absolutely positioned child resolves `100%` against the slot's final,
+ * flexed size), 3:2 from the aspect box, capped at 336px wide and at the viewport width.
+ */
+const SEAL_FILL: React.CSSProperties = {
+  position: 'absolute',
+  left: '50%',
+  top: '50%',
+  translate: '-50% -50%',
+  width: 'auto',
+  height: 'min(100%, 14rem, calc((100vw - 2rem) / 1.5))',
+};
+
 const OG_LOCALE = { en: 'en_SG', zh: 'zh_CN', ms: 'ms_MY' } as const;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -84,20 +97,27 @@ export default async function Home() {
         className="relative flex min-h-[calc(100svh-8rem)] flex-col overflow-x-clip md:min-h-[calc(100svh-4rem)]"
       >
         <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-2 pb-4 sm:pt-8 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 xl:grid-cols-[34rem_minmax(0,1fr)]">
-          <div className="page-enter flex flex-col items-center gap-3 text-center sm:gap-6 lg:items-start lg:text-left">
+          {/* Phones: the column is exactly as tall as the room above the fold (and the signed-in tab bar); the seal
+              slot takes whatever the words and the ticket leave over, so wrapped copy or a home-bar inset shrink the
+              art smoothly instead of pushing the button under the bar. */}
+          <div
+            style={{ '--hero-reserve': signedIn ? 'var(--tabbar-h)' : '0px' } as React.CSSProperties}
+            className="page-enter flex flex-col items-center gap-3 text-center max-sm:min-h-[calc(100svh-5.375rem-var(--hero-reserve))] sm:gap-6 lg:items-start lg:text-left"
+          >
             {/* Phones retain their leading art slot; larger screens use the full HeroArt beside the words. */}
-            <LandingScene
-              scene="hero"
-              instance="mobile"
-              className="-mb-2 w-full max-w-[min(21.5rem,calc((100svh-38.75rem)*1.5))] sm:hidden [@media(max-height:760px)]:max-w-[min(21.5rem,calc((100svh-34.25rem)*1.5))]"
-            />
-            <p className="text-muted-foreground text-sm font-semibold">{tl('eyebrow')}</p>
+            <div
+              data-testid="hero-seal-slot"
+              className="relative min-h-[7.5rem] w-full flex-1 sm:hidden"
+            >
+              <LandingScene scene="hero" instance="mobile" style={SEAL_FILL} />
+            </div>
+            <p className="text-muted-foreground text-sm font-semibold max-sm:sr-only">{tl('eyebrow')}</p>
             <h1 className="text-4xl leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[5.25rem]">
               {tl.rich('headlineRich', {
                 hl: chunks => <span className="marker">{chunks}</span>,
               })}
             </h1>
-            <p className="text-muted-foreground max-w-lg text-base text-pretty sm:text-lg md:text-xl [@media(max-height:760px)]:max-sm:hidden">
+            <p className="text-muted-foreground max-w-lg text-base text-pretty sm:text-lg md:text-xl">
               {t('subtitle')}
             </p>
             <div className="relative w-full max-w-xl text-left">

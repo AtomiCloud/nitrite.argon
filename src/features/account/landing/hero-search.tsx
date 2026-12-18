@@ -1,5 +1,5 @@
 'use client';
-import { ArrowDownUp, ArrowLeftRight, ArrowRight } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useId, useMemo, useState } from 'react';
@@ -46,16 +46,19 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
     >
       {/* route half of the ticket */}
       <div className="relative flex items-center gap-3 p-3 sm:p-4">
-        <div className="grid flex-1 grid-cols-1 sm:grid-cols-2">
+        <div className="grid flex-1 grid-cols-2">
           <div className="px-2 py-1.5 sm:px-3">
             <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('from')}</div>
-            <div className="font-display text-xl font-extrabold sm:text-2xl" data-testid="hero-from">
+            <div
+              className="font-display text-base font-extrabold whitespace-nowrap sm:text-2xl"
+              data-testid="hero-from"
+            >
               {from}
             </div>
           </div>
-          <div className="px-2 py-1.5 sm:px-3 sm:pl-10">
+          <div className="py-1.5 pr-2 pl-8 sm:px-3 sm:pl-10">
             <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('to')}</div>
-            <div className="font-display text-xl font-extrabold sm:text-2xl" data-testid="hero-to">
+            <div className="font-display text-base font-extrabold whitespace-nowrap sm:text-2xl" data-testid="hero-to">
               {to}
             </div>
           </div>
@@ -64,12 +67,11 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
           type="button"
           variant="outline"
           size="icon"
-          className="bg-sun text-sun-foreground border-ink size-12 shrink-0 rounded-full shadow-[0_2px_0_0_var(--shadow-ink)] transition-transform hover:rotate-180 sm:absolute sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2"
+          className="bg-sun text-sun-foreground border-ink absolute top-1/2 left-1/2 size-12 shrink-0 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_2px_0_0_var(--shadow-ink)] transition-transform hover:rotate-180"
           aria-label={t('swap')}
           onClick={() => setDirection(d => (d === 'WToJ' ? 'JToW' : 'WToJ'))}
         >
-          <ArrowDownUp className="sm:hidden" />
-          <ArrowLeftRight className="hidden sm:block" />
+          <ArrowLeftRight />
         </Button>
       </div>
 
