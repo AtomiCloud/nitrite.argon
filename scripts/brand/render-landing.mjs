@@ -2,7 +2,7 @@
 // Use the production painter directly, without a Next server or real-time animation.
 import { chromium } from '@playwright/test';
 import { createRequire } from 'node:module';
-import { mkdir, writeFile, readdir } from 'node:fs/promises';
+import { mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { strict as assert } from 'node:assert';
 
@@ -18,60 +18,19 @@ const bundle = await Bun.build({
 if (!bundle.success) throw new AggregateError(bundle.logs);
 const code = await bundle.outputs[0].text();
 
-// Spend the hero's byte budget on the subject. Keep full detail in the
-// opaque centre and soften texture under the translucent outer washes.
-// Read the production mask so the focus follows changes to the painting.
-async function heroPoster(browser, still) {
-  const page = await browser.newPage({ viewport: { width: 1536, height: 1024 } });
-  try {
-    await page.setContent(
-      '<body style="margin:0"><div data-scene="hero" class="landing-art" style="background:black"></div>',
-    );
-    await page.addStyleTag({ path: 'src/features/account/landing/landing-scenes/landing-scenes.css' });
-    const mask = await page.screenshot({ omitBackground: true });
-    const sharpCentre = await sharp(still)
-      .ensureAlpha()
-      .composite([{ input: mask, blend: 'dest-in' }])
-      .png()
-      .toBuffer();
-    return sharp(still)
-      .blur(20)
-      .composite([{ input: sharpCentre }])
-      .png()
-      .toBuffer();
-  } finally {
-    await page.close();
-  }
-}
-
 async function posters(name, still) {
-  const widths = name === 'hero' ? [480, 672, 960, 1008, 1200] : [480, 960, 1088];
+  const widths = name === 'hero' ? [480, 600, 672, 960, 1008, 1200] : [480, 960, 1088];
   await mkdir(join(root, name), { recursive: true });
-  for (const width of widths) {
-    if (width === 1008) {
-      await sharp(still)
-        .removeAlpha()
+  // AVIF keeps a smooth alpha channel without spending most of the
+  // poster budget on the fade. Encode from the same transparent first frame.
+  await Promise.all(
+    widths.map(width =>
+      sharp(still)
         .resize(width)
-        .avif({ quality: 40, effort: 5 })
-        .toFile(join(root, name, 'poster-1008.avif'));
-      continue;
-    }
-    const limit =
-      name === 'hero' ? { 480: 18500, 672: 26000, 960: 40000, 1200: 55000 }[width] : width === 480 ? 22000 : 80000;
-    for (let quality = 84; quality >= 30; quality -= 3) {
-      const image = await sharp(still)
-        .removeAlpha()
-        .resize(width)
-        .webp({ quality, effort: 5, smartSubsample: true })
-        .toBuffer();
-      if (image.length > limit) {
-        assert(quality > 30, name + ' poster exceeds budget at ' + width);
-        continue;
-      }
-      await writeFile(join(root, name, 'poster-' + width + '.webp'), image);
-      break;
-    }
-  }
+        .avif({ quality: name === 'hero' ? (width === 1008 ? 35 : 42) : 49, effort: 4 })
+        .toFile(join(root, name, 'poster-' + width + '.avif')),
+    ),
+  );
 }
 
 // For every transparent asset, show the complete silhouette at twice its native
@@ -98,10 +57,10 @@ if (process.argv.includes('--edges-only')) {
   process.exit(0);
 }
 async function checkRail(page) {
-  // Opaque patches in the 1536 × 1024 originals. Moving water at the
+  // Fixed patches in the 1536 × 1024 originals. Moving water at the
   // edges of a pier and the seal passing in front of it are excluded.
   const samples = {
-    hero: { pier: [330, 825, 18, 54], train: [310, 725, 40, 30], sea: [150, 911, 100, 48] },
+    hero: { pier: [330, 825, 18, 54], train: [310, 725, 40, 30], sea: [275, 620, 55, 40] },
     watch: { pier: [356, 560, 24, 40], train: [357, 516, 32, 18], sea: [370, 664, 120, 16] },
     catch: { pier: [190, 564, 26, 36], train: [122, 492, 36, 23], sea: [144, 673, 56, 60] },
   };
@@ -109,7 +68,7 @@ async function checkRail(page) {
     await page.evaluate(
       async ({ scene, regions }) => {
         const canvas = document.querySelector('canvas');
-        const context = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
+        const context = canvas.getContext('2d', { willReadFrequently: true });
         const draw = window.art.painter(canvas, scene, await window.art.loadLayers(scene));
         const pixels = region => context.getImageData(...region).data;
         draw(0);
@@ -161,7 +120,8 @@ try {
     }, name);
     const still = await render(0);
     assert(still.equals(await render(150)), name + ' loop did not close');
-    await posters(name, name === 'hero' ? await heroPoster(browser, still) : still);
+    await posters(name, still);
+    if (process.argv.includes('--posters-only')) continue;
     await sharp(still)
       .webp({ quality: 94 })
       .toFile(join(out, 'full', name + '.webp'));
@@ -181,4 +141,4 @@ try {
 } finally {
   await browser.close();
 }
-if (!railOnly) await edges();
+if (!railOnly && !process.argv.includes('--posters-only')) await edges();

@@ -28,6 +28,7 @@ describe.each(scenes)('%s painting', scene => {
       scene === 'hero'
         ? [
             [480, 22856],
+            [600, 20000],
             [672, 33956],
             [960, 44018],
             [1008, 30443],
@@ -39,21 +40,12 @@ describe.each(scenes)('%s painting', scene => {
             [1088, 90000],
           ];
     for (const [width, limit] of budgets) {
-      if (width === 1008) {
-        const avif = readFileSync(join(root, scene, 'poster-1008.avif'));
-        expect(avif.length).toBeLessThan(limit);
-        expect(avif.toString('ascii', 4, 12)).toBe('ftypavif');
-        const size = avif.indexOf('ispe');
-        expect([avif.readUInt32BE(size + 8), avif.readUInt32BE(size + 12)]).toEqual([1008, 672]);
-        continue;
-      }
-      const image = readFileSync(join(root, scene, 'poster-' + width + '.webp'));
-      expect(image.length).toBeLessThan(limit);
-      expect(image.toString('ascii', 8, 12)).toBe('WEBP');
-      // All stills are opaque, lossy VP8 keyframes.
-      expect(image.toString('ascii', 12, 16)).toBe('VP8 ');
-      expect(image.readUInt16LE(26)).toBe(width);
-      expect(image.readUInt16LE(28)).toBe(Math.round((width * 2) / 3));
+      const avif = readFileSync(join(root, scene, 'poster-' + width + '.avif'));
+      expect(avif.length).toBeLessThan(limit);
+      expect(avif.toString('ascii', 4, 12)).toBe('ftypavif');
+      const size = avif.indexOf('ispe');
+      expect([avif.readUInt32BE(size + 8), avif.readUInt32BE(size + 12)]).toEqual([width, Math.round((width * 2) / 3)]);
+      expect(avif.includes('auxl')).toBe(true);
     }
   });
 });
@@ -66,6 +58,7 @@ it.each(scenes.filter(scene => scene !== 'hero'))('%s draws its whole seal once 
   const commands: unknown[][] = [];
   const record = (...args: unknown[]) => commands.push(args);
   const context = {
+    clearRect: record,
     beginPath: record,
     moveTo: record,
     bezierCurveTo: record,

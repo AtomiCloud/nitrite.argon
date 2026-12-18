@@ -168,8 +168,10 @@ export function LandingScene({
     >
       <img
         className="landing-art-image"
-        src={`/brand/landing/${scene}/poster-960.webp`}
-        srcSet={`/brand/landing/${scene}/poster-480.webp 480w, ${scene === 'hero' ? `/brand/landing/${scene}/poster-672.webp 672w, /brand/landing/${scene}/poster-1008.avif 1008w, /brand/landing/${scene}/poster-1200.webp 1200w` : `/brand/landing/${scene}/poster-960.webp 960w, /brand/landing/${scene}/poster-1088.webp 1088w`}`}
+        src={`/brand/landing/${scene}/poster-960.avif`}
+        srcSet={(scene === 'hero' ? [480, 600, 672, 960, 1008, 1200] : [480, 960, 1088])
+          .map(width => `/brand/landing/${scene}/poster-${width}.avif ${width}w`)
+          .join(', ')}
         sizes={
           scene === 'hero'
             ? '(max-width: 639px) and (max-height: 660px) 192px, (max-width: 639px) and (max-height: 760px) 300px, (max-width: 639px) min(336px, 100vw - 32px), (min-width: 1280px) 600px, (min-width: 1024px) 448px, 512px'

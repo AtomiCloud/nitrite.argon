@@ -30,14 +30,33 @@ export async function loadLayers(scene: Scene) {
 /** Every pose, including both flippers and the tail, occupies one painting.
  * Coordinates use the original 3:2 artboard, independent of display density. */
 export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLImageElement[]) {
-  const context = canvas.getContext('2d', { alpha: false });
+  const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas unavailable');
   const c = context;
   const [background, pup, prop, detail] = images;
-  const hero = scene === 'hero' ? causeway(c, images) : undefined;
+  const hero = scene === 'hero' ? causeway(c, images, feather) : undefined;
+
+  // Fade only the scenery. The actual section colour shows through the
+  // transparent canvas and the posters rendered from this same frame.
+  function feather() {
+    c.save();
+    c.translate(768, 512);
+    c.scale(768, 512);
+    const wash = c.createRadialGradient(0, 0, 0.52, 0, 0, 0.985);
+    wash.addColorStop(0, '#000');
+    wash.addColorStop(0.2, '#000e');
+    wash.addColorStop(0.5, '#0008');
+    wash.addColorStop(0.8, '#0002');
+    wash.addColorStop(1, 'transparent');
+    c.globalCompositeOperation = 'destination-in';
+    c.fillStyle = wash;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  }
 
   function shadow(x: number, y: number, width: number, depth: number) {
     c.save();
+    c.globalCompositeOperation = 'source-atop';
     c.translate(x, y);
     c.scale(width, depth);
     const shade = c.createRadialGradient(0, 0, 0, 0, 0, 1);
@@ -65,6 +84,7 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
     const drift = sin(t),
       sway = sin(2 * t - 0.4);
     c.setTransform(canvas.width / 1536, 0, 0, canvas.height / 1024, 0, 0);
+    c.clearRect(0, 0, 1536, 1024);
     if (hero) return hero(t);
 
     // All seven backgrounds contain architecture, track or a shoreline.
@@ -78,8 +98,8 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
       c.scale(1608 / 1080, 1072 / 720);
       c.save();
       c.beginPath();
-      c.moveTo(0, 305);
-      c.bezierCurveTo(300, 347, 540, 389, 925, 390);
+      c.moveTo(0, 298);
+      c.bezierCurveTo(300, 337, 540, 383, 925, 387);
       c.lineTo(925, 393);
       c.bezierCurveTo(590, 394, 300, 375, 0, 369);
       c.clip();
@@ -98,6 +118,15 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
       c.restore();
     }
 
+    // The pier and reflections extend to the edge of the original painting.
+    if (scene === 'watch') c.drawImage(detail, -24, 65, 1584, 990);
+    if (scene === 'catch') {
+      c.globalAlpha = 0.58 + 0.37 * sin(3 * t);
+      place(detail, 323 + 16 * sway, 947, 458);
+      c.globalAlpha = 1;
+    }
+    feather();
+
     switch (scene) {
       case 'pick': {
         const tap = Math.pow((1 - cos(t)) / 2, 8);
@@ -114,14 +143,10 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
         break;
       case 'watch':
         place(prop, 330 + 78 * drift, 274 + 32 * sway, 376, 0.09 * drift);
-        c.drawImage(detail, -24, 65, 1584, 990);
         shadow(1030, 925, 416, 72);
         place(pup, 1032, 950, 881, -0.046 * sin(t - 0.25), 0.008 * sway);
         break;
       case 'catch':
-        c.globalAlpha = 0.58 + 0.37 * sin(3 * t);
-        place(detail, 323 + 16 * sway, 947, 458);
-        c.globalAlpha = 1;
         place(pup, 585 + 33 * drift, 941 + 44 * cos(t), 872, 0.052 * drift);
         place(prop, 1152 + 33 * drift, 478 + 44 * cos(t) + 16 * sway, 455, -0.23 + 0.09 * sway);
         break;

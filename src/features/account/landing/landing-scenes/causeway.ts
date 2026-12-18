@@ -2,7 +2,11 @@ const { sin } = Math;
 const tau = Math.PI * 2;
 
 /** Coordinates in the 1536 × 1024 painting. Cache the fur samples, shadow and silk once per player. */
-export function causeway(c: CanvasRenderingContext2D, [sky, strait, train, seal, scarf, glints]: HTMLImageElement[]) {
+export function causeway(
+  c: CanvasRenderingContext2D,
+  [sky, strait, train, seal, scarf, glints]: HTMLImageElement[],
+  feather: () => void,
+) {
   // Cache the soft sill shadow with the entire pup instead of blurring it every frame.
   const pup = document.createElement('canvas');
   pup.width = pup.height = 1374;
@@ -201,6 +205,10 @@ export function causeway(c: CanvasRenderingContext2D, [sky, strait, train, seal,
     // Follow the curve of the track. The window, seal and scarf ride together.
     pivot(132, 1240, 0.009 * sin(t));
     c.drawImage(train, -16, -28, 1576, 1064);
+    c.restore();
+    feather();
+    c.save();
+    pivot(132, 1240, 0.009 * sin(t));
     c.translate(4 * sin(t + 0.5), 4 * sin(2 * t - 0.8) + 2 * sin(3 * t - 0.9));
     pivot(1030, 842, 0.019 * sin(t - 0.6) + 0.007 * sin(2 * t));
     c.save();

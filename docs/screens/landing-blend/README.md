@@ -1,6 +1,6 @@
 # Landing paintings in light and dark mode
 
-Each page capture is a lossless browser screenshot at twice the CSS resolution. Each edge crop keeps all four sides together with 12 CSS pixels of the surrounding page. The captures show the reduced-motion posters. The same transparent washes cover the live canvas.
+Each page capture is a lossless browser screenshot at twice the CSS resolution. Each edge crop keeps all four sides together with 12 CSS pixels of the surrounding page. The captures show the reduced-motion posters. The same renderer fades the landscape before painting the seal in each frame.
 
 | Scene | 390 light                                                               | 390 dark                                                              | 1440 light                                                                | 1440 dark                                                               | Motion                   |
 | ----- | ----------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------ |
@@ -15,13 +15,18 @@ Each page capture is a lossless browser screenshot at twice the CSS resolution. 
 
 ## What to look for
 
-- At 360, 390, 768, 1440 and 1920 CSS pixels, every pixel on the outside row and column of each painting matched the computed background of its section in both themes. These include paper, navy and coral.
+- At 360, 390, 768, 1440 and 1920 CSS pixels, every pixel on the outside row and column of each painting matched the computed background of its section in both themes for stills and live animation. These include paper, navy and coral.
 - The booking box ends 13 px above the fold on both signed-out phones. See the 360 × 740 [light](page/light-360-hero.webp) and [dark](page/dark-360-hero.webp) captures alongside the 390 × 844 hero above.
 - The strips show unscaled crops of the 1536 × 1024 canvas. Read down from frame 0 to 150 at 25-frame intervals. Compare a support with the edges of the crop. The carriages and water move independently in Hero, Watch and Catch. The station trains stay parked.
 - Run `bun scripts/brand/render-landing.mjs --check-rail` with Chromium available to compare the pier pixels across all 150 frames and verify motion in both the train and water. Set `PW_CHROMIUM_PATH` to use a system browser.
 
 ## Hero loading
 
-The poster generator uses the same feathering as the page to soften fine background texture at the perimeter before encoding. The face stays sharp. The 672w WebP fell from 33,956 to 25,976 bytes and the 1008w AVIF from 30,443 to 20,478 bytes.
+The poster generator renders each scene’s first frame to transparent AVIF. The WebP layers for motion still load only after the poster decodes. Regenerate just the stills with `bun scripts/brand/render-landing.mjs --posters-only`.
 
-On local production builds, median Largest Contentful Paint was 304 ms versus 320 ms on main at 390 × 844 (3×), and 324 ms versus 328 ms at 1440 × 960 (1×). Each comparison alternated the order of the builds across 15 fresh Chrome contexts per build after warm-up, with 35 ms latency and 1.5 MB/s download. These are local checks. The small desktop difference is within normal run-to-run variation.
+| Hero slot        |         Main | With transparent scenery |
+| ---------------- | -----------: | -----------------------: |
+| 600 CSS px at 1× | 33,956 bytes |             16,766 bytes |
+| 336 CSS px at 2× | 33,956 bytes |             19,443 bytes |
+| 336 CSS px at 3× | 30,443 bytes |             26,161 bytes |
+| 600 CSS px at 2× | 82,970 bytes |             41,347 bytes |
