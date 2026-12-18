@@ -131,7 +131,7 @@ test.describe('landing', () => {
     await expect(scene).toHaveAttribute('data-play', 'false');
     await expect(scene).toHaveAttribute('aria-hidden', 'true');
     await expect(scene.locator('.landing-art-image')).toBeVisible();
-    await expect(scene.locator('.landing-art-player svg')).toHaveCount(0);
+    await expect(scene.locator('.landing-art-player canvas')).toHaveCount(0);
   });
 
   test('step scenes play on screen and pause off screen or in a hidden tab', async ({ page }) => {
@@ -141,7 +141,7 @@ test.describe('landing', () => {
     const scene = page.getByTestId('step-scene-5');
     // act + assert: before it is scrolled to, it waits
     await expect(scene).toHaveAttribute('data-play', 'false');
-    await expect(scene.locator('.landing-art-player svg')).toHaveCount(0);
+    await expect(scene.locator('.landing-art-player canvas')).toHaveCount(0);
     // scrolled into view: plays. Polled with the page's state, so a miss says why (tab hidden, scene off screen, or no
     // frames rendered: the observer only reports on a rendered frame)
     await scene.scrollIntoViewIfNeeded();
@@ -164,15 +164,15 @@ test.describe('landing', () => {
         }),
       )
       .toMatchObject({ play: 'true' });
-    await expect(scene).toHaveAttribute('data-lottie-state', 'playing');
-    await expect(scene.locator('.landing-art-player svg')).toBeVisible();
+    await expect(scene).toHaveAttribute('data-motion', 'playing');
+    await expect(scene.locator('.landing-art-player canvas')).toBeVisible();
     // tab hidden: pauses
     await page.evaluate(() => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
       document.dispatchEvent(new Event('visibilitychange'));
     });
     await expect(scene).toHaveAttribute('data-play', 'false');
-    await expect(scene).toHaveAttribute('data-lottie-state', 'paused');
+    await expect(scene).toHaveAttribute('data-motion', 'paused');
     // tab back, then scrolled away: pauses again
     await page.evaluate(() => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });

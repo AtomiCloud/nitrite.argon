@@ -1,16 +1,18 @@
-/* Landing-only rigs. Shared mascot components and motion.css are independent. */
+/* Landing paintings. Shared mascot components and motion.css are independent. */
 .landing-art {
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 2;
   isolation: isolate;
   contain: layout;
+  overflow: hidden;
+  border-radius: 7% / 10.5%;
   pointer-events: none;
   user-select: none;
 }
 .landing-art-image,
 .landing-art-player,
-.landing-art-player > svg {
+.landing-art-player > canvas {
   position: absolute;
   inset: 0;
   width: 100%;

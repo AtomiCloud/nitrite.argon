@@ -106,7 +106,7 @@ export default async function Home() {
               padding while keeping the art floor and full-size controls. */}
           <div
             style={{ '--hero-reserve': signedIn ? 'var(--tabbar-h)' : '0px' } as React.CSSProperties}
-            className="page-enter flex flex-col items-center gap-3 text-center max-sm:min-h-[calc(100svh-5.375rem-var(--hero-reserve))] sm:gap-6 lg:items-start lg:text-left max-sm:[@media(max-height:760px)]:gap-1.5"
+            className="flex flex-col items-center gap-3 text-center max-sm:min-h-[calc(100svh-5.375rem-var(--hero-reserve))] sm:gap-6 lg:items-start lg:text-left max-sm:[@media(max-height:760px)]:gap-1.5"
           >
             {/* Phones retain their leading art slot; larger screens use the full HeroArt beside the words. */}
             <div

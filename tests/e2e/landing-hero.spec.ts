@@ -171,13 +171,10 @@ test('desktop 1440x1000: a much larger seal that overlaps neither the headline n
   const seal = await rect(page, SEAL);
   const box = await rect(page, '[data-testid="hero-search"]');
   const headline = await rect(page, 'h1');
-  const card = await rect(page, '[data-testid="hero-status-card"]');
   expect(seal.width).toBeGreaterThanOrEqual(560); // before: 416
   expect(seal.width / seal.height).toBeCloseTo(1.5, 1);
   expect(overlaps(seal, box)).toBe(false);
   expect(overlaps(seal, headline)).toBe(false);
-  expect(overlaps(card, box)).toBe(false); // the floating status card too
-  expect(overlaps(card, headline)).toBe(false);
   expect(seal.x + seal.width).toBeLessThanOrEqual(1440);
   expect(box.y + box.height).toBeLessThanOrEqual(1000);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -190,20 +187,16 @@ for (const [width, height] of [
   [768, 1024],
   [640, 900],
 ]) {
-  test(`${width}x${height}: stickers and the status card stay inside the screen, clear of the booking box`, async ({
+  test(`${width}x${height}: the entire painting stays inside the screen, clear of the booking box`, async ({
     page,
   }) => {
     await settle(page, width, height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const box = await rect(page, '[data-testid="hero-search"]');
     expect(overlaps(await rect(page, SEAL), box)).toBe(false);
-    expect(overlaps(await rect(page, '[data-testid="hero-status-card"]'), box)).toBe(false);
-    // rotated bounds: the section clips overflow, so scrollWidth alone would hide a cut-off sticker
-    for (const sticker of [page.getByText('SG ⇄ JB').first(), page.getByText('Pre-orders open').first()]) {
-      const b = (await sticker.boundingBox())!;
-      expect(b.x).toBeGreaterThanOrEqual(0);
-      expect(b.x + b.width).toBeLessThanOrEqual(width);
-    }
+    const art = await rect(page, SEAL);
+    expect(art.x).toBeGreaterThanOrEqual(0);
+    expect(art.x + art.width).toBeLessThanOrEqual(width);
   });
 }
 
@@ -240,7 +233,7 @@ for (const [width, height] of [
 }
 
 for (const [dpr, poster, bytes] of [
-  [3, /poster-1008\.webp$/, 55_000],
+  [3, /poster-1008\.avif$/, 55_000],
   [2, /poster-672\.webp$/, 45_000],
 ] as const) {
   test(`DPR ${dpr} phone: the hero fetches a light poster (${poster.source.replace(/\\/g, '')})`, async ({
@@ -255,7 +248,7 @@ for (const [dpr, poster, bytes] of [
     const page = await context.newPage();
     const sizes = new Map<string, number>();
     page.on('response', async response => {
-      if (/landing-lottie\/hero\/poster-\d+\.webp/.test(response.url()))
+      if (/landing\/hero\/poster-\d+\.(?:webp|avif)/.test(response.url()))
         sizes.set(response.url(), (await response.body()).length);
     });
     await page.goto('/');
@@ -283,7 +276,7 @@ test('DPR 2 desktop: the larger Hero fetches its 1200w poster within the 150KB b
     const page = await context.newPage();
     let posterBytes = 0;
     page.on('response', async response => {
-      if (/landing-lottie\/hero\/poster-1200\.webp$/.test(response.url())) posterBytes = (await response.body()).length;
+      if (/landing\/hero\/poster-1200\.webp$/.test(response.url())) posterBytes = (await response.body()).length;
     });
     await page.goto('/');
     const image = page.locator(`${SEAL} img`).first();
@@ -311,16 +304,18 @@ test('station font fallback cannot move the ticket or its submit button', async 
     submit: await rect(page, '[data-testid="hero-search"] button[type="submit"]'),
   });
   const loaded = await layout();
+  // Monospace faces differ across runners. Eleven glyphs fit "Woodlands" but
+  // not "Woodlands CIQ", so the fallback must use the reserved second line.
   const fallbackStyle = await page.addStyleTag({
     content:
-      '[data-testid="hero-from"], [data-testid="hero-to"] { font-family: monospace !important; letter-spacing: 0.08em; }',
+      '[data-testid="hero-from"], [data-testid="hero-to"] { font-family: monospace !important; letter-spacing: normal; max-inline-size: 11ch; }',
   });
   const wrappedLines = await page.getByTestId('hero-from').evaluate(element => {
     const range = document.createRange();
     range.selectNodeContents(element);
-    return range.getClientRects().length;
+    return new Set([...range.getClientRects()].map(rect => rect.top)).size;
   });
-  expect(wrappedLines).toBeGreaterThan(1);
+  expect(wrappedLines).toBe(2);
   const fallback = await layout();
   expect(Math.abs(fallback.ticket.height - loaded.ticket.height)).toBeLessThanOrEqual(0.5);
   expect(Math.abs(fallback.ticket.y - loaded.ticket.y)).toBeLessThanOrEqual(0.5);
