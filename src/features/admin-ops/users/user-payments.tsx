@@ -42,13 +42,17 @@ export function UserPayments({ walletId }: { walletId: string }) {
   const [hasMore, setHasMore] = useState(false);
   const count = useRef(0);
   const started = useRef(false);
+  const inflight = useRef(false);
 
   const load = useCallback(async () => {
+    if (inflight.current) return;
+    inflight.current = true;
     setLoading(true);
     const r = await callApi(
       () => browserApi().vPaymentDetail('1', { WalletId: walletId, Limit: PAGE, Skip: count.current }),
       t('loadError'),
     );
+    inflight.current = false;
     setLoading(false);
     if (!r.ok) {
       console.error(r.problem);
@@ -146,7 +150,7 @@ export function UserPayments({ walletId }: { walletId: string }) {
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4" aria-busy={loading}>
-        {payments.length === 0 && loading ? (
+        {payments.length === 0 && loading && !failed ? (
           <div className="flex justify-center py-6" role="status">
             <Loader2 className="text-muted-foreground size-5 animate-spin" aria-hidden="true" />
             <span className="sr-only">…</span>
@@ -154,7 +158,7 @@ export function UserPayments({ walletId }: { walletId: string }) {
         ) : payments.length === 0 && failed ? (
           <div className="flex flex-col items-start gap-2" role="alert">
             <p className="text-destructive text-sm">{t('loadError')}</p>
-            <Button variant="outline" size="sm" onClick={() => load()}>
+            <Button variant="outline" size="sm" loading={loading} onClick={() => load()}>
               {tAct('retry')}
             </Button>
           </div>
@@ -169,8 +173,7 @@ export function UserPayments({ walletId }: { walletId: string }) {
         )}
         {hasMore ? (
           <div className="flex justify-center">
-            <Button variant="outline" disabled={loading} onClick={() => load()}>
-              {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            <Button variant="outline" loading={loading} onClick={() => load()}>
               {t('loadMore')}
             </Button>
           </div>

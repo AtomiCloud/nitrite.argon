@@ -65,6 +65,8 @@ export function PartnersView({
   const router = useRouter();
   const sp = useSearchParams();
   const [pending, start] = useTransition();
+  const [reloading, startReload] = useTransition();
+  const [taggingId, setTaggingId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [untag, setUntag] = useState<UserPrincipalRes | null>(null);
@@ -104,10 +106,10 @@ export function PartnersView({
     navigate({ from: '', to: '', fromDay: '', toDay: '' });
   }
   async function tagUser(user: UserPrincipalRes) {
-    if (!user.id) return;
-    setBusy(true);
+    if (!user.id || taggingId !== null || busy) return;
+    setTaggingId(user.id);
     const r = await callApi(() => browserApi().vUserRolesCreate(user.id!, 'partner', '1'), t('tag.error'));
-    setBusy(false);
+    setTaggingId(null);
     if (!r.ok) {
       // tagging is idempotent: offer a retry (Dimensional); errors stay 8s, successes 3s
       toast.error(problemMessage(r.problem), {
@@ -121,7 +123,7 @@ export function PartnersView({
     navigate({ selected: user.id }, true);
   }
   async function untagUser() {
-    if (!untag?.id) return;
+    if (!untag?.id || busy || taggingId !== null) return;
     setBusy(true);
     const r = await callApi(() => browserApi().vUserRolesDelete(untag.id!, 'partner', '1'), t('untag.error'));
     setBusy(false);
@@ -248,9 +250,10 @@ export function PartnersView({
               variant="outline"
               className="min-h-11"
               disabled={pending}
-              onClick={() => start(() => router.refresh())}
+              loading={reloading}
+              onClick={() => startReload(() => router.refresh())}
             >
-              <RotateCw className={pending ? 'animate-spin' : ''} />
+              <RotateCw />
               {t('reload')}
             </Button>
           </>
@@ -320,7 +323,8 @@ export function PartnersView({
                     className="min-h-11"
                     size="sm"
                     variant="outline"
-                    disabled={busy || pending}
+                    disabled={busy || pending || taggingId !== null}
+                    loading={taggingId === c.id}
                     onClick={() => void tagUser(c)}
                     title={t('tag.button')}
                     aria-label={`${t('tag.button')} ${c.username}`}
@@ -441,7 +445,7 @@ export function PartnersView({
             <Button className="min-h-11" variant="outline" disabled={busy} onClick={() => setUntag(null)}>
               {actions('cancel')}
             </Button>
-            <Button className="min-h-11" variant="destructive" disabled={busy} onClick={() => void untagUser()}>
+            <Button className="min-h-11" variant="destructive" loading={busy} onClick={() => void untagUser()}>
               {t('untag.confirm')}
             </Button>
           </DialogFooter>

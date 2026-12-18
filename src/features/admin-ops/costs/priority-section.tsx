@@ -1,5 +1,5 @@
 'use client';
-import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -51,7 +51,7 @@ export function PrioritySection({ settings }: { settings: PrioritySettingsRes })
   const add = () => setRows(rs => [...rs, { id: Math.max(-1, ...rs.map(r => r.id)) + 1, draft: emptyPolicyDraft() }]);
 
   async function save() {
-    if (!ok) return;
+    if (!ok || saving) return;
     setSaving(true);
     const r = await callApi(
       () => browserApi().vBookingPrioritySettingsCreate('1', { policies: buildPolicies(rows.map(x => x.draft)) }),
@@ -284,10 +284,10 @@ export function PrioritySection({ settings }: { settings: PrioritySettingsRes })
             type="button"
             className="h-11 md:h-9"
             onClick={() => void save()}
-            disabled={saving || !ok}
+            disabled={!ok}
+            loading={saving}
             data-testid="priority-save"
           >
-            {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {t('save')}
           </Button>
         </div>

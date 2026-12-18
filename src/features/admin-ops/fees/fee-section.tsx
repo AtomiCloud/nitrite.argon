@@ -1,5 +1,5 @@
 'use client';
-import { AlertTriangle, Loader2, Plus, RotateCw } from 'lucide-react';
+import { AlertTriangle, Plus, RotateCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
@@ -33,6 +33,7 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
   const describe = useDescribeFee();
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
+  const [queueRefreshing, startQueueRefresh] = useTransition();
   const [addOpen, setAddOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -43,9 +44,10 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
   const selectedIds = Object.keys(picked).filter(id => picked[id] && queueIds.has(id));
   const selectedCount = selectedIds.length;
   const retry = () => startRefresh(() => router.refresh());
+  const retryQueue = () => startQueueRefresh(() => router.refresh());
 
   async function cancelSelected() {
-    if (selectedIds.length === 0) return;
+    if (selectedIds.length === 0 || cancelling) return;
     setCancelling(true);
     let ok = 0;
     let failed = 0;
@@ -93,11 +95,8 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
             ) : (
               <div role="alert" className="flex items-center gap-2 text-sm">
                 <span className="text-destructive">{t('section.loadFailed')}</span>
-                <Button variant="outline" size="sm" className="h-11 md:h-8" onClick={retry} disabled={refreshing}>
-                  <RotateCw
-                    className={refreshing ? 'animate-spin motion-reduce:animate-none' : undefined}
-                    aria-hidden="true"
-                  />
+                <Button variant="outline" size="sm" className="h-11 md:h-8" onClick={retry} loading={refreshing}>
+                  <RotateCw aria-hidden="true" />
                   {ta('retry')}
                 </Button>
               </div>
@@ -139,7 +138,7 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
         {data.queueFailed ? (
           <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-destructive">{t('queue.loadFailed')}</span>
-            <Button variant="outline" size="sm" className="h-11 md:h-8" onClick={retry} disabled={refreshing}>
+            <Button variant="outline" size="sm" className="h-11 md:h-8" onClick={retryQueue} loading={queueRefreshing}>
               {ta('retry')}
             </Button>
           </div>
@@ -209,10 +208,9 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
               variant="destructive"
               className="h-11 md:h-9"
               onClick={cancelSelected}
-              disabled={cancelling}
+              loading={cancelling}
               data-testid="fee-cancel-confirm"
             >
-              {cancelling ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
               {t('queue.cancelConfirm')}
             </Button>
           </DialogFooter>

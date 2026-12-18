@@ -14,7 +14,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } 
 import type { TransferKind, WalletPrincipalRes, WalletRes } from './model';
 import { moneyApi } from './api';
 import { makeTransferSchema } from './schema';
-import { Balance, Filters, panel, useMoney } from './ui';
+import { Balance, FilterResults, FilterScope, Filters, panel, useMoney } from './ui';
 
 function Transfer({ kind, userId }: { kind: TransferKind; userId: string }) {
   const { t, money } = useMoney();
@@ -43,6 +43,7 @@ function Transfer({ kind, userId }: { kind: TransferKind; userId: string }) {
           className="grid gap-4"
           onSubmit={async e => {
             e.preventDefault();
+            if (busy) return;
             const data = new FormData(e.currentTarget);
             const parsed = makeTransferSchema(t).safeParse(Object.fromEntries(data));
             if (!parsed.success) {
@@ -71,7 +72,9 @@ function Transfer({ kind, userId }: { kind: TransferKind; userId: string }) {
               {error}
             </p>
           )}
-          <Button disabled={busy}>{busy ? t('actions.processing') : t('actions.confirm')}</Button>
+          <Button loading={busy} loadingLabel={t('actions.processing')}>
+            {t('actions.confirm')}
+          </Button>
         </form>
       </DialogContent>
     </Dialog>
@@ -83,65 +86,73 @@ export function WalletList({ wallets }: { wallets: WalletPrincipalRes[] }) {
   return (
     <PageContainer className="pb-24 md:pb-10">
       <PageHeader title={t('account.wallets')} />
-      <Filters
-        fields={[{ name: 'search', label: t('money.filters.search'), placeholder: t('money.filters.walletExample') }]}
-      />
-      {wallets.length === 0 ? (
-        <EmptyState title={t('wallets.list.notFound')} />
-      ) : (
-        <RowList
-          cols="minmax(0,1.6fr) repeat(3,minmax(0,0.8fr)) auto"
-          label={t('account.wallets')}
-          data-testid="wallet-list"
-          head={
-            <RowHead>
-              <RowHeadCell>{t('money.colWallet')}</RowHeadCell>
-              {BALANCES.map(key => (
-                <RowHeadCell key={key} align="end">
-                  {t(`wallets.card.${key}`)}
-                </RowHeadCell>
+      <FilterScope>
+        <Filters
+          fields={[{ name: 'search', label: t('money.filters.search'), placeholder: t('money.filters.walletExample') }]}
+        />
+        <FilterResults>
+          {wallets.length === 0 ? (
+            <EmptyState title={t('wallets.list.notFound')} />
+          ) : (
+            <RowList
+              cols="minmax(0,1.6fr) repeat(3,minmax(0,0.8fr)) auto"
+              label={t('account.wallets')}
+              data-testid="wallet-list"
+              head={
+                <RowHead>
+                  <RowHeadCell>{t('money.colWallet')}</RowHeadCell>
+                  {BALANCES.map(key => (
+                    <RowHeadCell key={key} align="end">
+                      {t(`wallets.card.${key}`)}
+                    </RowHeadCell>
+                  ))}
+                  <RowHeadCell />
+                </RowHead>
+              }
+            >
+              {wallets.map(w => (
+                <RowItem key={w.id} data-testid="wallet-row">
+                  <RowCell area="title" interactive className="flex flex-col gap-0.5">
+                    <RowLink href={`/wallets/${w.id}`} className="font-mono text-sm font-semibold break-all">
+                      {w.id}
+                    </RowLink>
+                    <Link
+                      className="text-muted-foreground relative z-[1] w-fit text-xs break-all hover:underline"
+                      href={`/users/${w.userId}`}
+                    >
+                      {w.userId}
+                    </Link>
+                  </RowCell>
+                  {BALANCES.map((key, i) => (
+                    <RowCell
+                      key={key}
+                      area={i === 0 ? 'sub' : i === 1 ? 'meta' : 'tags'}
+                      align="end"
+                      // zinc's labels are all caps: read them in sentence case on phones
+                      label={
+                        <span className="inline-block lowercase first-letter:uppercase">
+                          {t(`wallets.card.${key}`)}
+                        </span>
+                      }
+                      className={
+                        i === 0
+                          ? 'font-display text-lg font-extrabold max-lg:mt-1.5 lg:text-base'
+                          : 'text-sm max-lg:mt-0.5'
+                      }
+                    >
+                      <span className="tabular">{money(w[key])}</span>
+                    </RowCell>
+                  ))}
+                  <RowCell area="value" align="end" className="max-lg:self-center">
+                    <ChevronRight className="text-muted-foreground size-5 lg:size-4" aria-hidden="true" />
+                    <span className="sr-only">{t('wallets.list.viewDetails')}</span>
+                  </RowCell>
+                </RowItem>
               ))}
-              <RowHeadCell />
-            </RowHead>
-          }
-        >
-          {wallets.map(w => (
-            <RowItem key={w.id} data-testid="wallet-row">
-              <RowCell area="title" interactive className="flex flex-col gap-0.5">
-                <RowLink href={`/wallets/${w.id}`} className="font-mono text-sm font-semibold break-all">
-                  {w.id}
-                </RowLink>
-                <Link
-                  className="text-muted-foreground relative z-[1] w-fit text-xs break-all hover:underline"
-                  href={`/users/${w.userId}`}
-                >
-                  {w.userId}
-                </Link>
-              </RowCell>
-              {BALANCES.map((key, i) => (
-                <RowCell
-                  key={key}
-                  area={i === 0 ? 'sub' : i === 1 ? 'meta' : 'tags'}
-                  align="end"
-                  // zinc's labels are all caps: read them in sentence case on phones
-                  label={
-                    <span className="inline-block lowercase first-letter:uppercase">{t(`wallets.card.${key}`)}</span>
-                  }
-                  className={
-                    i === 0 ? 'font-display text-lg font-extrabold max-lg:mt-1.5 lg:text-base' : 'text-sm max-lg:mt-0.5'
-                  }
-                >
-                  <span className="tabular">{money(w[key])}</span>
-                </RowCell>
-              ))}
-              <RowCell area="value" align="end" className="max-lg:self-center">
-                <ChevronRight className="text-muted-foreground size-5 lg:size-4" aria-hidden="true" />
-                <span className="sr-only">{t('wallets.list.viewDetails')}</span>
-              </RowCell>
-            </RowItem>
-          ))}
-        </RowList>
-      )}
+            </RowList>
+          )}
+        </FilterResults>
+      </FilterScope>
     </PageContainer>
   );
 }

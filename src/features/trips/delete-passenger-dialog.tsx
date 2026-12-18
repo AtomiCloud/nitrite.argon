@@ -1,5 +1,5 @@
 'use client';
-import { AlertTriangle, Loader2, Trash2 } from 'lucide-react';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -89,10 +89,10 @@ export function DeletePassengerDialog({ passenger, userId }: { passenger: Passen
             variant="destructive"
             className="w-full"
             onClick={remove}
-            disabled={submitting || !valid}
+            loading={submitting}
+            disabled={!valid}
             data-testid="confirm-delete-passenger"
           >
-            {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {t('delete.submit')}
           </Button>
         </DialogFooter>

@@ -1,10 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { ChevronDown, RotateCw } from 'lucide-react';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { DataTable, type Column } from '@/components/data/data-table';
+import { PendingResults } from '@/components/data/pending-results';
 import { Button } from '@/components/ui/button';
 import { ProblemState } from '@/components/problem-state';
 import { Money } from '@/components/data/money';
@@ -55,6 +56,9 @@ export function PnlView({
   const sp = useSearchParams();
   const tab = sp.get('tab') === 'cash' ? 'cash' : 'earned';
   const [expanded, setExpanded] = useState('');
+  const [navigating, startNavigation] = useTransition();
+  const [reloading, startReload] = useTransition();
+  const busy = navigating || reloading;
   // text-only amounts (strings, the navy total band) still get the true minus
   const money = (n: number) => formatSignedMoney(n, locale);
   const rangeLabel = useRangeLabel();
@@ -80,13 +84,13 @@ export function PnlView({
     const next = new URLSearchParams(sp);
     next.set('from', nextFrom);
     next.set('to', nextTo);
-    router.replace(`/pnl?${next}`, { scroll: false });
+    startNavigation(() => router.replace(`/pnl?${next}`, { scroll: false }));
   }
   function rangeReset() {
     const next = new URLSearchParams(sp);
     next.delete('from');
     next.delete('to');
-    router.replace(`/pnl${next.size ? `?${next}` : ''}`, { scroll: false });
+    startNavigation(() => router.replace(`/pnl${next.size ? `?${next}` : ''}`, { scroll: false }));
   }
   function tabChange(next: string) {
     const params = new URLSearchParams(sp);
@@ -225,7 +229,12 @@ export function PnlView({
       <PageHeader
         title={t('title')}
         actions={
-          <Button className="min-h-11" variant="outline" onClick={() => router.refresh()}>
+          <Button
+            className="min-h-11"
+            variant="outline"
+            loading={reloading}
+            onClick={() => startReload(() => router.refresh())}
+          >
             <RotateCw />
             {t('reload')}
           </Button>
@@ -253,144 +262,149 @@ export function PnlView({
       />
       <p className="text-muted-foreground text-xs">{t('range.hint')}</p>
       <HistoryNote from={from} />
-      {tab === 'earned' ? (
-        terminal.ok ? (
-          <>
-            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <Kpi label={t('earned.colEbitda')} value={delta(total.ebitda)} />
-              <Kpi label={t('earned.colContribution')} value={money(total.contribution)} />
-              <Kpi label={t('earned.colProfitPct')} value={pct(profitPctTotals(rows))} />
-              <Kpi label={t('earned.colCompleted')} value={count(total.completedCount)} />
-            </dl>
-            <div>
-              <h2 className="text-lg font-extrabold">{t('earned.title')}</h2>
-              <p className="text-muted-foreground mt-1 max-w-4xl text-sm">{t('earned.description')}</p>
-            </div>
-            {rows.some(r => r.infraSource === 'missing') ? (
-              <p role="alert" className="bg-danger-soft text-danger-soft-foreground rounded-xl p-4 text-sm">
-                {t('earned.infraSource.missing')}
-              </p>
-            ) : null}
-            <DataTable rows={rows} columns={earnedColumns} rowKey={r => r.month} caption={t('earned.title')} />
-            <div className="bg-primary text-primary-foreground flex flex-wrap justify-between gap-4 rounded-2xl p-5">
-              <div>
-                <span className="font-medium">{t('total')}</span>
-                <p className="mt-1 text-xs opacity-80">{t('earned.detailGwRate', { rate: pct(total.gwRate) })}</p>
-              </div>
-              <dl className="flex flex-wrap gap-x-8 gap-y-3">
-                {[
-                  [
-                    t('earned.colCompleted'),
-                    money(total.completedProfit),
-                    t('detail', { count: count(total.completedCount), amount: money(total.collected) }),
-                  ],
-                  [
-                    t('earned.colTerminated'),
-                    money(total.terminatedProfit),
-                    t('detail', { count: count(total.terminatedCount), amount: money(total.kept) }),
-                  ],
-                  [
-                    t('earned.colWithdrawals'),
-                    money(total.withdrawalProfit),
-                    t('detail', { count: count(total.withdrawalCount), amount: money(total.withdrawalGross) }),
-                  ],
-                  [t('earned.detailGwDeposits'), money(total.deposits)],
-                  [t('earned.detailGwPaymentFees'), money(total.paymentFees)],
-                  [t('earned.colContribution'), money(total.contribution)],
-                  [t('earned.colInfra'), money(-total.infrastructure)],
-                  [t('earned.colEbitda'), money(total.ebitda)],
-                  [t('earned.colProfitPct'), pct(profitPctTotals(rows))],
-                ].map(([label, value, activity]) => (
-                  <div key={label}>
-                    <dt className="text-xs opacity-80">{label}</dt>
-                    <dd className="mt-1 font-semibold tabular-nums">{value}</dd>
-                    {activity ? <dd className="mt-1 text-xs tabular-nums opacity-80">{activity}</dd> : null}
-                  </div>
-                ))}
+      <PendingResults pending={busy} className="flex flex-col gap-7">
+        {tab === 'earned' ? (
+          terminal.ok ? (
+            <>
+              <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <Kpi label={t('earned.colEbitda')} value={delta(total.ebitda)} />
+                <Kpi label={t('earned.colContribution')} value={money(total.contribution)} />
+                <Kpi label={t('earned.colProfitPct')} value={pct(profitPctTotals(rows))} />
+                <Kpi label={t('earned.colCompleted')} value={count(total.completedCount)} />
               </dl>
-            </div>
-            {selected ? (
-              <section id="pnl-month-detail" className="surface p-5" aria-label={month(selected.month)}>
-                <h2 className="mb-4 font-extrabold">
-                  {month(selected.month)} · {t('earned.detailWdTitle')}
-                </h2>
-                <dl className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <h2 className="text-lg font-extrabold">{t('earned.title')}</h2>
+                <p className="text-muted-foreground mt-1 max-w-4xl text-sm">{t('earned.description')}</p>
+              </div>
+              {rows.some(r => r.infraSource === 'missing') ? (
+                <p role="alert" className="bg-danger-soft text-danger-soft-foreground rounded-xl p-4 text-sm">
+                  {t('earned.infraSource.missing')}
+                </p>
+              ) : null}
+              <DataTable rows={rows} columns={earnedColumns} rowKey={r => r.month} caption={t('earned.title')} />
+              <div className="bg-primary text-primary-foreground flex flex-wrap justify-between gap-4 rounded-2xl p-5">
+                <div>
+                  <span className="font-medium">{t('total')}</span>
+                  <p className="mt-1 text-xs opacity-80">{t('earned.detailGwRate', { rate: pct(total.gwRate) })}</p>
+                </div>
+                <dl className="flex flex-wrap gap-x-8 gap-y-3">
                   {[
-                    [t('earned.detailWdFeeIncome'), money(pnlWithdrawalBreakdown(selected).feeIncome)],
-                    [t('earned.detailWdDepositFee'), money(-pnlWithdrawalBreakdown(selected).depositFee)],
-                    [t('earned.detailWdPayoutFees'), money(-selected.payoutFees)],
-                    [t('earned.detailGwDeposits'), money(selected.deposits)],
-                    [t('earned.detailGwPaymentFees'), money(selected.paymentFees)],
                     [
                       t('earned.colCompleted'),
-                      t('detail', { count: count(selected.completedCount), amount: money(selected.collected) }),
+                      money(total.completedProfit),
+                      t('detail', { count: count(total.completedCount), amount: money(total.collected) }),
                     ],
                     [
                       t('earned.colTerminated'),
-                      t('detail', { count: count(selected.terminatedCount), amount: money(selected.kept) }),
+                      money(total.terminatedProfit),
+                      t('detail', { count: count(total.terminatedCount), amount: money(total.kept) }),
                     ],
-                    [partner('colKtmbCost'), money(selected.ktmbCost)],
-                    [t('earned.colWithdrawals'), money(selected.withdrawalGross)],
-                  ].map(([label, value]) => (
+                    [
+                      t('earned.colWithdrawals'),
+                      money(total.withdrawalProfit),
+                      t('detail', { count: count(total.withdrawalCount), amount: money(total.withdrawalGross) }),
+                    ],
+                    [t('earned.detailGwDeposits'), money(total.deposits)],
+                    [t('earned.detailGwPaymentFees'), money(total.paymentFees)],
+                    [t('earned.colContribution'), money(total.contribution)],
+                    [t('earned.colInfra'), money(-total.infrastructure)],
+                    [t('earned.colEbitda'), money(total.ebitda)],
+                    [t('earned.colProfitPct'), pct(profitPctTotals(rows))],
+                  ].map(([label, value, activity]) => (
                     <div key={label}>
-                      <dt className="text-muted-foreground text-xs">{label}</dt>
-                      <dd className="mt-1 font-medium tabular-nums">{value}</dd>
+                      <dt className="text-xs opacity-80">{label}</dt>
+                      <dd className="mt-1 font-semibold tabular-nums">{value}</dd>
+                      {activity ? <dd className="mt-1 text-xs tabular-nums opacity-80">{activity}</dd> : null}
                     </div>
                   ))}
                 </dl>
-                <p className="text-muted-foreground mt-4 text-xs">
-                  {t('earned.detailGwRate', { rate: pct(selected.gwRate) })}
-                </p>
-                <p className="text-muted-foreground mt-2 text-xs">{t(`earned.infraSource.${selected.infraSource}`)}</p>
-              </section>
-            ) : null}
-            <div className="space-y-2">
-              {rows.flatMap(r => [
-                uncostedCompletedCount(r) > 0 ? (
-                  <p
-                    key={`${r.month}-uncosted`}
-                    className="bg-warning-soft text-warning-soft-foreground rounded-xl p-3 text-sm"
-                  >
-                    {month(r.month)}:{' '}
-                    {t('earned.uncostedNote', {
-                      n: uncostedCompletedCount(r),
-                      m: r.completedCount,
-                      pct: pct(costCoverage(r)),
-                    })}
+              </div>
+              {selected ? (
+                <section id="pnl-month-detail" className="surface p-5" aria-label={month(selected.month)}>
+                  <h2 className="mb-4 font-extrabold">
+                    {month(selected.month)} · {t('earned.detailWdTitle')}
+                  </h2>
+                  <dl className="grid gap-4 sm:grid-cols-3">
+                    {[
+                      [t('earned.detailWdFeeIncome'), money(pnlWithdrawalBreakdown(selected).feeIncome)],
+                      [t('earned.detailWdDepositFee'), money(-pnlWithdrawalBreakdown(selected).depositFee)],
+                      [t('earned.detailWdPayoutFees'), money(-selected.payoutFees)],
+                      [t('earned.detailGwDeposits'), money(selected.deposits)],
+                      [t('earned.detailGwPaymentFees'), money(selected.paymentFees)],
+                      [
+                        t('earned.colCompleted'),
+                        t('detail', { count: count(selected.completedCount), amount: money(selected.collected) }),
+                      ],
+                      [
+                        t('earned.colTerminated'),
+                        t('detail', { count: count(selected.terminatedCount), amount: money(selected.kept) }),
+                      ],
+                      [partner('colKtmbCost'), money(selected.ktmbCost)],
+                      [t('earned.colWithdrawals'), money(selected.withdrawalGross)],
+                    ].map(([label, value]) => (
+                      <div key={label}>
+                        <dt className="text-muted-foreground text-xs">{label}</dt>
+                        <dd className="mt-1 font-medium tabular-nums">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="text-muted-foreground mt-4 text-xs">
+                    {t('earned.detailGwRate', { rate: pct(selected.gwRate) })}
                   </p>
-                ) : null,
-                estimatedRecoveryCount(r) > 0 ? (
-                  <p key={`${r.month}-estimated`} className="text-muted-foreground text-sm">
-                    {month(r.month)}: {t('earned.estimateNote', { n: estimatedRecoveryCount(r), m: r.terminatedCount })}
+                  <p className="text-muted-foreground mt-2 text-xs">
+                    {t(`earned.infraSource.${selected.infraSource}`)}
                   </p>
-                ) : null,
-              ])}
+                </section>
+              ) : null}
+              <div className="space-y-2">
+                {rows.flatMap(r => [
+                  uncostedCompletedCount(r) > 0 ? (
+                    <p
+                      key={`${r.month}-uncosted`}
+                      className="bg-warning-soft text-warning-soft-foreground rounded-xl p-3 text-sm"
+                    >
+                      {month(r.month)}:{' '}
+                      {t('earned.uncostedNote', {
+                        n: uncostedCompletedCount(r),
+                        m: r.completedCount,
+                        pct: pct(costCoverage(r)),
+                      })}
+                    </p>
+                  ) : null,
+                  estimatedRecoveryCount(r) > 0 ? (
+                    <p key={`${r.month}-estimated`} className="text-muted-foreground text-sm">
+                      {month(r.month)}:{' '}
+                      {t('earned.estimateNote', { n: estimatedRecoveryCount(r), m: r.terminatedCount })}
+                    </p>
+                  ) : null,
+                ])}
+              </div>
+            </>
+          ) : (
+            <ProblemState problem={terminal.problem} />
+          )
+        ) : cash.ok ? (
+          <>
+            <dl className="grid grid-cols-2 gap-3">
+              <Kpi label={t('cash.colCashNet')} value={delta(pnlCashNet(cashTotal))} />
+              <Kpi label={t('cash.colDeposits')} value={money(cashTotal.deposits)} />
+            </dl>
+            <div>
+              <h2 className="text-lg font-extrabold">{t('cash.title')}</h2>
+              <p className="text-muted-foreground mt-1 text-sm">{t('cash.description')}</p>
             </div>
+            <DataTable
+              rows={[...cashRows, { ...cashTotal, month: '' }]}
+              columns={cashColumns}
+              rowKey={r => r.month || 'total'}
+              caption={t('cash.title')}
+            />
+            <p className="bg-info-soft text-info-soft-foreground rounded-xl p-4 text-sm">{t('cash.cashNote')}</p>
           </>
         ) : (
-          <ProblemState problem={terminal.problem} />
-        )
-      ) : cash.ok ? (
-        <>
-          <dl className="grid grid-cols-2 gap-3">
-            <Kpi label={t('cash.colCashNet')} value={delta(pnlCashNet(cashTotal))} />
-            <Kpi label={t('cash.colDeposits')} value={money(cashTotal.deposits)} />
-          </dl>
-          <div>
-            <h2 className="text-lg font-extrabold">{t('cash.title')}</h2>
-            <p className="text-muted-foreground mt-1 text-sm">{t('cash.description')}</p>
-          </div>
-          <DataTable
-            rows={[...cashRows, { ...cashTotal, month: '' }]}
-            columns={cashColumns}
-            rowKey={r => r.month || 'total'}
-            caption={t('cash.title')}
-          />
-          <p className="bg-info-soft text-info-soft-foreground rounded-xl p-4 text-sm">{t('cash.cashNote')}</p>
-        </>
-      ) : (
-        <ProblemState problem={cash.problem} />
-      )}
+          <ProblemState problem={cash.problem} />
+        )}
+      </PendingResults>
     </PageContainer>
   );
 }

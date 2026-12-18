@@ -1,5 +1,5 @@
 'use client';
-import { AlertTriangle, Clock, Loader2, Trash2, TrendingUp, Users } from 'lucide-react';
+import { AlertTriangle, Clock, Trash2, TrendingUp, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -192,10 +192,10 @@ export function CancelDialog({
                   variant="destructive"
                   className="sm:flex-1"
                   onClick={cancel}
-                  disabled={submitting || !valid}
+                  loading={submitting}
+                  disabled={!valid}
                   data-testid="confirm-cancel"
                 >
-                  {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
                   {t('confirmButton')}
                 </Button>
               </DialogFooter>

@@ -1,5 +1,5 @@
 'use client';
-import { Check, Loader2, RotateCcw, Trash2 } from 'lucide-react';
+import { Check, RotateCcw, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -24,11 +24,14 @@ import { STICKY_FOOTER } from './trip-bits';
 /** Run an admin action, toast the outcome and refresh the server data. */
 function useAdminAction() {
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  async function run<T>(action: () => Promise<ApiResult<T>>, okMessage: string): Promise<boolean> {
-    setBusy(true);
+  const [active, setActive] = useState<string | null>(null);
+  const busy = active !== null;
+  /** `key` names the button that started the action, so only that one shows the spinner. */
+  async function run<T>(key: string, action: () => Promise<ApiResult<T>>, okMessage: string): Promise<boolean> {
+    if (busy) return false;
+    setActive(key);
     const r = await action();
-    setBusy(false);
+    setActive(null);
     if (!r.ok) {
       console.error(r.problem);
       toast.error(problemMessage(r.problem));
@@ -38,7 +41,7 @@ function useAdminAction() {
     router.refresh();
     return true;
   }
-  return { busy, run };
+  return { busy, active, run };
 }
 
 /**
@@ -47,15 +50,16 @@ function useAdminAction() {
  */
 export function RevertButton({ booking, className }: { booking: Booking; className?: string }) {
   const t = useTranslations('bookingActions.row');
-  const { busy, run } = useAdminAction();
+  const { busy, active, run } = useAdminAction();
   return (
     <Button
       variant="outline"
       className={`h-11 ${className ?? ''}`}
+      loading={active === 'revert'}
       disabled={busy}
-      onClick={() => run(() => bookingApi().revert(booking.id, t('revertError')), t('revertSuccess'))}
+      onClick={() => run('revert', () => bookingApi().revert(booking.id, t('revertError')), t('revertSuccess'))}
     >
-      {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
+      <RotateCcw aria-hidden="true" />
       {t('revert')}
     </Button>
   );
@@ -69,7 +73,7 @@ export function RevertButton({ booking, className }: { booking: Booking; classNa
  */
 export function ManualInterventionActions({ booking, className }: { booking: Booking; className?: string }) {
   const t = useTranslations('trips.manual');
-  const { busy, run } = useAdminAction();
+  const { busy, active, run } = useAdminAction();
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [bookingNo, setBookingNo] = useState('');
@@ -79,8 +83,9 @@ export function ManualInterventionActions({ booking, className }: { booking: Boo
   const api = bookingApi();
 
   async function complete(collect: boolean) {
-    if (!formValid) return;
+    if (!formValid || busy) return;
     const done = await run(
+      collect ? 'complete-charge' : 'complete-held',
       () => api.complete(booking.id, { file, bookingNo, ticketNo }, collect, t('completeError')),
       collect ? t('completedCollected') : t('completedHeld'),
     );
@@ -92,8 +97,9 @@ export function ManualInterventionActions({ booking, className }: { booking: Boo
       <Button
         variant="outline"
         className={`text-destructive hover:text-destructive h-11 ${className ?? ''}`}
+        loading={active === 'cancel'}
         disabled={busy}
-        onClick={() => run(() => api.cancel(booking.id, {}, t('cancelError')), t('cancelled'))}
+        onClick={() => run('cancel', () => api.cancel(booking.id, {}, t('cancelError')), t('cancelled'))}
       >
         <Trash2 aria-hidden="true" />
         {t('cancelRefund')}
@@ -101,8 +107,9 @@ export function ManualInterventionActions({ booking, className }: { booking: Boo
       <Button
         variant="outline"
         className={`h-11 ${className ?? ''}`}
+        loading={active === 'revert'}
         disabled={busy}
-        onClick={() => run(() => api.revert(booking.id, t('revertError')), t('reverted'))}
+        onClick={() => run('revert', () => api.revert(booking.id, t('revertError')), t('reverted'))}
       >
         <RotateCcw aria-hidden="true" />
         {t('revert')}
@@ -145,14 +152,18 @@ export function ManualInterventionActions({ booking, className }: { booking: Boo
               size="lg"
               variant="secondary"
               className="border"
+              loading={active === 'complete-held'}
               disabled={busy || !formValid}
               onClick={() => complete(false)}
             >
-              {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
               {t('completeNoCharge')}
             </Button>
-            <Button size="lg" disabled={busy || !formValid} onClick={() => complete(true)}>
-              {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            <Button
+              size="lg"
+              loading={active === 'complete-charge'}
+              disabled={busy || !formValid}
+              onClick={() => complete(true)}
+            >
               {t('completeCharge')}
             </Button>
           </DialogFooter>

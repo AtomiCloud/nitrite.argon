@@ -46,6 +46,7 @@ export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>
   const [settledRange, setSettledRange] = useState('');
   const [result, setResult] = useState<ApiResult<BookingStatRes[]> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [reloading, setReloading] = useState(false);
   const [revision, setRevision] = useState(0);
   const [travelRange, setTravelRange] = useState(data.travelDefaults);
   const [travel, setTravel] = useState<ApiResult<TravelAnalysisBucketRes[]> | null>(null);
@@ -72,6 +73,7 @@ export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>
         setResult(r);
         setSettledRange(`${s.from}|${s.to}`);
         setLoading(false);
+        setReloading(false);
         setStatsSettled(true);
       }
     }
@@ -204,7 +206,16 @@ export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>
         description={t('range.hint')}
         actions={
           <>
-            <Button className="min-h-11" variant="outline" onClick={() => setRevision(r => r + 1)} disabled={loading}>
+            <Button
+              className="min-h-11"
+              variant="outline"
+              onClick={() => {
+                setReloading(true);
+                setRevision(r => r + 1);
+              }}
+              disabled={loading}
+              loading={reloading}
+            >
               {t('reload')}
             </Button>
             <Milestones rows={data.milestones} today={data.defaults.to} />
@@ -323,7 +334,7 @@ export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>
         </p>
       )}
       {result && !result.ok && s.tab !== 'travelDay' ? (
-        <ProblemState problem={result.problem} retry={() => setRevision(r => r + 1)} />
+        <ProblemState problem={result.problem} retry={() => setRevision(r => r + 1)} pending={loading} />
       ) : s.tab === 'travelDay' ? (
         <Section title={t('travelDate.title')} description={t('travelDate.description')}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -338,14 +349,18 @@ export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>
               onChange={to => setTravelRange(r => ({ ...r, to }))}
             />
           </div>
-          {travelLoading ? (
-            <p role="status">{a('loading')}</p>
-          ) : travel && !travel.ok ? (
+          {travel && !travel.ok ? (
             travel.problem.status === 404 ? (
               <EmptyState title={t('travelDate.unsupported')} />
             ) : (
-              <ProblemState problem={travel.problem} retry={() => setTravelRevision(r => r + 1)} />
+              <ProblemState
+                problem={travel.problem}
+                retry={() => setTravelRevision(r => r + 1)}
+                pending={travelLoading}
+              />
             )
+          ) : travelLoading ? (
+            <p role="status">{a('loading')}</p>
           ) : (
             <DataTable
               rows={travelTableRows}

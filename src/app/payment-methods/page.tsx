@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
+import { GenericLoading } from '@/components/data/generic-loading';
 import { ProblemState } from '@/components/problem-state';
 import { CardView } from '@/features/cards/card-view';
 import { paymentFeatures, zincCardGateway } from '@/features/cards/gateway';
@@ -21,8 +23,27 @@ export default async function PaymentMethodsPage({
 }) {
   const viewer = await requireViewer('/payment-methods');
   const [features, t] = await Promise.all([paymentFeatures(), getTranslations('cards')]);
+  // the feature check stays OUTSIDE the Suspense boundary: a disabled card feature must still answer HTTP 404
   if (!features.card) notFound();
-  const result = await zincCardGateway(viewer.session.accessToken, t('errors.load')).current();
+  const returning = hostedReturn(await searchParams);
+  return (
+    <Suspense fallback={<GenericLoading className="max-w-2xl pb-24 md:pb-10" />}>
+      <SavedCard accessToken={viewer.session.accessToken} errorText={t('errors.load')} returning={returning} />
+    </Suspense>
+  );
+}
+
+/** The saved-card request lives inside the boundary, so a slow zinc paints the seal instead of a stale page. */
+async function SavedCard({
+  accessToken,
+  errorText,
+  returning,
+}: {
+  accessToken: string;
+  errorText: string;
+  returning: ReturnType<typeof hostedReturn>;
+}) {
+  const result = await zincCardGateway(accessToken, errorText).current();
   if (!result.ok) return <ProblemState problem={result.problem} />;
-  return <CardView initial={result.data} env={airwallexEnv()} returning={hostedReturn(await searchParams)} />;
+  return <CardView initial={result.data} env={airwallexEnv()} returning={returning} />;
 }

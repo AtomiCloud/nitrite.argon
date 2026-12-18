@@ -1,5 +1,5 @@
 'use client';
-import { CircleAlert, Loader2, Trash2 } from 'lucide-react';
+import { CircleAlert, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
@@ -147,9 +147,14 @@ export function CardView({
                 </p>
               ) : null}
               {onFile.canReactivate ? (
-                <Button className="mt-1 w-full sm:w-fit" variant="catch" disabled={busy} onClick={reactivate}>
-                  {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-                  {busy ? t('invalid.reactivating') : t('invalid.reactivate')}
+                <Button
+                  className="mt-1 w-full sm:w-fit"
+                  variant="catch"
+                  loading={busy}
+                  loadingLabel={t('invalid.reactivating')}
+                  onClick={reactivate}
+                >
+                  {t('invalid.reactivate')}
                 </Button>
               ) : (
                 <p className="text-sm font-medium">{t('invalid.usedUp')}</p>
@@ -249,8 +254,14 @@ export function CardView({
               <Button variant="ghost" disabled={busy} onClick={() => setRemoveOpen(false)}>
                 {t('remove.cancel')}
               </Button>
-              <Button variant="destructive" disabled={busy} onClick={remove} data-testid="confirm-remove">
-                {busy ? t('remove.removing') : t('remove.confirm')}
+              <Button
+                variant="destructive"
+                loading={busy}
+                loadingLabel={t('remove.removing')}
+                onClick={remove}
+                data-testid="confirm-remove"
+              >
+                {t('remove.confirm')}
               </Button>
             </DialogFooter>
           </DialogContent>

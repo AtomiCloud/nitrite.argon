@@ -39,6 +39,7 @@ export function SchedulesView({
   const f = useFormat();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [retrying, startRetry] = useTransition();
   // The picker reflects a choice instantly; the list stays the LOADED data
   // until the new page arrives, and Buy links are built from the loaded
   // date/direction only (argon fix: never pair an old time with a new direction).
@@ -79,7 +80,12 @@ export function SchedulesView({
             className="bg-danger-soft text-danger-soft-foreground flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <p className="text-sm">{t('pricingUnavailable')}</p>
-            <Button variant="outline" className="h-11 shrink-0" onClick={() => startTransition(() => router.refresh())}>
+            <Button
+              variant="outline"
+              className="h-11 shrink-0"
+              loading={retrying}
+              onClick={() => startRetry(() => router.refresh())}
+            >
               <RotateCw />
               {ta('retry')}
             </Button>

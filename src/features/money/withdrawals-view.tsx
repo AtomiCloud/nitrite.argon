@@ -41,7 +41,7 @@ import {
   fallbackExportFilename,
   triggerBlobDownload,
 } from './withdrawal-export';
-import { Filters, panel, WithdrawalStatus, useMoney } from './ui';
+import { FilterResults, FilterScope, Filters, panel, WithdrawalStatus, useMoney } from './ui';
 
 const STATUSES = ['Pending', 'Processing', 'Completed', 'Cancel', 'Rejected', 'RequireManualIntervention'];
 function WithdrawalTitle({ w }: { w: WithdrawalPrincipalRes }) {
@@ -115,8 +115,10 @@ function ExportWithdrawals({ scopeUserId }: { scopeUserId?: string }) {
     <div>
       <Button
         variant="outline"
-        disabled={busy}
+        loading={busy}
+        loadingLabel={t('withdrawals.export.exporting')}
         onClick={async () => {
+          if (busy) return;
           setBusy(true);
           try {
             const filters = withdrawalFiltersFromUrl(new URL(`http://local/?${sp}`));
@@ -160,7 +162,7 @@ function ExportWithdrawals({ scopeUserId }: { scopeUserId?: string }) {
           }
         }}
       >
-        {t(busy ? 'withdrawals.export.exporting' : 'withdrawals.export.trigger')}
+        {t('withdrawals.export.trigger')}
       </Button>
       {sp.get('search')?.trim() && (
         <p className="text-muted-foreground mt-2 max-w-xs text-xs">{t('withdrawals.export.searchHint')}</p>
@@ -205,101 +207,105 @@ export function WithdrawalsView({
           </>
         }
       />
-      <Filters
-        clientSearch
-        collapseAdvanced
-        fields={[
-          { name: 'search', label: t('money.filters.search'), placeholder: t('money.filters.withdrawalExample') },
-          {
-            name: 'status',
-            label: t('fields.status'),
-            options: [
-              { value: '', label: t('withdrawals.list.statusNone') },
-              ...STATUSES.map(value => ({ value, label: t(`withdrawals.status.${value}`) })),
-            ],
-          },
-          ...(admin
-            ? [
-                { name: 'id', label: t('withdrawals.list.filterById') },
-                { name: 'userId', label: t('withdrawals.list.filterByUserId') },
-                { name: 'completerId', label: t('withdrawals.list.filterByCompleterId') },
-              ]
-            : []),
-          { name: 'after', endName: 'before', label: t('money.dateRange'), type: 'dateRange' },
-        ]}
-      />
-      {!visible.length ? (
-        <EmptyState title={t('withdrawals.list.notFound')} />
-      ) : (
-        <RowList
-          cols="minmax(0,1.5fr) auto minmax(0,1fr) 23rem"
-          label={t('withdrawals.list.title')}
-          data-testid="withdrawal-list"
-          head={
-            <RowHead>
-              <RowHeadCell>{t('money.colWithdrawal')}</RowHeadCell>
-              <RowHeadCell>{t('money.colStatus')}</RowHeadCell>
-              <RowHeadCell>{t('money.colPayout')}</RowHeadCell>
-              <RowHeadCell align="end">{t('money.colActions')}</RowHeadCell>
-            </RowHead>
-          }
-        >
-          {visible.map(w => (
-            <RowItem key={w.id} data-testid="withdrawal-row" data-status={w.status.status}>
-              <RowCell area="title">
-                <h2 className="font-display text-base leading-snug font-extrabold">
-                  <RowLink href={`/withdrawals/${w.id}`}>
-                    <WithdrawalTitle w={w} />
-                  </RowLink>
-                </h2>
-                <p className="text-muted-foreground tabular mt-0.5 text-xs">{date(w.createAt)}</p>
-              </RowCell>
-              <RowCell area="tags">
-                <WithdrawalStatus status={w.status.status} />
-              </RowCell>
-              <RowCell area="meta">
-                {w.payout ? (
-                  <PayoutSummary w={w} />
-                ) : (
-                  <span className="text-muted-foreground hidden text-sm lg:inline">—</span>
+      <FilterScope>
+        <Filters
+          clientSearch
+          collapseAdvanced
+          fields={[
+            { name: 'search', label: t('money.filters.search'), placeholder: t('money.filters.withdrawalExample') },
+            {
+              name: 'status',
+              label: t('fields.status'),
+              options: [
+                { value: '', label: t('withdrawals.list.statusNone') },
+                ...STATUSES.map(value => ({ value, label: t(`withdrawals.status.${value}`) })),
+              ],
+            },
+            ...(admin
+              ? [
+                  { name: 'id', label: t('withdrawals.list.filterById') },
+                  { name: 'userId', label: t('withdrawals.list.filterByUserId') },
+                  { name: 'completerId', label: t('withdrawals.list.filterByCompleterId') },
+                ]
+              : []),
+            { name: 'after', endName: 'before', label: t('money.dateRange'), type: 'dateRange' },
+          ]}
+        />
+        <FilterResults>
+          {!visible.length ? (
+            <EmptyState title={t('withdrawals.list.notFound')} />
+          ) : (
+            <RowList
+              cols="minmax(0,1.5fr) auto minmax(0,1fr) 23rem"
+              label={t('withdrawals.list.title')}
+              data-testid="withdrawal-list"
+              head={
+                <RowHead>
+                  <RowHeadCell>{t('money.colWithdrawal')}</RowHeadCell>
+                  <RowHeadCell>{t('money.colStatus')}</RowHeadCell>
+                  <RowHeadCell>{t('money.colPayout')}</RowHeadCell>
+                  <RowHeadCell align="end">{t('money.colActions')}</RowHeadCell>
+                </RowHead>
+              }
+            >
+              {visible.map(w => (
+                <RowItem key={w.id} data-testid="withdrawal-row" data-status={w.status.status}>
+                  <RowCell area="title">
+                    <h2 className="font-display text-base leading-snug font-extrabold">
+                      <RowLink href={`/withdrawals/${w.id}`}>
+                        <WithdrawalTitle w={w} />
+                      </RowLink>
+                    </h2>
+                    <p className="text-muted-foreground tabular mt-0.5 text-xs">{date(w.createAt)}</p>
+                  </RowCell>
+                  <RowCell area="tags">
+                    <WithdrawalStatus status={w.status.status} />
+                  </RowCell>
+                  <RowCell area="meta">
+                    {w.payout ? (
+                      <PayoutSummary w={w} />
+                    ) : (
+                      <span className="text-muted-foreground hidden text-sm lg:inline">—</span>
+                    )}
+                  </RowCell>
+                  <RowCell area="actions" interactive>
+                    <WithdrawalActions withdrawal={w} admin={admin} cancelUserId={userId} compact />
+                    <Button asChild variant="secondary" className="h-11 lg:size-9 lg:px-0">
+                      <Link href={`/withdrawals/${w.id}`} tabIndex={-1} title={t('withdrawals.card.viewDetails')}>
+                        <span className="lg:sr-only">{t('withdrawals.card.viewDetails')}</span>
+                        <ChevronRight aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </RowCell>
+                </RowItem>
+              ))}
+            </RowList>
+          )}
+          {filtered.length > WITHDRAWAL_PAGE_SIZE && (
+            <nav aria-label={t('withdrawals.list.title')} className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-muted-foreground text-sm">
+                {t('withdrawals.list.pageInfo', {
+                  from: (page - 1) * WITHDRAWAL_PAGE_SIZE + 1,
+                  to: Math.min(page * WITHDRAWAL_PAGE_SIZE, filtered.length),
+                  total: filtered.length,
+                })}
+              </p>
+              <div className="flex gap-2">
+                {page > 1 && (
+                  <Button variant="outline" onClick={() => window.history.pushState(null, '', href(page - 1))}>
+                    {t('withdrawals.list.prevPage')}
+                  </Button>
                 )}
-              </RowCell>
-              <RowCell area="actions" interactive>
-                <WithdrawalActions withdrawal={w} admin={admin} cancelUserId={userId} compact />
-                <Button asChild variant="secondary" className="h-11 lg:size-9 lg:px-0">
-                  <Link href={`/withdrawals/${w.id}`} tabIndex={-1} title={t('withdrawals.card.viewDetails')}>
-                    <span className="lg:sr-only">{t('withdrawals.card.viewDetails')}</span>
-                    <ChevronRight aria-hidden="true" />
-                  </Link>
-                </Button>
-              </RowCell>
-            </RowItem>
-          ))}
-        </RowList>
-      )}
-      {filtered.length > WITHDRAWAL_PAGE_SIZE && (
-        <nav aria-label={t('withdrawals.list.title')} className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-muted-foreground text-sm">
-            {t('withdrawals.list.pageInfo', {
-              from: (page - 1) * WITHDRAWAL_PAGE_SIZE + 1,
-              to: Math.min(page * WITHDRAWAL_PAGE_SIZE, filtered.length),
-              total: filtered.length,
-            })}
-          </p>
-          <div className="flex gap-2">
-            {page > 1 && (
-              <Button variant="outline" onClick={() => window.history.pushState(null, '', href(page - 1))}>
-                {t('withdrawals.list.prevPage')}
-              </Button>
-            )}
-            {page < pages && (
-              <Button variant="outline" onClick={() => window.history.pushState(null, '', href(page + 1))}>
-                {t('withdrawals.list.nextPage')}
-              </Button>
-            )}
-          </div>
-        </nav>
-      )}
+                {page < pages && (
+                  <Button variant="outline" onClick={() => window.history.pushState(null, '', href(page + 1))}>
+                    {t('withdrawals.list.nextPage')}
+                  </Button>
+                )}
+              </div>
+            </nav>
+          )}
+        </FilterResults>
+      </FilterScope>
     </PageContainer>
   );
 }

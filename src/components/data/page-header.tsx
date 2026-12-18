@@ -37,16 +37,20 @@ export function PageHeader({
 export function PageContainer({
   children,
   wide = false,
+  enter = true,
   className,
 }: {
   children: React.ReactNode;
   wide?: boolean;
+  /** false for a loading skeleton: it must be painted at once and must not move (no entrance, no transform) */
+  enter?: boolean;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        'page-enter mx-auto flex w-full flex-col gap-7 px-4 py-7 md:py-12',
+        enter && 'page-enter',
+        'mx-auto flex w-full flex-col gap-7 px-4 py-7 md:py-12',
         wide ? 'max-w-7xl' : 'max-w-6xl',
         className,
       )}

@@ -1,5 +1,5 @@
 'use client';
-import { Loader2, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -84,6 +84,7 @@ export function PrioritizeDialog({
   const fee = f.money(eligibility.fee ?? 0);
 
   async function prioritize() {
+    if (submitting) return;
     setSubmitting(true);
     // the fee on the button is the fee approved: zinc refuses the boost (nothing charged) if it is different by now
     const r = await bookingApi().prioritize(
@@ -132,10 +133,10 @@ export function PrioritizeDialog({
             size="lg"
             className="w-full"
             onClick={prioritize}
-            disabled={submitting}
+            loading={submitting}
             data-testid="confirm-prioritize"
           >
-            {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Zap aria-hidden="true" />}
+            <Zap aria-hidden="true" />
             {free ? t('upgradeConfirmFree') : t('upgradeConfirm', { fee })}
           </Button>
         </DialogFooter>

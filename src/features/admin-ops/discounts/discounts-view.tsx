@@ -25,6 +25,7 @@ export function DiscountsView({ discounts, filters }: { discounts: DiscountPrinc
   const ta = useTranslations('actions');
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [resetting, startReset] = useTransition();
   const [search, setSearch] = useState(filters.search);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -35,6 +36,7 @@ export function DiscountsView({ discounts, filters }: { discounts: DiscountPrinc
   }
 
   const go = (next: DiscountFilters) => startTransition(() => router.replace(discountsHref(next), { scroll: false }));
+  const reset = () => startReset(() => router.replace(discountsHref(EMPTY_FILTERS), { scroll: false }));
   const patch = (p: Partial<DiscountFilters>) => go({ ...filters, ...p });
 
   const onSearch = (v: string) => {
@@ -96,7 +98,7 @@ export function DiscountsView({ discounts, filters }: { discounts: DiscountPrinc
           {select('matchMode', tl('matchMode'), DISCOUNT_MATCH_MODES, v => ts(`discountMode.${v}`))}
         </div>
         {hasActiveFilters(filters) ? (
-          <Button variant="ghost" className="h-11 md:h-10" onClick={() => go(EMPTY_FILTERS)}>
+          <Button variant="ghost" className="h-11 md:h-10" loading={resetting} onClick={reset}>
             <FilterX aria-hidden="true" />
             {t('reset')}
           </Button>
@@ -114,7 +116,7 @@ export function DiscountsView({ discounts, filters }: { discounts: DiscountPrinc
           cols={DISCOUNT_COLS}
           head={<DiscountListHead />}
           label={t('pageTitle')}
-          busy={pending}
+          busy={pending || resetting}
           data-testid="discount-list"
         >
           {discounts.map(d => (

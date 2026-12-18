@@ -8,7 +8,8 @@ import { problemMessage, type Failure } from '@/lib/api/problem';
 import { barClass, rateClass, rateText, DIR_TINT, type StatRow } from './stats';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 
-export function RetryProblem({ problem, retry }: { problem: Failure; retry: () => void }) {
+/** `pending`: the retry is in flight (spinner inside the button, disabled); omit for a plain button. */
+export function RetryProblem({ problem, retry, pending }: { problem: Failure; retry: () => void; pending?: boolean }) {
   const t = useTranslations('actions');
   return (
     <div
@@ -17,7 +18,7 @@ export function RetryProblem({ problem, retry }: { problem: Failure; retry: () =
     >
       <p className="font-medium">{problem.title}</p>
       <p className="text-muted-foreground text-sm">{problemMessage(problem)}</p>
-      <Button className="min-h-11" variant="outline" onClick={retry}>
+      <Button className="min-h-11" variant="outline" loading={pending} onClick={() => !pending && retry()}>
         {t('retry')}
       </Button>
     </div>

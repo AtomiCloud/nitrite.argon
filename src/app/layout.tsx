@@ -7,11 +7,13 @@ import { SiteFooter } from '@/components/shell/site-footer';
 import { SiteHeader } from '@/components/shell/site-header';
 import { BottomNav } from '@/components/shell/bottom-nav';
 import { Analytics } from '@/components/shell/analytics';
+import { NavProgress } from '@/components/shell/nav-progress';
 import { brand } from '@/lib/brand';
 import { getViewer } from '@/lib/auth/viewer';
 import { paymentFeatures } from '@/features/cards/gateway';
 import { navModel } from '@/components/shell/nav-model';
 import './globals.css';
+import './loading.css';
 
 // Every page depends on the signed-in viewer (cookies) and on runtime env, so
 // nothing is prerendered at build time; the image builds with no secrets.
@@ -49,6 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} suppressHydrationWarning className={GeistMono.variable} data-palette={brand.palette}>
       <body className="min-h-dvh font-sans">
+        <NavProgress />
         <NextIntlClientProvider>
           <Providers signedIn={viewer.status !== 'anonymous'}>
             <a

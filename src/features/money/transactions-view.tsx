@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/data/empty-state';
 import { StatusBadge } from '@/components/data/status-badge';
 import { Button } from '@/components/ui/button';
 import type { TransactionPrincipalRes, TransactionRes } from './model';
-import { BucketLabel, Filters, panel, SignedAmount, useMoney } from './ui';
+import { BucketLabel, FilterResults, FilterScope, Filters, panel, SignedAmount, useMoney } from './ui';
 
 export const TRANSACTION_TYPES = [
   'BookingRequest',
@@ -38,48 +38,56 @@ export function TransactionsView({
         title={t('transactions.list.title')}
         description={t('wallets.deposit.balance', { amount: money(balance) })}
       />
-      <Filters
-        fields={[
-          { name: 'search', label: t('money.filters.search'), placeholder: t('money.filters.transactionExample') },
-          ...(admin ? [{ name: 'userId', label: t('transactions.list.userIdPlaceholder') }] : []),
-          {
-            name: 'transactionType',
-            label: t('transactions.list.typePlaceholder'),
-            options: [
-              { value: '', label: t('transactions.list.typeNone') },
-              ...TRANSACTION_TYPES.map(type => ({ value: type, label: t(`status.transactionType.${type}`) })),
-            ],
-          },
-          { name: 'after', endName: 'before', label: t('money.dateRange'), type: 'dateRange' },
-        ]}
-      />
-      <DataTable
-        rows={rows}
-        rowKey={r => r.id}
-        rowHref={r => `/transactions/${r.id}`}
-        caption={t('transactions.list.title')}
-        empty={<EmptyState title={t('transactions.list.emptyState')} />}
-        columns={[
-          { key: 'name', header: t('fields.name'), cell: r => <span className="font-medium">{r.name ?? r.id}</span> },
-          {
-            key: 'type',
-            header: t('transactions.list.colType'),
-            cell: r =>
-              r.transactionType && t.has(`status.transactionType.${r.transactionType}`)
-                ? t(`status.transactionType.${r.transactionType}`)
-                : (r.transactionType ?? '—'),
-          },
-          { key: 'date', header: t('fields.date'), cell: r => date(r.createdAt) },
-          {
-            key: 'amount',
-            header: t('fields.amount'),
-            align: 'right',
-            cell: r => <SignedAmount amount={r.amount} from={r.from} to={r.to} />,
-          },
-          { key: 'from', header: t('transactions.list.colFrom'), cell: r => <BucketLabel value={r.from} /> },
-          { key: 'to', header: t('transactions.list.colTo'), cell: r => <BucketLabel value={r.to} /> },
-        ]}
-      />
+      <FilterScope>
+        <Filters
+          fields={[
+            { name: 'search', label: t('money.filters.search'), placeholder: t('money.filters.transactionExample') },
+            ...(admin ? [{ name: 'userId', label: t('transactions.list.userIdPlaceholder') }] : []),
+            {
+              name: 'transactionType',
+              label: t('transactions.list.typePlaceholder'),
+              options: [
+                { value: '', label: t('transactions.list.typeNone') },
+                ...TRANSACTION_TYPES.map(type => ({ value: type, label: t(`status.transactionType.${type}`) })),
+              ],
+            },
+            { name: 'after', endName: 'before', label: t('money.dateRange'), type: 'dateRange' },
+          ]}
+        />
+        <FilterResults>
+          <DataTable
+            rows={rows}
+            rowKey={r => r.id}
+            rowHref={r => `/transactions/${r.id}`}
+            caption={t('transactions.list.title')}
+            empty={<EmptyState title={t('transactions.list.emptyState')} />}
+            columns={[
+              {
+                key: 'name',
+                header: t('fields.name'),
+                cell: r => <span className="font-medium">{r.name ?? r.id}</span>,
+              },
+              {
+                key: 'type',
+                header: t('transactions.list.colType'),
+                cell: r =>
+                  r.transactionType && t.has(`status.transactionType.${r.transactionType}`)
+                    ? t(`status.transactionType.${r.transactionType}`)
+                    : (r.transactionType ?? '—'),
+              },
+              { key: 'date', header: t('fields.date'), cell: r => date(r.createdAt) },
+              {
+                key: 'amount',
+                header: t('fields.amount'),
+                align: 'right',
+                cell: r => <SignedAmount amount={r.amount} from={r.from} to={r.to} />,
+              },
+              { key: 'from', header: t('transactions.list.colFrom'), cell: r => <BucketLabel value={r.from} /> },
+              { key: 'to', header: t('transactions.list.colTo'), cell: r => <BucketLabel value={r.to} /> },
+            ]}
+          />
+        </FilterResults>
+      </FilterScope>
     </PageContainer>
   );
 }

@@ -1,6 +1,5 @@
 'use client';
 import { FieldError } from '@/components/ui/field-error';
-import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -59,7 +58,7 @@ export function AddFeeDialog({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setTouched({ percentage: true, flatAmount: true, cap: true, effectiveAt: true });
-    if (Object.keys(validateAddDraft(draft)).length > 0) return;
+    if (submitting || Object.keys(validateAddDraft(draft)).length > 0) return;
     const req = buildFeeReq(draft);
     // decided from what we sent, not the response, so clock skew cannot flip it
     const scheduled = req.effectiveAt != null && new Date(req.effectiveAt).getTime() > Date.now();
@@ -173,8 +172,7 @@ export function AddFeeDialog({
             >
               {ta('cancel')}
             </Button>
-            <Button type="submit" className="h-11 md:h-9" disabled={submitting} data-testid="fee-add-save">
-              {submitting ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
+            <Button type="submit" className="h-11 md:h-9" loading={submitting} data-testid="fee-add-save">
               {t('add.save')}
             </Button>
           </DialogFooter>

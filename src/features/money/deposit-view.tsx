@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
@@ -173,10 +173,12 @@ export function DepositView({
           variant="catch"
           size="lg"
           className="mt-6 w-full"
-          disabled={!parsed.success || busy || !ready}
+          loading={busy}
+          loadingLabel={t('actions.processing')}
+          disabled={!parsed.success || !ready}
           onClick={submit}
         >
-          {busy ? t('actions.processing') : t('money.continueCheckout')}
+          {t('money.continueCheckout')}
           <ArrowUpRight aria-hidden="true" />
         </Button>
         <p className="text-muted-foreground mt-4 flex items-center justify-center gap-2 text-xs">
@@ -247,6 +249,7 @@ export function DepositResult({
 }) {
   const { t, money } = useMoney();
   const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
   return (
     <PageContainer className="max-w-xl pb-24 md:pb-10">
       <section className={`${panel} my-8 text-center`} data-big-seal>
@@ -266,7 +269,12 @@ export function DepositResult({
           </p>
         )}
         {status === 'success' && (
-          <Button className="mt-3" variant="ghost" onClick={() => router.refresh()}>
+          <Button
+            className="mt-3"
+            variant="ghost"
+            loading={refreshing}
+            onClick={() => startRefresh(() => router.refresh())}
+          >
             {t('money.refreshBalance')}
           </Button>
         )}

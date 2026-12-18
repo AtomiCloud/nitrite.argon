@@ -1,5 +1,5 @@
 'use client';
-import { CheckCircle2, CreditCard, Loader2 } from 'lucide-react';
+import { CheckCircle2, CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -30,7 +30,7 @@ export function CardUpdated({ token, preview, client }: Props) {
   const [error, setError] = useState('');
 
   async function confirm() {
-    if (!token) return;
+    if (!token || busy) return;
     setBusy(true);
     setError('');
     const r = await api.reactivateWithToken(token, t('errors.reactivate'));
@@ -81,9 +81,13 @@ export function CardUpdated({ token, preview, client }: Props) {
               {error}
             </p>
           ) : null}
-          <Button onClick={confirm} disabled={busy} data-testid="landing-confirm">
-            {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            {busy ? t('invalid.reactivating') : t('invalid.reactivate')}
+          <Button
+            onClick={confirm}
+            loading={busy}
+            loadingLabel={t('invalid.reactivating')}
+            data-testid="landing-confirm"
+          >
+            {t('invalid.reactivate')}
           </Button>
         </section>
       )}

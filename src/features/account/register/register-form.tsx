@@ -13,6 +13,7 @@ import { browserApi } from '@/lib/api/browser';
 import { callApi, problemMessage } from '@/lib/api/problem';
 import { track } from '@/lib/analytics';
 import { canAcceptTerms } from '../marketing-consent';
+import { startNavProgress } from '@/lib/loading';
 import { signInAgain } from '../sign-in-again';
 import { createAccount } from './actions';
 import { USERNAME_ERROR_KEY, usernameErrors } from './username';
@@ -92,6 +93,7 @@ export function RegisterForm({ identity }: { identity: string | null }) {
       track('Sign Up');
       const r = await createAccount(name, marketing);
       if (r.ok) {
+        startNavProgress();
         router.replace('/');
         router.refresh();
       } else if (r.reason === 'unauthorized') {
@@ -196,11 +198,12 @@ export function RegisterForm({ identity }: { identity: string | null }) {
         <Button
           type="submit"
           size="lg"
-          className="disabled:bg-muted disabled:text-muted-foreground h-12 w-full text-base disabled:opacity-100 disabled:shadow-none"
-          disabled={!canSubmit || submitting}
+          className="disabled:not-data-[loading=true]:bg-muted disabled:not-data-[loading=true]:text-muted-foreground h-12 w-full text-base disabled:opacity-100 disabled:not-data-[loading=true]:shadow-none"
+          loading={submitting}
+          loadingLabel={ta('processing')}
+          disabled={!canSubmit}
         >
-          {submitting ? <Loader2 className="animate-spin" /> : null}
-          {submitting ? ta('processing') : tr('submit')}
+          {tr('submit')}
         </Button>
         {identity ? (
           <p className="text-muted-foreground text-center text-xs">{tr('signedInAs', { identity })}</p>

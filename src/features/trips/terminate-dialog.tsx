@@ -49,6 +49,7 @@ export function TerminateDialog({
   const [fee, setFee] = useState<Fee | null>(null);
   const [feeLoading, setFeeLoading] = useState(false);
   const [feeFailed, setFeeFailed] = useState(false);
+  const [feeRetrying, setFeeRetrying] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const name = booking.passenger.fullName ?? '';
   const valid = typed === name;
@@ -66,6 +67,13 @@ export function TerminateDialog({
     }
     setFeeLoading(false);
   }, [t]);
+
+  async function retryFee() {
+    if (feeRetrying) return;
+    setFeeRetrying(true);
+    await loadFee();
+    setFeeRetrying(false);
+  }
 
   useEffect(() => {
     // load on every open; reset on close
@@ -117,7 +125,7 @@ export function TerminateDialog({
           <AlertTriangle />
           <AlertTitle>{t('takeNoteTitle')}</AlertTitle>
           <AlertDescription>
-            {feeLoading ? (
+            {feeLoading && !feeRetrying ? (
               <span className="inline-flex items-center gap-2" role="status">
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 {t('feeLoading')}
@@ -125,7 +133,7 @@ export function TerminateDialog({
             ) : feeFailed || fee == null ? (
               <span className="text-destructive flex flex-col items-start gap-2" role="alert">
                 <span>{t('feeLoadFailed')}</span>
-                <Button variant="outline" size="sm" onClick={loadFee}>
+                <Button variant="outline" size="sm" loading={feeRetrying} onClick={retryFee}>
                   {t('feeRetry')}
                 </Button>
               </span>
@@ -146,10 +154,10 @@ export function TerminateDialog({
             variant="destructive"
             className="w-full"
             onClick={terminate}
-            disabled={!canConfirm}
+            loading={submitting}
+            disabled={!canConfirm && !submitting}
             data-testid="confirm-terminate"
           >
-            {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {t('confirmButton')}
           </Button>
         </DialogFooter>

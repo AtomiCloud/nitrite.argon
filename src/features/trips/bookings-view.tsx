@@ -122,7 +122,7 @@ export function BookingsView({
           body={filtered ? undefined : tt('emptyBody')}
           action={
             filtered ? (
-              <Button variant="outline" onClick={() => go({ ...EMPTY_FILTERS })}>
+              <Button variant="outline" loading={pending} onClick={() => go({ ...EMPTY_FILTERS })}>
                 {tt('clearFilters')}
               </Button>
             ) : (

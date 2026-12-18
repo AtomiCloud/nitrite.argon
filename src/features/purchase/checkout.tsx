@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   CircleCheck,
   CreditCard,
-  Loader2,
   Plus,
   ShieldCheck,
   TrainFront,
@@ -39,6 +38,7 @@ import { pathHere, useCardSave } from '@/features/cards/use-card-save';
 import type { CardApi } from '@/features/cards/api';
 import type { AirwallexEnv } from '@/lib/env.shared';
 import { problemMessage } from '@/lib/api/problem';
+import { startNavProgress } from '@/lib/loading';
 import { ReleaseNotice } from '@/features/schedules/release-badge';
 import { schedulesHref, type Direction } from '@/features/schedules/query';
 import { ConfirmDialog } from './confirm-dialog';
@@ -271,6 +271,7 @@ export function Checkout({
   }
 
   async function reactivate() {
+    if (reactivating) return;
     setReactivating(true);
     setCardError('');
     const r = await cardSave.api.reactivate(tc('errors.reactivate'));
@@ -595,11 +596,11 @@ export function Checkout({
                       size="sm"
                       variant="outline"
                       className="bg-card text-foreground w-fit"
-                      disabled={reactivating}
+                      loading={reactivating}
+                      loadingLabel={tc('invalid.reactivating')}
                       onClick={reactivate}
                     >
-                      {reactivating ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-                      {reactivating ? tc('invalid.reactivating') : tc('invalid.reactivate')}
+                      {tc('invalid.reactivate')}
                     </Button>
                   ) : null}
                 </div>
@@ -777,6 +778,7 @@ export function Checkout({
             // storage can be unavailable (private mode); the success page copes
           }
           const q = new URLSearchParams({ ...query, booking: bookingId, method: confirming?.method ?? 'wallet' });
+          startNavProgress();
           router.push(`/bookings/purchase/success?${q}`);
         }}
       />

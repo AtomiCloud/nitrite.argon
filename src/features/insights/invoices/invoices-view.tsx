@@ -63,13 +63,10 @@ export function InvoicesView({
       title={name}
       aria-label={`${t('computed.colDocument')} ${name ?? suffix}`}
       disabled={c.documentBusy !== '' || (!id && (!c.usable || disabled))}
+      loading={c.documentBusy === (id ? `${id}:${suffix}` : suffix)}
       onClick={() => (id ? void c.openStoredFor(id, suffix) : void c.openPreviewFor(suffix))}
     >
-      {c.documentBusy === (id ? `${id}:${suffix}` : suffix) ? (
-        <LoaderCircle className="size-4 animate-spin" />
-      ) : (
-        <FileText className="size-4" />
-      )}
+      <FileText />
       {suffix}
     </Button>
   );
@@ -80,16 +77,8 @@ export function InvoicesView({
         title={t('title')}
         description={t('monthHint')}
         actions={
-          <Button
-            variant="outline"
-            disabled={disabled}
-            onClick={() => {
-              void c.load();
-              void c.loadList();
-              void c.loadFares();
-            }}
-          >
-            <RotateCw className={c.loading ? 'animate-spin' : ''} />
+          <Button variant="outline" disabled={disabled} loading={c.reloading} onClick={() => void c.reloadAll()}>
+            <RotateCw />
             {t('reload')}
           </Button>
         }
@@ -356,8 +345,11 @@ export function InvoicesView({
         title={t('computed.title')}
         description={t('computed.description')}
         actions={
-          <Button disabled={disabled || c.blocked.length > 0} onClick={() => void c.runPreview()}>
-            {c.previewing && <LoaderCircle className="animate-spin" />}
+          <Button
+            disabled={disabled || c.blocked.length > 0}
+            loading={c.previewing}
+            onClick={() => void c.runPreview()}
+          >
             {t('computed.preview')}
           </Button>
         }
@@ -412,8 +404,12 @@ export function InvoicesView({
               ]}
             />
             <div className="flex flex-wrap justify-end gap-3 border-t pt-5">
-              <Button variant="outline" disabled={disabled || !c.usable} onClick={() => void c.save()}>
-                {c.saving && <LoaderCircle className="animate-spin" />}
+              <Button
+                variant="outline"
+                disabled={disabled || !c.usable}
+                loading={c.saving}
+                onClick={() => void c.save()}
+              >
                 {t('saveDraft')}
               </Button>
               <Button disabled={disabled || !c.usable} onClick={() => c.setIssueOpen(true)}>
@@ -428,7 +424,7 @@ export function InvoicesView({
         {c.errors.stored ? (
           <div role="alert" className="flex flex-wrap items-center gap-3">
             <p className="text-destructive text-sm">{c.errors.stored}</p>
-            <Button variant="outline" disabled={c.listLoading} onClick={() => void c.loadList()}>
+            <Button variant="outline" loading={c.listLoading} onClick={() => void c.loadList()}>
               {t('reload')}
             </Button>
           </div>
@@ -526,8 +522,7 @@ export function InvoicesView({
             <Button variant="outline" disabled={c.issuing} onClick={() => c.setIssueOpen(false)}>
               {t('cancel')}
             </Button>
-            <Button disabled={c.issuing || !c.usable} onClick={() => void c.confirmIssue()}>
-              {c.issuing && <LoaderCircle className="animate-spin" />}
+            <Button disabled={!c.usable} loading={c.issuing} onClick={() => void c.confirmIssue()}>
               {t('issue')}
             </Button>
           </DialogFooter>
@@ -557,10 +552,10 @@ export function InvoicesView({
             </Button>
             <Button
               variant="destructive"
-              disabled={c.voiding || !c.voidReason.trim()}
+              disabled={!c.voidReason.trim()}
+              loading={c.voiding}
               onClick={() => void c.confirmVoid()}
             >
-              {c.voiding && <LoaderCircle className="animate-spin" />}
               {t('void')}
             </Button>
           </DialogFooter>

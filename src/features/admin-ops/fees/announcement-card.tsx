@@ -1,5 +1,5 @@
 'use client';
-import { AlertTriangle, Loader2, Mail } from 'lucide-react';
+import { AlertTriangle, Mail } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
@@ -60,6 +60,7 @@ export function AnnouncementCard({ queues }: { queues: Record<FeeType, FeeChange
   const label = (c: FeeChangeRes) => t('queue.line', { desc: describe(c), date: f.dateTime(c.effectiveAt) });
 
   async function sendTest() {
+    if (sending) return;
     setSending(true);
     const r = await callApi(
       () => browserApi().vAnnouncementFeeCreate2(userId.trim(), '1.0', announceBody(type, eventValue, reasoning)),
@@ -71,6 +72,7 @@ export function AnnouncementCard({ queues }: { queues: Record<FeeType, FeeChange
   }
 
   async function broadcast() {
+    if (broadcasting) return;
     setBroadcasting(true);
     const r = await callApi(
       () => browserApi().vAnnouncementFeeCreate('1.0', announceBody(type, eventValue, reasoning)),
@@ -167,15 +169,12 @@ export function AnnouncementCard({ queues }: { queues: Record<FeeType, FeeChange
               <Button
                 variant="outline"
                 className="h-11 md:h-9"
-                disabled={sending || userId.trim() === ''}
+                disabled={userId.trim() === ''}
+                loading={sending}
                 onClick={sendTest}
                 data-testid="announce-send-test"
               >
-                {sending ? (
-                  <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                ) : (
-                  <Mail aria-hidden="true" />
-                )}
+                <Mail aria-hidden="true" />
                 {t('announcement.sendTest')}
               </Button>
             </div>
@@ -221,10 +220,9 @@ export function AnnouncementCard({ queues }: { queues: Record<FeeType, FeeChange
               variant="destructive"
               className="h-11 md:h-9"
               onClick={broadcast}
-              disabled={broadcasting}
+              loading={broadcasting}
               data-testid="announce-broadcast-confirm"
             >
-              {broadcasting ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
               {t('announcement.broadcastConfirm')}
             </Button>
           </DialogFooter>

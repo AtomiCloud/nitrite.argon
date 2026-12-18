@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -63,7 +63,11 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
   const skip = boostSkipParam(params.get('boost'), BOOST_LIMIT);
   const [revision, setRevision] = useState(0);
   const [syncing, setSyncing] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
+  const [reloading, setReloading] = useState(false);
   const state = useAnalysis(from, to, skip, revision);
+  // the Reload spinner lasts until the reload it started has settled
+  if (reloading && !state.loading) setReloading(false);
   function change(patch: Record<string, string>, push = false) {
     const values: Record<string, string> = {
       from,
@@ -81,6 +85,7 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
     router[push ? 'push' : 'replace'](`/analysis${q.size ? `?${q}` : ''}`, { scroll: false });
   }
   async function sync() {
+    if (syncing) return;
     setSyncing(true);
     const result = await callApi(
       () => browserApi().vPaymentGatewayFeesSyncCreate('1', { After: from, Before: to }),
@@ -135,9 +140,13 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
             className="min-h-11"
             variant="outline"
             disabled={state.loading && tab !== 'costs'}
+            loading={tab === 'costs' ? refreshing : reloading}
             onClick={() => {
-              if (tab === 'costs') router.refresh();
-              else setRevision(r => r + 1);
+              if (tab === 'costs') startRefresh(() => router.refresh());
+              else {
+                setReloading(true);
+                setRevision(r => r + 1);
+              }
             }}
           >
             {t('reload')}
@@ -322,7 +331,7 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
           )}
           {tab === 'monthly' && (
             <Section title={t('monthly.title')} description={t('monthly.description')}>
-              <Button className="min-h-11" variant="outline" disabled={syncing} onClick={sync}>
+              <Button className="min-h-11" variant="outline" loading={syncing} onClick={sync}>
                 {t('monthly.sync')}
               </Button>
               <DataTable
@@ -481,10 +490,10 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
           )}
           {tab === 'profit' && (
             <Section title={t('profit.title')} description={t('profit.description')}>
-              {state.profitLoading ? (
+              {state.profit && !state.profit.ok ? (
+                <RetryProblem problem={state.profit.problem} retry={state.retryProfit} pending={state.profitLoading} />
+              ) : state.profitLoading ? (
                 <p role="status">{a('loading')}</p>
-              ) : state.profit && !state.profit.ok ? (
-                <RetryProblem problem={state.profit.problem} retry={state.retryProfit} />
               ) : (
                 <DataTable
                   rows={profitRows}
@@ -542,10 +551,10 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
           )}
           {tab === 'boosts' && (
             <Section title={t('boosts.title')} description={t('boosts.description')}>
-              {state.boostLoading ? (
+              {state.boosts && !state.boosts.ok ? (
+                <RetryProblem problem={state.boosts.problem} retry={state.retryBoosts} pending={state.boostLoading} />
+              ) : state.boostLoading ? (
                 <p role="status">{a('loading')}</p>
-              ) : state.boosts && !state.boosts.ok ? (
-                <RetryProblem problem={state.boosts.problem} retry={state.retryBoosts} />
               ) : (
                 <>
                   <DataTable
@@ -674,10 +683,14 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
             </Section>
           )}
           {tab === 'withdrawals' &&
-            (state.withdrawalLoading ? (
+            (state.withdrawals && !state.withdrawals.ok ? (
+              <RetryProblem
+                problem={state.withdrawals.problem}
+                retry={state.retryWithdrawals}
+                pending={state.withdrawalLoading}
+              />
+            ) : state.withdrawalLoading ? (
               <p role="status">{a('loading')}</p>
-            ) : state.withdrawals && !state.withdrawals.ok ? (
-              <RetryProblem problem={state.withdrawals.problem} retry={state.retryWithdrawals} />
             ) : (
               <WithdrawalsTable rows={wdRows ?? []} />
             ))}

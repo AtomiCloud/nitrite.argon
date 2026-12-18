@@ -2794,6 +2794,7 @@
     }
   },
   "shell": {
+    "loadingPage": "Memuatkan halaman anda…",
     "skipToContent": "Langkau ke kandungan",
     "book": "Tempah",
     "trips": "Perjalanan",

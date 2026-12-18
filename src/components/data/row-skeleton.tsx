@@ -1,4 +1,3 @@
-import { useTranslations } from 'next-intl';
 import { RowCell, RowItem, RowList } from '@/components/data/row-list';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -6,6 +5,9 @@ import { cn } from '@/lib/utils';
 /**
  * Loading placeholder that IS the list: the same ink-framed `RowList`, the same row padding and phone areas, with
  * a tile, two text bars and a value bar per row (talabat / Mercury refs). Nothing jumps when the data lands.
+ *
+ * It is decoration only: the route's one live status is the delayed one in LoadingSeal (a second, immediate `role=status`
+ * here made a slow navigation announce twice and a fast one announce once for nothing).
  */
 export function RowSkeleton({
   rows = 5,
@@ -23,11 +25,9 @@ export function RowSkeleton({
   actions?: boolean;
   className?: string;
 }) {
-  const t = useTranslations('actions');
   return (
-    <div role="status" aria-busy="true" data-testid="row-skeleton" className={className}>
-      <span className="sr-only">{t('loading')}</span>
-      <RowList cols={cols} aria-hidden="true" className="pointer-events-none">
+    <div aria-hidden="true" data-testid="row-skeleton" className={className}>
+      <RowList cols={cols} className="pointer-events-none">
         {Array.from({ length: rows }, (_, i) => (
           <RowItem key={i} className="hover:bg-transparent">
             <RowCell area="lead">

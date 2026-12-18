@@ -68,11 +68,11 @@ export function QueuePosition({
       variant="ghost"
       size="icon-sm"
       className="text-muted-foreground size-11 md:size-8"
-      disabled={loading}
+      loading={loading}
       onClick={refresh}
       aria-label={t('refresh')}
     >
-      {loading ? <Loader2 className="motion-safe:animate-spin" aria-hidden="true" /> : <RotateCw aria-hidden="true" />}
+      <RotateCw aria-hidden="true" />
     </Button>
   );
 

@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState } from 'react';
+import { useId, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -39,6 +39,7 @@ export function FxSection({ result }: { result: ApiResult<KtmbFxRes> }) {
   const [draft, setDraft] = useState({ rate: '', effectiveAt: '' });
   const [errors, setErrors] = useState<KtmbFxDraftErrors>({});
   const [busy, setBusy] = useState(false);
+  const [retrying, startRetry] = useTransition();
   const [min, setMin] = useState('');
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -62,7 +63,7 @@ export function FxSection({ result }: { result: ApiResult<KtmbFxRes> }) {
   return (
     <Section title={t('title')} description={t('description')}>
       {!result.ok ? (
-        <RetryProblem problem={result.problem} retry={() => router.refresh()} />
+        <RetryProblem problem={result.problem} retry={() => startRetry(() => router.refresh())} pending={retrying} />
       ) : (
         <>
           <div className="surface flex flex-wrap items-center justify-between gap-4 p-5">
@@ -135,7 +136,7 @@ export function FxSection({ result }: { result: ApiResult<KtmbFxRes> }) {
                       </p>
                     )}
                   </div>
-                  <Button className="min-h-11" disabled={busy} type="submit">
+                  <Button className="min-h-11" loading={busy} type="submit">
                     {t('save')}
                   </Button>
                 </form>

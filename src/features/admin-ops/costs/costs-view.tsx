@@ -103,7 +103,7 @@ export function CostsView({
 
   async function remove() {
     const p = deleteTarget;
-    if (p == null) return;
+    if (p == null || deleting) return;
     setDeleting(true);
     const r = await callApi(() => browserApi().vCostPoliciesDelete(p.id, '1'), tp('deleteError'));
     setDeleting(false);
@@ -136,7 +136,7 @@ export function CostsView({
       header: tp('colEnabled'),
       mobile: 'footer',
       cell: p => (
-        <span className="inline-flex min-h-11 items-center md:min-h-0">
+        <span className="inline-flex min-h-11 items-center gap-2 md:min-h-0">
           <Switch
             checked={p.enabled}
             disabled={togglingId != null}
@@ -144,6 +144,9 @@ export function CostsView({
             onCheckedChange={next => void toggle(p, next)}
             data-testid="policy-toggle"
           />
+          {togglingId === p.id ? (
+            <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          ) : null}
         </span>
       ),
     },
@@ -265,10 +268,9 @@ export function CostsView({
               variant="destructive"
               className="h-11 sm:h-9"
               onClick={() => void remove()}
-              disabled={deleting}
+              loading={deleting}
               data-testid="delete-confirm"
             >
-              {deleting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
               {tp('delete')}
             </Button>
           </DialogFooter>

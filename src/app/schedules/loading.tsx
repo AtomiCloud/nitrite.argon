@@ -1,10 +1,11 @@
+import { LoadingSeal } from '@/components/brand/loading-seal';
 import { RowSkeleton } from '@/components/data/row-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /** Schedules: the navy header block (date + direction), then the departure rows in their ink frame. */
 export default function Loading() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true">
+    <div className="flex min-h-dvh flex-col gap-6">
       <div className="bg-block">
         <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 pt-7 pb-10 md:pt-12">
           <Skeleton className="h-10 w-64 bg-white/20" />
@@ -15,6 +16,7 @@ export default function Loading() {
       <div className="mx-auto w-full max-w-3xl px-4">
         <RowSkeleton rows={5} />
       </div>
+      <LoadingSeal />
     </div>
   );
 }
