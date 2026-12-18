@@ -326,6 +326,7 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
         'gender',
         'passport number',
         'passport expiry date',
+        'email address (if you give one)',
         'username',
         'card brand',
         'last 4 digits',
@@ -390,6 +391,7 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
         'jantina',
         'nombor pasport',
         'tarikh luput pasport',
+        'alamat e-mel anda (jika anda memberikannya)',
         'nama pengguna',
         'jenama kad',
         '4 digit terakhir',
@@ -455,6 +457,7 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
         '性别',
         '护照号码',
         '护照到期日',
+        '您的电子邮件地址（如您提供）',
         '用户名',
         '银行卡品牌',
         '末 4 位',
@@ -499,4 +502,27 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
       for (const w of tile5) expect(q7.tile5).toContain(w);
     },
   );
+});
+
+// Owner ruling 2026-12-18: the old site's COVID-19 / vaccination clauses are obsolete for SnatcherSeal.
+describe('legal/terms: no COVID-19, vaccination or health-declaration clauses', () => {
+  const HEALTH: Record<string, RegExp> = {
+    en: /covid|vaccin|health declaration|declarations/i,
+    ms: /covid|vaksin|perisytiharan kesihatan|perisytiharan/i,
+    zh: /新冠|疫苗|健康申报|申报/,
+  };
+
+  it.each(Object.keys(catalogs))('%s: neither the layout nor the catalog carries them', locale => {
+    // Arrange
+    const terms = catalogs[locale].terms;
+    const shown = [...new Set([...keysOf(LEGAL_DOCS.terms), ...keysOf(LEGAL_DOCS_CARD_ONLY.terms)])];
+    // Act
+    const keys = Object.keys(terms).filter(k => /covid|vaccination|clause1/i.test(k));
+    const text = shown.map(k => terms[k]).join('\n');
+    // Assert
+    expect(keys).toEqual([]);
+    expect(text.match(HEALTH[locale])?.[0]).toBeUndefined();
+    expect(LEGAL_DOCS.terms.map(s => s.id)).not.toContain('covid');
+    expect(LEGAL_DOCS.terms.map(s => s.id)).not.toContain('vaccination');
+  });
 });

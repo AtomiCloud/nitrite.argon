@@ -112,29 +112,8 @@ function terms(cardOnly: boolean): Section[] {
       'responsibilitiesHeading',
       ps('responsibilitiesBody1', 'responsibilitiesBody2', 'responsibilitiesBody3'),
     ),
-    sec(
-      'covid',
-      'covidHeading',
-      p('covidIntro'),
-      ul('covidItem', 5),
-      { t: 'h3', k: 'clause1Heading' },
-      p('clause1Body'),
-    ),
-    sec(
-      'vaccination',
-      'vaccinationHeading',
-      p('vaccinationIntro'),
-      ul('vaccinationItem', 5),
-      ps('vaccinationBody1', 'vaccinationBody2'),
-      {
-        t: 'link',
-        prefix: 'vaccinationConsentPrefix',
-        link: 'vaccinationConsentLink',
-        href: '/privacy',
-        suffix: 'vaccinationConsentSuffix',
-      },
-      ps('vaccinationBody3', 'vaccinationBody4', 'vaccinationBody5', 'vaccinationBody6', 'vaccinationBody7'),
-    ),
+    // The old site's COVID-19 / vaccination-declaration clauses are gone (owner ruling 2026-12-18: obsolete for
+    // SnatcherSeal, and we never collect health data).
     sec('delivery', 'deliveryHeading', p('deliveryIntro'), deliveryList(cardOnly)),
     sec(
       'fair-use',
