@@ -5,10 +5,36 @@
   aspect-ratio: 3 / 2;
   isolation: isolate;
   contain: layout;
-  overflow: hidden;
-  border-radius: 7% / 10.5%;
+  /* Several overlapping washes follow the sky, subject and foreground.
+     Each runs out of pigment inside the artboard, leaving the real paper,
+     block or sun colour underneath both the poster and the moving layers. */
+  --wash: #000 46%, #000e 58%, #0009 70%, #0004 81%, #0001 91%, transparent 100%;
+  --figure: #000 68%, #000e 75%, #0008 84%, #0002 92%, transparent 100%;
+  --focus: 32%;
+  --reach: 68%;
+  mask-image: radial-gradient(ellipse 31% 49% at var(--focus) 50%, var(--figure)),
+    radial-gradient(ellipse 30% 39% at var(--reach) 57%, var(--figure)),
+    radial-gradient(ellipse 46% 35% at 50% 36%, var(--wash)), radial-gradient(ellipse 49% 30% at 50% 55%, var(--wash)),
+    radial-gradient(ellipse 43% 27% at 49% 72%, var(--wash));
   pointer-events: none;
   user-select: none;
+}
+.landing-art:is([data-scene='hero'], [data-scene='watch'], [data-scene='inbox'], [data-scene='cta']) {
+  --focus: 68%;
+  --reach: 32%;
+}
+.landing-art[data-scene='hero'] {
+  /* Carry the distant viaduct further into the lower left and keep the
+     window, foreflippers and curl in the clear centre of the wash. */
+  mask-image: radial-gradient(ellipse 30% 49% at 67% 50%, var(--figure)),
+    radial-gradient(ellipse 26% 31% at 68% 68%, var(--figure)), radial-gradient(ellipse 31% 38% at 33% 40%, var(--wash)),
+    radial-gradient(ellipse 43% 25% at 44% 74%, var(--wash)), radial-gradient(ellipse 48% 34% at 50% 52%, var(--wash));
+}
+.landing-art[data-scene='relax'] {
+  --focus: 43%;
+}
+.landing-art[data-scene='catch'] {
+  --reach: 69%;
 }
 .landing-art-image,
 .landing-art-player,

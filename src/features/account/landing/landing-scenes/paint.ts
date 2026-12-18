@@ -67,9 +67,37 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
     c.setTransform(canvas.width / 1536, 0, 0, canvas.height / 1024, 0, 0);
     if (hero) return hero(t);
 
-    c.drawImage(background, -36 + 12 * drift, -24 + 4 * cos(t), 1608, 1072);
-    c.save();
-    c.translate(-7 * drift, 0);
+    // All seven backgrounds contain architecture, track or a shoreline.
+    // Keep the station trains parked and the pier planted on the bridge view.
+    c.drawImage(background, -36, -20, 1608, 1072);
+    if (scene === 'watch' || scene === 'catch') {
+      c.save();
+      // Work in the bridge painting's native coordinates. Only the passing
+      // carriages above the deck recede towards the vanishing point.
+      c.translate(-36, -20);
+      c.scale(1608 / 1080, 1072 / 720);
+      c.save();
+      c.beginPath();
+      c.moveTo(0, 305);
+      c.bezierCurveTo(300, 347, 540, 389, 925, 390);
+      c.lineTo(925, 393);
+      c.bezierCurveTo(590, 394, 300, 375, 0, 369);
+      c.clip();
+      c.translate(925, 393);
+      c.scale(1 + 0.017 * drift, 1 + 0.017 * drift);
+      c.drawImage(background, -925, -393);
+      c.restore();
+
+      // Water below the last pier moves independently of the train.
+      c.beginPath();
+      c.rect(0, 450, 1080, 270);
+      c.clip();
+      const tide = 0.03 * sin(t);
+      c.transform(1, 0, tide, 1, -450 * tide, 0);
+      c.drawImage(background, 0, 0);
+      c.restore();
+    }
+
     switch (scene) {
       case 'pick': {
         const tap = Math.pow((1 - cos(t)) / 2, 8);
@@ -117,6 +145,5 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
         place(prop, 408 - 8 * drift, 941, 530);
         break;
     }
-    c.restore();
   };
 }

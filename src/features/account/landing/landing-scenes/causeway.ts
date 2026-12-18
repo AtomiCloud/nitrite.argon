@@ -143,9 +143,24 @@ export function causeway(c: CanvasRenderingContext2D, [sky, strait, train, seal,
     c.fill();
     c.restore();
   }
+  // The train painting includes the viaduct. Trace the joint under the
+  // carriages once. The deck and columns never enter the carriage transform.
+  const deck = new Path2D('M0 751 H104 C250 748 355 778 446 865 L440 1024 H0 Z');
+  const carriages = new Path2D(deck);
+  carriages.rect(0, 0, 1536, 1024);
+
   return function draw(t: number) {
     c.drawImage(sky, -94 + 39 * sin(t - 0.48), -6 + 4 * sin(t), 1580, 824);
-    c.drawImage(strait, -60 + 28 * sin(t + 0.9), 253 + 2 * sin(t), 1670, 806);
+    c.drawImage(strait, -38, 253, 1670, 806);
+    // Shear the water about the horizon. Displacement is zero at the join.
+    c.save();
+    c.beginPath();
+    c.rect(0, 580, 1536, 444);
+    c.clip();
+    const tide = 0.032 * sin(t);
+    c.transform(1, 0, tide, 1, -580 * tide, 0);
+    c.drawImage(strait, -38, 253, 1670, 806);
+    c.restore();
     // Broken reflections brighten on alternating ripples.
     for (const [x, y, w, phase] of [
       [25, 927, 382, 0],
@@ -157,11 +172,6 @@ export function causeway(c: CanvasRenderingContext2D, [sky, strait, train, seal,
       c.globalAlpha = 0.54 + 0.44 * beat;
       c.drawImage(glints, x + 13 * sin(2 * t + phase), y + 5 * beat, w, w * 0.33);
     }
-    c.globalAlpha = 1;
-    c.save();
-    c.translate(4 * sin(2 * t), 5 * sin(3 * t) + 2 * sin(6 * t));
-    pivot(100, 756, 0.005 * sin(2 * t + 0.3));
-    c.drawImage(train, -16, -28, 1576, 1064);
     // Small wake marks anchor each pier to the surface.
     for (const [x, y, w] of [
       [389, 999, 94],
@@ -179,6 +189,18 @@ export function causeway(c: CanvasRenderingContext2D, [sky, strait, train, seal,
       c.drawImage(glints, x - w * 0.5 + 3 * sin(3 * t + x), y - w * 0.105, w, w * 0.2);
     }
     c.globalAlpha = 1;
+    c.save();
+    // Bleed the static paint under the anti-aliased joint.
+    c.translate(3, -3);
+    c.clip(deck);
+    c.translate(-3, 3);
+    c.drawImage(train, -16, -28, 1576, 1064);
+    c.restore();
+    c.save();
+    c.clip(carriages, 'evenodd');
+    // Follow the curve of the track. The window, seal and scarf ride together.
+    pivot(132, 1240, 0.009 * sin(t));
+    c.drawImage(train, -16, -28, 1576, 1064);
     c.translate(4 * sin(t + 0.5), 4 * sin(2 * t - 0.8) + 2 * sin(3 * t - 0.9));
     pivot(1030, 842, 0.019 * sin(t - 0.6) + 0.007 * sin(2 * t));
     c.save();
