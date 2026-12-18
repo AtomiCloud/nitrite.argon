@@ -105,10 +105,7 @@ export default async function Home() {
             className="page-enter flex flex-col items-center gap-3 text-center max-sm:min-h-[calc(100svh-5.375rem-var(--hero-reserve))] sm:gap-6 lg:items-start lg:text-left"
           >
             {/* Phones retain their leading art slot; larger screens use the full HeroArt beside the words. */}
-            <div
-              data-testid="hero-seal-slot"
-              className="relative min-h-[7.5rem] w-full flex-1 sm:hidden"
-            >
+            <div data-testid="hero-seal-slot" className="relative min-h-[7.5rem] w-full flex-1 sm:hidden">
               <LandingScene scene="hero" instance="mobile" style={SEAL_FILL} />
             </div>
             <p className="text-muted-foreground text-sm font-semibold max-sm:sr-only">{tl('eyebrow')}</p>
