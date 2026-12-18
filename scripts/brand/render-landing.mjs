@@ -27,7 +27,10 @@ async function posters(name, still) {
     widths.map(width =>
       sharp(still)
         .resize(width)
-        .avif({ quality: name === 'hero' ? (width === 1008 ? 35 : 42) : 49, effort: 4 })
+        .avif({
+          quality: name === 'hero' ? (width === 1008 ? 35 : 42) : 49,
+          effort: name === 'hero' ? (width === 1200 ? 7 : 6) : 4,
+        })
         .toFile(join(root, name, 'poster-' + width + '.avif')),
     ),
   );
@@ -60,9 +63,9 @@ async function checkRail(page) {
   // Fixed patches in the 1536 × 1024 originals. Moving water at the
   // edges of a pier and the seal passing in front of it are excluded.
   const samples = {
-    hero: { pier: [330, 825, 18, 54], train: [310, 725, 40, 30], sea: [275, 620, 55, 40] },
-    watch: { pier: [356, 560, 24, 40], train: [357, 516, 32, 18], sea: [370, 664, 120, 16] },
-    catch: { pier: [190, 564, 26, 36], train: [122, 492, 36, 23], sea: [144, 673, 56, 60] },
+    hero: { pier: [385, 697, 20, 52], deck: [327, 623, 18, 6], train: [310, 555, 40, 30], sea: [253, 757, 55, 40] },
+    watch: { pier: [452, 615, 26, 44], deck: [368, 561, 65, 10], train: [357, 503, 32, 18], sea: [370, 720, 120, 12] },
+    catch: { pier: [204, 615, 40, 62], deck: [119, 551, 90, 10], train: [122, 492, 36, 23], sea: [144, 730, 56, 30] },
   };
   for (const [scene, regions] of Object.entries(samples)) {
     await page.evaluate(
@@ -73,11 +76,13 @@ async function checkRail(page) {
         const pixels = region => context.getImageData(...region).data;
         draw(0);
         const pier = pixels(regions.pier);
+        const deck = pixels(regions.deck);
         const train = pixels(regions.train);
         const sea = pixels(regions.sea);
         const changed = (region, initial) => pixels(region).some((value, i) => value !== initial[i]);
         for (let frame = 1; frame <= 150; frame++) {
           draw((window.art.duration * frame) / 150);
+          if (changed(regions.deck, deck)) throw new Error(scene + ' deck moved at frame ' + frame);
           if (changed(regions.pier, pier)) throw new Error(scene + ' pier moved at frame ' + frame);
           if (frame === 38 && (!changed(regions.train, train) || !changed(regions.sea, sea)))
             throw new Error(scene + ' train or sea stopped');

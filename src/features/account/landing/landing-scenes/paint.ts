@@ -99,13 +99,15 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
 
     // All seven backgrounds contain architecture, track or a shoreline.
     // Keep the station trains parked and the pier planted on the bridge view.
-    c.drawImage(background, -36, -20, 1608, 1072);
     if (scene === 'watch' || scene === 'catch') {
       c.save();
       // Work in the bridge painting's native coordinates. Only the passing
       // carriages above the deck recede towards the vanishing point.
-      c.translate(-36, -20);
-      c.scale(1608 / 1080, 1072 / 720);
+      // Frame the nearer spans, where the deck, piers and their painted
+      // reflections stay distinct even at phone size.
+      c.scale(2.2, 2.2);
+      c.translate(-60, -126);
+      c.drawImage(background, 0, 0);
       c.save();
       c.beginPath();
       c.moveTo(0, 298);
@@ -126,6 +128,8 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
       c.transform(1, 0, tide, 1, -450 * tide, 0);
       c.drawImage(background, 0, 0);
       c.restore();
+    } else {
+      c.drawImage(background, -36, -20, 1608, 1072);
     }
 
     // The pier and reflections extend to the edge of the original painting.

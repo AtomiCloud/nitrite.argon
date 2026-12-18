@@ -27,12 +27,12 @@ describe.each(scenes)('%s painting', scene => {
     const budgets =
       scene === 'hero'
         ? [
-            [480, 22856],
-            [600, 20000],
-            [672, 33956],
-            [960, 44018],
-            [1008, 30443],
-            [1200, 82970],
+            [480, 11836],
+            [600, 16185],
+            [672, 18665],
+            [960, 30004],
+            [1008, 25349],
+            [1200, 40368],
           ]
         : [
             [480, 30000],
@@ -93,6 +93,9 @@ it.each(scenes.filter(scene => scene !== 'hero'))('%s draws its whole seal once 
   expect(frame(0)).not.toEqual(frame(duration / 4));
   for (const ms of [0, duration / 4, duration / 2, (3 * duration) / 4]) {
     const calls = frame(ms);
-    expect(calls.find(args => args[0] === images[0])).toEqual([images[0], -36, -20, 1608, 1072]);
+    const bridge = scene === 'watch' || scene === 'catch';
+    const backdrop = calls.filter(args => args[0] === images[0]);
+    expect(backdrop[0]).toEqual(bridge ? [images[0], 0, 0] : [images[0], -36, -20, 1608, 1072]);
+    expect(backdrop).toHaveLength(bridge ? 3 : 1);
   }
 });

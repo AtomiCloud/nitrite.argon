@@ -147,11 +147,60 @@ export function causeway(
     c.fill();
     c.restore();
   }
-  // The train painting includes the viaduct. Trace the joint under the
-  // carriages once. The deck and columns never enter the carriage transform.
-  const deck = new Path2D('M0 751 H104 C250 748 355 778 446 865 L440 1024 H0 Z');
+  // In the train layer's 1100 × 733 coordinates, the far end meets the
+  // skyline. Bring the curve and pier feet inside the feathered margin.
+  const deck = new Path2D('M0 543 Q110 529 200 547 Q271 565 320 615 L316 840 H0 Z');
   const carriages = new Path2D(deck);
-  carriages.rect(0, 0, 1536, 1024);
+  carriages.rect(0, 0, 1100, 840);
+  function railway() {
+    c.drawImage(train, 0, 0);
+    // Continue the near carriage below the original crop into the fade.
+    c.drawImage(train, 302, 732, 798, 1, 302, 732, 798, 108);
+  }
+
+  // Centre, foot and width of each pier in the same painting. Mirror
+  // short, broken slices of the sunlit and shaded faces below the surface.
+  const piers = [
+    [281, 707, 28],
+    [247, 651, 24],
+    [217, 619, 20],
+    [191, 595, 16],
+    [169, 582, 12],
+    [154, 573, 10],
+    [138, 566, 9],
+    [124, 560, 8],
+    [110, 556, 7],
+    [101, 554, 6],
+    [93, 552, 5],
+    [84, 550, 5],
+  ];
+  function waterline(t: number) {
+    for (const [x, y, width] of piers) {
+      const centre = 10 + 1.56 * x;
+      const surface = 1.35 * y + 0.29 * x - 184;
+      c.save();
+      c.translate(centre, surface);
+      c.scale(width, width);
+      for (let i = 0; i < 9; i++) {
+        const ripple = sin(3 * t + x + i * 5);
+        c.globalAlpha = (9 - i) * 0.065;
+        c.drawImage(
+          train,
+          x - width / 2,
+          y - width * (0.25 + i * 0.12),
+          width,
+          width * 0.12,
+          -0.83 + 0.21 * ripple,
+          i * 0.21,
+          1.66,
+          0.18,
+        );
+      }
+      c.globalAlpha = 0.8 + 0.18 * sin(4 * t + x);
+      c.drawImage(glints, -2, -0.22, 4, 0.74);
+      c.restore();
+    }
+  }
 
   return function draw(t: number) {
     c.drawImage(sky, -94 + 39 * sin(t - 0.48), -6 + 4 * sin(t), 1580, 824);
@@ -176,35 +225,20 @@ export function causeway(
       c.globalAlpha = 0.54 + 0.44 * beat;
       c.drawImage(glints, x + 13 * sin(2 * t + phase), y + 5 * beat, w, w * 0.33);
     }
-    // Small wake marks anchor each pier to the surface.
-    for (const [x, y, w] of [
-      [389, 999, 94],
-      [338, 919, 87],
-      [297, 872, 68],
-      [260, 837, 61],
-      [228, 817, 47],
-      [205, 804, 41],
-      [181, 795, 38],
-      [160, 788, 32],
-      [141, 781, 26],
-      [119, 777, 21],
-    ]) {
-      c.globalAlpha = 0.74 + 0.19 * sin(4 * t + x);
-      c.drawImage(glints, x - w * 0.5 + 3 * sin(3 * t + x), y - w * 0.105, w, w * 0.2);
-    }
     c.globalAlpha = 1;
+    waterline(t);
+    // The solid deck and piers occlude both the tide and the reflections.
     c.save();
-    // Bleed the static paint under the anti-aliased joint.
-    c.translate(3, -3);
+    c.transform(1.56, 0.29, 0, 1.35, 10, -184);
+    c.save();
+    c.translate(2, -2);
     c.clip(deck);
-    c.translate(-3, 3);
-    c.drawImage(train, -16, -28, 1576, 1064);
+    c.translate(-2, 2);
+    railway();
     c.restore();
-    c.save();
     c.clip(carriages, 'evenodd');
-    // Follow the curve of the track. The window, seal and scarf ride together.
-    pivot(132, 1240, 0.009 * sin(t));
-    c.drawImage(train, -16, -28, 1576, 1064);
+    pivot(100, 870, 0.009 * sin(t));
+    railway();
     c.restore();
     feather();
     c.save();
