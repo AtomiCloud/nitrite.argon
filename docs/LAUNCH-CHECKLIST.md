@@ -23,13 +23,13 @@
 
 ## B. Words and claims (owner to confirm)
 
-| #   | What                                                         | Where                                                             | Now                         |
-| --- | ------------------------------------------------------------ | ----------------------------------------------------------------- | --------------------------- |
-| B1  | Home page claims: money-back, success %, 24/7, reviews       | site `src/features/account/landing/claims.ts` (flags)             | all OFF                     |
-| B2  | Same claims inside emails ("Why travellers choose …" banner) | zinc email templates `App/Templates/Email/emails`                 | still shown; review         |
-| B3  | Legal text still BunnyBooker's (COVID clauses, old examples) | site catalogs `legal.*` in `src/lib/i18n/locales/{en,ms,zh}.json` | needs review                |
-| B4  | Privacy effective date                                       | site catalogs `legal.privacy.effectiveDate` / `lastUpdated`       | **14/12/2026** (set)        |
-| B5  | Fees in the terms must match the fees you set (see C3)       | site catalogs `legal.*`                                           | terms say withdrawal **4%** |
+| #   | What                                                         | Where                                                             | Now                                             |
+| --- | ------------------------------------------------------------ | ----------------------------------------------------------------- | ----------------------------------------------- |
+| B1  | Home page claims: money-back, success %, 24/7, reviews       | site `src/features/account/landing/claims.ts` (flags)             | all OFF                                         |
+| B2  | Same claims inside emails ("Why travellers choose …" banner) | zinc email templates `App/Templates/Email/emails`                 | still shown; review                             |
+| B3  | Legal text still BunnyBooker's (COVID clauses, old examples) | site catalogs `legal.*` in `src/lib/i18n/locales/{en,ms,zh}.json` | text fixed (privacy PR); DPO contact still open |
+| B4  | Privacy effective date                                       | site catalogs `legal.privacy.effectiveDate` / `lastUpdated`       | **18/12/2026** (set)                            |
+| B5  | Fees in the terms must match the fees you set (see C3)       | site catalogs `legal.*`                                           | terms say withdrawal **4%**                     |
 
 ## C. Money (needs accounts)
 

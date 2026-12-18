@@ -219,8 +219,8 @@ export async function MoneyByMoment() {
 
 const PROMISES = [Lock, Share2, ShieldOff, MailX, UserRoundX] as const satisfies readonly LucideIcon[];
 
-/** Who gets what, in the order the list shows them. The names are brands, so they are not translated. */
-export const PARTIES = ['ktmb', 'airwallex', 'aws', 'google', 'cloudflare'] as const;
+/** Who gets what, in the order the privacy policy lists them. Brand names are not translated; "Partners" is. */
+export const PARTIES = ['ktmb', 'airwallex', 'aws', 'googleFonts', 'google', 'cloudflare', 'lark', 'partners'] as const;
 
 /** The masked samples shown under the staff-access line (the masking itself is built elsewhere). */
 export const MASKED_SAMPLES = ['LIM M** L***', 'E76****1B'] as const;
