@@ -2,8 +2,9 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { Mascot } from '@/components/brand/mascot';
+import { PendingResults } from '@/components/data/pending-results';
 import { Button } from '@/components/ui/button';
 import { DatePicker, DateRangePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
@@ -195,6 +196,26 @@ function FilterSelect({
   );
 }
 
+const FilterPending = createContext<{ pending: boolean; run: (fn: () => void) => void }>({
+  pending: false,
+  run: fn => fn(),
+});
+
+/**
+ * Wrap a list's `<Filters>` and its results: a filter change runs in a transition, so the results (and their count /
+ * empty state) show pending from the keystroke until the new ones land. Pair with `<FilterResults>`.
+ */
+export function FilterScope({ children }: { children: React.ReactNode }) {
+  const [pending, start] = useTransition();
+  const value = useMemo(() => ({ pending, run: (fn: () => void) => start(fn) }), [pending]);
+  return <FilterPending.Provider value={value}>{children}</FilterPending.Provider>;
+}
+
+/** The results of a `<FilterScope>`: dim + a delayed "Loading…" pill while a filter change is in flight. */
+export function FilterResults({ children }: { children: React.ReactNode }) {
+  return <PendingResults pending={useContext(FilterPending).pending}>{children}</PendingResults>;
+}
+
 /** Back/forward re-seeds from URL; text is debounced, dates/selects apply immediately. */
 export function Filters({
   fields,
@@ -210,6 +231,7 @@ export function Filters({
   const pathname = usePathname();
   const sp = useSearchParams();
   const query = sp.toString();
+  const { run } = useContext(FilterPending);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [previousQuery, setPreviousQuery] = useState(query);
@@ -232,7 +254,7 @@ export function Filters({
       for (const [k, v] of Object.entries(next)) if (v) q.set(k, v);
       const url = `${pathname}?${q}`;
       if (clientSearch && name === 'search') window.history.replaceState(null, '', url);
-      else router.replace(url, { scroll: false });
+      else run(() => router.replace(url, { scroll: false }));
     };
     if (immediate) apply();
     else timer.current = setTimeout(apply, 400);

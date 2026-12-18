@@ -2,7 +2,7 @@
 import { ChevronDown, LogOut, Menu } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -16,6 +16,37 @@ import { NavIcon } from './nav-icon';
 import { NavLinkItem } from './nav-link-item';
 import type { NavLink, NavModel } from './nav-model';
 import { ThemePicker } from './theme-picker';
+
+/**
+ * Log out is a plain form POST to /sign-out (a full-page navigation, so React never sees it as an action and
+ * `useFormStatus` stays idle): the submit event itself marks the button busy until the page unloads.
+ */
+function LogoutForm({ label }: { label: string }) {
+  const [submitting, setSubmitting] = useState(false);
+  // coming back through the browser's back/forward cache must not leave a stuck spinner
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => {
+      if (e.persisted) setSubmitting(false);
+    };
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
+  return (
+    <form
+      action="/sign-out"
+      method="post"
+      onSubmit={e => {
+        if (submitting) e.preventDefault();
+        else setSubmitting(true);
+      }}
+    >
+      <Button type="submit" variant="outline" className="w-full" loading={submitting}>
+        <LogOut />
+        {label}
+      </Button>
+    </form>
+  );
+}
 
 /**
  * The account sheet: everything that is not a primary destination. Same
@@ -80,12 +111,7 @@ export function AccountSheet({ nav, trigger }: { nav: NavModel; trigger: React.R
         <div className="mt-auto flex flex-col gap-4 border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <LanguagePicker />
           <ThemePicker />
-          <form action="/sign-out" method="post">
-            <Button type="submit" variant="outline" className="w-full">
-              <LogOut />
-              {ta('logout')}
-            </Button>
-          </form>
+          <LogoutForm label={ta('logout')} />
         </div>
       </SheetContent>
     </Sheet>

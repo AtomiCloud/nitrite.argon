@@ -2,10 +2,11 @@
 import { ChevronRight, Search, X } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { DataTable, type Column } from '@/components/data/data-table';
 import { EmptyState } from '@/components/data/empty-state';
 import { StatusBadge } from '@/components/data/status-badge';
+import { PendingResults } from '@/components/data/pending-results';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -81,6 +82,8 @@ export function UsersView({
   const router = useRouter();
   const pathname = usePathname();
   const [draft, setDraft] = useState<UserFilters>(filters);
+  const [searching, startSearch] = useTransition();
+  const [clearing, startClear] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasFilter = Boolean(filters.username || filters.userId || filters.email);
 
@@ -93,7 +96,10 @@ export function UsersView({
 
   const push = (next: UserFilters, delay: number) => {
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => router.replace(`${pathname}${filtersToQuery(next)}`, { scroll: false }), delay);
+    timer.current = setTimeout(
+      () => startSearch(() => router.replace(`${pathname}${filtersToQuery(next)}`, { scroll: false })),
+      delay,
+    );
   };
 
   const update = (key: keyof UserFilters, value: string) => {
@@ -105,7 +111,8 @@ export function UsersView({
   const clear = () => {
     const next = { username: '', userId: '', email: '' };
     setDraft(next);
-    push(next, 0);
+    if (timer.current) clearTimeout(timer.current);
+    startClear(() => router.replace(`${pathname}${filtersToQuery(next)}`, { scroll: false }));
   };
 
   const columns: Column<UserPrincipalRes>[] = [
@@ -163,9 +170,10 @@ export function UsersView({
     },
   ];
 
+  const busy = searching || clearing;
   const filtering = Boolean(hasFilter || draft.username || draft.userId || draft.email);
   const clearButton = (
-    <Button type="button" variant="ghost" className="min-h-11" onClick={clear}>
+    <Button type="button" variant="ghost" className="min-h-11" loading={clearing} onClick={clear}>
       <X aria-hidden="true" />
       {ta('clearFilters')}
     </Button>
@@ -212,33 +220,34 @@ export function UsersView({
         </div>
       </form>
 
-      {users.length === 0 ? (
-        // no table (and so no footer) to hang the count and the way out on
-        <div className="flex min-h-11 items-center justify-between gap-2">
-          <p className="text-muted-foreground text-sm" role="status" aria-live="polite" data-testid="users-count">
-            {ta('resultCount', { count: users.length })}
-          </p>
-          {filtering ? clearButton : null}
-        </div>
-      ) : null}
-
-      <DataTable
-        stickyHead
-        footer={
-          <>
-            <p role="status" aria-live="polite" data-testid="users-count">
+      <PendingResults pending={busy} className="flex flex-col gap-7">
+        {users.length === 0 ? (
+          // no table (and so no footer) to hang the count and the way out on
+          <div className="flex min-h-11 items-center justify-between gap-2">
+            <p className="text-muted-foreground text-sm" role="status" aria-live="polite" data-testid="users-count">
               {ta('resultCount', { count: users.length })}
             </p>
             {filtering ? clearButton : null}
-          </>
-        }
-        rows={users}
-        columns={columns}
-        rowKey={u => u.id ?? u.email ?? u.username ?? ''}
-        rowHref={u => `/users/${u.id}`}
-        caption={ta('title')}
-        empty={<EmptyState title={t('noUsersFound')} body={hasFilter ? ta('noUsersHint') : undefined} />}
-      />
+          </div>
+        ) : null}
+        <DataTable
+          stickyHead
+          footer={
+            <>
+              <p role="status" aria-live="polite" data-testid="users-count">
+                {ta('resultCount', { count: users.length })}
+              </p>
+              {filtering ? clearButton : null}
+            </>
+          }
+          rows={users}
+          columns={columns}
+          rowKey={u => u.id ?? u.email ?? u.username ?? ''}
+          rowHref={u => `/users/${u.id}`}
+          caption={ta('title')}
+          empty={<EmptyState title={t('noUsersFound')} body={hasFilter ? ta('noUsersHint') : undefined} />}
+        />
+      </PendingResults>
       <p className="text-muted-foreground max-w-prose text-xs">{t('extraRolesTip')}</p>
     </>
   );

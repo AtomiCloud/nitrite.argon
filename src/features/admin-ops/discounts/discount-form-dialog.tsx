@@ -1,6 +1,6 @@
 'use client';
 import { FieldError } from '@/components/ui/field-error';
-import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -316,9 +316,14 @@ export function DiscountFormDialog({ discount }: { discount?: DiscountPrincipalR
           />
 
           <DialogFooter className="bg-background sticky -bottom-6 z-10 -mx-6 -mb-6 border-t px-6 py-4">
-            <Button type="submit" className="h-11 w-full sm:w-auto" disabled={busy} data-testid="discount-submit">
-              {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-              {busy ? to('saving') : t('trigger')}
+            <Button
+              type="submit"
+              className="h-11 w-full sm:w-auto"
+              loading={busy}
+              loadingLabel={to('saving')}
+              data-testid="discount-submit"
+            >
+              {t('trigger')}
             </Button>
           </DialogFooter>
         </form>

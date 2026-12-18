@@ -1,5 +1,5 @@
 'use client';
-import { AlertTriangle, Loader2, Pencil, Plus } from 'lucide-react';
+import { AlertTriangle, Pencil, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -141,6 +141,7 @@ export function PassengerFormDialog({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     if (!validation.ok) {
       setTouched(Object.fromEntries(FIELDS.map(k => [k, true])));
       return;
@@ -278,8 +279,7 @@ export function PassengerFormDialog({
           </div>
 
           <DialogFooter className={STICKY_FOOTER}>
-            <Button type="submit" size="lg" className="w-full" disabled={submitting} data-testid="submit-passenger">
-              {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            <Button type="submit" size="lg" className="w-full" loading={submitting} data-testid="submit-passenger">
               {edit ? t('update.submit') : t('create.submit')}
             </Button>
           </DialogFooter>

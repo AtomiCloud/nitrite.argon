@@ -34,6 +34,8 @@ export function useInvoices(data: InvoicePageData, month: invoice.Month) {
   const [computedFor, setComputedFor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [listLoading, setListLoading] = useState(false);
+  const [reloading, setReloading] = useState(false);
+  const reloadingRef = useRef(false);
   const [previewing, setPreviewing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [issuing, setIssuing] = useState(false);
@@ -119,6 +121,19 @@ export function useInvoices(data: InvoicePageData, month: invoice.Month) {
       if (gathered && !keepManual) setManual(invoice.emptyManualInputs(gathered));
     } finally {
       if (token === loadToken.current) setLoading(false);
+    }
+  }
+
+  /** The header Reload: inputs + settings, the stored list and the fares. Busy until ALL settle (errors included); a second press while busy starts nothing. */
+  async function reloadAll() {
+    if (reloadingRef.current) return;
+    reloadingRef.current = true;
+    setReloading(true);
+    try {
+      await Promise.allSettled([load(), loadList(), loadFares()]);
+    } finally {
+      reloadingRef.current = false;
+      setReloading(false);
     }
   }
 
@@ -295,6 +310,8 @@ export function useInvoices(data: InvoicePageData, month: invoice.Month) {
     usable,
     blocked,
     loading,
+    reloading,
+    reloadAll,
     previewing,
     saving,
     issuing,

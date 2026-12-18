@@ -2794,6 +2794,7 @@
     }
   },
   "shell": {
+    "loadingPage": "Loading your page…",
     "skipToContent": "Skip to content",
     "book": "Book",
     "trips": "Trips",

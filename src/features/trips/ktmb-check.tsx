@@ -94,6 +94,7 @@ export function KtmbCheck({ booking }: { booking: Booking }) {
   }, [load, stopPolling]);
 
   async function requestCheck() {
+    if (busy) return;
     setRequesting(true);
     const g = ++generation.current;
     stopPolling();
@@ -158,10 +159,9 @@ export function KtmbCheck({ booking }: { booking: Booking }) {
           variant={prominent ? 'default' : 'outline'}
           className="h-11"
           onClick={requestCheck}
-          disabled={busy}
+          loading={busy}
           data-testid="ktmb-check-button"
         >
-          {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
           {t('button')}
         </Button>
       </div>

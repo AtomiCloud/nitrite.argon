@@ -37,6 +37,7 @@ export function WithdrawalActions({
   const [file, setFile] = useState<File | null>(null);
   const [fee, setFee] = useState<FeeRes | null>(null);
   const [feeLoading, setFeeLoading] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const [error, setError] = useState('');
   // staff see another user's PayNow number masked; a manual payout needs the real one, from an audited call
   const reveals = useReveals();
@@ -90,6 +91,12 @@ export function WithdrawalActions({
       return;
     }
     if (reveals.putPayout(r.data, ticket) === 'expired') setPayoutError(t('withdrawals.payout.failed'));
+  }
+  async function retryFee() {
+    if (retrying) return;
+    setRetrying(true);
+    await open('completeManual');
+    setRetrying(false);
   }
   async function submit() {
     if (!action || busy) return;
@@ -267,8 +274,8 @@ export function WithdrawalActions({
                       )}
                     </div>
                   )}
-                  {net === null && !feeLoading && (
-                    <Button type="button" variant="outline" onClick={() => void open('completeManual')}>
+                  {net === null && (!feeLoading || retrying) && (
+                    <Button type="button" variant="outline" loading={retrying} onClick={() => void retryFee()}>
                       {t('actions.retry')}
                     </Button>
                   )}
@@ -301,13 +308,11 @@ export function WithdrawalActions({
               <Button
                 className="h-12 w-full"
                 variant={action === 'requeue' ? 'destructive' : 'default'}
-                disabled={busy || (action === 'completeManual' && (net === null || !file))}
+                loading={busy}
+                loadingLabel={t('actions.processing')}
+                disabled={action === 'completeManual' && (net === null || !file)}
               >
-                {busy
-                  ? t('actions.processing')
-                  : action === 'requeue'
-                    ? t('withdrawals.rmi.requeue.confirm')
-                    : t('actions.confirm')}
+                {action === 'requeue' ? t('withdrawals.rmi.requeue.confirm') : t('actions.confirm')}
               </Button>
             </div>
           </form>

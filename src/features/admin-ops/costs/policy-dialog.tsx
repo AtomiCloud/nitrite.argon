@@ -1,5 +1,4 @@
 'use client';
-import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useMemo, useState } from 'react';
@@ -103,6 +102,7 @@ function PolicyForm({
   const matcherErrors = errors.filter(e => !(e in OWN)) as MatcherErrorKey[];
 
   async function submit() {
+    if (busy) return;
     const v = validatePolicy(draft);
     setErrors(v.errors);
     if (v.errors.length > 0) return;
@@ -225,8 +225,7 @@ function PolicyForm({
       ) : null}
 
       <DialogFooter className="bg-background sticky -bottom-6 z-10 -mx-6 -mb-6 border-t px-6 py-4">
-        <Button type="submit" data-testid="policy-save" className="h-11 w-full sm:h-10 sm:w-auto" disabled={busy}>
-          {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+        <Button type="submit" data-testid="policy-save" className="h-11 w-full sm:h-10 sm:w-auto" loading={busy}>
           {t('save')}
         </Button>
       </DialogFooter>

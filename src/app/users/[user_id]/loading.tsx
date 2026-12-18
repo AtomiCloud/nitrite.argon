@@ -1,10 +1,11 @@
+import { LoadingSeal } from '@/components/brand/loading-seal';
 import { PageContainer } from '@/components/data/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Loading() {
   return (
-    <PageContainer>
-      <div aria-busy="true" className="flex flex-col gap-6">
+    <PageContainer enter={false}>
+      <div className="flex flex-col gap-6">
         <Skeleton className="h-9 w-40" />
         <Skeleton className="h-36 w-full rounded-2xl" />
         <div className="flex flex-col gap-3">
@@ -13,6 +14,7 @@ export default function Loading() {
           ))}
         </div>
       </div>
+      <LoadingSeal />
     </PageContainer>
   );
 }

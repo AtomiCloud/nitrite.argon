@@ -1,5 +1,5 @@
 'use client';
-import { Loader2, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -104,11 +104,12 @@ export function DeleteDiscountDialog({ discount }: { discount: DiscountPrincipal
             type="submit"
             variant="destructive"
             className="h-11"
-            disabled={!valid || busy}
+            disabled={!valid}
+            loading={busy}
+            loadingLabel={to('deleting')}
             data-testid="discount-delete-submit"
           >
-            {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            {busy ? to('deleting') : t('trigger')}
+            {t('trigger')}
           </Button>
         </form>
       </DialogContent>

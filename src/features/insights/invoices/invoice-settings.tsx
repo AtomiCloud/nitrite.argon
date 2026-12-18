@@ -32,6 +32,7 @@ export function InvoiceSettings({
   const [savingPartner, setSavingPartner] = useState(false);
   const [fare, setFare] = useState(invoice.emptyKtmbFareForm);
   const [savingFare, setSavingFare] = useState(false);
+  const [reloadingFares, setReloadingFares] = useState(false);
   const [historyNow, setHistoryNow] = useState(() => new Date());
 
   // Only the first successful settings load seeds drafts. Changing months or
@@ -61,6 +62,17 @@ export function InvoiceSettings({
       setSeeded(true);
     }
     router.refresh();
+  }
+
+  async function reloadFares() {
+    if (reloadingFares) return;
+    setReloadingFares(true);
+    try {
+      await c.loadFares();
+      setHistoryNow(new Date());
+    } finally {
+      setReloadingFares(false);
+    }
   }
 
   async function submitTerms() {
@@ -141,13 +153,7 @@ export function InvoiceSettings({
         {c.errors.fares ? (
           <div role="alert" className="text-destructive space-y-2 text-sm">
             <p>{c.errors.fares}</p>
-            <Button
-              variant="outline"
-              onClick={() => {
-                void c.loadFares();
-                setHistoryNow(new Date());
-              }}
-            >
+            <Button variant="outline" loading={reloadingFares} onClick={() => void reloadFares()}>
               {t('reload')}
             </Button>
           </div>
@@ -223,7 +229,7 @@ export function InvoiceSettings({
           </fieldset>
           <p className="text-muted-foreground text-xs leading-relaxed">{t('fare.backdateNote')}</p>
           {String(fare.cost).trim() !== '' && <Problems reasons={fareProblems} />}
-          <Button type="submit" disabled={disabled || fareProblems.length > 0}>
+          <Button type="submit" disabled={disabled || fareProblems.length > 0} loading={savingFare}>
             {t('fare.submit')}
           </Button>
         </form>
@@ -341,7 +347,7 @@ export function InvoiceSettings({
             />
           </fieldset>
           <Problems reasons={termsProblems} />
-          <Button type="submit" disabled={disabled || termsProblems.length > 0}>
+          <Button type="submit" disabled={disabled || termsProblems.length > 0} loading={savingTerms}>
             {t('settings.submitTerms')}
           </Button>
         </form>
@@ -431,6 +437,7 @@ export function InvoiceSettings({
             type="submit"
             variant={partner.form.active ? 'default' : 'destructive'}
             disabled={disabled || partnerProblems.length > 0}
+            loading={savingPartner}
           >
             {t(partner.form.active ? 'settings.submitPartner' : 'settings.submitRetire')}
           </Button>

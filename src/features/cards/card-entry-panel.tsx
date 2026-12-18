@@ -75,9 +75,14 @@ export function CardEntryPanel({ save, bare = false }: { save: CardSave; bare?: 
             {t('form.secure')}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="catch" disabled={phase === 'saving'} onClick={save.save} data-testid="save-card">
-              {phase === 'saving' ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-              {phase === 'saving' ? t('form.confirming') : t('form.save')}
+            <Button
+              variant="catch"
+              loading={phase === 'saving'}
+              loadingLabel={t('form.confirming')}
+              onClick={save.save}
+              data-testid="save-card"
+            >
+              {t('form.save')}
             </Button>
             <Button variant="ghost" disabled={phase === 'saving'} onClick={save.reset}>
               {t('form.cancel')}

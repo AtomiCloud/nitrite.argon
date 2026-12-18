@@ -25,32 +25,35 @@ export function Milestones({ rows, today }: { rows: MilestonePrincipalRes[]; tod
   const [label, setLabel] = useState('');
   const [date, setDate] = useState(today);
   const [armed, setArmed] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const busy = adding || removing !== null;
   async function add(e: React.FormEvent) {
     e.preventDefault();
     if (!label.trim() || label.trim().length > 256 || !date || busy) return;
-    setBusy(true);
+    setAdding(true);
     const r = await callApi(() => browserApi().vMilestoneCreate('1', { date, label: label.trim() }), t('createFailed'));
     if (r.ok) {
       toast.success(t('created'));
       setLabel('');
       router.refresh();
     } else toast.error(problemMessage(r.problem));
-    setBusy(false);
+    setAdding(false);
   }
   async function remove(id: string) {
+    if (busy) return;
     if (armed !== id) {
       setArmed(id);
       return;
     }
-    setBusy(true);
+    setRemoving(id);
     const r = await callApi(() => browserApi().vMilestoneDelete(id, '1'), t('deleteFailed'));
     if (r.ok) {
       toast.success(t('deleted'));
       setArmed(null);
       router.refresh();
     } else toast.error(problemMessage(r.problem));
-    setBusy(false);
+    setRemoving(null);
   }
   return (
     <Dialog onOpenChange={() => setArmed(null)}>
@@ -76,6 +79,7 @@ export function Milestones({ rows, today }: { rows: MilestonePrincipalRes[]; tod
                   className="min-h-11"
                   variant={armed === m.id ? 'destructive' : 'outline'}
                   disabled={busy}
+                  loading={removing === m.id}
                   onClick={() => remove(m.id)}
                 >
                   {armed === m.id ? t('confirmDelete') : a('delete')}
@@ -98,7 +102,7 @@ export function Milestones({ rows, today }: { rows: MilestonePrincipalRes[]; tod
             />
           </label>
           <DateField label={t('date')} value={date} onChange={setDate} />
-          <Button className="min-h-11" disabled={busy || !label.trim()} type="submit">
+          <Button className="min-h-11" disabled={busy || !label.trim()} loading={adding} type="submit">
             {t('add')}
           </Button>
         </form>

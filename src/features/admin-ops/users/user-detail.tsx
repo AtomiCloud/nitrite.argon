@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   ArrowUpRight,
   CreditCard,
-  Loader2,
   Plus,
   Ticket,
   Users as UsersIcon,
@@ -196,7 +195,7 @@ function RolesCard({ user }: { user: UserRes }) {
   const extra = p.extraRoles ?? [];
 
   async function add() {
-    if (!valid) return;
+    if (!valid || busy) return;
     setBusy(true);
     const r = await callApi(() => browserApi().vUserRolesCreate(userId, newRole, '1'), tr('addError'));
     setBusy(false);
@@ -211,7 +210,7 @@ function RolesCard({ user }: { user: UserRes }) {
   }
 
   async function remove() {
-    if (removeTarget == null) return;
+    if (removeTarget == null || busy) return;
     setBusy(true);
     const r = await callApi(() => browserApi().vUserRolesDelete(userId, removeTarget, '1'), tr('removeError'));
     setBusy(false);
@@ -301,8 +300,7 @@ function RolesCard({ user }: { user: UserRes }) {
               </p>
             </div>
             <DialogFooter>
-              <Button type="submit" disabled={busy || !valid}>
-                {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+              <Button type="submit" disabled={!valid} loading={busy}>
                 {tr('addConfirm')}
               </Button>
             </DialogFooter>
@@ -317,8 +315,7 @@ function RolesCard({ user }: { user: UserRes }) {
             <DialogDescription>{ta('removeBody', { role: removeTarget ?? '' })}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="destructive" onClick={remove} disabled={busy}>
-              {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            <Button variant="destructive" onClick={remove} loading={busy}>
               {tr('removeConfirm')}
             </Button>
           </DialogFooter>
@@ -342,6 +339,7 @@ function DangerZone({ user }: { user: UserRes }) {
   const matches = confirm !== '' && confirm === username;
 
   async function wipe() {
+    if (busy) return;
     setBusy(true);
     const r = await callApi(() => browserApi().vUserWipeCreate(userId, '1'), tw('error'));
     setBusy(false);
@@ -441,8 +439,7 @@ function DangerZone({ user }: { user: UserRes }) {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="destructive" onClick={wipe} disabled={busy || !matches || !ack}>
-              {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            <Button variant="destructive" onClick={wipe} disabled={!matches || !ack} loading={busy}>
               {tw('dialogConfirm')}
             </Button>
           </DialogFooter>

@@ -1,5 +1,5 @@
 'use client';
-import { Loader2, RotateCw } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
@@ -34,6 +34,7 @@ function Draft({ settings }: { settings: WithdrawalSettingsRes }) {
   const [saving, setSaving] = useState(false);
 
   async function save() {
+    if (saving) return;
     setSaving(true);
     const r = await callApi(
       () =>
@@ -94,8 +95,7 @@ function Draft({ settings }: { settings: WithdrawalSettingsRes }) {
         <p className="text-muted-foreground text-sm">{t(`modes.${draft.mode}.hint`)}</p>
       </div>
       {row(`${uid}w-sweep`, t('sweepLabel'), t('sweepHint'), draft.sweep, v => setDraft(d => ({ ...d, sweep: v })))}
-      <Button className="h-11 self-start md:h-9" onClick={save} disabled={saving} data-testid="w-save">
-        {saving ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
+      <Button className="h-11 self-start md:h-9" onClick={save} loading={saving} data-testid="w-save">
         {t('save')}
       </Button>
     </div>
@@ -129,12 +129,9 @@ export function WithdrawalSettings({ settings, failed }: { settings: WithdrawalS
               size="sm"
               className="h-11 md:h-8"
               onClick={() => start(() => router.refresh())}
-              disabled={pending}
+              loading={pending}
             >
-              <RotateCw
-                className={pending ? 'animate-spin motion-reduce:animate-none' : undefined}
-                aria-hidden="true"
-              />
+              <RotateCw aria-hidden="true" />
               {ta('retry')}
             </Button>
           </div>

@@ -2794,6 +2794,7 @@
     }
   },
   "shell": {
+    "loadingPage": "正在加载页面…",
     "skipToContent": "跳到主要内容",
     "book": "订票",
     "trips": "行程",

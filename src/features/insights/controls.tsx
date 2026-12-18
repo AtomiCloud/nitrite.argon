@@ -2,6 +2,7 @@
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
+import { LoadingSeal } from '@/components/brand/loading-seal';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFormat } from '@/hooks/use-format';
 import { parseZincDay } from '@/lib/time/date-picker';
@@ -68,7 +69,7 @@ export function Kpi({ label, value }: { label: React.ReactNode; value: React.Rea
 }
 export function InsightsLoading() {
   return (
-    <div aria-busy="true" className="mx-auto grid max-w-7xl gap-6 p-4 py-8">
+    <div className="mx-auto grid min-h-dvh max-w-7xl content-start gap-6 p-4 py-8">
       <Skeleton className="h-10 w-52" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[1, 2, 3, 4].map(i => (
@@ -76,6 +77,7 @@ export function InsightsLoading() {
         ))}
       </div>
       <Skeleton className="h-96 rounded-2xl" />
+      <LoadingSeal />
     </div>
   );
 }

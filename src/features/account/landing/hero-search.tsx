@@ -2,12 +2,13 @@
 import { ArrowLeftRight, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Label } from '@/components/ui/label';
 import { track } from '@/lib/analytics';
 import { brand } from '@/lib/brand';
+import { startNavProgress } from '@/lib/loading';
 import { parseIsoDay } from '@/lib/time/date-picker';
 import { singaporeToday, toZincDate } from '@/lib/time/singapore';
 import { signInAgain } from '../sign-in-again';
@@ -23,6 +24,9 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
   const tf = useTranslations('fields');
   const tc = useTranslations('landing.hero');
   const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  // signed out: a full-page hop to sign-in, so the button stays busy until the page unloads
+  const [leaving, setLeaving] = useState(false);
   const [direction, setDirection] = useState<Direction>('WToJ');
   const today = useMemo(() => parseIsoDay(todayIso) ?? singaporeToday(), [todayIso]);
   const [date, setDate] = useState(today);
@@ -32,10 +36,16 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
 
   function go(e: React.FormEvent) {
     e.preventDefault();
+    if (pending || leaving) return;
     track('Main Page CTA');
     const href = schedulesHref(toZincDate(date), direction);
-    if (signedIn) router.push(href);
-    else signInAgain(href);
+    startNavProgress();
+    if (signedIn) {
+      startTransition(() => router.push(href));
+    } else {
+      setLeaving(true);
+      signInAgain(href);
+    }
   }
 
   return (
@@ -105,7 +115,13 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
             onChange={picked => picked && setDate(picked)}
           />
         </div>
-        <Button type="submit" variant="catch" size="lg" className="h-12 self-end px-6 text-base">
+        <Button
+          type="submit"
+          variant="catch"
+          size="lg"
+          className="h-12 self-end px-6 text-base"
+          loading={pending || leaving}
+        >
           {tc('cta')}
           <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
         </Button>

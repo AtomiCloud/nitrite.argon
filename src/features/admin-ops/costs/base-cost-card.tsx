@@ -1,6 +1,5 @@
 'use client';
 import { FieldError } from '@/components/ui/field-error';
-import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -27,7 +26,7 @@ export function BaseCostCard({ current }: { current: number | null }) {
   const valid = code === 'valid';
 
   async function update() {
-    if (!valid) return;
+    if (!valid || busy) return;
     setBusy(true);
     const r = await callApi(() => browserApi().vCostCreate('1', { cost: Number(value) }), 'Cost failed to update');
     setBusy(false);
@@ -77,8 +76,13 @@ export function BaseCostCard({ current }: { current: number | null }) {
               </FieldError>
             </div>
           </div>
-          <Button type="submit" data-testid="base-cost-update" className="h-11 sm:h-10" disabled={!valid || busy}>
-            {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+          <Button
+            type="submit"
+            data-testid="base-cost-update"
+            className="h-11 sm:h-10"
+            disabled={!valid}
+            loading={busy}
+          >
             {t('updateCost')}
           </Button>
         </form>

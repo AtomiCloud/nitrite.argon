@@ -302,6 +302,7 @@ export function ListFilters({
               variant="ghost"
               size="sm"
               className="h-9"
+              loading={pending}
               onClick={onClear}
               data-testid="clear-filters"
             >

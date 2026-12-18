@@ -1,3 +1,4 @@
+import { LoadingSeal } from '@/components/brand/loading-seal';
 import { PageContainer } from '@/components/data/page-header';
 import { RowSkeleton } from '@/components/data/row-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -9,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
  */
 export default function Loading() {
   return (
-    <PageContainer className="max-w-5xl">
+    <PageContainer className="min-h-dvh max-w-5xl" enter={false}>
       <div className="flex min-h-11 items-end justify-between gap-x-4 md:h-[46px]">
         <Skeleton className="h-8 w-48 rounded-lg md:h-11" />
         <Skeleton className="h-11 w-[169px] shrink-0 rounded-xl" />
@@ -19,6 +20,7 @@ export default function Loading() {
         <Skeleton className="h-5 w-24 rounded-full" />
         <RowSkeleton rows={4} />
       </div>
+      <LoadingSeal />
     </PageContainer>
   );
 }

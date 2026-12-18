@@ -1,5 +1,5 @@
 'use client';
-import { Languages } from 'lucide-react';
+import { Languages, Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
@@ -21,6 +21,12 @@ export function LanguagePicker() {
       <span className="flex items-center gap-2 text-sm font-medium">
         <Languages className="text-muted-foreground size-4" aria-hidden="true" />
         {t('language')}
+        {pending ? (
+          <Loader2
+            className="text-muted-foreground size-3.5 animate-spin motion-reduce:animate-none"
+            aria-hidden="true"
+          />
+        ) : null}
       </span>
       <ToggleGroup
         type="single"

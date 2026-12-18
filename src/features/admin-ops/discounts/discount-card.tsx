@@ -1,4 +1,5 @@
 'use client';
+import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -41,6 +42,7 @@ export function DiscountCard({ discount: d }: { discount: DiscountPrincipalRes }
   const matches = d.target.matches ?? [];
 
   async function toggle(next: boolean) {
+    if (busy) return;
     setBusy(true);
     const r = await callApi(() => browserApi().vDiscountUpdate(d.id, '1.0', buildToggleReq(d, next)), t('updateError'));
     setBusy(false);
@@ -124,6 +126,7 @@ export function DiscountCard({ discount: d }: { discount: DiscountPrincipalRes }
             data-testid="discount-switch"
           />
           {ts(`discountEnabled.${String(!enabled)}`)}
+          {busy ? <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
         </label>
       </RowCell>
 

@@ -295,8 +295,13 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
             )}
           </div>
           <div className="shrink-0 border-t p-4">
-            <Button className="h-12 w-full" disabled={!allowed || busy || !valid.success}>
-              {busy ? t('actions.processing') : review ? t('withdrawals.create.submit') : t('money.review')}
+            <Button
+              className="h-12 w-full"
+              loading={busy || loading}
+              loadingLabel={busy ? t('actions.processing') : undefined}
+              disabled={!allowed || !valid.success}
+            >
+              {review ? t('withdrawals.create.submit') : t('money.review')}
             </Button>
           </div>
         </form>

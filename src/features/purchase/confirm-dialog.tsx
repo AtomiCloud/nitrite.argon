@@ -1,5 +1,5 @@
 'use client';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -284,10 +284,10 @@ export function ConfirmDialog({
                   size="sm"
                   className="mt-3 block"
                   onClick={tryAgain}
-                  disabled={submitting || !valid}
+                  loading={submitting}
+                  disabled={!valid}
                   data-testid="purchase-retry"
                 >
-                  {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
                   {t('unconfirmedRetry')}
                 </Button>
               )}
@@ -306,10 +306,10 @@ export function ConfirmDialog({
             size="lg"
             className="w-full"
             onClick={pay}
-            disabled={submitting || blocked || !valid || done}
+            loading={submitting || done}
+            disabled={blocked || !valid}
             data-testid="pay"
           >
-            {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {byCard ? tf('confirmBook') : tf('confirmPay', { amount: f.money(total) })}
           </Button>
         </DialogFooter>
