@@ -8,6 +8,12 @@ import { useFormat } from '@/hooks/use-format';
 import { cn } from '@/lib/utils';
 import type { Booking } from './model';
 import { fromZincDateString } from '@/features/purchase/schema';
+import { isMaskedFor } from '@/features/pii/logic';
+import { useRevealedBooking } from '@/features/pii/overlay';
+import { useReveals } from '@/features/pii/reveal-provider';
+import { PiiText } from '@/features/pii/pii-text';
+import { RevealButton } from '@/features/pii/reveal-button';
+import { ScopedAccessButton } from '@/features/pii/scoped-access';
 import { ManualInterventionActions, RevertButton } from './admin-actions';
 import { CancelDialog } from './cancel-dialog';
 import { QueuePosition } from './queue-position';
@@ -41,7 +47,7 @@ export function BookingListHead() {
  * passenger, then the status chips and the actions full width.
  */
 export function BookingRow({
-  booking: b,
+  booking: listed,
   actor,
   awaitingRelease,
   now,
@@ -53,7 +59,17 @@ export function BookingRow({
   now: number;
 }) {
   const t = useTranslations('bookingActions');
+  const tPii = useTranslations('adminOps.pii');
   const f = useFormat();
+  // staff see other users' passenger details masked until they reveal that user (src/features/pii)
+  const masked = isMaskedFor(actor, listed.userId);
+  const { booking: b, revealed } = useRevealedBooking(listed, masked);
+  // confirmation dialogs keep what the screen showed BEFORE any reveal: a typed name or a toast must never carry a
+  // revealed name past the life of the grant
+  const dialogBooking = masked ? listed : b;
+  // a reveal covers the newest 200 bookings: an older one of the same customer stays masked, and says so
+  const reveals = useReveals();
+  const notIncluded = masked && !revealed && !!listed.userId && reveals.get(listed.userId) !== null;
   const date = fromZincDateString(b.date);
   // queue position on the user's own rows only: the admin list shows other users' bookings
   const showQueue = !actor.isAdmin && isQueued(b.status);
@@ -115,19 +131,38 @@ export function BookingRow({
       </RowCell>
 
       <RowCell area="sub" interactive={actor.isAdmin && !!b.userId}>
-        <p className="flex items-start gap-1.5 text-sm">
+        <div className="flex items-start gap-1.5 text-sm">
           <UserRound className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 lg:flex-col">
+          <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 lg:flex-col">
             {actor.isAdmin && b.userId ? (
               <Link href={`/users/${b.userId}`} className="min-w-0 font-semibold break-words hover:underline">
-                {b.passenger.fullName}
+                <PiiText value={b.passenger.fullName} masked={masked} revealed={revealed} />
               </Link>
             ) : (
               <span className="min-w-0 font-semibold break-words">{b.passenger.fullName}</span>
             )}
-            <span className="text-muted-foreground tabular text-xs tracking-wide">{b.passenger.passportNumber}</span>
+            <PiiText
+              value={b.passenger.passportNumber}
+              masked={masked}
+              revealed={revealed}
+              className="text-muted-foreground tabular text-xs tracking-wide"
+            />
+            {notIncluded ? (
+              <span className="text-muted-foreground text-xs" data-testid="reveal-not-included">
+                {tPii('notIncluded')}
+              </span>
+            ) : null}
           </span>
-        </p>
+          {masked && b.userId ? (
+            <RevealButton
+              userId={b.userId}
+              who={listed.passenger.fullName ?? undefined}
+              iconOnly
+              variant="ghost"
+              className="-my-2 -me-1.5"
+            />
+          ) : null}
+        </div>
       </RowCell>
 
       <RowCell
@@ -153,7 +188,14 @@ export function BookingRow({
       </RowCell>
 
       <RowCell area="actions" interactive>
-        {b.status === 'Pending' ? <CancelDialog booking={b} actor={actor} triggerClassName={ACTION} /> : null}
+        {b.status === 'Pending' ? (
+          <CancelDialog
+            key={revealed ? 'revealed' : 'masked'}
+            booking={dialogBooking}
+            actor={actor}
+            triggerClassName={ACTION}
+          />
+        ) : null}
         {terminable ? (
           <>
             {b.ticketLink ? (
@@ -163,13 +205,24 @@ export function BookingRow({
                   {t('card.viewTicket')}
                 </a>
               </Button>
+            ) : masked ? (
+              // zinc sends staff no ticket link: ticket repair (audited, no username) is how they get it
+              <ScopedAccessButton bookingId={b.id} status={b.status} className={cn('h-11', ACTION)} />
             ) : null}
-            <TerminateDialog booking={b} actor={actor} triggerClassName={ACTION} />
+            <TerminateDialog
+              key={revealed ? 'revealed' : 'masked'}
+              booking={dialogBooking}
+              actor={actor}
+              triggerClassName={ACTION}
+            />
           </>
         ) : null}
         {b.status === 'Buying' && actor.isAdmin ? <RevertButton booking={b} className={ACTION} /> : null}
         {actor.isAdmin && b.status === 'RequireManualIntervention' ? (
-          <ManualInterventionActions booking={b} className={ACTION} />
+          <>
+            {masked ? <ScopedAccessButton bookingId={b.id} status={b.status} className={cn('h-11', ACTION)} /> : null}
+            <ManualInterventionActions booking={b} className={ACTION} />
+          </>
         ) : null}
         {/* the whole row opens the trip; on desktop this is a compact chevron, on phones a full button */}
         <Button asChild variant="ghost" className="h-11 max-lg:justify-between lg:size-9 lg:px-0">

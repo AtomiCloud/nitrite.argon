@@ -119,6 +119,7 @@ function DebouncedInput({
 export function ListFilters({
   filters,
   isAdmin,
+  maskedSearch = false,
   timings,
   pending,
   onChange,
@@ -126,6 +127,8 @@ export function ListFilters({
 }: {
   filters: BookingFilters;
   isAdmin: boolean;
+  /** staff on someone else's bookings: name and passport are masked, so zinc refuses to search or sort by them */
+  maskedSearch?: boolean;
   timings: string[];
   pending: boolean;
   onChange: (patch: Partial<Omit<BookingFilters, 'page'>>) => void;
@@ -205,18 +208,22 @@ export function ListFilters({
               placeholder={t('filterByUserId')}
               label={t('filterByUserId')}
             />
-            <DebouncedInput
-              value={filters.passengerName}
-              onCommit={v => onChange({ passengerName: v })}
-              placeholder={t('filterByPassengerName')}
-              label={t('filterByPassengerName')}
-            />
-            <DebouncedInput
-              value={filters.passportNumber}
-              onCommit={v => onChange({ passportNumber: v })}
-              placeholder={t('filterByPassportNumber')}
-              label={t('filterByPassportNumber')}
-            />
+            {maskedSearch ? null : (
+              <>
+                <DebouncedInput
+                  value={filters.passengerName}
+                  onCommit={v => onChange({ passengerName: v })}
+                  placeholder={t('filterByPassengerName')}
+                  label={t('filterByPassengerName')}
+                />
+                <DebouncedInput
+                  value={filters.passportNumber}
+                  onCommit={v => onChange({ passportNumber: v })}
+                  placeholder={t('filterByPassportNumber')}
+                  label={t('filterByPassportNumber')}
+                />
+              </>
+            )}
           </div>
         ) : null}
 
@@ -238,11 +245,13 @@ export function ListFilters({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {Object.entries(SORT_KEYS).map(([val, key]) => (
-                <SelectItem key={val || ANY} value={val === '' ? ANY : val}>
-                  {t(key)}
-                </SelectItem>
-              ))}
+              {Object.entries(SORT_KEYS)
+                .filter(([val]) => !(maskedSearch && (val === 'PassengerName' || val === 'PassportNumber')))
+                .map(([val, key]) => (
+                  <SelectItem key={val || ANY} value={val === '' ? ANY : val}>
+                    {t(key)}
+                  </SelectItem>
+                ))}
             </SelectContent>
           </Select>
 

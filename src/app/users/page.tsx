@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { ProblemState } from '@/components/problem-state';
@@ -18,8 +19,11 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
   const filters: UserFilters = {
     username: one(sp.username) ?? '',
     userId: one(sp.userId) ?? '',
-    email: one(sp.email) ?? '',
+    // staff cannot search users by email: it is masked for them (zinc answers 400); search by username or user id
+    email: '',
   };
+  // an old link that still carries the email search is replaced by the same page without it
+  if (one(sp.email)) redirect(`/users${filtersToQuery(filters)}`);
   // admin only (404 for everyone else, argon's guardAdmin)
   const viewer = await requireAdmin(`/users${filtersToQuery(filters)}`);
   const ta = await getTranslations('adminOps.users');
@@ -28,7 +32,11 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
   return (
     <PageContainer>
       <PageHeader title={ta('title')} description={ta('subtitle')} />
-      {data.ok ? <UsersView users={data.data} filters={filters} /> : <ProblemState problem={data.problem} />}
+      {data.ok ? (
+        <UsersView users={data.data} filters={filters} viewerId={viewer.user.principal.id ?? viewer.session.userId} />
+      ) : (
+        <ProblemState problem={data.problem} />
+      )}
     </PageContainer>
   );
 }

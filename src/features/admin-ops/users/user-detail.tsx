@@ -39,6 +39,10 @@ import type { UserRes } from '@/lib/api/core/data-contracts';
 import { UserAvatar } from './users-view';
 import { UserPayments } from './user-payments';
 import { isWipedUser, wipeConflictReason } from './wipe';
+import { isMaskedFor } from '@/features/pii/logic';
+import { useRevealedEmail } from '@/features/pii/overlay';
+import { PiiText } from '@/features/pii/pii-text';
+import { RevealButton } from '@/features/pii/reveal-button';
 
 /** Extra roles are tags, not permissions: lowercase slug, 1-64 chars (argon ROLE_FORMAT). */
 export const ROLE_FORMAT = /^[a-z0-9_-]{1,64}$/;
@@ -49,7 +53,7 @@ export const ROLE_FORMAT = /^[a-z0-9_-]{1,64}$/;
  * PDPA wipe in a danger zone at the very bottom. Port of
  * routes/users/[user_id]/+page.svelte. The page is admin-only (requireAdmin).
  */
-export function UserDetail({ user }: { user: UserRes }) {
+export function UserDetail({ user, viewerId }: { user: UserRes; viewerId: string }) {
   const t = useTranslations('admin.users');
   const tw = useTranslations('wallets.card');
   const ta = useTranslations('adminOps.users');
@@ -57,6 +61,9 @@ export function UserDetail({ user }: { user: UserRes }) {
   const p = user.principal;
   const userId = p.id ?? '';
   const wiped = isWipedUser(p);
+  // another user's email arrives masked until staff reveal them (src/features/pii)
+  const masked = isMaskedFor({ isAdmin: true, userId: viewerId }, p.id);
+  const revealedEmail = useRevealedEmail(p.id, masked);
 
   const links = [
     { href: `/transactions?userId=${userId}`, label: t('transactions'), icon: CreditCard },
@@ -78,7 +85,18 @@ export function UserDetail({ user }: { user: UserRes }) {
             <CopyButton value={userId} label={ta('copyUserId')} className="-my-2" />
           </p>
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="break-all">{p.email || t('notAvailable')}</span>
+            {p.email ? (
+              <span data-testid="user-email">
+                <PiiText
+                  value={revealedEmail ?? p.email}
+                  masked={masked}
+                  revealed={revealedEmail !== null}
+                  className="break-all"
+                />
+              </span>
+            ) : (
+              <span className="break-all">{t('notAvailable')}</span>
+            )}
             {wiped ? (
               <StatusBadge tone="danger">{ta('wipedShort')}</StatusBadge>
             ) : p.emailVerified ? (
@@ -87,6 +105,7 @@ export function UserDetail({ user }: { user: UserRes }) {
               <StatusBadge tone="warning">{t('unverified')}</StatusBadge>
             )}
           </div>
+          {masked && !wiped && p.id ? <RevealButton userId={p.id} className="mt-1 w-fit" /> : null}
         </div>
       </header>
 

@@ -7,6 +7,8 @@ import { RotateCw, Tag, X, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { DataTable, type Column } from '@/components/data/data-table';
+import { PiiText } from '@/features/pii/pii-text';
+import { isMaskedEmail } from '@/features/pii/logic';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -274,7 +276,7 @@ export function PartnersView({
                   >
                     <span className="max-w-full truncate">@{p.username}</span>
                     <span className="text-muted-foreground max-w-full truncate text-xs font-normal">
-                      {p.email ?? t('list.noEmail')}
+                      {p.email ? <PiiText value={p.email} masked={isMaskedEmail(p.email)} /> : t('list.noEmail')}
                     </span>
                   </Button>
                   <Button
@@ -310,7 +312,9 @@ export function PartnersView({
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">@{c.username}</p>
-                    <p className="text-muted-foreground truncate text-xs">{c.email}</p>
+                    <p className="text-muted-foreground truncate text-xs">
+                      <PiiText value={c.email} masked={isMaskedEmail(c.email)} />
+                    </p>
                   </div>
                   <Button
                     className="min-h-11"

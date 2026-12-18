@@ -10,6 +10,7 @@ import {
   totalPages,
   clampPage,
   withFilter,
+  withoutMaskedSearch,
 } from './list-query';
 
 describe('parsePage', () => {
@@ -177,5 +178,27 @@ describe('pagination', () => {
     expect(whole).toEqual([1, 2, 3]);
     expect(single).toEqual([1]);
     expect(all).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+});
+
+describe('withoutMaskedSearch', () => {
+  it('drops the name/passport search and their sorts, and keeps everything staff may still use', () => {
+    // Arrange
+    const f = {
+      ...EMPTY_FILTERS,
+      userId: 'u-2',
+      status: 'Pending',
+      passengerName: 'lim',
+      passportNumber: 'E12',
+      sortBy: 'PassportNumber' as const,
+    };
+    // Act
+    const out = withoutMaskedSearch(f);
+    // Assert
+    expect(out).toMatchObject({ userId: 'u-2', status: 'Pending', passengerName: '', passportNumber: '', sortBy: '' });
+  });
+
+  it('keeps a sort that is not on a masked field', () => {
+    expect(withoutMaskedSearch({ ...EMPTY_FILTERS, sortBy: 'Timing' }).sortBy).toBe('Timing');
   });
 });

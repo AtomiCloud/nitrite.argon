@@ -84,6 +84,111 @@
       "testSendHint": "Sends one email to this user only, so you can check the wording first.",
       "broadcastHint": "Emails every user. Check with a test send first.",
       "selectAll": "Select all scheduled changes"
+    },
+    "pii": {
+      "masked": "Masked",
+      "revealed": "Revealed",
+      "reveal": "Reveal details",
+      "hide": "Hide details",
+      "revealFor": "Reveal details for {who}",
+      "hideFor": "Hide details for {who}",
+      "dialog": {
+        "title": "Reveal personal details",
+        "description": "Only when the customer asked us for help. Type their username exactly as they gave it in their request. Every attempt is logged with your name and reason.",
+        "usernameLabel": "Customer's username",
+        "usernameHelp": "Exactly as the customer gave it in their request.",
+        "reasonLabel": "Why do you need the details?",
+        "cancel": "Cancel",
+        "submit": "Reveal details",
+        "submitting": "Revealing…"
+      },
+      "errors": {
+        "summaryTitle": "Fix this to continue",
+        "usernameRequired": "Enter the customer's username",
+        "mismatchTitle": "That username doesn't match",
+        "mismatch": "Check it against the customer's request. It must match exactly.",
+        "rateLimitedTitle": "Too many attempts",
+        "rateLimited": "You can try 5 times every 10 minutes. Wait a little, then try again.",
+        "otherTitle": "Couldn't reveal the details",
+        "other": "Nothing was shown. Try again; if it keeps failing, send support the trace id.",
+        "reasonRequired": "Pick why you need the details",
+        "usernameLong": "A username is at most 256 characters",
+        "rateLimitedIn": "Too many attempts. Try again in {time}."
+      },
+      "banner": {
+        "showing": "{count, plural, one {Full details showing for # customer.} other {Full details showing for # customers.}}",
+        "remasks": "Hides again in {time}.",
+        "hideNow": "Hide now",
+        "hiddenAgain": "Personal details are hidden again.",
+        "partial": "Older bookings beyond the newest 200 stay masked."
+      },
+      "log": {
+        "title": "PII access log",
+        "description": "Every time staff unmask a customer’s details, it is recorded here: who, when, why and how it ended.",
+        "loadFailed": "Could not load the PII access log",
+        "colWhen": "When",
+        "colStaff": "Staff",
+        "colCustomer": "Customer",
+        "colOutcome": "Outcome",
+        "colReason": "Reason",
+        "unknown": "Unknown",
+        "outcome": {
+          "Success": "Revealed",
+          "Mismatch": "Wrong username",
+          "RateLimited": "Rate limited",
+          "Unknown": "Unknown",
+          "NotApplicable": "Not allowed",
+          "Failed": "Failed"
+        },
+        "clearFilters": "Clear filters",
+        "filterCustomer": "Customer user ID",
+        "filterStaff": "Staff user ID",
+        "filterFrom": "From",
+        "filterTo": "To",
+        "emptyTitle": "No reveals yet",
+        "emptyBody": "When staff unmask a customer’s details, the attempt appears here. Nothing has been revealed so far.",
+        "emptyFilteredTitle": "Nothing matches these filters",
+        "emptyFilteredBody": "Try a wider date range or clear the filters.",
+        "backToFirst": "Back to the first page",
+        "footnote": "Shows ids and usernames only, never personal details. Log entries cannot be edited or deleted.",
+        "colKind": "Kind",
+        "kindAll": "All",
+        "kind": {
+          "UsernameReveal": "Username reveal",
+          "ManualPayout": "Manual payout",
+          "BookingAccess": "Booking task",
+          "TicketRepair": "Ticket repair"
+        },
+        "reasonCodes": {
+          "support_request": "Customer support request",
+          "refund_or_payout": "Refund or payout",
+          "ticket_issue": "Ticket problem",
+          "fraud_review": "Fraud review",
+          "legal_request": "Legal request",
+          "manual_payout": "Manual payout",
+          "manual_intervention": "Manual intervention",
+          "ticket_repair": "Ticket repair",
+          "terminate_refund": "Terminate / refund",
+          "invalid_request": "Invalid request"
+        }
+      },
+      "access": {
+        "manual_intervention": "Show passenger for manual completion",
+        "ticket_repair": "Show ticket and passenger",
+        "terminate_refund": "Show passenger for the refund",
+        "working": "Showing…",
+        "failed": "Couldn't show the details. Nothing was shown. Try again.",
+        "notApplicable": "Not available while the booking is in this status."
+      },
+      "reasons": {
+        "support_request": "Customer support request",
+        "refund_or_payout": "Refund or payout",
+        "ticket_issue": "Ticket problem",
+        "fraud_review": "Fraud review",
+        "legal_request": "Legal request"
+      },
+      "searchHint": "Names, passport numbers and emails are masked for staff, so they can't be searched. Search by username or user ID.",
+      "notIncluded": "Not in this reveal (older than the newest 200)"
     }
   }
 }

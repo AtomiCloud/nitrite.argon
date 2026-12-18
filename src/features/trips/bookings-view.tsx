@@ -14,6 +14,7 @@ import {
   EMPTY_FILTERS,
   bookingsHref,
   countSignature,
+  withoutMaskedSearch,
   clampPage,
   totalPages as pagesFor,
   withFilter,
@@ -44,17 +45,21 @@ export function BookingsView({
 }) {
   const t = useTranslations('bookings.list');
   const tt = useTranslations('trips.list');
+  const tp = useTranslations('adminOps.pii');
   const router = useRouter();
   const [pending, start] = useTransition();
   const [count, setCount] = useState<{ sig: string; total: number | null } | null>(null);
-  const sig = countSignature(filters);
+  const countFilters = actor.isAdmin && filters.userId !== actor.userId ? withoutMaskedSearch(filters) : filters;
+  const sig = countSignature(countFilters);
   const awaiting = new Set(data.awaitingRelease);
 
   // Non-admins keep their own id in the URL (the nav links add it; zinc scopes by it).
   const keep = actor.isAdmin ? {} : { userId: filters.userId || actor.userId };
 
   function go(next: BookingFilters) {
-    start(() => router.replace(bookingsHref({ ...next, ...keep }), { scroll: false }));
+    // staff looking at somebody else's bookings cannot search or sort by the masked fields (zinc answers 400)
+    const scoped = actor.isAdmin && next.userId !== actor.userId ? withoutMaskedSearch(next) : next;
+    start(() => router.replace(bookingsHref({ ...scoped, ...keep }), { scroll: false }));
   }
 
   // Count only when the search signature changes; a stale answer is dropped.
@@ -63,7 +68,7 @@ export function BookingsView({
     latest.current = sig;
     let live = true;
     (async () => {
-      const r = await bookingApi().searchCount(filters, t('countLoadError'));
+      const r = await bookingApi().searchCount(countFilters, t('countLoadError'));
       if (!live || latest.current !== sig) return;
       if (!r.ok) console.error(r.problem);
       // a failed count degrades to Prev/Next pagination
@@ -95,9 +100,15 @@ export function BookingsView({
 
   return (
     <div className="flex flex-col gap-5">
+      {actor.isAdmin && filters.userId !== actor.userId ? (
+        <p className="text-muted-foreground max-w-prose text-xs" data-testid="masked-search-hint">
+          {tp('searchHint')}
+        </p>
+      ) : null}
       <ListFilters
         filters={filters}
         isAdmin={actor.isAdmin}
+        maskedSearch={actor.isAdmin && filters.userId !== actor.userId}
         timings={data.timings}
         pending={pending}
         onChange={patch => go(withFilter(filters, patch))}

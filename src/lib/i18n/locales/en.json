@@ -28,7 +28,8 @@
     "partners": "Partners",
     "invoices": "Invoices",
     "pnl": "P&L",
-    "paymentMethods": "Payment methods"
+    "paymentMethods": "Payment methods",
+    "piiAccessLog": "PII access log"
   },
   "theme": {
     "toggle": "Toggle theme"
@@ -2228,6 +2229,14 @@
       "unavailable": "Withdrawal export is not available in this environment yet.",
       "failed": "Failed to export withdrawals",
       "searchHint": "Export uses the server-side filters and does not include the text search."
+    },
+    "payout": {
+      "show": "Show payout number",
+      "hint": "The PayNow number is hidden by default. Showing it is logged.",
+      "working": "Showing…",
+      "failed": "Couldn't show the payout number. Try again.",
+      "notDue": "Not available: this payout is no longer due.",
+      "maskedHint": "The PayNow number is masked. It is shown, and logged, only when a manual payout is due."
     }
   },
   "status": {

@@ -20,6 +20,12 @@ export default async function UserPage({ params }: { params: Promise<{ user_id: 
   if (!data.ok && data.problem.status === 404) notFound();
 
   return (
-    <PageContainer>{data.ok ? <UserDetail user={data.data} /> : <ProblemState problem={data.problem} />}</PageContainer>
+    <PageContainer>
+      {data.ok ? (
+        <UserDetail user={data.data} viewerId={viewer.user.principal.id ?? viewer.session.userId} />
+      ) : (
+        <ProblemState problem={data.problem} />
+      )}
+    </PageContainer>
   );
 }

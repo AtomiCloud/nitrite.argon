@@ -84,6 +84,111 @@
       "testSendHint": "只向该用户发送一封邮件，方便先检查文案。",
       "broadcastHint": "会向所有用户发送邮件，请先测试发送。",
       "selectAll": "全选已排期变更"
+    },
+    "pii": {
+      "masked": "已隐藏",
+      "revealed": "已显示",
+      "reveal": "显示详情",
+      "hide": "隐藏详情",
+      "revealFor": "显示 {who} 的详情",
+      "hideFor": "隐藏 {who} 的详情",
+      "dialog": {
+        "title": "显示个人详情",
+        "description": "仅限客户向我们求助时使用。请输入客户在求助中提供的用户名，必须完全一致。每次尝试都会连同你的姓名和原因被记录。",
+        "usernameLabel": "客户用户名",
+        "usernameHelp": "必须与客户在求助中提供的完全一致。",
+        "reasonLabel": "为什么需要这些详情？",
+        "cancel": "取消",
+        "submit": "显示详情",
+        "submitting": "正在显示…"
+      },
+      "errors": {
+        "summaryTitle": "请先修正以下问题",
+        "usernameRequired": "请输入客户用户名",
+        "mismatchTitle": "用户名不匹配",
+        "mismatch": "请对照客户的求助内容检查，必须完全一致。",
+        "rateLimitedTitle": "尝试次数过多",
+        "rateLimited": "每 10 分钟最多尝试 5 次。请稍等片刻再试。",
+        "otherTitle": "无法显示详情",
+        "other": "没有显示任何内容。请重试；如果持续失败，请把追踪编号发给支持团队。",
+        "reasonRequired": "请选择需要这些详情的原因",
+        "usernameLong": "用户名最多 256 个字符",
+        "rateLimitedIn": "尝试次数过多。请在 {time} 后重试。"
+      },
+      "banner": {
+        "showing": "{count, plural, other {正在显示 # 位客户的完整详情。}}",
+        "remasks": "{time} 后自动隐藏。",
+        "hideNow": "立即隐藏",
+        "hiddenAgain": "个人信息已再次隐藏。",
+        "partial": "最新 200 条之外的较早订单仍保持隐藏。"
+      },
+      "log": {
+        "title": "个人信息访问日志",
+        "description": "每次员工显示客户详情都会记录在这里：谁、何时、为什么以及结果。",
+        "loadFailed": "无法加载个人信息访问日志",
+        "colWhen": "时间",
+        "colStaff": "员工",
+        "colCustomer": "客户",
+        "colOutcome": "结果",
+        "colReason": "原因",
+        "unknown": "未知",
+        "outcome": {
+          "Success": "已显示",
+          "Mismatch": "用户名错误",
+          "RateLimited": "被限流",
+          "Unknown": "未知",
+          "NotApplicable": "不允许",
+          "Failed": "失败"
+        },
+        "clearFilters": "清除筛选",
+        "filterCustomer": "客户用户 ID",
+        "filterStaff": "员工用户 ID",
+        "filterFrom": "从",
+        "filterTo": "到",
+        "emptyTitle": "暂无显示记录",
+        "emptyBody": "员工显示客户详情时，记录会出现在这里。目前还没有任何显示。",
+        "emptyFilteredTitle": "没有符合筛选条件的记录",
+        "emptyFilteredBody": "请尝试更大的日期范围或清除筛选。",
+        "backToFirst": "返回第一页",
+        "footnote": "这里只显示 ID 和用户名，从不显示个人详情。日志记录不能被编辑或删除。",
+        "colKind": "类型",
+        "kindAll": "全部",
+        "kind": {
+          "UsernameReveal": "用户名显示",
+          "ManualPayout": "手动打款",
+          "BookingAccess": "预订任务",
+          "TicketRepair": "修复车票"
+        },
+        "reasonCodes": {
+          "support_request": "客户求助",
+          "refund_or_payout": "退款或打款",
+          "ticket_issue": "车票问题",
+          "fraud_review": "欺诈审查",
+          "legal_request": "法律要求",
+          "manual_payout": "手动打款",
+          "manual_intervention": "人工介入",
+          "ticket_repair": "车票修复",
+          "terminate_refund": "终止 / 退款",
+          "invalid_request": "无效请求"
+        }
+      },
+      "access": {
+        "manual_intervention": "显示乘客以手动完成",
+        "ticket_repair": "显示车票和乘客",
+        "terminate_refund": "显示乘客以处理退款",
+        "working": "正在显示…",
+        "failed": "无法显示详情。没有显示任何内容，请重试。",
+        "notApplicable": "预订处于当前状态时不可用。"
+      },
+      "reasons": {
+        "support_request": "客户求助",
+        "refund_or_payout": "退款或打款",
+        "ticket_issue": "车票问题",
+        "fraud_review": "欺诈审查",
+        "legal_request": "法律要求"
+      },
+      "searchHint": "姓名、护照号码和电子邮件对员工隐藏，因此无法搜索。请按用户名或用户 ID 搜索。",
+      "notIncluded": "不在本次显示范围内（早于最新 200 条）"
     }
   }
 }

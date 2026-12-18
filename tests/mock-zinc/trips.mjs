@@ -8,6 +8,19 @@
  * e2e tests can target them; bookings created through the purchase flow stay
  * in the base mock and are not listed here.
  */
+import {
+  auditScoped,
+  staffSearchRefused,
+  viewerIsStaff,
+  bookingFor,
+  emailFor,
+  masksFor,
+  passengerFor,
+  registerPiiSource,
+  SCOPE_TTL_MS,
+  scopeProblem,
+} from './pii.mjs';
+
 export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks }) {
   const OTHER_USER = 'mock-user-0002';
   const sgtToday = () => {
@@ -163,6 +176,27 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
     // other users' bookings (admin view)
     mk(12, { userId: OTHER_USER, date: day(3), time: '08:30:00', passenger: WONG, status: 'Pending' }),
     mk(13, { userId: OTHER_USER, date: day(3), time: '08:30:00', passenger: WONG, status: 'Buying', priority: true }),
+    // another user's booking that needs manual intervention: staff complete it with a scoped, audited access
+    mk(15, {
+      userId: OTHER_USER,
+      date: day(1),
+      time: '12:00:00',
+      passenger: WONG,
+      status: 'RequireManualIntervention',
+    }),
+    // a completed trip of that other user: staff get no ticket link for it until they reveal that user
+    mk(14, {
+      userId: OTHER_USER,
+      date: day(4),
+      time: '18:00:00',
+      direction: 'JToW',
+      passenger: WONG,
+      status: 'Completed',
+      completedAt: iso(-1, 22, 40),
+      ticketLink: 'https://example.com/ticket/wong.pdf',
+      ticketNo: 'T-5550123',
+      bookingNo: 'BK-5550123',
+    }),
   ];
   // enough older trips to need a second page (20 per page)
   for (let i = 0; i < 14; i++) {
@@ -192,6 +226,13 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
     { id: '6a1f0c1e-0000-4000-8000-000000000003', userId: OTHER_USER, ...WONG },
   ];
 
+  // PII masking (pii.mjs): staff see other users' names, passports and emails masked; the reveal reads these fixtures
+  const maskBooking = bookingFor;
+  const maskPassengerRow = p => passengerFor(p.userId, p);
+  registerPiiSource('users', () => Object.values(users));
+  registerPiiSource('bookings', () => bookings);
+  registerPiiSource('passengers', () => passengers);
+
   const ktmbChecks = new Map();
   const mine = /b0000000-0000-4000-8000-\d{12}/;
   const find = idv => bookings.find(b => b.id === idv);
@@ -217,8 +258,16 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
       eq('PassengerName', (b, v) => b.passenger.fullName.toLowerCase().includes(v.toLowerCase())),
       eq('PassportNumber', (b, v) => b.passenger.passportNumber.toLowerCase().includes(v.toLowerCase())),
     ];
-    return bookings.filter(b => checks.every(c => c(b)));
+    // the PII fixtures (14, 15) only show when that user is asked for, so the admin list keeps its sandbox counts
+    const piiOnly = new Set([id(14), id(15)]);
+    return bookings.filter(b => checks.every(c => c(b)) && (!piiOnly.has(b.id) || q.get('UserId') === b.userId));
   };
+
+  // staff searching or sorting by a masked field (anywhere but their own bookings) is refused with a 400
+  const maskedSearch = q =>
+    viewerIsStaff() && q.get('UserId') !== USER_ID
+      ? (['PassengerName', 'PassportNumber'].find(k => q.get(k) || q.get('SortBy') === k) ?? null)
+      : null;
 
   const sorters = {
     '': (a, b) => sortKey(b).localeCompare(sortKey(a)),
@@ -258,12 +307,18 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
     [
       'GET',
       /^\/api\/v1(?:\.0)?\/Booking\/search\/count$/,
-      (res, _m, q) => json(res, 200, { total: filtered(q).length }),
+      (res, _m, q) => {
+        const refused = maskedSearch(q);
+        if (refused) return staffSearchRefused(res, problem, refused);
+        json(res, 200, { total: filtered(q).length });
+      },
     ],
     [
       'GET',
       /^\/api\/v1(?:\.0)?\/Booking$/,
       (res, _m, q) => {
+        const refused = maskedSearch(q);
+        if (refused) return staffSearchRefused(res, problem, refused);
         const sort = sorters[q.get('SortBy') ?? ''] ?? sorters[''];
         const limit = Number(q.get('Limit') ?? 20);
         const skip = Number(q.get('Skip') ?? 0);
@@ -272,7 +327,8 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
           200,
           filtered(q)
             .sort(sort)
-            .slice(skip, skip + limit),
+            .slice(skip, skip + limit)
+            .map(maskBooking),
         );
       },
     ],
@@ -338,7 +394,84 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
         const b = find(bid);
         if (!b) return notFound(res);
         if (!guard(res, b, q)) return;
-        json(res, 200, { principal: b, user: users[b.userId] });
+        const u = users[b.userId];
+        json(res, 200, { principal: maskBooking(b), user: { ...u, email: emailFor(u.id, u.email) } });
+      },
+    ],
+
+    // ---- scoped, audited access to ONE booking's real values for a staff task (no username needed)
+    [
+      'POST',
+      new RegExp(`^/api/v1(?:\\.0)?/Booking/(${mine.source})/pii/access$`),
+      async (res, [bid], _q, req) => {
+        if (!viewerIsStaff()) return problem(res, 403, 'Forbidden', 'admin only');
+        const b = find(bid);
+        if (!b) return notFound(res);
+        const { purpose } = (await body(req)) ?? {};
+        const gates = {
+          manual_intervention: ['RequireManualIntervention', 'manual_intervention'],
+          ticket_repair: ['Completed', 'ticket_repair'],
+          terminate_refund: ['Terminated,Refunded', 'terminate_refund'],
+        };
+        if (!gates[purpose]) return problem(res, 400, 'Bad Request', 'unknown purpose');
+        const [statuses, reason] = gates[purpose];
+        const subjectUserId = b.userId;
+        if (!statuses.split(',').includes(b.status)) {
+          auditScoped({ kind: 'BookingAccess', subjectUserId, reason, outcome: 'NotApplicable', bookingId: bid });
+          return scopeProblem(json, res, purpose, b.status);
+        }
+        auditScoped({ kind: 'BookingAccess', subjectUserId, reason, outcome: 'Success', bookingId: bid });
+        const now = Date.now();
+        json(res, 200, {
+          bookingId: bid,
+          userId: subjectUserId,
+          status: b.status,
+          purpose,
+          passenger: {
+            fullName: b.passenger.fullName,
+            passportNumber: b.passenger.passportNumber,
+            passportExpiry: b.passenger.passportExpiry,
+          },
+          ticketLink: b.ticketLink ?? null,
+          revealedAt: new Date(now).toISOString(),
+          expiresAt: new Date(now + SCOPE_TTL_MS).toISOString(),
+        });
+      },
+    ],
+
+    // ---- Completed-ticket repair without the Tin machine: admin uploads a ticket, audited as ticket_repair
+    [
+      'POST',
+      new RegExp(`^/api/v1(?:\\.0)?/Admin/booking/(${mine.source})/ticket-repair$`),
+      async (res, [bid], _q, req) => {
+        for await (const _chunk of req); // multipart: file, bookingNo?, ticketNo? (the mock only drains it)
+        const b = find(bid);
+        if (!b) return notFound(res);
+        if (b.status !== 'Completed') {
+          auditScoped({
+            kind: 'TicketRepair',
+            subjectUserId: b.userId,
+            reason: 'ticket_repair',
+            outcome: 'NotApplicable',
+            bookingId: bid,
+          });
+          // zinc answers a repair on a non-Completed booking with 400 invalid_booking_operation
+          return zincProblem(
+            res,
+            400,
+            'invalid_booking_operation',
+            'Invalid operation',
+            'only a completed booking can be repaired',
+          );
+        }
+        auditScoped({
+          kind: 'TicketRepair',
+          subjectUserId: b.userId,
+          reason: 'ticket_repair',
+          outcome: 'Success',
+          bookingId: bid,
+        });
+        json(res, 200, maskBooking(b));
       },
     ],
 
@@ -426,11 +559,15 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
       /^\/api\/v1(?:\.0)?\/Passenger$/,
       (res, _m, q) => {
         const uid = q.get('UserId');
+        if (q.get('Name') && viewerIsStaff() && uid !== USER_ID)
+          return staffSearchRefused(res, problem, 'passenger name');
         const name = (q.get('Name') ?? '').toLowerCase();
         json(
           res,
           200,
-          passengers.filter(p => (!uid || p.userId === uid) && (!name || p.fullName.toLowerCase().includes(name))),
+          passengers
+            .filter(p => (!uid || p.userId === uid) && (!name || p.fullName.toLowerCase().includes(name)))
+            .map(maskPassengerRow),
         );
       },
     ],

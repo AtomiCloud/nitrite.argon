@@ -100,6 +100,20 @@ export function bookingsHref(f: BookingFilters): string {
   return q ? `/bookings?${q}` : '/bookings';
 }
 
+/**
+ * Staff cannot search or sort by passenger name or passport number on other users' bookings (zinc answers 400:
+ * those fields are masked for them; search by username or user id instead). This drops those filters from a
+ * filter set, e.g. from an old link, so the page never asks for what zinc refuses.
+ */
+export function withoutMaskedSearch(f: BookingFilters): BookingFilters {
+  return {
+    ...f,
+    passengerName: '',
+    passportNumber: '',
+    sortBy: f.sortBy === 'PassengerName' || f.sortBy === 'PassportNumber' ? '' : f.sortBy,
+  };
+}
+
 /** Any filter/sort change resets to page 1 (argon `triggerSearch` drops `page`). */
 export function withFilter(f: BookingFilters, patch: Partial<Omit<BookingFilters, 'page'>>): BookingFilters {
   const next = { ...f, ...patch, page: 1 };

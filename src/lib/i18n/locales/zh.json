@@ -28,7 +28,8 @@
     "partners": "合作伙伴",
     "invoices": "账单",
     "pnl": "损益",
-    "paymentMethods": "付款方式"
+    "paymentMethods": "付款方式",
+    "piiAccessLog": "个人信息访问日志"
   },
   "theme": {
     "toggle": "切换主题"
@@ -2228,6 +2229,14 @@
       "unavailable": "此环境暂不支持提款导出。",
       "failed": "导出提款记录失败",
       "searchHint": "导出使用服务器端筛选条件，不包含文本搜索。"
+    },
+    "payout": {
+      "show": "显示打款号码",
+      "hint": "PayNow 号码默认隐藏，显示时会被记录。",
+      "working": "正在显示…",
+      "failed": "无法显示打款号码，请重试。",
+      "notDue": "不可用：此笔打款已无需处理。",
+      "maskedHint": "PayNow 号码已隐藏。仅在需要手动付款时才会显示并记录。"
     }
   },
   "status": {

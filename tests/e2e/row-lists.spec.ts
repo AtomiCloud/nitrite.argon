@@ -67,11 +67,13 @@ test('passengers list: aligned rows, edit and delete on every row', async ({ pag
 
   // act
   const count = await rows.count();
+  // staff see another user's passenger masked; editing it would save the mask, so it waits for a reveal
+  const masked = await rows.filter({ has: page.locator('[data-pii=masked]') }).count();
   const editButtons = page.getByTestId('passenger-list').getByRole('button', { name: /^Edit / });
   const overflow = await noSidewaysScroll(page);
 
   // assert
-  await expect(editButtons).toHaveCount(count);
+  await expect(editButtons).toHaveCount(count - masked);
   expect(overflow).toBeLessThanOrEqual(0);
   if (!isMobile) {
     const nameLefts = await lefts(rows, r => r.locator('.font-display').first());

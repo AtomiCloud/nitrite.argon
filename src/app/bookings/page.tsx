@@ -6,7 +6,7 @@ import { ProblemState } from '@/components/problem-state';
 import { requireViewer } from '@/lib/auth/viewer';
 import { type SearchParams } from '@/lib/search-params';
 import { BookingsView } from '@/features/trips/bookings-view';
-import { bookingsHref, parseFilters } from '@/features/trips/list-query';
+import { bookingsHref, parseFilters, withoutMaskedSearch } from '@/features/trips/list-query';
 import { loadBookingList } from '@/features/trips/load';
 import { loadViewerCard } from '@/features/trips/viewer-card';
 
@@ -21,8 +21,11 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
   const viewer = await requireViewer(bookingsHref(parsed));
   const userId = viewer.user.principal.id ?? viewer.session.userId;
   // Non-admins only ever see their own trips (the nav adds ?userId=<own id>; zinc enforces it too).
-  const filters = viewer.isAdmin ? parsed : { ...parsed, userId };
-  if (filters.userId !== parsed.userId) redirect(bookingsHref(filters));
+  // Staff cannot search or sort by the masked name/passport of someone else's bookings (zinc answers 400).
+  const masked = viewer.isAdmin && parsed.userId !== userId;
+  const filters = viewer.isAdmin ? (masked ? withoutMaskedSearch(parsed) : parsed) : { ...parsed, userId };
+  // anything the sanitising changed (another user's id, a removed name/passport search or sort) replaces the URL
+  if (bookingsHref(filters) !== bookingsHref(parsed)) redirect(bookingsHref(filters));
 
   const t = await getTranslations('trips.list');
   const data = await loadBookingList(viewer.session.accessToken, filters);

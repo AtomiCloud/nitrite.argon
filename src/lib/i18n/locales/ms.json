@@ -28,7 +28,8 @@
     "partners": "Rakan kongsi",
     "invoices": "Invois",
     "pnl": "Untung Rugi",
-    "paymentMethods": "Kaedah pembayaran"
+    "paymentMethods": "Kaedah pembayaran",
+    "piiAccessLog": "Log akses PII"
   },
   "theme": {
     "toggle": "Tukar tema"
@@ -2228,6 +2229,14 @@
       "unavailable": "Eksport pengeluaran belum tersedia dalam persekitaran ini.",
       "failed": "Gagal mengeksport pengeluaran",
       "searchHint": "Eksport menggunakan penapis pada pelayan dan tidak merangkumi carian teks."
+    },
+    "payout": {
+      "show": "Tunjukkan nombor bayaran",
+      "hint": "Nombor PayNow disembunyikan secara lalai. Memaparkannya direkodkan.",
+      "working": "Memaparkan…",
+      "failed": "Tidak dapat memaparkan nombor bayaran. Cuba lagi.",
+      "notDue": "Tidak tersedia: bayaran ini tidak lagi perlu dibuat.",
+      "maskedHint": "Nombor PayNow disembunyikan. Ia dipaparkan, dan direkodkan, hanya apabila bayaran manual perlu dibuat."
     }
   },
   "status": {

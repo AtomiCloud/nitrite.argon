@@ -57,6 +57,13 @@ import type {
   MilestoneRes,
   PassengerPrincipalRes,
   PassengerRes,
+  BookingPiiAccessReq,
+  BookingPiiAccessRes,
+  PayoutDetailsRes,
+  PiiAuditPageRes,
+  PiiAuditQuery,
+  PiiRevealReq,
+  PiiRevealRes,
   PaymentPrincipalRes,
   PaymentRes,
   PriorityAccessRes,
@@ -2167,6 +2174,114 @@ export class Api<SecurityDataType = unknown> extends HttpClient<SecurityDataType
     this.request<UserWipeRes, any>({
       path: `/api/v${version}/User/${id}/wipe`,
       method: 'POST',
+      secure: true,
+      format: 'json',
+      ...params,
+    });
+  /**
+   * HAND-ADDED (zinc PII masking, contract v1) pending swagger regeneration — reveal ONE user's unmasked personal
+   * details to staff. The caller types the username exactly as the customer gave it in their support request;
+   * zinc compares it (ordinal, case-sensitive) and audits every attempt. 403 'reveal_username_mismatch' (also for
+   * an unknown user), 429 'reveal_rate_limited' (5 attempts / admin / 10 minutes). Admin only.
+   *
+   * @tags User
+   * @name VUserPiiRevealCreate
+   * @request POST:/api/v{version}/User/{userId}/pii/reveal
+   * @secure
+   */
+  vUserPiiRevealCreate = (userId: string, version: string, data: PiiRevealReq, params: RequestParams = {}) =>
+    this.request<PiiRevealRes, any>({
+      path: `/api/v${version}/User/${userId}/pii/reveal`,
+      method: 'POST',
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      format: 'json',
+      ...params,
+    });
+  /**
+   * HAND-ADDED (zinc PII masking, contract v1) pending swagger regeneration — repair a Completed booking's ticket
+   * as an admin, without the Tin machine: upload the replacement ticket (and optionally its numbers). Audited as
+   * 'ticket_repair'; 409 'pii_scope_not_applicable' unless the booking is Completed. Returns the (masked) booking.
+   *
+   * @tags Admin
+   * @name VAdminBookingTicketRepairCreate
+   * @request POST:/api/v{version}/Admin/booking/{id}/ticket-repair
+   * @secure
+   */
+  vAdminBookingTicketRepairCreate = (
+    id: string,
+    version: string,
+    data: {
+      /** @format binary */
+      file?: File;
+      bookingNo?: string;
+      ticketNo?: string;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<BookingPrincipalRes, any>({
+      path: `/api/v${version}/Admin/booking/${id}/ticket-repair`,
+      method: 'POST',
+      body: data,
+      secure: true,
+      type: ContentType.FormData,
+      format: 'json',
+      ...params,
+    });
+  /**
+   * HAND-ADDED (zinc PII masking, contract v1) pending swagger regeneration — the real PayNow number of a
+   * withdrawal while a manual payout is due (PayNow, Pending or RequireManualIntervention). No username; audited
+   * ('manual payout'). 409 'pii_scope_not_applicable' once it is no longer due. Admin only.
+   *
+   * @tags Withdrawal
+   * @name VWithdrawalPayoutDetailsCreate
+   * @request POST:/api/v{version}/Withdrawal/{id}/payout-details
+   * @secure
+   */
+  vWithdrawalPayoutDetailsCreate = (id: string, version: string, params: RequestParams = {}) =>
+    this.request<PayoutDetailsRes, any>({
+      path: `/api/v${version}/Withdrawal/${id}/payout-details`,
+      method: 'POST',
+      secure: true,
+      format: 'json',
+      ...params,
+    });
+  /**
+   * HAND-ADDED (zinc PII masking, contract v1) pending swagger regeneration — ONE booking's real passenger
+   * values (and ticket link) for a staff task, without a username: manual_intervention (RequireManualIntervention),
+   * ticket_repair (Completed) or terminate_refund (Terminated | Refunded). Audited; 409 'pii_scope_not_applicable'
+   * when the status does not allow the purpose. Admin only.
+   *
+   * @tags Booking
+   * @name VBookingPiiAccessCreate
+   * @request POST:/api/v{version}/Booking/{id}/pii/access
+   * @secure
+   */
+  vBookingPiiAccessCreate = (id: string, version: string, data: BookingPiiAccessReq, params: RequestParams = {}) =>
+    this.request<BookingPiiAccessRes, any>({
+      path: `/api/v${version}/Booking/${id}/pii/access`,
+      method: 'POST',
+      body: data,
+      secure: true,
+      type: ContentType.Json,
+      format: 'json',
+      ...params,
+    });
+  /**
+   * HAND-ADDED (zinc PII masking, contract v1) pending swagger regeneration — the PII reveal audit log, newest
+   * first, 50 per page (ids and usernames only, never personal data). Admin only; rows cannot be edited or deleted.
+   *
+   * @tags Admin
+   * @name VAdminPiiAuditList
+   * @request GET:/api/v{version}/Admin/pii-audit
+   * @secure
+   */
+  vAdminPiiAuditList = (version: string, query: PiiAuditQuery = {}, params: RequestParams = {}) =>
+    this.request<PiiAuditPageRes, any>({
+      path: `/api/v${version}/Admin/pii-audit`,
+      method: 'GET',
+      query,
       secure: true,
       format: 'json',
       ...params,

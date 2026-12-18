@@ -84,6 +84,111 @@
       "testSendHint": "Hanya menghantar satu e-mel kepada pengguna ini supaya anda boleh semak ayat dahulu.",
       "broadcastHint": "Menghantar e-mel kepada semua pengguna. Buat hantaran ujian dahulu.",
       "selectAll": "Pilih semua perubahan berjadual"
+    },
+    "pii": {
+      "masked": "Disembunyikan",
+      "revealed": "Didedahkan",
+      "reveal": "Dedahkan butiran",
+      "hide": "Sembunyikan butiran",
+      "revealFor": "Dedahkan butiran untuk {who}",
+      "hideFor": "Sembunyikan butiran untuk {who}",
+      "dialog": {
+        "title": "Dedahkan butiran peribadi",
+        "description": "Hanya apabila pelanggan meminta bantuan kami. Taip nama pengguna mereka tepat seperti yang diberikan dalam permintaan. Setiap percubaan direkodkan dengan nama dan sebab anda.",
+        "usernameLabel": "Nama pengguna pelanggan",
+        "usernameHelp": "Tepat seperti yang diberikan pelanggan dalam permintaan mereka.",
+        "reasonLabel": "Mengapa anda perlukan butiran?",
+        "cancel": "Batal",
+        "submit": "Dedahkan butiran",
+        "submitting": "Mendedahkan…"
+      },
+      "errors": {
+        "summaryTitle": "Baiki ini untuk teruskan",
+        "usernameRequired": "Masukkan nama pengguna pelanggan",
+        "mismatchTitle": "Nama pengguna tidak sepadan",
+        "mismatch": "Semak dengan permintaan pelanggan. Ia mesti sepadan tepat.",
+        "rateLimitedTitle": "Terlalu banyak percubaan",
+        "rateLimited": "Anda boleh mencuba 5 kali setiap 10 minit. Tunggu sebentar, kemudian cuba lagi.",
+        "otherTitle": "Tidak dapat mendedahkan butiran",
+        "other": "Tiada apa dipaparkan. Cuba lagi; jika terus gagal, hantar id jejak kepada sokongan.",
+        "reasonRequired": "Pilih mengapa anda perlukan butiran",
+        "usernameLong": "Nama pengguna paling banyak 256 aksara",
+        "rateLimitedIn": "Terlalu banyak percubaan. Cuba lagi dalam {time}."
+      },
+      "banner": {
+        "showing": "{count, plural, other {Butiran penuh dipaparkan untuk # pelanggan.}}",
+        "remasks": "Disembunyikan semula dalam {time}.",
+        "hideNow": "Sembunyikan sekarang",
+        "hiddenAgain": "Butiran peribadi disembunyikan semula.",
+        "partial": "Tempahan lama melebihi 200 terbaru kekal disembunyikan."
+      },
+      "log": {
+        "title": "Log akses PII",
+        "description": "Setiap kali kakitangan mendedahkan butiran pelanggan, ia direkodkan di sini: siapa, bila, mengapa dan bagaimana ia berakhir.",
+        "loadFailed": "Tidak dapat memuatkan log akses PII",
+        "colWhen": "Bila",
+        "colStaff": "Kakitangan",
+        "colCustomer": "Pelanggan",
+        "colOutcome": "Keputusan",
+        "colReason": "Sebab",
+        "unknown": "Tidak diketahui",
+        "outcome": {
+          "Success": "Didedahkan",
+          "Mismatch": "Nama pengguna salah",
+          "RateLimited": "Had kadar",
+          "Unknown": "Tidak diketahui",
+          "NotApplicable": "Tidak dibenarkan",
+          "Failed": "Gagal"
+        },
+        "clearFilters": "Kosongkan penapis",
+        "filterCustomer": "ID pengguna pelanggan",
+        "filterStaff": "ID pengguna kakitangan",
+        "filterFrom": "Dari",
+        "filterTo": "Hingga",
+        "emptyTitle": "Belum ada pendedahan",
+        "emptyBody": "Apabila kakitangan mendedahkan butiran pelanggan, percubaan itu muncul di sini. Setakat ini tiada yang didedahkan.",
+        "emptyFilteredTitle": "Tiada yang sepadan dengan penapis ini",
+        "emptyFilteredBody": "Cuba julat tarikh lebih luas atau kosongkan penapis.",
+        "backToFirst": "Kembali ke halaman pertama",
+        "footnote": "Hanya id dan nama pengguna dipaparkan, tidak pernah butiran peribadi. Entri log tidak boleh diedit atau dipadam.",
+        "colKind": "Jenis",
+        "kindAll": "Semua",
+        "kind": {
+          "UsernameReveal": "Pendedahan nama pengguna",
+          "ManualPayout": "Bayaran manual",
+          "BookingAccess": "Tugas tempahan",
+          "TicketRepair": "Baiki tiket"
+        },
+        "reasonCodes": {
+          "support_request": "Permintaan sokongan pelanggan",
+          "refund_or_payout": "Bayaran balik atau pembayaran",
+          "ticket_issue": "Masalah tiket",
+          "fraud_review": "Semakan penipuan",
+          "legal_request": "Permintaan undang-undang",
+          "manual_payout": "Bayaran manual",
+          "manual_intervention": "Campur tangan manual",
+          "ticket_repair": "Pembaikan tiket",
+          "terminate_refund": "Tamat / bayaran balik",
+          "invalid_request": "Permintaan tidak sah"
+        }
+      },
+      "access": {
+        "manual_intervention": "Tunjukkan penumpang untuk penyelesaian manual",
+        "ticket_repair": "Tunjukkan tiket dan penumpang",
+        "terminate_refund": "Tunjukkan penumpang untuk bayaran balik",
+        "working": "Memaparkan…",
+        "failed": "Tidak dapat memaparkan butiran. Tiada apa dipaparkan. Cuba lagi.",
+        "notApplicable": "Tidak tersedia semasa tempahan berada dalam status ini."
+      },
+      "reasons": {
+        "support_request": "Permintaan sokongan pelanggan",
+        "refund_or_payout": "Bayaran balik atau pembayaran",
+        "ticket_issue": "Masalah tiket",
+        "fraud_review": "Semakan penipuan",
+        "legal_request": "Permintaan undang-undang"
+      },
+      "searchHint": "Nama, nombor pasport dan e-mel disembunyikan untuk kakitangan, jadi tidak boleh dicari. Cari mengikut nama pengguna atau ID pengguna.",
+      "notIncluded": "Tiada dalam paparan ini (lebih lama daripada 200 terbaru)"
     }
   }
 }

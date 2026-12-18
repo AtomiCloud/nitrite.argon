@@ -52,7 +52,9 @@ test.describe('users', () => {
     await expect(page).toHaveURL(/username=alice/);
     await expect(page.getByTestId('users-count')).toHaveText('1 user');
 
-    await page.getByLabel('Search by Email').fill('nobody@nowhere');
+    // staff cannot search by email (masked for them): username and user id are the search keys
+    await expect(page.getByLabel('Search by Email')).toHaveCount(0);
+    await page.getByLabel('Search by Username').fill('nobody-here');
     await expect(page.getByText('No users found')).toBeVisible();
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect(page).not.toHaveURL(/username=/);

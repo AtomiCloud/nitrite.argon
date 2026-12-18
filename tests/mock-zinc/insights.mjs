@@ -1,4 +1,5 @@
 import { users } from './_shared.mjs';
+import { emailFor } from './pii.mjs';
 
 /**
  * Insights fixtures only. Never forwards to zinc, KTMB or a payment gateway.
@@ -8,7 +9,7 @@ import { users } from './_shared.mjs';
  */
 export function makeRoutes({ json, problem, body, USER_ID }) {
   const isPartner = u => u.extraRoles.includes('partner');
-  const slim = u => ({ id: u.id, username: u.username, email: u.email, extraRoles: u.extraRoles });
+  const slim = u => ({ id: u.id, username: u.username, email: emailFor(u.id, u.email), extraRoles: u.extraRoles });
   const milestones = [{ id: 'milestone-1', date: '01-11-2026', label: 'Autumn release' }];
   const fareHistory = [
     {
