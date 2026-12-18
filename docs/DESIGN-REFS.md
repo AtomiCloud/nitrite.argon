@@ -207,13 +207,7 @@ The [motion tests](../tests/e2e/seal-motion.spec.ts) sample the blink between ke
 | Buttons                       | all solid buttons                                     | hover / press    | lift 1px, press 3px into their bottom edge          |
 | Chips, swap button            | date chips, swap                                      | hover / select   | lift, rotate 180° on swap, selected chip tilts      |
 
-**Landing step scenes** (`src/features/account/landing/step-scenes/`): the five "How it works" illustrations act
-out their step, built only from the owner's step art (slices of the same WebP that move, fur-coloured eyelids that
-blink, and light overlays: ripples, radar sweeps, steam, sparkles, a beam, a ringing bell). They play when scrolled
-into view (IntersectionObserver), pause off screen and in hidden tabs, animate `transform`/`opacity` only, and are the
-still art with reduced motion (they replace `step-float` on the landing). Timing is local custom properties (`--scene-*`) to swap for the shared motion tokens.
-Geometry is percentages of each art box, measured on the 960px exports (`scenes.ts`); filmstrips and a recording are
-in `docs/screens/landing-v2/`.
+**Landing scenes** share the painter in `src/features/account/landing/landing-scenes/`. The eight scenes start from a responsive AVIF. A visible scene plays its five-second loop after the poster decodes. The seal moves as one complete drawing. The road, rail and bridge supports stay fixed while the water and train move. Scenes pause outside the viewport and in hidden tabs. Reduced motion keeps the poster. See the [scene proofs and loop strips](screens/landing-sgmy/README.md).
 
 Seal recordings (webm), filmstrips and animated previews (`preview-*.webp`, from `scripts/brand/frames-to-webp.mjs`) are committed under `docs/screens/seal-motion/`
 (`SEAL_RECORD=1 pnpm exec playwright test --project=screens tests/e2e/seal-motion-record-screens.spec.ts`).
