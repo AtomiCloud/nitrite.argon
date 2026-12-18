@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { AccountSheet } from './account-menu';
 import { NavIcon } from './nav-icon';
+import { isActive, tabBarVisible } from './nav-active';
 import { NavLinkItem } from './nav-link-item';
 import type { NavModel } from './nav-model';
 
@@ -13,17 +14,17 @@ export function BottomNav({ nav }: { nav: NavModel }) {
   const ta = useTranslations('account');
   const pathname = usePathname();
   // Checkout has its own sticky total bar; two fixed bars would crowd the thumb zone.
-  if (!nav.registered || pathname.startsWith('/bookings/purchase')) return null;
+  if (!tabBarVisible(nav.registered, pathname)) return null;
 
   return (
     <nav
       aria-label={t('primaryNav')}
-      className="pb-safe bg-card/95 fixed inset-x-0 bottom-0 z-40 border-t-2 backdrop-blur-md md:hidden"
+      className="pb-safe bg-card/95 fixed inset-x-0 bottom-0 z-40 h-(--tabbar-h) border-t-2 backdrop-blur-md md:hidden"
     >
-      <div className="mx-auto flex max-w-md items-stretch px-2 pt-1">
+      <div className="mx-auto flex h-full max-w-md items-stretch px-2 pt-1">
         {nav.primary.map(l => (
           <NavLinkItem key={l.href} href={l.href} match={l.match} exclude={l.exclude} variant="tab">
-            <NavIcon name={l.icon} className="size-5" />
+            <NavIcon name={l.icon} className="size-5" filled={isActive(pathname, l.href, l.match, l.exclude)} />
             {l.label.ns === 'shell' ? t(l.label.key) : ta(l.label.key)}
           </NavLinkItem>
         ))}
@@ -32,7 +33,7 @@ export function BottomNav({ nav }: { nav: NavModel }) {
           trigger={
             <button
               type="button"
-              className="text-muted-foreground focus-visible:ring-ring flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold focus-visible:ring-2 focus-visible:outline-none [&>svg]:h-7 [&>svg]:w-12 [&>svg]:px-3 [&>svg]:py-1"
+              className="text-foreground/70 focus-visible:outline-ink flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 [&>svg]:h-7 [&>svg]:w-12 [&>svg]:rounded-full [&>svg]:px-3 [&>svg]:py-1 [&>svg]:transition-colors"
             >
               <CircleUserRound className="size-5" aria-hidden="true" />
               {t('account')}

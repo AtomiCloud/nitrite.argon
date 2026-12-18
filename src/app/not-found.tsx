@@ -14,7 +14,7 @@ export default async function NotFound() {
         <p className="font-display text-catch-deep dark:text-catch text-7xl leading-none font-extrabold tracking-tighter md:text-9xl">
           404
         </p>
-        <h1 className="text-3xl font-extrabold md:text-4xl">{t('notFoundTitle')}</h1>
+        <h1 className="font-display text-3xl font-extrabold text-balance md:text-4xl">{t('notFoundTitle')}</h1>
         <p className="text-muted-foreground max-w-sm text-[15px]">{t('notFoundBody')}</p>
         <Button asChild size="lg" className="mt-2">
           <Link href="/">{t('home')}</Link>

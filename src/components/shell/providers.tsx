@@ -18,7 +18,7 @@ export function Providers({ children, signedIn }: { children: React.ReactNode; s
       <TooltipProvider delayDuration={200}>
         {signedIn ? <KeepAlive /> : null}
         {children}
-        <Toaster position="top-center" richColors closeButton />
+        <Toaster closeButton />
       </TooltipProvider>
     </ThemeProvider>
   );

@@ -12,6 +12,7 @@ export function EmptyState({
   body,
   icon: Icon,
   action,
+  secondaryAction,
   mood = 'sleepy',
   compact = false,
   titleAs: Title = 'p',
@@ -21,7 +22,10 @@ export function EmptyState({
   body?: string;
   /** shown instead of the mascot when `compact` */
   icon?: LucideIcon;
+  /** the main way forward (a filled button) */
   action?: React.ReactNode;
+  /** a quieter way out next to it (an outline button), e.g. "Clear search" when a search or filter is on */
+  secondaryAction?: React.ReactNode;
   mood?: MascotMood;
   compact?: boolean;
   /** Use 'h1' when the empty state is the whole page, so the page still has a heading. */
@@ -33,8 +37,17 @@ export function EmptyState({
       <div className={cn('bg-secondary/60 flex flex-col items-start gap-2 rounded-2xl p-6', className)}>
         {Icon ? <Icon className="text-muted-foreground size-5" aria-hidden="true" /> : null}
         <Title className="font-display font-bold">{title}</Title>
-        {body ? <p className="text-muted-foreground max-w-sm text-sm">{body}</p> : null}
-        {action}
+        {body ? (
+          <p className="text-muted-foreground max-w-[19rem] text-[15px] text-pretty [overflow-wrap:anywhere] sm:max-w-sm">
+            {body}
+          </p>
+        ) : null}
+        {action || secondaryAction ? (
+          <div className="flex flex-wrap gap-2">
+            {action}
+            {secondaryAction}
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -46,10 +59,21 @@ export function EmptyState({
       )}
     >
       <Mascot mood={mood} className="w-32 shrink-0 sm:w-40" sizes="160px" />
-      <div className="flex flex-col items-center gap-2.5 sm:items-start">
-        <Title className="font-display text-xl font-extrabold tracking-tight text-balance md:text-2xl">{title}</Title>
-        {body ? <p className="text-muted-foreground max-w-md text-[15px] text-pretty">{body}</p> : null}
-        {action ? <div className="mt-2">{action}</div> : null}
+      <div className="flex max-w-full min-w-0 flex-col items-center gap-2.5 sm:items-start">
+        <Title className="font-display text-xl font-extrabold tracking-tight text-balance [overflow-wrap:anywhere] md:text-2xl">
+          {title}
+        </Title>
+        {body ? (
+          <p className="text-muted-foreground max-w-[19rem] text-[15px] text-pretty [overflow-wrap:anywhere] sm:max-w-md">
+            {body}
+          </p>
+        ) : null}
+        {action || secondaryAction ? (
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+            {action}
+            {secondaryAction}
+          </div>
+        ) : null}
       </div>
     </div>
   );

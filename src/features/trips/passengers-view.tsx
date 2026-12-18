@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { EmptyState } from '@/components/data/empty-state';
 import { RowCell, RowHead, RowHeadCell, RowItem, RowList } from '@/components/data/row-list';
 import { StatusBadge } from '@/components/data/status-badge';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useFormat } from '@/hooks/use-format';
 import type { Passenger } from './model';
@@ -26,11 +27,13 @@ function DebouncedSearch({
   onCommit,
   label,
   placeholder,
+  inputRef,
 }: {
   value: string;
   onCommit: (v: string) => void;
   label: string;
   placeholder: string;
+  inputRef?: React.Ref<HTMLInputElement>;
 }) {
   const [text, setText] = useState(value);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -50,6 +53,7 @@ function DebouncedSearch({
         aria-hidden="true"
       />
       <Input
+        ref={inputRef}
         aria-label={label}
         placeholder={placeholder}
         value={text}
@@ -84,11 +88,13 @@ export function PassengersView({
   const t = useTranslations('passengers');
   const tn = useTranslations('trips.passengers');
   const tps = useTranslations('trips.passengerSearch');
+  const ts = useTranslations('system');
   const tg = useTranslations('passengers.gender');
   const f = useFormat();
   const router = useRouter();
   const [pending, start] = useTransition();
   // non-admins keep their own id in the URL, as the nav links do
+  const searchRef = useRef<HTMLInputElement>(null);
   const keep = actor.isAdmin ? {} : { userId: filters.userId || actor.userId };
   const go = (next: { userId: string; search: string }) =>
     start(() => router.replace(passengersHref({ ...next, ...keep }), { scroll: false }));
@@ -97,6 +103,7 @@ export function PassengersView({
     <div className="flex flex-col gap-5">
       <div className={`grid gap-3 ${actor.isAdmin ? 'sm:grid-cols-2' : ''}`}>
         <DebouncedSearch
+          inputRef={searchRef}
           value={filters.search}
           onCommit={v => go({ ...filters, search: v })}
           label={tps('label')}
@@ -116,8 +123,22 @@ export function PassengersView({
         <EmptyState
           icon={Users}
           title={t('list.emptyState')}
-          body={filters.search ? undefined : tn('emptyBody')}
+          body={filters.search ? ts('noMatches', { query: filters.search }) : tn('emptyBody')}
           action={<PassengerFormDialog userId={filters.userId || actor.userId} />}
+          secondaryAction={
+            filters.search ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  go({ ...filters, search: '' });
+                  // the button is about to leave the page: hand focus to the search field, which stays
+                  searchRef.current?.focus();
+                }}
+              >
+                {ts('clearSearch')}
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
         <>
