@@ -1,3 +1,15 @@
+## [1.19.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.18.1...v1.19.0) (2026-12-18)
+
+
+### ✨ Features ✨
+
+* **landing:** restructure the FAQ by moment, no boxes inside answers ([#71](https://github.com/AtomiCloud/nitrite.argon/issues/71)) ([4ac6829](https://github.com/AtomiCloud/nitrite.argon/commit/4ac6829cba9f2f4bf11273985262331d054ef077))
+
+
+### 🐛 Bug Fixes 🐛
+
+* unify the seal across the app and paint the Woodlands–JB crossing ([#72](https://github.com/AtomiCloud/nitrite.argon/issues/72)) ([423eb50](https://github.com/AtomiCloud/nitrite.argon/commit/423eb50300e2ce30448a39b1128fddaf4bcb0f9b))
+
 ## [1.18.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.18.0...v1.18.1) (2026-12-18)
 
 
