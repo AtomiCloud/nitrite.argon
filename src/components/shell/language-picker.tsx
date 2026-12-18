@@ -1,11 +1,12 @@
 'use client';
-import { Languages, Loader2 } from 'lucide-react';
+import { Languages } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { setLocaleCookie } from '@/i18n/actions';
 import { SUPPORTED_LOCALES } from '@/lib/i18n/resolve';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 const NAMES: Record<string, string> = { en: 'English', zh: '中文', ms: 'Bahasa' };
 
@@ -21,12 +22,7 @@ export function LanguagePicker() {
       <span className="flex items-center gap-2 text-sm font-medium">
         <Languages className="text-muted-foreground size-4" aria-hidden="true" />
         {t('language')}
-        {pending ? (
-          <Loader2
-            className="text-muted-foreground size-3.5 animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
-        ) : null}
+        {pending ? <BrandLoader className="text-muted-foreground size-3.5" /> : null}
       </span>
       <ToggleGroup
         type="single"

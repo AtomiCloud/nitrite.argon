@@ -7,7 +7,7 @@ const render = (props: Record<string, unknown>, label = 'Save') =>
   renderToStaticMarkup(createElement(Button, props, label));
 
 describe('Button loading', () => {
-  it('is busy and disabled, and shows its busy layer with the spinner', () => {
+  it('is busy and disabled, and shows its busy layer with the loader', () => {
     // Arrange / Act
     const html = render({ loading: true });
     // Assert
@@ -15,6 +15,16 @@ describe('Button loading', () => {
     expect(html).toContain('disabled=""');
     expect(html).toContain('data-loading="true"');
     expect(html).toContain('data-slot="button-spinner"');
+  });
+
+  it('busy shows the brand loader (the ball on the sea), not a spinning ring', () => {
+    // Arrange / Act
+    const html = render({ loading: true });
+    const busy = html.slice(html.indexOf('data-slot="button-busy"'));
+    // Assert
+    expect(busy).toContain('data-brand-loader="inline"');
+    expect(busy).toMatch(/<svg[^>]*aria-hidden="true"[^>]*data-slot="button-spinner"/);
+    expect(html).not.toContain('animate-spin');
   });
 
   it('renders idle and busy content stacked in one cell, so the width is the larger of the two', () => {
@@ -40,7 +50,7 @@ describe('Button loading', () => {
     expect(busy).not.toMatch(/data-slot="button-busy"[^>]*aria-hidden/);
   });
 
-  it('swaps a leading icon for the spinner in the busy layer and keeps a trailing icon', () => {
+  it('swaps a leading icon for the loader in the busy layer and keeps a trailing icon', () => {
     // Arrange
     const lead = createElement('svg', { 'data-testid': 'lead' });
     const trail = createElement('svg', { 'data-testid': 'trail' });

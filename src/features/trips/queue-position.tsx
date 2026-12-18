@@ -1,5 +1,5 @@
 'use client';
-import { Info, Loader2, PartyPopper, RotateCw, Users } from 'lucide-react';
+import { Info, PartyPopper, RotateCw, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import type { BookingQueue } from './model';
 import { queueView } from './queue';
 import type { Actor } from './types';
 import { updatedAgo } from './updated-ago';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 /**
  * Live queue position for a booking that is still queued (the parent decides
@@ -89,7 +90,7 @@ export function QueuePosition({
   if (queue == null) {
     return loading ? (
       <div className={`text-muted-foreground flex items-center gap-2 text-sm ${wrap}`} role="status">
-        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+        <BrandLoader className="size-4" />
         <span className="sr-only">{t('refresh')}</span>
       </div>
     ) : null;

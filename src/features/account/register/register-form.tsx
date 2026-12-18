@@ -1,5 +1,5 @@
 'use client';
-import { AlertCircle, CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -17,6 +17,7 @@ import { startNavProgress } from '@/lib/loading';
 import { signInAgain } from '../sign-in-again';
 import { createAccount } from './actions';
 import { USERNAME_ERROR_KEY, usernameErrors } from './username';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 /** Wait this long after the last keystroke before asking zinc if a name is taken. */
 export const EXISTS_DEBOUNCE_MS = 350;
@@ -140,7 +141,7 @@ export function RegisterForm({ identity }: { identity: string | null }) {
           />
           <span className="absolute inset-y-0 right-3 flex items-center" aria-hidden="true">
             {availability.state === 'checking' ? (
-              <Loader2 className="text-muted-foreground size-5 animate-spin" />
+              <BrandLoader className="text-muted-foreground size-5" />
             ) : availability.state === 'free' ? (
               <CheckCircle2 className="text-success size-5" />
             ) : availability.state === 'taken' ? (

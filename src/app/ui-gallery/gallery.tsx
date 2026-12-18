@@ -4,9 +4,12 @@ import { CalendarDate } from '@internationalized/date';
 import { Bold, Plus, Trash2 } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import * as React from 'react';
+import { toast } from 'sonner';
 import { StatusBadge, type Tone } from '@/components/data/status-badge';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { BrandLoader, LoaderBlock } from '@/components/brand/brand-loader';
+import { PendingLink } from '@/components/shell/pending-link';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CopyButton } from '@/components/ui/copy-button';
 import { DatePicker, DateRangePicker } from '@/components/ui/date-picker';
@@ -236,6 +239,54 @@ export function Gallery() {
           <Button loading variant="secondary" size="sm" data-testid="g-load-trail">
             Next
             <Plus aria-hidden="true" />
+          </Button>
+        </div>
+      </Section>
+
+      <Section id="g-loaders" title="Loaders">
+        <p className="text-muted-foreground text-sm">
+          The SnatcherSeal loader: the seal&apos;s ball bobbing on the sea. Nothing spins, and the pointer never
+          changes. Inline at 14, 16 and 20px; the section size for a list still loading.
+        </p>
+        <div className="flex flex-wrap items-center gap-5" data-testid="g-loader-sizes">
+          <BrandLoader className="size-3.5" />
+          <BrandLoader className="size-4" />
+          <BrandLoader className="size-5" />
+          <span className="bg-primary text-primary-foreground inline-flex rounded-lg p-2">
+            <BrandLoader className="size-5" />
+          </span>
+          <span className="bg-catch text-catch-foreground inline-flex rounded-lg p-2">
+            <BrandLoader className="size-5" />
+          </span>
+          <span className="bg-block text-block-foreground inline-flex rounded-lg p-2">
+            <BrandLoader className="size-5" />
+          </span>
+          <span className="text-muted-foreground inline-flex items-center gap-2 text-sm">
+            <BrandLoader className="size-4" />
+            Loading latest check…
+          </span>
+        </div>
+        <LoaderBlock label="Loading payments…" className="bg-secondary rounded-xl" />
+        <div className="flex flex-wrap items-center gap-3">
+          <PendingLink
+            href="/sign-in?returnTo=/ui-gallery"
+            data-slot="button"
+            data-variant="catch"
+            data-testid="g-sign-in"
+            className={buttonVariants({ variant: 'catch', size: 'sm' })}
+          >
+            Sign in
+          </PendingLink>
+          <Button
+            variant="outline"
+            size="sm"
+            data-testid="g-toast-loading"
+            onClick={() => toast.loading('Snatching your ticket…', { id: 'g-loading' })}
+          >
+            Show a loading toast
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => toast.dismiss('g-loading')}>
+            Hide it
           </Button>
         </div>
       </Section>

@@ -1,6 +1,6 @@
 'use client';
 import { calendarDateForDisplay } from '@/lib/time/singapore';
-import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -30,6 +30,7 @@ import { BaseCostCard } from './base-cost-card';
 import { PolicyDialog } from './policy-dialog';
 import { policyToReq } from './policy-form';
 import { PrioritySection } from './priority-section';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 export function CostsView({
   costs,
@@ -144,9 +145,7 @@ export function CostsView({
             onCheckedChange={next => void toggle(p, next)}
             data-testid="policy-toggle"
           />
-          {togglingId === p.id ? (
-            <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-          ) : null}
+          {togglingId === p.id ? <BrandLoader className="size-3.5" /> : null}
         </span>
       ),
     },

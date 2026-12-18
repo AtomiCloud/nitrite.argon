@@ -1,5 +1,5 @@
 'use client';
-import { ArrowLeft, Check, Loader2, Ticket } from 'lucide-react';
+import { ArrowLeft, Check, Ticket } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Mascot, type MascotMood } from '@/components/brand/mascot';
@@ -26,6 +26,7 @@ import { canTerminate, isEnded, isQueued, progress, type StepState } from './sta
 import { TerminateDialog } from './terminate-dialog';
 import { PriorityBadge, RouteTitle, StatusNote, StatusPill } from './trip-bits';
 import type { Actor } from './types';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 const DOT: Record<StepState, string> = {
   done: 'bg-success text-white',
@@ -66,7 +67,7 @@ function Stepper({ status }: { status: string | null | undefined }) {
             {state === 'done' ? (
               <Check className="size-4" aria-hidden="true" />
             ) : state === 'current' ? (
-              <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
+              <BrandLoader className="size-4" />
             ) : (
               i + 1
             )}

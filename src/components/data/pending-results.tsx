@@ -1,8 +1,8 @@
 'use client';
-import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useDelayedFlag } from '@/hooks/use-delayed-flag';
 import { cn } from '@/lib/utils';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 /**
  * The results of a server-backed filter / range / search while the next ones load: they dim and stop taking taps at
@@ -33,7 +33,7 @@ export function PendingResults({
         {shown ? (
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-6 z-10 flex justify-center">
             <span className="bg-card border-ink shadow-pop loading-seal-in flex items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-bold">
-              <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+              <BrandLoader className="size-4" />
               {t('loading')}
             </span>
           </div>

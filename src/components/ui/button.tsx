@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Slot } from 'radix-ui';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 /*
  * Chunky buttons with a solid "3D" bottom edge that presses in (Duolingo ref).
@@ -69,7 +69,7 @@ type ButtonProps = React.ComponentProps<'button'> &
     /**
      * Pass a boolean (even `false`) to make the button loading-capable: it renders its idle AND busy content
      * stacked in one grid cell, so the button is as wide as the wider of the two before anything is tapped and
-     * never moves its neighbours. Busy shows a spinner in place of the leading icon (a trailing icon stays), sets
+     * never moves its neighbours. Busy shows the brand loader in place of the leading icon (a trailing icon stays), sets
      * `disabled` + `aria-busy`, and hides the idle content from assistive tech (and the other way round).
      * Ignored with `asChild` (a Slot takes exactly one child). Leave it undefined for a plain button.
      */
@@ -79,7 +79,7 @@ type ButtonProps = React.ComponentProps<'button'> &
   };
 
 /**
- * The busy content: the spinner takes the leading icon's place, so a first child that is an icon (an <svg> or a
+ * The busy content: the loader takes the leading icon's place, so a first child that is an icon (an <svg> or a
  * component such as a lucide icon) is dropped; a trailing icon stays.
  */
 function withoutLeadingIcon(children: React.ReactNode): React.ReactNode {
@@ -91,6 +91,46 @@ function withoutLeadingIcon(children: React.ReactNode): React.ReactNode {
 
 /** One of the two stacked states of a loading-capable button. */
 const LAYER = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-[inherit]';
+
+/**
+ * The idle and busy content of a loading-capable control, stacked in one grid cell so it is as wide as the wider of
+ * the two and never moves its neighbours. Busy shows the brand loader in place of the leading icon. Used by `Button`
+ * and by links drawn as buttons that leave the page (`PendingLink`: sign-in, the landing CTA).
+ */
+function BusyLayers({
+  busy,
+  loadingLabel,
+  loaderClassName,
+  children,
+}: {
+  busy: boolean;
+  loadingLabel?: React.ReactNode;
+  /** Size for the loader where no `[&_svg]:size-*` rule sizes it (a link with its own classes). */
+  loaderClassName?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className="inline-grid items-center justify-items-center gap-[inherit]">
+      <span
+        data-slot="button-idle"
+        aria-hidden={busy || undefined}
+        inert={busy}
+        className={cn(LAYER, busy && 'invisible')}
+      >
+        {children}
+      </span>
+      <span
+        data-slot="button-busy"
+        aria-hidden={!busy || undefined}
+        inert={!busy}
+        className={cn(LAYER, !busy && 'invisible')}
+      >
+        <BrandLoader data-slot="button-spinner" className={loaderClassName} />
+        {loadingLabel ?? withoutLeadingIcon(children)}
+      </span>
+    </span>
+  );
+}
 
 function Button({
   className,
@@ -119,25 +159,9 @@ function Button({
       {...props}
     >
       {capable ? (
-        <span className="inline-grid items-center justify-items-center gap-[inherit]">
-          <span
-            data-slot="button-idle"
-            aria-hidden={busy || undefined}
-            inert={busy}
-            className={cn(LAYER, busy && 'invisible')}
-          >
-            {children}
-          </span>
-          <span
-            data-slot="button-busy"
-            aria-hidden={!busy || undefined}
-            inert={!busy}
-            className={cn(LAYER, !busy && 'invisible')}
-          >
-            <Loader2 data-slot="button-spinner" aria-hidden="true" className="animate-spin" />
-            {loadingLabel ?? withoutLeadingIcon(children)}
-          </span>
-        </span>
+        <BusyLayers busy={busy} loadingLabel={loadingLabel}>
+          {children}
+        </BusyLayers>
       ) : (
         children
       )}
@@ -145,4 +169,4 @@ function Button({
   );
 }
 
-export { Button, buttonVariants };
+export { Button, BusyLayers, buttonVariants };

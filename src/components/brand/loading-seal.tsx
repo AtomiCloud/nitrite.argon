@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { BrandLoader } from '@/components/brand/brand-loader';
 import { Mascot } from '@/components/brand/mascot';
 import { LOADING_BOUNDARY_ATTR } from '@/lib/loading';
 
@@ -27,7 +28,10 @@ export function LoadingSeal({ label }: { label?: string }) {
         className="loading-seal-delayed bg-card/95 border-ink shadow-pop flex items-center gap-3 rounded-3xl border-2 py-2 ps-3 pe-6 backdrop-blur-sm md:gap-4 md:py-3 md:ps-4 md:pe-8"
       >
         <Mascot mood="loading" priority className="w-20 md:w-28" sizes="112px" />
-        <p className="text-foreground text-base font-bold md:text-lg">{text}</p>
+        <p className="text-foreground inline-flex items-center gap-2 text-base font-bold md:text-lg">
+          <BrandLoader className="size-5 md:size-6" />
+          {text}
+        </p>
       </div>
       <p role="status" aria-live="polite" className="sr-only">
         {text}

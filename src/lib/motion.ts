@@ -30,6 +30,8 @@ export const LOOP = {
   wave: 5200,
   watch: 5600,
   fret: 3400,
+  /** the brand loader: one bob of the ball = one roll of the wave */
+  loader: 1400,
 } as const;
 
 /** Cubic-bezier easings. `sine` for breathing/drifting, `out` for things arriving, `inOut` for moves between poses. */

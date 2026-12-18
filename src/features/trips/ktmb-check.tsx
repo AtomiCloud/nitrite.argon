@@ -1,5 +1,5 @@
 'use client';
-import { Loader2, SearchCheck } from 'lucide-react';
+import { SearchCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -17,6 +17,7 @@ import {
   shouldPoll,
 } from '@/lib/ktmb_check';
 import { cn } from '@/lib/utils';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 type Fetched = { kind: 'ok'; check: KtmbCheck } | { kind: 'never' } | { kind: 'failed' };
 
@@ -169,7 +170,7 @@ export function KtmbCheck({ booking }: { booking: Booking }) {
       <div className="flex flex-col gap-2.5" aria-live="polite">
         {!loaded ? (
           <span className="text-muted-foreground inline-flex items-center gap-2 text-sm" role="status">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <BrandLoader className="size-4" />
             {t('loading')}
           </span>
         ) : loadFailed ? (
@@ -180,7 +181,7 @@ export function KtmbCheck({ booking }: { booking: Booking }) {
           <>
             {badge ? (
               <StatusBadge tone={badge.tone} className="w-fit">
-                {badge.spin ? <Loader2 className="size-3 animate-spin" aria-hidden="true" /> : null}
+                {badge.spin ? <BrandLoader className="size-3.5" /> : null}
                 {badge.label}
               </StatusBadge>
             ) : null}

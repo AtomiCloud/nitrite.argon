@@ -1,3 +1,4 @@
+import { BrandLoader } from '@/components/brand/brand-loader';
 import { Mascot } from '@/components/brand/mascot';
 import { LOADING_BOUNDARY_ATTR } from '@/lib/loading';
 
@@ -16,7 +17,10 @@ export function SealLoader({ label }: { label: string }) {
     >
       <div aria-hidden="true" className="loading-seal-delayed flex flex-col items-center gap-5">
         <Mascot mood="loading" priority className="w-40 md:w-52" sizes="208px" />
-        <p className="text-muted-foreground text-sm font-semibold">{label}</p>
+        <p className="text-muted-foreground inline-flex items-center gap-2 text-sm font-semibold">
+          <BrandLoader className="text-ink size-5" />
+          {label}
+        </p>
       </div>
       <p role="status" aria-live="polite" className="sr-only">
         {label}

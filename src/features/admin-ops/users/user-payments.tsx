@@ -1,5 +1,5 @@
 'use client';
-import { Copy, Loader2 } from 'lucide-react';
+import { Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -14,6 +14,7 @@ import { callApi } from '@/lib/api/problem';
 import type { PaymentPrincipalRes } from '@/lib/api/core/data-contracts';
 import { formatMoney } from '@/lib/i18n/format';
 import { shortenId } from './ids';
+import { LoaderBlock } from '@/components/brand/brand-loader';
 
 const PAGE = 20;
 
@@ -151,10 +152,7 @@ export function UserPayments({ walletId }: { walletId: string }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-4" aria-busy={loading}>
         {payments.length === 0 && loading && !failed ? (
-          <div className="flex justify-center py-6" role="status">
-            <Loader2 className="text-muted-foreground size-5 animate-spin" aria-hidden="true" />
-            <span className="sr-only">…</span>
-          </div>
+          <LoaderBlock label={tAct('loading')} />
         ) : payments.length === 0 && failed ? (
           <div className="flex flex-col items-start gap-2" role="alert">
             <p className="text-destructive text-sm">{t('loadError')}</p>
