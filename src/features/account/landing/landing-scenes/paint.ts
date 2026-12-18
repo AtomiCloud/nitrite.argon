@@ -2,15 +2,27 @@ import { causeway } from './causeway';
 import type { Scene } from './landing-scene';
 
 export const layers = {
-  hero: ['sky', 'strait', 'train', 'seal', 'scarf', 'glints'],
+  hero: ['sky', 'seal', 'bridge', 'train', 'pier', 'sign'],
   pick: ['desk', 'pick', 'phone'],
-  relax: ['berth', 'relax', 'birds'],
-  watch: ['bridge', 'watch', 'birds', 'pier'],
-  catch: ['bridge', 'catch', 'ticket', 'glints'],
+  relax: ['berth', 'relax', 'glints'],
+  watch: ['sky', 'watch', 'bridge', 'train', 'pier', 'birds'],
+  catch: ['sky', 'catch', 'bridge', 'train', 'ticket'],
   inbox: ['desk', 'inbox', 'letter'],
-  why: ['platform', 'why', 'shield'],
+  why: ['arrival', 'why', 'shield'],
   cta: ['arrival', 'cta', 'bag', 'birds'],
 } satisfies Record<Scene, string[]>;
+
+// Centre, baseline and width on the 1536 × 1024 artboard.
+export const poses = {
+  hero: [1018, 960, 818],
+  pick: [552, 935, 735],
+  relax: [619, 971, 733],
+  watch: [1010, 965, 740],
+  catch: [552, 954, 704],
+  inbox: [1008, 940, 718],
+  why: [561, 944, 742],
+  cta: [1003, 946, 736],
+} satisfies Record<Scene, [number, number, number]>;
 
 const { sin, cos } = Math;
 export const duration = 5000;
@@ -34,7 +46,6 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
   if (!context) throw new Error('Canvas unavailable');
   const c = context;
   const [background, pup, prop, detail] = images;
-  const hero = scene === 'hero' ? causeway(c, images, feather) : undefined;
 
   // Fade only the scenery. The actual section colour shows through the
   // transparent canvas and the posters rendered from this same frame.
@@ -51,16 +62,6 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
     c.globalCompositeOperation = 'destination-in';
     c.fillStyle = wash;
     c.fillRect(-1, -1, 2, 2);
-    if (scene === 'hero') {
-      // Dissolve the outer window rim behind the cheek while keeping the sill under the paw.
-      const rim = c.createLinearGradient(0.42, 0, 0.8, -0.06);
-      rim.addColorStop(0, '#000');
-      rim.addColorStop(0.25, '#000d');
-      rim.addColorStop(0.75, '#0002');
-      rim.addColorStop(1, 'transparent');
-      c.fillStyle = rim;
-      c.fillRect(-1, -1, 2, 2);
-    }
     c.restore();
   }
 
@@ -78,110 +79,85 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
     c.restore();
   }
 
-  // Rotate around the contact point so resting poses stay on the seat or platform.
-  function place(image: HTMLImageElement, x: number, base: number, width: number, angle = 0, breath = 0) {
+  function place(image: HTMLImageElement, x: number, base: number, width: number, angle = 0) {
     const height = (width * image.naturalHeight) / image.naturalWidth;
     c.save();
     c.translate(x, base);
     c.rotate(angle);
-    c.scale(1, 1 + breath);
     c.drawImage(image, -width / 2, -height, width, height);
     c.restore();
   }
 
   return (elapsed: number) => {
-    const t = 2 * Math.PI * ((elapsed % duration) / duration);
+    const phase = (elapsed % duration) / duration;
+    const t = 2 * Math.PI * phase;
     const drift = sin(t),
       sway = sin(2 * t - 0.4);
+    const [x, base, width] = poses[scene];
+    const height = (width * 798) / 720;
     c.setTransform(canvas.width / 1536, 0, 0, canvas.height / 1024, 0, 0);
     c.clearRect(0, 0, 1536, 1024);
-    if (hero) return hero(t);
 
-    // All seven backgrounds contain architecture, track or a shoreline.
-    // Keep the station trains parked and the pier planted on the bridge view.
-    if (scene === 'watch' || scene === 'catch') {
+    if (scene === 'hero' || scene === 'watch' || scene === 'catch') {
       c.save();
-      // Work in the bridge painting's native coordinates. Only the passing
-      // carriages above the deck recede towards the vanishing point.
-      // Frame the nearer spans, where the deck, piers and their painted
-      // reflections stay distinct even at phone size.
-      c.scale(2.2, 2.2);
-      c.translate(-60, -126);
-      c.drawImage(background, 0, 0);
-      c.save();
-      c.beginPath();
-      c.moveTo(0, 298);
-      c.bezierCurveTo(300, 337, 540, 383, 925, 387);
-      c.lineTo(925, 393);
-      c.bezierCurveTo(590, 394, 300, 375, 0, 369);
-      c.clip();
-      c.translate(925, 393);
-      c.scale(1 + 0.017 * drift, 1 + 0.017 * drift);
-      c.drawImage(background, -925, -393);
+      if (scene === 'catch') {
+        c.translate(1536, 0);
+        c.scale(-1, 1);
+      }
+      causeway(c, images, phase);
       c.restore();
-
-      // Water below the last pier moves independently of the train.
-      c.beginPath();
-      c.rect(0, 450, 1080, 270);
-      c.clip();
-      const tide = 0.03 * sin(t);
-      c.transform(1, 0, tide, 1, -450 * tide, 0);
-      c.drawImage(background, 0, 0);
-      c.restore();
+      if (scene !== 'catch') c.drawImage(images[4], 0, 134, 1536, 920);
+      if (scene === 'watch') place(images[5], 510 + 95 * drift, 214 + 16 * sway, 294);
     } else {
+      if (scene === 'why') {
+        c.save();
+        c.translate(1536, 0);
+        c.scale(-1, 1);
+      }
       c.drawImage(background, -36, -20, 1608, 1072);
-    }
-
-    // The pier and reflections extend to the edge of the original painting.
-    if (scene === 'watch') c.drawImage(detail, -24, 65, 1584, 990);
-    if (scene === 'catch') {
-      c.globalAlpha = 0.58 + 0.37 * sin(3 * t);
-      place(detail, 323 + 16 * sway, 947, 458);
-      c.globalAlpha = 1;
+      if (scene === 'why') c.restore();
+      if (scene === 'cta') place(detail, 466 + 74 * drift, 231 + 18 * sway, 284);
+      if (scene === 'relax') {
+        c.globalAlpha = 0.6 + 0.31 * sway;
+        place(prop, 1060 + 20 * drift, 658, 424);
+        c.globalAlpha = 1;
+      }
     }
     feather();
+    if (scene === 'hero') c.drawImage(images[5], 189, 790, 574, 99);
+    shadow(x, base - 26, width * 0.52, 60);
+    // Each row is a full figure with the same baseline and the same face.
+    // A blink changes the opening of both eyelids in lockstep.
+    const d = Math.abs(phase - 0.63);
+    const row = d < 0.009 ? 2 : d < 0.022 ? 1 : 0;
+    const frameHeight = pup.naturalHeight / 3;
+    const tap = Math.pow((1 - cos(t)) / 2, 8);
+    const lift = scene === 'catch' ? 54 * (1 - cos(t)) : scene === 'relax' ? 5 * sway : 0;
+    c.save();
+    c.translate(x, base - lift);
+    c.rotate(scene === 'pick' ? 0.046 * tap : scene === 'relax' ? 0.011 * drift : 0.028 * drift);
+    c.drawImage(pup, 0, row * frameHeight, pup.naturalWidth, frameHeight, -width / 2, -height, width, height);
+    c.restore();
 
     switch (scene) {
-      case 'pick': {
-        const tap = Math.pow((1 - cos(t)) / 2, 8);
-        shadow(538, 895, 410, 72);
-        shadow(1070, 889, 225, 40);
-        place(prop, 1070 + 10 * tap, 873 + 14 * tap, 421, -0.04 + 0.025 * sway);
-        place(pup, 535, 930, 865, 0.035 * tap - 0.012 * drift, 0.009 * sway);
-        break;
-      }
-      case 'relax':
-        place(prop, 885 + 123 * drift, 234 + 22 * sway, 244, 0.05 * drift);
-        shadow(791, 892, 628, 95);
-        place(pup, 770, 952, 1080, 0.006 * drift, 0.021 * cos(t));
-        break;
-      case 'watch':
-        place(prop, 330 + 78 * drift, 274 + 32 * sway, 376, 0.09 * drift);
-        shadow(1030, 925, 416, 72);
-        place(pup, 1032, 950, 881, -0.046 * sin(t - 0.25), 0.008 * sway);
+      case 'pick':
+        shadow(1082, 892, 231, 44);
+        place(prop, 1082 + 8 * tap, 872 + 13 * tap, 413, -0.04 + 0.025 * sway);
         break;
       case 'catch':
-        place(pup, 585 + 33 * drift, 941 + 44 * cos(t), 872, 0.052 * drift);
-        place(prop, 1152 + 33 * drift, 478 + 44 * cos(t) + 16 * sway, 455, -0.23 + 0.09 * sway);
+        place(images[4], 1107 + 25 * drift, 520 - lift + 12 * sway, 436, -0.19 + 0.09 * sway);
         break;
       case 'inbox':
-        shadow(1012, 900, 390, 75);
-        place(pup, 1023, 923, 845, -0.025 * drift, 0.015 * sway);
-        shadow(403, 903, 330, 45);
-        place(prop, 422 + 19 * drift, 813 + 32 * sway, 526, -0.16 + 0.065 * drift);
+        shadow(419, 888, 293, 45);
+        place(prop, 404 + 13 * drift, 804 + 28 * sway, 501, -0.13 + 0.055 * drift);
         break;
       case 'why':
-        shadow(556, 914, 405, 60);
-        place(pup, 531, 934, 884, 0.016 * sway, 0.014 * drift);
-        shadow(1110, 908, 245, 50);
-        place(prop, 1092 + 9 * drift, 850 + 18 * sway, 398, 0.075 + 0.04 * drift);
+        shadow(1110, 906, 245, 50);
+        place(prop, 1102 + 9 * drift, 861 + 18 * sway, 398, 0.075 + 0.04 * drift);
         break;
       case 'cta':
-        place(detail, 325 + 87 * drift, 249 + 21 * sway, 304, 0.06 * drift);
-        shadow(922, 895, 412, 65);
-        place(pup, 957, 939, 907, 0.035 * drift + 0.012 * sway, 0.013 * sway);
-        shadow(408, 929, 338, 61);
-        place(prop, 408 - 8 * drift, 941, 530);
+        shadow(432, 931, 308, 61);
+        place(prop, 432 - 8 * drift, 940, 473);
         break;
     }
   };

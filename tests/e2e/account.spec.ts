@@ -73,8 +73,17 @@ test.describe('landing', () => {
     await expect(seals).toHaveCount(1);
     await expect(seals.first()).toHaveAttribute('data-mood', 'worried');
     await expect(seals.first()).toHaveAttribute('aria-hidden', 'true');
-    // the seal is three art layers (tail, body, head): all decorative
-    await expect(seals.first().locator('img.seal-layer')).toHaveCount(3);
+    // A single drawing with three entire, aligned frames for the blink.
+    const pose = seals.first().locator('img.seal-layer');
+    await expect(pose).toHaveCount(1);
+    await pose.scrollIntoViewIfNeeded();
+    expect(
+      await pose.evaluate(async (img: HTMLImageElement) => {
+        await img.decode();
+        return img.naturalHeight / img.naturalWidth;
+      }),
+    ).toBeCloseTo((3 * 798) / 720, 2);
+    await expect(pose).toHaveCSS('object-position', '50% 0%');
     for (const img of await seals.first().locator('img').all()) await expect(img).toHaveAttribute('alt', '');
     // it sits between the heading and the topic row, so it never shifts the questions
     await expect(faq.getByRole('heading', { level: 3, name: 'Before you book' })).toBeVisible();

@@ -6,7 +6,7 @@
  *   bun scripts/brand/frames-to-webp.mjs [framesDir] [outDir]
  *
  * Frame delay = the capture step, read from frames.json if present (default 80 ms).
- * sharp is resolved through next (see slice-seal.mjs for the libstdc++ note).
+ * sharp is resolved through next.
  */
 import { createRequire } from 'node:module';
 import { readdir, readFile } from 'node:fs/promises';

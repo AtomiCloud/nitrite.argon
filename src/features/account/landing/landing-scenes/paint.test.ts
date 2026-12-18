@@ -1,7 +1,7 @@
 import { readFileSync, statSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { duration, layers, painter } from './paint';
+import { duration, layers, painter, poses } from './paint';
 import type { Scene } from './landing-scene';
 
 const root = join(process.cwd(), 'public/brand/landing');
@@ -50,9 +50,9 @@ describe.each(scenes)('%s painting', scene => {
   });
 });
 
-it.each(scenes.filter(scene => scene !== 'hero'))('%s draws its whole seal once and loops continuously', scene => {
-  const images = layers[scene].map(src => ({ src, naturalWidth: 780, naturalHeight: 780 })) as HTMLImageElement[];
-  const pup = images.find(image => image.src === scene);
+it.each(scenes)('%s draws its whole seal once and loops continuously', scene => {
+  const images = layers[scene].map(src => ({ src, naturalWidth: 840, naturalHeight: 2793 })) as HTMLImageElement[];
+  const pup = images.find(image => image.src === (scene === 'hero' ? 'seal' : scene));
   expect(pup).toBeDefined();
   expect(images[1]).toBe(pup);
   const commands: unknown[][] = [];
@@ -86,16 +86,29 @@ it.each(scenes.filter(scene => scene !== 'hero'))('%s draws its whole seal once 
     const calls = commands.splice(0);
     const seal = calls.filter(args => args[0] === pup);
     expect(seal).toHaveLength(1);
-    expect(seal[0]).toHaveLength(5); // drawImage(image,x,y,w,h), with no source crop
+    // The only permitted crop is an entire, aspect-correct row. In particular
+    // a blink cannot draw a second patch over an already painted face.
+    const [, , width] = poses[scene];
+    const height = (width * 798) / 720;
+    const d = Math.abs((ms % duration) / duration - 0.63);
+    const row = d < 0.009 ? 2 : d < 0.022 ? 1 : 0;
+    expect(seal[0]).toEqual([pup, 0, row * 931, 840, 931, -width / 2, -height, width, height]);
+    expect(width).toBeLessThanOrEqual(840);
     return calls;
   };
   expect(frame(0)).toEqual(frame(duration));
   expect(frame(0)).not.toEqual(frame(duration / 4));
-  for (const ms of [0, duration / 4, duration / 2, (3 * duration) / 4]) {
+  for (const ms of [0, duration / 4, duration / 2, duration * 0.615, duration * 0.63, (3 * duration) / 4]) {
     const calls = frame(ms);
-    const bridge = scene === 'watch' || scene === 'catch';
+    const crossing = scene === 'hero' || scene === 'watch' || scene === 'catch';
     const backdrop = calls.filter(args => args[0] === images[0]);
-    expect(backdrop[0]).toEqual(bridge ? [images[0], 0, 0] : [images[0], -36, -20, 1608, 1072]);
-    expect(backdrop).toHaveLength(bridge ? 3 : 1);
+    expect(backdrop[0]).toEqual(crossing ? [images[0], 0, -84, 1536, 1108] : [images[0], -36, -20, 1608, 1072]);
+    expect(backdrop).toHaveLength(crossing ? 2 : 1);
+    if (crossing) {
+      expect(calls.filter(args => args[0] === images[2])).toEqual([[images[2], 0, 560]]);
+      const train = calls.find(args => args[0] === images[3]);
+      expect(train?.[2]).toBe(427);
+      expect(train?.[1]).not.toBe(frame((ms + 50) % duration).find(args => args[0] === images[3])?.[1]);
+    }
   }
 });

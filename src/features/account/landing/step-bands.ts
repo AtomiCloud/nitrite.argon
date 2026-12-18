@@ -1,4 +1,4 @@
-import type { StepNo } from './step-scenes/scenes';
+type StepNo = 1 | 2 | 3 | 4 | 5;
 
 export type BandTone = 'block' | 'paper';
 

@@ -79,7 +79,7 @@ async function frameAt(seal: Locator, t: number, setup?: (el: HTMLElement, t: nu
 }
 
 /**
- * Stage one seal alone for frame capture: wait until its three layers have decoded (so no frame is
+ * Stage one seal alone for frame capture: wait until its full pose has decoded (so no frame is
  * blank or half-painted), then lift it, the same size for every strip, onto a plain cream backdrop
  * above the page (no stray page edges in the crop). Its animations keep running untouched.
  */

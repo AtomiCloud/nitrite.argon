@@ -275,6 +275,25 @@ test.describe('motion on', () => {
     expect(blinked).toBe(true);
   });
 
+  test('a blink only selects complete poses, including between keyframes', async ({ page }) => {
+    await page.goto('/');
+    const seal = page.locator('.seal[data-mood=idle]:visible').first();
+    await seal.scrollIntoViewIfNeeded();
+    await expect(seal).toHaveAttribute('data-live', '');
+    const rows = await seal.evaluate(el => {
+      el.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+      const img = el.querySelector('img.seal-layer')!;
+      const blink = img.getAnimations()[0];
+      blink.pause();
+      const duration = Number(blink.effect!.getTiming().duration);
+      return [0.12, 0.38, 0.62, 0.88].map(progress => {
+        blink.currentTime = progress * duration;
+        return getComputedStyle(img).objectPosition;
+      });
+    });
+    expect(rows).toEqual(['50% 0%', '50% 50%', '50% 100%', '50% 50%']);
+  });
+
   test('a tap gives a soft squish', async ({ page }) => {
     // arrange
     await page.goto('/');
