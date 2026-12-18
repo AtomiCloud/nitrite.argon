@@ -1,3 +1,12 @@
+## [1.15.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.14.0...v1.15.0) (2026-12-18)
+
+
+### ✨ Features ✨
+
+* ask opt-in consent for DurianCloud marketing, editable in profile ([#57](https://github.com/AtomiCloud/nitrite.argon/issues/57)) ([5db4aa1](https://github.com/AtomiCloud/nitrite.argon/commit/5db4aa1cc895519700e8d922650c908357cc3081))
+* **cards:** full-screen loading while a card is opened and saved ([#53](https://github.com/AtomiCloud/nitrite.argon/issues/53)) ([7865ea4](https://github.com/AtomiCloud/nitrite.argon/commit/7865ea4a7c0d9c17b08aa9be4b5c58c855710ddb))
+* polish navigation, dialogs, toasts and states ([#51](https://github.com/AtomiCloud/nitrite.argon/issues/51)) ([d5cbd50](https://github.com/AtomiCloud/nitrite.argon/commit/d5cbd50c12a228b1f8d09f280027b3dc15977444))
+
 ## [1.14.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.13.0...v1.14.0) (2026-12-17)
 
 
