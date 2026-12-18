@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1536" height="1024" viewBox="0 0 1200 800" fill="none" stroke="#0b1a3a" stroke-linecap="round" stroke-linejoin="round" stroke-width="10.5">
+  <title>Special delivery</title>
+  <desc>A smiling silver seal skims across the water and offers a coral train ticket.</desc>
+  <defs>
+    <path id="body" d="M249 457C341 329 701 366 779 419C831 439 862 404 877 374C841 331 838 268 875 253C912 238 944 290 949 333C996 290 1050 301 1050 337C1050 369 1009 396 969 398C946 525 853 625 674 647C568 665 300 584 249 457Z"/>
+    <path id="face" d="M248 333C240 186 346 78 494 76C471 43 495 18 555 79C679 98 778 207 763 340C783 437 685 515 510 515C338 515 223 443 248 333Z"/>
+    <clipPath id="cheeks"><use xlink:href="#face"/></clipPath>
+    <path id="ticket" d="M249 477H758Q787 477 787 506V555C740 555 740 625 787 625V674Q787 703 758 703H249Q220 703 220 674V625C267 625 267 555 220 555V506Q220 477 249 477Z"/>
+    <clipPath id="stub"><use xlink:href="#ticket"/></clipPath>
+    <path id="twinkle" d="M0-42C6-13 12-7 38 0C12 7 6 13 0 42C-6 13-12 7-38 0C-12-7-6-13 0-42Z"/>
+  </defs>
+  <!-- The wake has its own silhouette. The seal can travel as one unit. -->
+  <g stroke="none">
+    <path fill="#c1edf5" d="M97 564C105 519 173 508 232 522C157 468 146 431 173 400C191 379 221 388 243 407C251 284 395 133 594 130C782 128 897 202 951 332C1025 511 1032 481 1105 451C1173 424 1175 500 1071 569C1134 562 1152 597 1106 624C990 699 787 713 549 720C304 726 107 675 46 603C20 570 39 547 97 564Z"/>
+    <path fill="#2bb7e3" d="M97 608C179 630 218 608 235 572L689 547C886 634 928 480 1073 500C1034 510 1008 529 985 564C1037 539 1084 539 1115 550C1035 578 1031 644 915 679C774 722 304 746 97 608Z"/>
+    <path fill="#075a78" d="M430 673C784 670 881 666 993 601C939 681 772 717 539 714Z"/>
+    <path fill="#fffdf9" d="M734 629C882 615 872 543 961 534C916 548 913 590 875 606C915 601 952 601 972 614C909 609 872 650 734 649Z"/>
+    <path fill="#2bb7e3" d="M139 455C79 429 62 391 82 380C105 368 137 419 139 455ZM1070 410C1103 327 1160 331 1149 365C1143 384 1102 400 1070 410Z"/>
+    <circle cx="75" cy="489" r="14" fill="#2bb7e3"/>
+    <circle cx="1074" cy="315" r="13" fill="#2bb7e3"/>
+    <path d="M127 686Q164 701 201 703M810 741Q880 734 913 719M947 708L963 702" stroke="#2bb7e3" stroke-width="13"/>
+  </g>
+  <g id="delivery" transform="rotate(-8 505 394)">
+    <!-- Continuous back, body and tail flukes -->
+    <use xlink:href="#body" fill="#dfe3ee" stroke="none"/>
+    <path fill="#b8c1d9" stroke="none" d="M779 419C831 439 862 404 877 374C851 343 845 301 863 276C863 318 892 354 915 369C901 417 848 466 789 457Z"/>
+    <path fill="#b8c1d9" stroke="none" d="M961 382C995 381 1035 362 1050 337C1050 369 1009 396 969 398C946 525 853 625 674 647L733 595C860 575 930 472 961 382Z"/>
+    <use xlink:href="#body"/>
+    <path d="M877 374Q887 385 899 389" stroke-width="8"/>
+    <g fill="#939fbd" stroke="none">
+      <ellipse cx="845" cy="496" rx="20" ry="14" transform="rotate(-24 845 496)"/>
+      <ellipse cx="891" cy="465" rx="13" ry="10" transform="rotate(-41 891 465)"/>
+      <ellipse cx="985" cy="351" rx="15" ry="9" transform="rotate(-21 990 347)"/>
+    </g>
+    <use xlink:href="#face" fill="#dfe3ee"/>
+    <g clip-path="url(#cheeks)" stroke="none">
+      <path fill="#bec7dc" d="M563 75C727 154 752 320 649 437L789 402L772 153Z"/>
+      <path fill="#fff6e8" d="M228 404C238 348 270 322 322 325C379 331 415 361 441 339C466 297 539 289 571 337C603 367 646 313 704 330C753 340 781 374 787 417L690 543L290 550Z"/>
+      <path fill="#f3dfcf" d="M265 399C391 513 667 505 755 374L780 444L506 570L251 469Z"/>
+      <path d="M309 205C343 153 393 121 450 110M292 237L294 232" stroke="white" stroke-width="15"/>
+    </g>
+    <use xlink:href="#face"/>
+    <g fill="#9faac4" stroke="none">
+      <ellipse cx="506" cy="141" rx="20" ry="28"/>
+      <ellipse cx="460" cy="161" rx="13" ry="18" transform="rotate(-46 460 161)"/>
+      <ellipse cx="552" cy="161" rx="13" ry="18" transform="rotate(46 552 161)"/>
+    </g>
+    <path d="M373 213Q384 197 403 203M609 203Q626 197 639 213" stroke-width="11"/>
+    <!-- Paired eyes with matching light direction and an inward gaze -->
+    <g stroke-width="9">
+      <ellipse cx="387" cy="304" rx="51" ry="57" fill="white"/>
+      <ellipse cx="625" cy="304" rx="51" ry="57" fill="white"/>
+    </g>
+    <g stroke="none">
+      <g fill="#0b1a3a">
+        <ellipse cx="396" cy="316" rx="43" ry="48"/>
+        <ellipse cx="616" cy="316" rx="43" ry="48"/>
+      </g>
+      <path d="M381 344Q394 354 410 346M601 344Q614 354 630 346" stroke="#405681" stroke-width="10"/>
+      <g fill="#fff">
+        <circle cx="382" cy="297" r="16"/><circle cx="413" cy="332" r="6"/>
+        <circle cx="602" cy="297" r="16"/><circle cx="633" cy="332" r="6"/>
+      </g>
+      <g fill="#ffab99">
+        <ellipse cx="322" cy="377" rx="36" ry="20"/><ellipse cx="690" cy="377" rx="36" ry="20"/>
+      </g>
+      <path d="M313 370L310 377M329 370L326 377M683 370L680 377M699 370L696 377" stroke="#f26b5b" stroke-width="7"/>
+    </g>
+    <path d="M364 387Q333 382 302 395M362 400Q341 402 322 419M648 387Q679 382 710 395M650 400Q671 402 690 419" stroke-width="6"/>
+    <g stroke-width="8">
+      <path fill="#0b1a3a" d="M466 393C480 446 532 446 546 393Q522 396 506 377Q490 396 466 393Z"/>
+      <path fill="#ff8c7e" stroke="none" d="M480 410Q506 389 532 410C519 434 493 434 480 410Z"/>
+      <path d="M440 372C447 397 490 403 506 377C522 403 565 397 572 372M506 377V362"/>
+      <path fill="#ff897b" d="M506 367C457 344 488 311 506 332C524 311 555 344 506 367Z"/>
+      <path d="M490 340Q491 336 495 336" stroke="#fff6e8" stroke-width="5"/>
+    </g>
+    <!-- Ticket, perforation and rail pictogram -->
+    <use xlink:href="#ticket" fill="#0b1a3a" y="11"/>
+    <use xlink:href="#ticket" fill="#f26b5b"/>
+    <g clip-path="url(#stub)" stroke="none">
+      <path fill="#ff9985" d="M200 470H802V495H200Z"/>
+      <path fill="#cf4641" d="M200 683H802V720H200Z"/>
+      <rect x="270" y="510" width="333" height="160" rx="25" fill="#fff6e8"/>
+      <path d="M635 480V703" stroke="#0b1a3a" stroke-width="8" stroke-dasharray="14 18"/>
+      <g fill="#0b1a3a">
+        <path d="M337 609C337 588 368 553 404 549C440 545 495 550 523 556Q536 559 536 574V606Q536 619 521 619H349Q337 619 337 609Z"/>
+        <circle cx="387" cy="618" r="13"/><circle cx="498" cy="618" r="13"/>
+      </g>
+      <path d="M364 589Q382 565 408 565H422V589Z" fill="#7adbf4"/>
+      <rect x="437" y="565" width="32" height="24" rx="5" fill="#fff6e8"/>
+      <rect x="482" y="566" width="35" height="23" rx="5" fill="#fff6e8"/>
+      <path d="M327 636H546M443 549L464 531H486" stroke="#0b1a3a" stroke-width="8"/>
+      <path d="M665 602L683 620L718 583" stroke="#0b1a3a" stroke-width="14"/>
+    </g>
+    <use xlink:href="#ticket"/>
+    <!-- Both flippers wrap over the top edge. -->
+    <path d="M265 410C230 410 203 447 210 480C217 514 244 556 282 555C322 554 335 518 318 480C306 451 290 428 265 410Z" fill="#dfe3ee"/>
+    <path d="M747 410C784 410 812 448 805 481C798 516 770 556 732 555C692 554 679 518 696 480C708 451 724 428 747 410Z" fill="#dfe3ee"/>
+    <g stroke="none" fill="#b8c1d9">
+      <path d="M215 466Q244 536 312 529C289 577 215 528 215 466Z"/>
+      <path d="M800 466Q771 536 703 529C726 577 800 528 800 466Z"/>
+      <ellipse cx="266" cy="465" rx="10" ry="14" transform="rotate(-31 266 465)"/>
+      <ellipse cx="748" cy="461" rx="10" ry="14" transform="rotate(31 748 461)"/>
+      <circle cx="246" cy="482" r="8"/><circle cx="770" cy="476" r="8"/>
+    </g>
+    <path d="M271 552Q255 545 249 528M744 552Q760 545 766 528" stroke-width="7"/>
+  </g>
+  <g fill="#ffcb55" stroke-width="9">
+    <use xlink:href="#twinkle" transform="translate(166 280) scale(1.08)"/>
+    <use xlink:href="#twinkle" transform="translate(828 104) scale(.84)"/>
+    <use xlink:href="#twinkle" transform="translate(1051 653) scale(.67)"/>
+  </g>
+  <path d="M231 166L206 135M187 198L152 181M951 149L960 110M997 167L1025 138" stroke="#f26b5b" stroke-width="17"/>
+</svg>

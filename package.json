@@ -34,7 +34,6 @@
     "date-fns": "^4.4.0",
     "geist": "^1.4.0",
     "jose": "^6.1.0",
-    "lottie-web": "5.13.0",
     "lucide-react": "^1.91.0",
     "next": "16.5.1",
     "next-intl": "^4.17.2",

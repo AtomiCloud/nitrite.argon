@@ -1,7 +1,6 @@
 import { CalendarClock, ChevronDown, ListChecks, MailCheck, Star, Users } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Mascot } from '@/components/brand/mascot';
-import { LiveDot, Sticker } from '@/components/brand/sticker';
 import { Wave } from '@/components/brand/wave';
 import { formatDate } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
@@ -69,50 +68,13 @@ export function SectionHeading({
   );
 }
 
-/**
- * Hero art: the mascot with tilted stickers and a small live "order status"
- * card that tells the product story (Town / MANA refs). Decorative.
- */
-export async function HeroArt() {
-  const [t, own] = await Promise.all([
-    getTranslations('accountPages.landing.ticket'),
-    getTranslations('accountPages.landing'),
-  ]);
+export function HeroArt() {
   return (
     <div
       aria-hidden="true"
       className="relative mx-auto w-full max-w-[32rem] select-none lg:max-w-[28rem] xl:max-w-[37.5rem]"
     >
       <LandingScene scene="hero" />
-      <Sticker tone="catch" tilt={-9} float className="absolute top-[6%] -left-2 md:-left-6">
-        SG ⇄ JB
-      </Sticker>
-      <Sticker tone="card" tilt={7} float className="absolute top-[30%] -right-3 md:-right-8 lg:right-0 xl:-right-8">
-        {own('heroSticker')}
-      </Sticker>
-      <div
-        data-testid="hero-status-card"
-        className="bg-card border-ink shadow-pop absolute -bottom-4 -left-4 flex w-56 flex-col gap-2 rounded-2xl border-2 p-3 text-sm md:-left-12 xl:-left-6"
-      >
-        <div className="text-muted-foreground flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
-          <span>{t('shuttle')}</span>
-          <span className="text-sky-foreground bg-sky-soft inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 normal-case">
-            <LiveDot className="text-sky" />
-            {t('live')}
-          </span>
-        </div>
-        <div className="font-display flex items-baseline justify-between text-xl font-extrabold">
-          <span>WDL</span>
-          <span className="text-muted-foreground relative mx-2 h-px flex-1 overflow-hidden border-t-2 border-dashed">
-            <span className="train-run bg-catch absolute -top-[5px] left-1/2 size-2 rounded-full" />
-          </span>
-          <span>JBS</span>
-        </div>
-        <ol className="flex items-center gap-1.5 text-[11px] font-semibold">
-          <li className="bg-success-soft text-success-soft-foreground rounded-full px-2 py-0.5">✓ {t('ordered')}</li>
-          <li className="bg-sky-soft text-sky-foreground rounded-full px-2 py-0.5">{t('watching')}</li>
-        </ol>
-      </div>
     </div>
   );
 }
