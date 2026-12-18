@@ -326,13 +326,17 @@ test.describe('profile switch: target, focus and one write per save', () => {
     await expect(page.getByTestId('marketing-consent-error')).toBeVisible();
     await expect(sw(page)).toBeFocused();
     await expect(sw(page)).not.toBeChecked();
+    // the failed save has fully settled: the switch accepts a press again (it is aria-disabled while a save is pending)
+    await expect(sw(page)).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(sw(page)).toHaveAttribute('aria-busy', 'false');
+    await expect.poll(async () => (await mockState(page)).marketingConsentCalls).toBe(1);
 
     // retry from the keyboard once zinc is back
     await hook(page, 'fail-marketing', { status: 0 });
     await page.keyboard.press('Space');
     await expect(sw(page)).toBeChecked();
     await expect(page.getByTestId('marketing-consent-error')).toHaveCount(0);
-    expect((await mockState(page)).marketingConsentCalls).toBe(2);
+    await expect.poll(async () => (await mockState(page)).marketingConsentCalls).toBe(2);
     expect((await consentOf(page)).marketingConsent).toBe(true);
   });
 });
