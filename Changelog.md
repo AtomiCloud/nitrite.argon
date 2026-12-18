@@ -1,3 +1,15 @@
+## [1.16.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.15.2...v1.16.0) (2026-12-18)
+
+
+### ✨ Features ✨
+
+* mask other users' personal data for staff, with audited reveal ([#62](https://github.com/AtomiCloud/nitrite.argon/issues/62)) ([d7ef6b1](https://github.com/AtomiCloud/nitrite.argon/commit/d7ef6b1ef59492c0c576676de50efafba079126b))
+
+
+### 🐛 Bug Fixes 🐛
+
+* **landing:** FAQ facts (privacy sharing, staff access), status glossary, cancel/terminate/refund by real status ([#58](https://github.com/AtomiCloud/nitrite.argon/issues/58)) ([a417c2f](https://github.com/AtomiCloud/nitrite.argon/commit/a417c2f5c4be51e73f577841087412fc2e543785))
+
 ## [1.15.2](https://github.com/AtomiCloud/nitrite.argon/compare/v1.15.1...v1.15.2) (2026-12-18)
 
 
