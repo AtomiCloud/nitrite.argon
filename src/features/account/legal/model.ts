@@ -39,12 +39,12 @@ const sec = (id: string, heading: string | null, ...blocks: (Block | Block[])[])
   blocks: blocks.flat(),
 });
 
-/** The Delivery clause list: card-only swaps items 2 and 7 and drops item 8 (the wallet withdrawal fee). */
+/** The Delivery clause list: card-only swaps items 1, 2 and 7 and drops item 8 (the wallet withdrawal fee). */
 const deliveryList = (cardOnly: boolean): Block => ({
   t: 'ul',
   ks: cardOnly
     ? [
-        'deliveryItem1',
+        'deliveryItem1CardOnly',
         'deliveryItem2CardOnly',
         'deliveryItem3',
         'deliveryItem4',
