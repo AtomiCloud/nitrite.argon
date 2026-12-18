@@ -44,13 +44,13 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
       className="bg-card text-card-foreground border-ink shadow-pop-lg relative flex flex-col rounded-[1.5rem] border-2"
       data-testid="hero-search"
     >
-      {/* route half of the ticket: From | swap | To in three columns, so the 48px swap owns its own column and a
-          long name wraps inside its column instead of sliding under the button (320px, either direction) */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 p-3 sm:gap-x-3 sm:p-4 max-sm:[@media(max-height:700px)]:p-2">
+      {/* Route names reserve two phone lines so wider fallback fonts cannot change the ticket height. The 48px
+          swap owns its own column, and long names wrap inside their column in either direction. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 p-3 sm:gap-x-3 sm:p-4 max-sm:[@media(max-height:760px)]:p-2">
         <div className="py-1.5 pr-1 pl-2 sm:px-3">
           <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('from')}</div>
           <div
-            className="font-display text-[0.9375rem] font-extrabold break-words min-[375px]:text-base sm:text-2xl"
+            className="font-display text-[0.9375rem] font-extrabold break-words max-sm:min-h-[3em] min-[375px]:text-base sm:text-2xl"
             data-testid="hero-from"
           >
             {from}
@@ -69,7 +69,7 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
         <div className="py-1.5 pr-2 pl-1 sm:px-3">
           <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('to')}</div>
           <div
-            className="font-display text-[0.9375rem] font-extrabold break-words min-[375px]:text-base sm:text-2xl"
+            className="font-display text-[0.9375rem] font-extrabold break-words max-sm:min-h-[3em] min-[375px]:text-base sm:text-2xl"
             data-testid="hero-to"
           >
             {to}
@@ -85,7 +85,7 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
       </div>
 
       {/* date + action half */}
-      <div className="grid gap-3 p-3 sm:grid-cols-[1fr_auto] sm:p-4 max-sm:[@media(max-height:700px)]:p-2">
+      <div className="grid gap-3 p-3 sm:grid-cols-[1fr_auto] sm:p-4 max-sm:[@media(max-height:760px)]:p-2">
         <div className="flex flex-col gap-1.5 px-1">
           <Label
             id={`${dateId}-label`}

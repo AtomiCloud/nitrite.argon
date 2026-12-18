@@ -1,14 +1,16 @@
 {
   "label": "Larger Hero with complete generated artwork and stable font-swap layout",
   "sourceSha256": {
-    "src/app/page.tsx": "7a615db1d5578cda36e0feb5bae9cebd529dbdbdb551a8194c7e9f03d856c8eb",
+    "src/app/page.tsx": "7b709cb5fe66bdab40286efbfec02f45b930f23a77549acc14fc8a7879e8a9a2",
     "src/app/globals.css": "28ae2db56e2d20dc461e093d31ccfd09cc75954a015d2122f94881be24b3a0f7",
-    "src/features/account/landing/hero-search.tsx": "996289cfaa939b2eb3d5e8191df0458c41537c7be050f6a7068986faff4ad98e",
-    "src/features/account/landing/landing-sections.tsx": "c2a0dce492f27d4830c32f996848f415804ffc93e59f911976e1e2b3b3f34352",
+    "src/features/account/landing/hero-search.tsx": "a60f6d9e6cfc939ddd3df42dee0e6b6ab47bebed896f227ef8eb31b7eab5d98d",
+    "src/features/account/landing/landing-sections.tsx": "8607564850e21fa20dc4f483e230e18fe298e47c96e67bb1a88f1327de7f3fac",
     "src/features/account/landing/landing-scenes/landing-scene.tsx": "d3a2aa1766792fc6e5384dd411745990190535d5e2e8f58c8c9600f7acbf8f84",
     "scripts/brand/build-generated-landing.mjs": "ddae377ce2298cd42feb7f24c721a9c9a2da4d8c32827dddfbafc8afcd3c1f98",
     "tests/e2e/hero-larger.screens.spec.ts": "5d32e6a5c0f4fc7c3219c841611e91b74caccd0789d1cc80af561475d708c0cd",
-    "package.json": "3a921cfa73f68b67e9d367e4b9a3f090f9fcf06ec1d86cfffa9d40591fdf8b9f"
+    "package.json": "3a921cfa73f68b67e9d367e4b9a3f090f9fcf06ec1d86cfffa9d40591fdf8b9f",
+    "tests/e2e/landing-hero.spec.ts": "de102a72220a22d3b2cbe79eaaf9cce01149de3f51f0777761e55144b877afc8",
+    "src/components/shell/providers.tsx": "10e144ea22613c9c0697cb34c253e30f4c01841f559ddf07acdf345bee69b43e"
   },
   "animationSha256": "bbaa0591b6531d5a8dede1ad9394951738daeccf74ce69fb5a58615b15e602a4",
   "assetsSha256": {
@@ -56,31 +58,31 @@
       "file": "after-desktop.png",
       "viewport": [1440, 1000],
       "sealBox": [752, 275, 600, 400],
-      "screenshotSha256": "dee8f7446f389d952e6a49af9fd7279ced7e4d1173d917d7195f58a50c974cbe"
+      "screenshotSha256": "d07e2d7548903c5a98d30b3c20b6d20e4fcc6851c972771bd15c33e8019fea6b"
     },
     {
       "file": "after-phone.png",
       "viewport": [390, 844],
       "sealBox": [27, 74, 336, 224],
-      "screenshotSha256": "08317cc6156ee20e7a31c20e2937be4036326d4af17bca2740e6b1f6ec931e24"
+      "screenshotSha256": "971efd010e6d82ee4768b78c03e890a546d804c8885d138ed4f8b625a67e31e8"
     },
     {
       "file": "after-phone-inset34.png",
       "viewport": [390, 844],
       "sealBox": [51, 73, 288, 192],
-      "screenshotSha256": "8098cb8555c942b6d397af9c31dd58dafc87aae7ed353a954a2aed49215cd813"
+      "screenshotSha256": "f1feb65177a74cf638e655c75ed247d4f956241a49f1628661dfdf473ec00d7e"
     },
     {
       "file": "after-phone-360x740-ms.png",
       "viewport": [360, 740],
       "sealBox": [88.5, 73, 183, 122],
-      "screenshotSha256": "40220b2fb2e6834c00e3abfd1201ae3028b2682d46d26f3daca89018a56d6137"
+      "screenshotSha256": "794630bf494c2ed8bf42c15eba8d697a4c7d881eef3babfd928a2a075fde06d4"
     },
     {
       "file": "after-phone-320x640-swapped.png",
       "viewport": [320, 640],
       "sealBox": [70, 73, 180, 120],
-      "screenshotSha256": "fcd005360f3b8e43dcdd5b26ee79528bfe52b8e03a542b58b03a5ffc712ed299"
+      "screenshotSha256": "275fa6b486005ee9a27782112747ede0ec77e9b4f50768b5513d2cb2663db1f4"
     }
   ]
 }

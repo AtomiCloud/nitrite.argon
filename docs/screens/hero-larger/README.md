@@ -2,7 +2,7 @@
 
 The Hero keeps the complete generated seal layers and animations while using more of the available space. At 1280×900, its measured CSS box grows from 416×277.33 to 560×373.33. At 390×844, it grows from 208×138.66 to 336×224.
 
-The phone art slot now depends on the viewport and reserved navigation height. A late font swap can re-wrap the words without moving the seal or booking ticket. The ticket stays pinned below the words and above the fixed navigation. The delayed-font regression keeps a total CLS limit of 0.05 and at most 0.5 CSS pixels of seal/ticket movement; the existing 0.1 loading limit is retained.
+The phone art slot now depends on the viewport and reserved navigation height. Station names reserve two lines so fallback fonts cannot change the ticket height. A late font swap can re-wrap the words without moving the seal or booking ticket. The ticket stays pinned below the words and above the fixed navigation. The delayed-font regression keeps a total CLS limit of 0.05 and at most 0.5 CSS pixels of seal/ticket movement; the existing 0.1 loading limit is retained.
 
 ## Page evidence
 
@@ -22,9 +22,9 @@ The before screenshots use the complete generated artwork from the art branch. B
 
 The red dashed line marks the screen bottom; blue marks the actual navigation top. The short 320px before capture scrolls to the clicked swap control, as recorded in its manifest.
 
-At 390×844, the booking box spans y=534–769. Its 8px shadow allowance ends at 777; navigation starts at 782, leaving 5px clear. [Unmarked fold screenshot](../landing-v5/fold-phone.png) and [independent review](../landing-v5/visual-phone-fold.md).
+At 390×844, the booking box spans y=510–769. Its 8px shadow allowance ends at 777; navigation starts at 782, leaving 5px clear. [Unmarked fold screenshot](../landing-v5/fold-phone.png) and [independent review](../landing-v5/visual-phone-fold.md).
 
-Phones at most 700px tall use compact headline/supporting text, gaps and card padding. The seal retains its 120px height floor, and the controls remain 48px tall. A separate 320×640 regression verifies the complete ticket, shadow and both button edges above navigation in both route directions, without scrolling. Visual inspection exposed this case after the earlier geometry suite passed.
+Phones at most 760px tall use compact headline/supporting text, gaps and card padding. The seal retains its 120px height floor, and the controls remain 48px tall. A separate 320×640 regression verifies the complete ticket, shadow and both button edges above navigation in both route directions, without scrolling.
 
 ## Posters and animation
 

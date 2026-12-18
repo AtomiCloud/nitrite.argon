@@ -106,7 +106,7 @@ export default async function Home() {
               padding while keeping the art floor and full-size controls. */}
           <div
             style={{ '--hero-reserve': signedIn ? 'var(--tabbar-h)' : '0px' } as React.CSSProperties}
-            className="page-enter flex flex-col items-center gap-3 text-center max-sm:min-h-[calc(100svh-5.375rem-var(--hero-reserve))] sm:gap-6 lg:items-start lg:text-left max-sm:[@media(max-height:700px)]:gap-1.5"
+            className="page-enter flex flex-col items-center gap-3 text-center max-sm:min-h-[calc(100svh-5.375rem-var(--hero-reserve))] sm:gap-6 lg:items-start lg:text-left max-sm:[@media(max-height:760px)]:gap-1.5"
           >
             {/* Phones retain their leading art slot; larger screens use the full HeroArt beside the words. */}
             <div
@@ -116,12 +116,12 @@ export default async function Home() {
               <LandingScene scene="hero" instance="mobile" style={SEAL_FILL} />
             </div>
             <p className="text-muted-foreground text-sm font-semibold max-sm:sr-only">{tl('eyebrow')}</p>
-            <h1 className="text-4xl leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[5.25rem] max-sm:[@media(max-height:700px)]:text-[1.75rem]">
+            <h1 className="text-4xl leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[5.25rem] max-sm:[@media(max-height:760px)]:text-[1.75rem]">
               {tl.rich('headlineRich', {
                 hl: chunks => <span className="marker">{chunks}</span>,
               })}
             </h1>
-            <p className="text-muted-foreground max-w-lg text-base text-pretty sm:text-lg md:text-xl max-sm:[@media(max-height:700px)]:text-sm">
+            <p className="text-muted-foreground max-w-lg text-base text-pretty sm:text-lg md:text-xl max-sm:[@media(max-height:760px)]:text-sm">
               {t('subtitle')}
             </p>
             <div className="relative w-full max-w-xl text-left max-sm:mt-auto">
