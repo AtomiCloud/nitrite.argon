@@ -198,7 +198,7 @@ reduced motion it is a still pose. Screens: `docs/screens/brand-loader/`.
 **Loaders are debounced** (`LOADER_DELAY_MS` / `LOADER_MIN_MS` in `src/lib/loading.ts`, mirrored as CSS vars in
 `loading.css`): a loader shows only once a wait has lasted ~300ms, so a fast connection never flashes one, and once
 shown it stays at least ~400ms so it never blinks. Page loads REPLACE the content area in place (the page skeleton with
-the seal on a soft paper glow: no card, no scrim; header and nav stay, like a native app); `RouteLoaderHold` keeps a
+the seal on a soft paper glow: no card, no scrim; header and nav stay, like a native app); `src/lib/route-hold.ts` (an inline script, so it also covers hard loads before hydration) keeps a
 just-shown placeholder up for its minimum. Buttons go busy (`disabled`, `aria-busy`) on the press, but swap to the
 loader only after the delay (`useLoaderGate`). Sign in, Log out and the landing CTA show it on the press.
 The seal in the page loaders is the shared `Mascot` (`src/components/brand/seal.tsx`, art in `public/brand/seal/`).

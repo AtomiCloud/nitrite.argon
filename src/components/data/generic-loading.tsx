@@ -5,7 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 /**
  * A plain page skeleton (title + a few blocks) with the seal in place on it, for routes with no skeleton of their
  * own (profile, register). The whole placeholder fades in after ~300ms (loading.css), so a fast load shows nothing,
- * and stays at least ~400ms once shown (route-loader-hold.tsx).
+ * and stays at least ~400ms once shown (src/lib/route-hold.ts).
  *
  * Pages that can call notFound() (payment-methods, card/updated) must NOT use it as a route `loading.tsx`: a loading
  * boundary streams the shell first, so their disabled-feature 404 would become a 200. They keep the feature check

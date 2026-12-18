@@ -198,7 +198,7 @@ function TimedSave({ ms, label, testId }: { ms: number; label: string; testId: s
 
 /**
  * A section that loads for `ms` behind a page placeholder (skeleton + LoadingSeal), then swaps to its content, the way
- * React swaps a route's loading fallback: shows the page-loader debounce and its minimum (RouteLoaderHold).
+ * React swaps a route's loading fallback: shows the page-loader debounce and its minimum (src/lib/route-hold.ts).
  */
 function PlaceholderDemo({ ms, testId }: { ms: number; testId: string }) {
   const [phase, setPhase] = React.useState<'idle' | 'loading' | 'done'>('idle');
@@ -212,6 +212,7 @@ function PlaceholderDemo({ ms, testId }: { ms: number; testId: string }) {
         onClick={() => {
           setPhase('loading');
           window.setTimeout(() => setPhase('done'), ms);
+          window.setTimeout(() => setPhase('idle'), ms + 2500); // tidy up the demo's fixed bar
         }}
       >
         Load a section ({ms / 1000}s)
@@ -230,6 +231,13 @@ function PlaceholderDemo({ ms, testId }: { ms: number; testId: string }) {
           data-testid={`${testId}-content`}
         >
           Loaded
+          {/* like checkout's mobile total bar: fixed, above the page (z-40); must stay hidden during a hold too */}
+          <div
+            className="bg-primary text-primary-foreground fixed inset-x-0 bottom-0 z-40 p-3 text-center"
+            data-testid={`${testId}-bar`}
+          >
+            Fixed bar of the loaded section
+          </div>
         </div>
       ) : null}
     </div>
@@ -360,6 +368,7 @@ export function Gallery() {
           <TimedSave ms={1500} label="Slow save (1.5s)" testId="g-debounce-slow" />
         </div>
         <PlaceholderDemo ms={450} testId="g-placeholder" />
+        <PlaceholderDemo ms={1500} testId="g-placeholder-slow" />
       </Section>
 
       <Section id="g-states" title={c.states}>

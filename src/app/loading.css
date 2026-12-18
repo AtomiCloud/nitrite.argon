@@ -78,25 +78,18 @@ a[data-nav-pending]:not([data-loading]) {
     animation-duration: 1ms; /* same delay, no fade */
   }
 }
-/* a placeholder kept on screen for the rest of its minimum after the page arrived (route-loader-hold.tsx): already
-   shown, so no second fade. The arrived page waits underneath (inert) behind plain paper: the hold layer fills <main>
-   only, above the page's own sticky bits (z-10) and below the header and tab bar (z-40). Paper, not `visibility`:
-   Tailwind's `transition` utility animates visibility, which would let the page show through for ~150ms. */
-.route-hold :where(:has(> [data-testid='loading-seal'])),
-.route-hold .loading-seal-delayed {
+/* a placeholder kept on screen for the rest of its minimum after the page arrived (src/lib/route-hold.ts): already
+   shown, so no second fade. The arrived page waits underneath at opacity 0. Opacity, not visibility: opacity is not
+   inherited, so no transition anywhere inside the page can let it show through (Tailwind's `transition` animates
+   visibility), and fixed bars inside the page hide with it. */
+[data-route-hold-layer] :where(:has(> [data-testid='loading-seal'])),
+[data-route-hold-layer] .loading-seal-delayed {
   animation: none;
   opacity: 1;
 }
-/* on and off in one frame: no inherited or catch-all transition may fade the cover */
-#main > .route-hold {
+html[data-route-hold] #main > * {
+  opacity: 0 !important;
   transition: none !important;
-}
-html[data-route-hold] #main > .route-hold {
-  z-index: 30;
-  background: var(--background);
-}
-#main {
-  position: relative;
 }
 .loading-seal-in {
   animation: loading-seal-in 180ms var(--ease-out) both;

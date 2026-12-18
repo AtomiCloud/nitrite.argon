@@ -95,13 +95,14 @@ const realTimers: Timers = {
 export function createLoaderGate(
   onChange: (visible: boolean) => void,
   {
-    delay = LOADER_DELAY_MS,
+    delay: delayOpt = LOADER_DELAY_MS,
     min = LOADER_MIN_MS,
     now = () => Date.now(),
     timers = realTimers,
     initial = false,
   }: {
-    delay?: number;
+    /** ms before showing; a function is read at each press, so a caller can change it without losing state */
+    delay?: number | (() => number);
     min?: number;
     now?: () => number;
     timers?: Timers;
@@ -109,6 +110,7 @@ export function createLoaderGate(
     initial?: boolean;
   } = {},
 ) {
+  const delayNow = () => (typeof delayOpt === 'function' ? delayOpt() : delayOpt);
   let busy = initial;
   let visible = initial;
   let shownAt = initial ? now() : 0;
@@ -135,6 +137,7 @@ export function createLoaderGate(
       clear();
       if (busy) {
         if (visible) return; // came back inside the minimum: just keep it
+        const delay = delayNow();
         if (delay <= 0) show();
         else timer = timers.set(show, delay);
       } else if (visible) {

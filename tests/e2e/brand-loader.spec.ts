@@ -393,9 +393,17 @@ test.describe('debounced button loader (a fast connection feels snappy: no flick
       return out;
     }, testId);
   }
+  /** when the loader was on screen: one unbroken stretch (a flicker or a gap fails), or null if never */
   const shownSpan = (f: { t: number; shown: boolean }[]) => {
     const on = f.filter(x => x.shown);
-    return on.length ? { first: on[0]!.t, last: on[on.length - 1]!.t } : null;
+    if (!on.length) return null;
+    const first = on[0]!.t;
+    const last = on[on.length - 1]!.t;
+    expect(
+      f.filter(x => x.t > first && x.t < last && !x.shown).map(x => Math.round(x.t)),
+      'no gap',
+    ).toEqual([]);
+    return { first, last };
   };
 
   test.beforeEach(async ({ page }) => {
@@ -406,17 +414,20 @@ test.describe('debounced button loader (a fast connection feels snappy: no flick
 
   test('a quick save (0.15s) goes busy at once but never shows the loader', async ({ page }) => {
     const f = await pressAndSample(page, 'g-debounce-quick');
-    expect(f.some(x => x.busy)).toBe(true);
+    expect(f[0]!.busy, 'busy from the first frame').toBe(true);
     expect(shownSpan(f)).toBeNull();
   });
 
   test('a save just over the delay (0.38s) shows the loader after ~300ms and keeps it at least ~400ms', async ({
     page,
   }) => {
-    const span = shownSpan(await pressAndSample(page, 'g-debounce-edge'));
+    const f = await pressAndSample(page, 'g-debounce-edge');
+    expect(f[0]!.busy, 'busy from the first frame').toBe(true);
+    const span = shownSpan(f);
     expect(span).not.toBeNull();
     expect(span!.first).toBeGreaterThanOrEqual(280);
     expect(span!.last - span!.first).toBeGreaterThanOrEqual(360);
+    expect(span!.last).toBeLessThan(900); // and then it goes: not stuck
   });
 
   test('a slow save (1.5s) shows the loader after ~300ms until it is done', async ({ page }) => {
@@ -424,71 +435,100 @@ test.describe('debounced button loader (a fast connection feels snappy: no flick
     expect(span).not.toBeNull();
     expect(span!.first).toBeGreaterThanOrEqual(280);
     expect(span!.last).toBeGreaterThanOrEqual(1450);
+    expect(span!.last).toBeLessThan(1800); // gone once done: not stuck
   });
 });
 
-test('a page placeholder, once shown, stays at least ~400ms even when the content arrives right after', async ({
-  page,
-}) => {
-  // Arrange: the gallery's section loads for 0.45s behind a page placeholder, then React swaps it for the content
-  // (as it does a route's loading fallback): shown at ~0.3s, it would be on screen ~0.15s without the minimum
-  await page.goto('/ui-gallery');
-  const press = page.getByTestId('g-placeholder');
-  await press.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(500); // hydrated
-  // Act: press, and sample every frame for 1.5s
-  const f = await page.evaluate(async () => {
-    const out: { t: number; on: boolean; held: boolean; content: boolean }[] = [];
-    const t0 = performance.now();
-    document.querySelector<HTMLElement>('[data-testid="g-placeholder"]')!.click();
-    await new Promise<void>(done => {
-      const tick = () => {
-        const t = performance.now() - t0;
-        const seal = document.querySelector('[data-testid="loading-seal-ticket"]');
-        let o = 0;
-        if (seal && getComputedStyle(seal).visibility !== 'hidden') {
-          o = 1;
-          for (let n: Element | null = seal; n && n.id !== 'main'; n = n.parentElement)
-            o *= Number(getComputedStyle(n).opacity);
-        }
-        const content = document.querySelector('[data-testid="g-placeholder-content"]');
-        // the content is seen unless the hold layer (opaque paper, above it) covers it
-        const host = document.querySelector('#main > .route-hold')!;
-        const hs = getComputedStyle(host);
-        const covered =
-          !!content &&
-          !!content.closest('[inert]') &&
-          hs.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
-          Number(hs.zIndex) > 10 &&
-          (() => {
-            const a = host.getBoundingClientRect();
-            const b = content.getBoundingClientRect();
-            return a.top <= b.top && a.bottom >= b.bottom && a.left <= b.left && a.right >= b.right;
-          })();
-        out.push({
-          t,
-          on: o > 0.05,
-          held: document.documentElement.hasAttribute('data-route-hold'),
-          content: !!content && !covered,
+test.describe('page placeholder minimum (in place, never a blink)', () => {
+  type Frame = { t: number; on: boolean; held: boolean; content: boolean; bar: boolean; slow: boolean };
+  /** Press `ids` in turn (each after `gaps[i]` ms) and sample every frame for `ms`: what is actually painted. */
+  async function pressAndWatch(page: Page, ids: string[], gaps: number[], ms = 1600) {
+    return page.evaluate(
+      async ({ ids, gaps, ms }) => {
+        // painted = no ancestor at opacity 0 or visibility hidden (opacity is what the hold uses on the arrived page)
+        const painted = (el: Element | null) => {
+          if (!el) return false;
+          for (let n: Element | null = el; n; n = n.parentElement) {
+            const cs = getComputedStyle(n);
+            if (Number(cs.opacity) < 0.05 || cs.visibility === 'hidden' || cs.display === 'none') return false;
+          }
+          return true;
+        };
+        const out: Frame[] = [];
+        const t0 = performance.now();
+        const btn = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
+        btn(ids[0]!).focus();
+        btn(ids[0]!).click();
+        let at = 0;
+        ids.slice(1).forEach((id, i) => {
+          at += gaps[i]!;
+          setTimeout(() => btn(id).click(), at);
         });
-        if (t < 1500) requestAnimationFrame(tick);
-        else done();
-      };
-      requestAnimationFrame(tick);
-    });
-    return out;
+        await new Promise<void>(done => {
+          const tick = () => {
+            const t = performance.now() - t0;
+            const tickets = [...document.querySelectorAll('[data-testid="loading-seal-ticket"]')];
+            out.push({
+              t,
+              on: tickets.some(x => painted(x) && !x.closest('[data-testid="g-placeholder-slow-placeholder"]')),
+              held: document.documentElement.hasAttribute('data-route-hold'),
+              content: painted(document.querySelector(`[data-testid="${ids[0]}-content"]`)),
+              bar: painted(document.querySelector(`[data-testid="${ids[0]}-bar"]`)),
+              slow: tickets.some(x => painted(x) && !!x.closest('[data-testid="g-placeholder-slow-placeholder"]')),
+            });
+            if (t < ms) requestAnimationFrame(tick);
+            else done();
+          };
+          requestAnimationFrame(tick);
+        });
+        return out;
+      },
+      { ids, gaps, ms },
+    );
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/ui-gallery');
+    await page.getByTestId('g-placeholder').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500); // hydrated
   });
-  // Assert: invisible for the first ~300ms, then one continuous stretch of at least ~400ms (frames of slack)
-  const on = f.filter(x => x.on);
-  expect(on.length, 'placeholder painted').toBeGreaterThan(0);
-  const first = on[0]!.t;
-  const last = on[on.length - 1]!.t;
-  expect(first).toBeGreaterThanOrEqual(280);
-  expect(last - first).toBeGreaterThanOrEqual(360);
-  expect(f.filter(x => x.t > first && x.t < last && !x.on)).toEqual([]);
-  // the content arrived during the minimum, waited hidden underneath (held), then showed
-  expect(f.some(x => x.held)).toBe(true);
-  expect(f.filter(x => x.held && x.content)).toEqual([]);
-  expect(f[f.length - 1]!.content).toBe(true);
-  await expect(page.locator('html')).not.toHaveAttribute('data-route-hold');
+
+  test('once shown it stays at least ~400ms even when the content arrives right after; the content (and its fixed bar) waits unseen', async ({
+    page,
+  }) => {
+    // Arrange: the section loads for 0.45s behind a page placeholder, then React swaps it for the content (as it does
+    // a route's fallback): shown at ~0.3s, it would be on screen ~0.15s without the minimum
+    // Act
+    const f = await pressAndWatch(page, ['g-placeholder'], []);
+    // Assert: invisible for the first ~300ms, then one unbroken stretch of at least ~400ms
+    const on = f.filter(x => x.on);
+    expect(on.length, 'placeholder painted').toBeGreaterThan(0);
+    const first = on[0]!.t;
+    const last = on[on.length - 1]!.t;
+    expect(first).toBeGreaterThanOrEqual(280);
+    expect(last - first).toBeGreaterThanOrEqual(360);
+    expect(f.filter(x => x.t > first && x.t < last && !x.on).map(x => Math.round(x.t))).toEqual([]);
+    // the content arrived during the minimum and waited unpainted, fixed bar included; then it showed
+    expect(f.some(x => x.held)).toBe(true);
+    expect(f.filter(x => x.on && (x.content || x.bar)).map(x => Math.round(x.t))).toEqual([]);
+    expect(f[f.length - 1]!.content).toBe(true);
+    expect(f[f.length - 1]!.bar).toBe(true);
+    // nothing left behind: no hold, focus where the user left it
+    await expect(page.locator('html')).not.toHaveAttribute('data-route-hold');
+    await expect(page.getByTestId('g-placeholder')).toBeFocused();
+    await expect(page.locator('[data-route-hold-layer] *')).toHaveCount(0);
+  });
+
+  test('a new loader (the user moved on) ends a hold at once', async ({ page }) => {
+    // Act: load the quick section, and ~0.5s in (while it is held) start the slow one
+    const f = await pressAndWatch(page, ['g-placeholder', 'g-placeholder-slow'], [500]);
+    // Assert: the hold ended when the new placeholder came in, well before its 400ms; the new one shows after its delay
+    const heldAt = f.filter(x => x.held).map(x => x.t);
+    expect(heldAt.length, 'was held').toBeGreaterThan(0);
+    expect(heldAt[heldAt.length - 1]!).toBeLessThan(560);
+    const slow = f.find(x => x.slow);
+    expect(slow, 'the new placeholder shows').toBeDefined();
+    expect(slow!.t).toBeGreaterThanOrEqual(780);
+    expect(f.filter(x => x.on && x.slow)).toEqual([]); // never two placeholders at once
+  });
 });

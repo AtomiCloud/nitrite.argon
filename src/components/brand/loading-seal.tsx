@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
  *
  * Debounced in CSS (src/app/loading.css): the WHOLE placeholder (skeleton included) is server-rendered invisible and
  * fades in only once the wait has lasted ~300ms, so a fast navigation shows no loader at all, and a hard load shows it
- * without hydration. Once shown it stays at least ~400ms (route-loader-hold.tsx). The status words are in the DOM from
+ * without hydration. Once shown it stays at least ~400ms (src/lib/route-hold.ts). The status words are in the DOM from
  * the first paint (`role=status`); with reduced motion the seal and the loader are a still pose.
  *
  * The seal is the shared brand mascot (`Mascot`, src/components/brand/seal.tsx; art in public/brand/seal/), so a

@@ -194,6 +194,17 @@ describe('createLoaderGate (show late, never flicker)', () => {
     expect(seen).toEqual([false]);
   });
 
+  it('a delay given as a function is read at each press (the caller can change it without losing state)', () => {
+    // arrange
+    let delay = LOADER_DELAY_MS;
+    const { g, seen } = gate({ delay: () => delay });
+    // act
+    delay = 0;
+    g.set(true);
+    // assert
+    expect(seen).toEqual([true]);
+  });
+
   it('dispose cancels a pending show', () => {
     // arrange
     const { g, seen } = gate();
