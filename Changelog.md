@@ -1,3 +1,16 @@
+## [1.17.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.16.0...v1.17.0) (2026-12-18)
+
+
+### ✨ Features ✨
+
+* enlarge landing hero with stable phone booking layout ([#56](https://github.com/AtomiCloud/nitrite.argon/issues/56)) ([c6ce939](https://github.com/AtomiCloud/nitrite.argon/commit/c6ce9398e2eb95ab0f5eb56fa11f561ac7cf55a8))
+* loading feedback everywhere (instant link press, seal route loader, Button loading) ([#59](https://github.com/AtomiCloud/nitrite.argon/issues/59)) ([459186a](https://github.com/AtomiCloud/nitrite.argon/commit/459186ac98b154f70f1b9ead878de323a5b5e6bb))
+
+
+### 🧪 Tests 🧪
+
+* de-flake route-announcer strict-mode locators ([#63](https://github.com/AtomiCloud/nitrite.argon/issues/63)) ([115e51e](https://github.com/AtomiCloud/nitrite.argon/commit/115e51efb0dd6383d109df419372fcc7db62f8ac))
+
 ## [1.16.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.15.2...v1.16.0) (2026-12-18)
 
 
