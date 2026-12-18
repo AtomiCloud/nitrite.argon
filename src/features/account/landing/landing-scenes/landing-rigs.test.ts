@@ -157,7 +157,23 @@ describe('generated-layer evidence integrity', () => {
         expect(report.boundary.loop300ToNext60.rmse).toBeLessThanOrEqual(0.05);
         expect(report.boundary.loop300ToNext60.maximumChannelDelta).toBeLessThanOrEqual(3);
         expect(report.boundary.loopFrame300Sha256).toBe(report.rows[300].rgbaSha256);
-        for (const row of report.rows) expect(row.rgbaSha256).toMatch(/^[a-f0-9]{64}$/);
+        const layout = JSON.parse(readFileSync('design/landing-v5/layouts/' + scene + '.json', 'utf8'));
+        const scale = Math.min(report.renderSize[0] / 960, report.renderSize[1] / 640);
+        const offset = [(report.renderSize[0] - 960 * scale) / 2, (report.renderSize[1] - 640 * scale) / 2];
+        for (const row of report.rows) {
+          expect(row.rgbaSha256).toMatch(/^[a-f0-9]{64}$/);
+          for (const joint of row.joints) {
+            const declared = layout.joints.find((item: { name: string }) => item.name === joint.name);
+            const radius = declared.radius * scale;
+            const cx = joint.center[0] * scale + offset[0],
+              cy = joint.center[1] * scale + offset[1];
+            let samples = 0;
+            for (let y = Math.floor(cy - radius); y <= Math.ceil(cy + radius); y++)
+              for (let x = Math.floor(cx - radius); x <= Math.ceil(cx + radius); x++)
+                if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= radius) samples++;
+            expect(joint.samples, scene + '/' + device + ' frame ' + row.frame + ' ' + joint.name).toBe(samples);
+          }
+        }
       }
   });
   it('binds independent visual PASS verdicts to all eight shipped scenes', () => {

@@ -13,4 +13,6 @@ The rear shoulder exit stays closed through the flipper extrema, including the o
 - Opened all 60 individual 384×384 joint and inspection crops. Each matched an independently reproduced 4× nearest-neighbor expansion from its native full-frame rectangle, with exact source alpha and opaque RGB at every pixel.
 - Viewed the entire shipped plate rendered through SVG. At alpha 8/255 the shipped plate has a single connected shape. Isolated samples in the clear space above the sweep peak at alpha 1/255.
 
-Evidence is under `test-results/landing-v5-frames/catch/{desktop,phone}/`. Previous defect bounds are in `test-results/final-visual-catch-r9.md`. The original transparent slit is documented by `docs/screens/landing-v5/known-gap-rejection.json`.
+Evidence is under `test-results/landing-v5-frames/catch/{desktop,phone}/`. Previous defect bounds are in `test-results/final-visual-catch-r9.md`. The original transparent slit is documented by `docs/screens/landing-v5/regressions/rejected-before-catch-gap.json`.
+
+The labelled [current PR / rejected before comparison](catch-gap-before-after-400pct.png) uses the same frame and crop rectangle. The historical white slit is present only in the rejected fixture.

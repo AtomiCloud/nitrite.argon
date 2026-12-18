@@ -32,7 +32,7 @@
     "fringePixels": 0,
     "jointMissingPixels": 0,
     "enclosedJointGapPixels": 0,
-    "jointSamples": 27813
+    "jointSamples": 27334
   },
   "boundary": {
     "posterAt0": {
@@ -66,7 +66,7 @@
   "crops": [
     {
       "joint": "neck",
-      "frames": [0, 21, 160, 60, 300],
+      "frames": [0, 25, 160, 60, 300],
       "file": "why-phone-neck-400pct.png",
       "zoom": 4
     },
@@ -78,28 +78,28 @@
     },
     {
       "joint": "far-flipper shoulder",
-      "frames": [0, 21, 168, 60, 300],
+      "frames": [0, 25, 168, 60, 300],
       "file": "why-phone-far-flipper-shoulder-400pct.png",
       "zoom": 4
     },
     {
       "joint": "tail",
-      "frames": [0, 187, 31, 60, 300],
+      "frames": [0, 187, 30, 60, 300],
       "file": "why-phone-tail-400pct.png",
       "zoom": 4
     },
     {
       "joint": "shield grip",
-      "frames": [0, 21, 168, 60, 300],
+      "frames": [0, 25, 168, 60, 300],
       "file": "why-phone-shield-grip-400pct.png",
       "zoom": 4
     }
   ],
   "extrema": {
     "neck": {
-      "minimum": -0.016731654114251805,
+      "minimum": -0.017453293449405313,
       "maximum": 0.018299297403791798,
-      "minFrame": 21,
+      "minFrame": 25,
       "maxFrame": 160
     },
     "near-flipper shoulder": {
@@ -109,21 +109,21 @@
       "maxFrame": 169
     },
     "far-flipper shoulder": {
-      "minimum": 1.5406793458606345,
+      "minimum": 1.5393804029013067,
       "maximum": 1.5855922887642726,
-      "minFrame": 21,
+      "minFrame": 25,
       "maxFrame": 168
     },
     "tail": {
       "minimum": -0.018721869025964764,
-      "maximum": 0.031194488981143367,
+      "maximum": 0.03141592389358982,
       "minFrame": 187,
-      "maxFrame": 31
+      "maxFrame": 30
     },
     "shield grip": {
-      "minimum": -0.06023396051406481,
+      "minimum": -0.06283184658125483,
       "maximum": 0.025356256595747324,
-      "minFrame": 21,
+      "minFrame": 25,
       "maxFrame": 168
     }
   },
@@ -1635,35 +1635,35 @@
       "joints": [
         {
           "name": "neck",
-          "samples": 35,
+          "samples": 21,
           "missingA": 0,
           "missingB": 0,
           "center": [538, 310]
         },
         {
           "name": "near-flipper shoulder",
-          "samples": 32,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [571.5, 370.5]
         },
         {
           "name": "far-flipper shoulder",
-          "samples": 35,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [443.5, 382.5]
         },
         {
           "name": "tail",
-          "samples": 37,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [510.5, 495.5]
         },
         {
           "name": "shield grip",
-          "samples": 4,
+          "samples": 2,
           "missingA": 0,
           "missingB": 0,
           "center": [378.29665761068463, 327.9745385050773]
@@ -1703,35 +1703,35 @@
       "joints": [
         {
           "name": "neck",
-          "samples": 35,
+          "samples": 21,
           "missingA": 0,
           "missingB": 0,
           "center": [538, 310]
         },
         {
           "name": "near-flipper shoulder",
-          "samples": 32,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [571.5, 370.5]
         },
         {
           "name": "far-flipper shoulder",
-          "samples": 35,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [443.5, 382.5]
         },
         {
           "name": "tail",
-          "samples": 37,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [510.5, 495.5]
         },
         {
           "name": "shield grip",
-          "samples": 4,
+          "samples": 3,
           "missingA": 0,
           "missingB": 0,
           "center": [378.27451618388295, 328.0010300278663]
@@ -1771,35 +1771,35 @@
       "joints": [
         {
           "name": "neck",
-          "samples": 35,
+          "samples": 21,
           "missingA": 0,
           "missingB": 0,
           "center": [538, 310]
         },
         {
           "name": "near-flipper shoulder",
-          "samples": 32,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [571.5, 370.5]
         },
         {
           "name": "far-flipper shoulder",
-          "samples": 35,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [443.5, 382.5]
         },
         {
           "name": "tail",
-          "samples": 37,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [510.5, 495.5]
         },
         {
           "name": "shield grip",
-          "samples": 4,
+          "samples": 3,
           "missingA": 0,
           "missingB": 0,
           "center": [378.2611203715205, 328.01711475849146]
@@ -1839,35 +1839,35 @@
       "joints": [
         {
           "name": "neck",
-          "samples": 35,
+          "samples": 21,
           "missingA": 0,
           "missingB": 0,
           "center": [538, 310]
         },
         {
           "name": "near-flipper shoulder",
-          "samples": 32,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [571.5, 370.5]
         },
         {
           "name": "far-flipper shoulder",
-          "samples": 35,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [443.5, 382.5]
         },
         {
           "name": "tail",
-          "samples": 37,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [510.5, 495.5]
         },
         {
           "name": "shield grip",
-          "samples": 4,
+          "samples": 3,
           "missingA": 0,
           "missingB": 0,
           "center": [378.25659223645926, 328.02246105670923]
@@ -1907,35 +1907,35 @@
       "joints": [
         {
           "name": "neck",
-          "samples": 35,
+          "samples": 21,
           "missingA": 0,
           "missingB": 0,
           "center": [538, 310]
         },
         {
           "name": "near-flipper shoulder",
-          "samples": 32,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [571.5, 370.5]
         },
         {
           "name": "far-flipper shoulder",
-          "samples": 35,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [443.5, 382.5]
         },
         {
           "name": "tail",
-          "samples": 37,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [510.5, 495.5]
         },
         {
           "name": "shield grip",
-          "samples": 4,
+          "samples": 3,
           "missingA": 0,
           "missingB": 0,
           "center": [378.265598192811, 328.01172792911524]
@@ -1975,35 +1975,35 @@
       "joints": [
         {
           "name": "neck",
-          "samples": 35,
+          "samples": 21,
           "missingA": 0,
           "missingB": 0,
           "center": [538, 310]
         },
         {
           "name": "near-flipper shoulder",
-          "samples": 32,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [571.5, 370.5]
         },
         {
           "name": "far-flipper shoulder",
-          "samples": 35,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [443.5, 382.5]
         },
         {
           "name": "tail",
-          "samples": 37,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [510.5, 495.5]
         },
         {
           "name": "shield grip",
-          "samples": 4,
+          "samples": 2,
           "missingA": 0,
           "missingB": 0,
           "center": [378.2901205867529, 327.9823311567306]
@@ -2043,35 +2043,35 @@
       "joints": [
         {
           "name": "neck",
-          "samples": 35,
+          "samples": 21,
           "missingA": 0,
           "missingB": 0,
           "center": [538, 310]
         },
         {
           "name": "near-flipper shoulder",
-          "samples": 32,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [571.5, 370.5]
         },
         {
           "name": "far-flipper shoulder",
-          "samples": 35,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [443.5, 382.5]
         },
         {
           "name": "tail",
-          "samples": 37,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [510.5, 495.5]
         },
         {
           "name": "shield grip",
-          "samples": 3,
+          "samples": 2,
           "missingA": 0,
           "missingB": 0,
           "center": [378.32726465538144, 327.9379310011863]
@@ -2111,35 +2111,35 @@
       "joints": [
         {
           "name": "neck",
-          "samples": 35,
+          "samples": 21,
           "missingA": 0,
           "missingB": 0,
           "center": [538, 310]
         },
         {
           "name": "near-flipper shoulder",
-          "samples": 32,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [571.5, 370.5]
         },
         {
           "name": "far-flipper shoulder",
-          "samples": 35,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [443.5, 382.5]
         },
         {
           "name": "tail",
-          "samples": 37,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [510.5, 495.5]
         },
         {
           "name": "shield grip",
-          "samples": 3,
+          "samples": 2,
           "missingA": 0,
           "missingB": 0,
           "center": [378.37453604862094, 327.8815529942512]
@@ -2179,35 +2179,35 @@
       "joints": [
         {
           "name": "neck",
-          "samples": 35,
+          "samples": 21,
           "missingA": 0,
           "missingB": 0,
           "center": [538, 310]
         },
         {
           "name": "near-flipper shoulder",
-          "samples": 32,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [571.5, 370.5]
         },
         {
           "name": "far-flipper shoulder",
-          "samples": 35,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [443.5, 382.5]
         },
         {
           "name": "tail",
-          "samples": 37,
+          "samples": 22,
           "missingA": 0,
           "missingB": 0,
           "center": [510.5, 495.5]
         },
         {
           "name": "shield grip",
-          "samples": 3,
+          "samples": 2,
           "missingA": 0,
           "missingB": 0,
           "center": [378.4299635887146, 327.81553006172174]

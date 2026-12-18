@@ -37,7 +37,7 @@
     }
   ],
   "crop": {
-    "file": "known-gap-catch-400pct.png",
+    "file": "rejected-before-catch-gap-raw-400pct.png",
     "sourceRectangle": {
       "left": 268,
       "top": 404,
@@ -45,5 +45,7 @@
       "height": 96
     },
     "zoom": 4
-  }
+  },
+  "status": "REJECTED_BEFORE",
+  "note": "Archived failing fixture only; not current shipped artwork. See ../catch-gap-before-after-400pct.png for the current matching crop."
 }

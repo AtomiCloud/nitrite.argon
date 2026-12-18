@@ -7,7 +7,7 @@
     {
       "scene": "why",
       "verdict": "PASS",
-      "reviewedNativeFrames": 27,
+      "reviewedNativeFrames": 28,
       "reviewedIndividual400PercentCrops": 49,
       "animationSha256": "f3e0adc09575301f8af97b14f11eef62f9e1b7cef7fe15117bc38ca91c721db3",
       "assetsSha256": {
@@ -28,7 +28,7 @@
         "ticket.webp": "a5315e5aa95d00fed9edaf94d253d13390ffebaf20925be26fc2283c18f0de90",
         "sparkle.webp": "fcd67a2ef7894f72501dad0882cba2e1837e94fb81c19b17e08e7547b0bb326e"
       },
-      "evidence": ["visual-why.md"],
+      "evidence": ["visual-why.md", "visual-why-sampling.md"],
       "reviewBasis": "All301 frame hashes per device equal the independently reviewed pixels; current assets also match."
     },
     {
@@ -221,7 +221,7 @@
         "mouth.webp": "57e46de20987833e4e696e5656192bd0cea9319a01528962b20059c31ba06daf",
         "sparkle.webp": "4f921f6375a0c7ea9e77ed021f5288786f63e4716da386f63b27e59683c8f733"
       },
-      "evidence": ["visual-catch.md"],
+      "evidence": ["visual-catch.md", "visual-catch-gap-comparison.md"],
       "reviewBasis": "Fresh final full-frame and joint-crop review, bound to current assets and all301 frames per device."
     }
   ]

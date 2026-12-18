@@ -1276,7 +1276,7 @@
         "fringePixels": 0,
         "jointMissingPixels": 0,
         "enclosedJointGapPixels": 0,
-        "jointSamples": 54851
+        "jointSamples": 51980
       },
       "boundary": {
         "posterAt0": {
@@ -1310,13 +1310,13 @@
       "crops": [
         {
           "joint": "neck",
-          "frames": [0, 18, 160, 60, 300],
+          "frames": [0, 25, 160, 60, 300],
           "file": "catch-phone-neck-400pct.png",
           "zoom": 4
         },
         {
           "joint": "near-flipper shoulder",
-          "frames": [0, 18, 160, 60, 300],
+          "frames": [0, 25, 160, 60, 300],
           "file": "catch-phone-near-flipper-shoulder-400pct.png",
           "zoom": 4
         },
@@ -1328,7 +1328,7 @@
         },
         {
           "joint": "tail",
-          "frames": [0, 187, 31, 60, 300],
+          "frames": [0, 187, 30, 60, 300],
           "file": "catch-phone-tail-400pct.png",
           "zoom": 4
         },
@@ -1340,22 +1340,22 @@
         },
         {
           "joint": "rear shoulder exit",
-          "frames": [0, 18, 160, 60, 300],
+          "frames": [0, 25, 160, 60, 300],
           "file": "catch-phone-rear-shoulder-exit-400pct.png",
           "zoom": 4
         }
       ],
       "extrema": {
         "neck": {
-          "minimum": -0.015285974487921997,
+          "minimum": -0.017453293449405313,
           "maximum": 0.018299297403791798,
-          "minFrame": 18,
+          "minFrame": 25,
           "maxFrame": 160
         },
         "near-flipper shoulder": {
-          "minimum": -2.2122335755070934,
+          "minimum": -2.216568231392827,
           "maximum": -2.156791132716182,
-          "minFrame": 18,
+          "minFrame": 25,
           "maxFrame": 160
         },
         "far-flipper shoulder": {
@@ -1366,9 +1366,9 @@
         },
         "tail": {
           "minimum": -0.018721869025964764,
-          "maximum": 0.031194488981143367,
+          "maximum": 0.03141592389358982,
           "minFrame": 187,
-          "maxFrame": 31
+          "maxFrame": 30
         },
         "ticket grip": {
           "minimum": -0.0349065796855835,
@@ -1834,7 +1834,7 @@
         "fringePixels": 0,
         "jointMissingPixels": 0,
         "enclosedJointGapPixels": 0,
-        "jointSamples": 27813
+        "jointSamples": 27334
       },
       "boundary": {
         "posterAt0": {
@@ -1868,7 +1868,7 @@
       "crops": [
         {
           "joint": "neck",
-          "frames": [0, 21, 160, 60, 300],
+          "frames": [0, 25, 160, 60, 300],
           "file": "why-phone-neck-400pct.png",
           "zoom": 4
         },
@@ -1880,28 +1880,28 @@
         },
         {
           "joint": "far-flipper shoulder",
-          "frames": [0, 21, 168, 60, 300],
+          "frames": [0, 25, 168, 60, 300],
           "file": "why-phone-far-flipper-shoulder-400pct.png",
           "zoom": 4
         },
         {
           "joint": "tail",
-          "frames": [0, 187, 31, 60, 300],
+          "frames": [0, 187, 30, 60, 300],
           "file": "why-phone-tail-400pct.png",
           "zoom": 4
         },
         {
           "joint": "shield grip",
-          "frames": [0, 21, 168, 60, 300],
+          "frames": [0, 25, 168, 60, 300],
           "file": "why-phone-shield-grip-400pct.png",
           "zoom": 4
         }
       ],
       "extrema": {
         "neck": {
-          "minimum": -0.016731654114251805,
+          "minimum": -0.017453293449405313,
           "maximum": 0.018299297403791798,
-          "minFrame": 21,
+          "minFrame": 25,
           "maxFrame": 160
         },
         "near-flipper shoulder": {
@@ -1911,21 +1911,21 @@
           "maxFrame": 169
         },
         "far-flipper shoulder": {
-          "minimum": 1.5406793458606345,
+          "minimum": 1.5393804029013067,
           "maximum": 1.5855922887642726,
-          "minFrame": 21,
+          "minFrame": 25,
           "maxFrame": 168
         },
         "tail": {
           "minimum": -0.018721869025964764,
-          "maximum": 0.031194488981143367,
+          "maximum": 0.03141592389358982,
           "minFrame": 187,
-          "maxFrame": 31
+          "maxFrame": 30
         },
         "shield grip": {
-          "minimum": -0.06023396051406481,
+          "minimum": -0.06283184658125483,
           "maximum": 0.025356256595747324,
-          "minFrame": 21,
+          "minFrame": 25,
           "maxFrame": 168
         }
       }

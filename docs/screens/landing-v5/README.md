@@ -2,6 +2,12 @@
 
 The previous revision cut anatomy out of flattened posters. It left mismatched patches and incomplete hidden joints. This revision generates each complete part independently and assembles it with overlapping anatomy. Production exports never extract seal parts from a poster.
 
+**Current Catch has no gap.** In this matching frame-160 comparison, the left crop is the current PR artwork (**0 gap pixels**). The right crop is an explicitly rejected historical fixture (**79 gap pixels**), retained to test the checker. It is not current artwork.
+
+![Current Catch passes on the left; rejected historical gap on the right](catch-gap-before-after-400pct.png)
+
+[Matching crop coordinates, source hashes and current zero-gap reports](catch-gap-comparison.json).
+
 ## Sources and rig
 
 - [76 selected generation requests and source hashes](../../../design/landing-v5/prompts/generation.json): built-in `image_gen`, original v3 posters supplied as style references. Each selected part is a separate generated image, with true alpha. Replacement requests corrected torso silhouettes, joint interfaces, facial glyphs, glasses and cloth depth.
@@ -35,13 +41,13 @@ The SVG snapshots use the actual player transforms. Shipped WebP sprites are los
 
 - **Halo:** added alpha above the same hard-alpha source rendered with the same geometry. Legitimate antialiasing and thin ink reconstruction remain separately counted; they are not called feathered masks.
 - **Fringe:** visible, premultiplied RGB drift greater than 32 from the original generated paint. This catches introduced light/dark/coloured contamination without treating intended navy outlines as defects.
-- **Gap:** either adjoining part below alpha 250 inside its declared overlap disk, including neck, both shoulders, tail and each prop grip. Both sides are checked, so the parent cannot hide a defective child mask. A second check finds enclosed transparent regions (alpha below 128) in the anatomy-only union within 40 artboard pixels of each anatomical pivot. Eight-connected outside pixels preserve legitimate diagonal antialiasing; prop openings are excluded. Every enclosed anatomical region is recorded, including those outside a joint. [A rejected 79-pixel gap](known-gap-rejection.json) demonstrates a real defect missed by the overlap disks and caught by this check; its [400% crop](known-gap-catch-400pct.png) is preserved.
+- **Gap:** either adjoining part below alpha 250 inside its declared overlap disk, including neck, both shoulders, tail and each prop grip. Both sides are checked, so the parent cannot hide a defective child mask. Unit checks independently recompute every overlap disk count from its declared device resolution and recorded center. A second check finds enclosed transparent regions (alpha below 128) in the anatomy-only union within 40 artboard pixels of each anatomical pivot. Eight-connected outside pixels preserve legitimate diagonal antialiasing; prop openings are excluded. Every enclosed anatomical region is recorded, including those outside a joint. [A rejected historical 79-pixel gap](regressions/rejected-before-catch-gap.json) demonstrates a real defect missed by the overlap disks and caught by this check; the [labelled current/before comparison](catch-gap-before-after-400pct.png) shows the fixed overlap beside the rejected fixture.
 - **Poster:** frame 0 and frame 300 versus the responsive settled WebP, premultiplied RMSE at most 5 on a 0–255 channel scale. A 1088-pixel poster covers the largest desktop box at 2× without enlargement.
 - **Loop:** first frame 0→60 and the actual cached player transition 300→next 60 use RMSE at most 0.05 and maximum channel difference at most 3. The first visit to 60 versus frame 300 is retained separately: Lottie's small-transform cache can retain a different subpixel value on that first visit. The actual loop check traverses all frames, verifies frame 300's pixel hash against the exhaustive run, then measures the next idle frame without resetting the player. No tolerance is widened to hide that cache behaviour.
 
 Each `<scene>-<device>-frames.json` contains frame-by-frame measurements and a `crops` manifest. Each `<scene>-<device>-<joint>-400pct.png` is a contact strip of that joint at its minimum/maximum poses plus settled/boundary frames, enlarged **400% with nearest-neighbour sampling**. The manifest states column order. Additional visible-exit markers cover Relax's tail and Catch's rear shoulder beyond their hidden physical pivots. Individual 384×384 crop PNGs are also reproduced beside the full frames; independent reviewers open those directly rather than relying on a downscaled sheet.
 
-The final 16 runs cover **4,816 frames and 1,131,265 overlap samples**, with **zero halo, fringe, missing-joint or enclosed-joint-gap pixels**. Every actual 300→next60 loop transition is pixel-identical.
+The final 16 runs cover **4,816 frames and 1,127,915 overlap samples**, with **zero halo, fringe, missing-joint or enclosed-joint-gap pixels**. Every actual 300→next60 loop transition is pixel-identical.
 
 Independent visual verdicts are recorded in [visual-review.json](visual-review.json). Numerical checks do not replace inspection of anatomy, contacts, occlusion and paint continuity.
 
@@ -72,6 +78,7 @@ Run from the repository root in its configured development environment:
 bun scripts/brand/build-generated-landing.mjs
 LANDING_URL=http://localhost:3230 bun scripts/brand/measure-landing-v5.mjs
 LANDING_JOBS=4 bun scripts/brand/check-all-landing-v5.mjs
+bun scripts/brand/catch-gap-comparison.mjs
 LANDING_URL=http://localhost:3230 LANDING_EVIDENCE_DIR=docs/screens/landing-v5 bun scripts/brand/capture-landing-lottie.mjs after
 pnpm run typecheck
 pnpm run lint

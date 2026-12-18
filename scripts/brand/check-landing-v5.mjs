@@ -192,7 +192,9 @@ try {
           fringePixels: drift.fringePixels,
           maxSourceColourDelta: drift.maxColourDelta,
         };
-        const joints = layout.joints.map(joint => {
+        // Keep sampling and extrema updates in the current device scope.
+        const joints = [];
+        for (const joint of layout.joints) {
           const check = measureJoint(joint, snapshot.transforms, masks, scale, offset);
           const m = snapshot.transforms[joint.b],
             angle = Math.atan2(m[1], m[0]);
@@ -205,12 +207,15 @@ try {
             extreme.maximum = angle;
             extreme.maxFrame = frame;
           }
-          return { name: joint.name, ...check };
-        });
+          joints.push({ name: joint.name, ...check });
+        }
         const jointMissingPixels = joints.reduce((n, j) => n + j.missingA + j.missingB, 0);
-        const anatomicalCenters = layout.joints
-          .filter(j => j.a === 'body')
-          .map(j => joints.find(check => check.name === j.name).center.map((n, i) => n * scale + offset[i]));
+        const anatomicalCenters = [];
+        for (const joint of layout.joints) {
+          if (joint.a !== 'body') continue;
+          const check = joints.find(item => item.name === joint.name);
+          anatomicalCenters.push([check.center[0] * scale + offset[0], check.center[1] * scale + offset[1]]);
+        }
         const enclosedGaps = enclosedJointGaps(anatomy, width, height, anatomicalCenters, 40 * scale);
         const coverage = {
           full: opaqueCount(full),
