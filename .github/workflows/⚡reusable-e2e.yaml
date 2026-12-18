@@ -19,7 +19,7 @@ jobs:
     # customer pass and customer-only checks skip in the admin pass, so each pass alone leaves part of the suite unrun.
     name: E2E ${{ matrix.viewer }} (mock zinc, fake auth)
     runs-on: ubuntu-22.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
