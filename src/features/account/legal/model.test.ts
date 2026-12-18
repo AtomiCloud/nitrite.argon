@@ -299,7 +299,7 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
     en: {
       purposeI: ['Who we share your data with', 'only for the reason given there', 'where the law requires'],
       disclosureB: ['Who we share your data with', 'only for the reason given there'],
-      purposesContinueItem: ['Retention of personal data'],
+      purposesContinueItem: ['subject to the "Retention of personal data" section'],
       retentionItem2: ['sign-in account', 'without your name or passport', '5 years', '30 days'],
       transfersItem: [
         'Singapore (AWS)',
@@ -321,6 +321,7 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
         'passport expiry',
       ],
       examplesItem: [
+        'examples of personal data which we may collect from you include',
         'full name',
         'gender',
         'passport number',
@@ -362,7 +363,7 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
         'apabila dikehendaki oleh undang-undang',
       ],
       disclosureB: ['Dengan siapa kami berkongsi data anda', 'hanya atas sebab yang dinyatakan di situ'],
-      purposesContinueItem: ['Penyimpanan data peribadi'],
+      purposesContinueItem: ['tertakluk kepada bahagian "Penyimpanan data peribadi"'],
       retentionItem2: ['akaun log masuk', 'tanpa nama atau pasport anda', '5 tahun', '30 hari'],
       transfersItem: [
         'Singapura (AWS)',
@@ -384,6 +385,7 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
         'tarikh luput pasport',
       ],
       examplesItem: [
+        'contoh data peribadi yang mungkin kami kumpul daripada anda termasuk',
         'nama penuh',
         'jantina',
         'nombor pasport',
@@ -426,7 +428,7 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
     zh: {
       purposeI: ['我们与谁分享您的数据', '仅限其中所述原因', '在法律要求时'],
       disclosureB: ['我们与谁分享您的数据', '仅限其中所述原因'],
-      purposesContinueItem: ['个人数据的保留'],
+      purposesContinueItem: ['但须遵守下文“个人数据的保留”一节'],
       retentionItem2: ['登录账户', '不含您的姓名或护照资料', '5 年', '30 天'],
       transfersItem: [
         '新加坡（AWS）',
@@ -448,6 +450,7 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
         '护照到期日',
       ],
       examplesItem: [
+        '个人数据示例包括',
         '全名',
         '性别',
         '护照号码',
