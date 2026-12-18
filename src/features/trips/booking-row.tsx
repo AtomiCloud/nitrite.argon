@@ -179,7 +179,12 @@ export function BookingRow({
 
       <RowCell area="actions" interactive>
         {b.status === 'Pending' ? (
-          <CancelDialog booking={dialogBooking} actor={actor} triggerClassName={ACTION} />
+          <CancelDialog
+            key={revealed ? 'revealed' : 'masked'}
+            booking={dialogBooking}
+            actor={actor}
+            triggerClassName={ACTION}
+          />
         ) : null}
         {terminable ? (
           <>
@@ -194,7 +199,12 @@ export function BookingRow({
               // zinc sends staff no ticket link: ticket repair (audited, no username) is how they get it
               <ScopedAccessButton bookingId={b.id} status={b.status} className={cn('h-11', ACTION)} />
             ) : null}
-            <TerminateDialog booking={dialogBooking} actor={actor} triggerClassName={ACTION} />
+            <TerminateDialog
+              key={revealed ? 'revealed' : 'masked'}
+              booking={dialogBooking}
+              actor={actor}
+              triggerClassName={ACTION}
+            />
           </>
         ) : null}
         {b.status === 'Buying' && actor.isAdmin ? <RevertButton booking={b} className={ACTION} /> : null}

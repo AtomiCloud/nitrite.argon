@@ -144,7 +144,7 @@ function PassengerRow({ passenger: listed, actor }: { passenger: Passenger; acto
           <RevealButton userId={p.userId} who={listed.fullName ?? undefined} iconOnly variant="outline" />
         ) : null}
         {masked && !revealed ? null : <PassengerFormDialog passenger={p} userId={scope} />}
-        <DeletePassengerDialog passenger={masked ? listed : p} userId={scope} />
+        <DeletePassengerDialog key={revealed ? 'revealed' : 'masked'} passenger={masked ? listed : p} userId={scope} />
       </RowCell>
     </RowItem>
   );

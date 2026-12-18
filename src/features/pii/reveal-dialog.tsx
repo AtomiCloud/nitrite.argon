@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { piiApi } from './api';
-import { REASON_CODES, clock, revealFailureKind, validateReveal, type RevealField } from './logic';
+import { REASON_CODES, clock, monoNow, revealFailureKind, validateReveal, type RevealField } from './logic';
 import { useReveals } from './reveal-provider';
 import { STICKY_FOOTER } from '@/features/trips/trip-bits';
 
@@ -26,6 +26,13 @@ import { STICKY_FOOTER } from '@/features/trips/trip-bits';
  * on a match does this ONE user's data come back. The dialog never shows, prefills or hints at the real username.
  * Nothing typed here is stored anywhere.
  */
+/**
+ * When each subject's rate-limit wait ends (monotonic), kept in memory for the page session: closing and reopening
+ * the dialog, or revealing from another row of the same customer, still shows the wait. Only a deadline is kept,
+ * never anything typed.
+ */
+const waitUntilBySubject = new Map<string, number>();
+
 export function RevealDialog({
   userId,
   open,
@@ -56,10 +63,25 @@ export function RevealDialog({
   useEffect(() => {
     if (retryUntil === null) return;
     const id = setInterval(() => {
-      setNow(Date.now());
+      setNow(monoNow());
     }, 500);
     return () => clearInterval(id);
   }, [retryUntil]);
+  // opening again: pick the wait back up, and show why submit is off
+  const [openCount, setOpenCount] = useState(0);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      // a fresh form every time it opens, even if the last one is still animating closed
+      setOpenCount(n => n + 1);
+      const until = waitUntilBySubject.get(userId);
+      if (until !== undefined && until > monoNow()) {
+        setRetryUntil(until);
+        setFailure({ kind: 'rateLimited' });
+      }
+    }
+  }
   const waitMs = retryUntil === null ? 0 : Math.max(0, retryUntil - now);
   const waiting = waitMs > 0;
   const summary = useRef<HTMLDivElement>(null);
@@ -109,9 +131,10 @@ export function RevealDialog({
       const kind = revealFailureKind(r.problem);
       setFailure({ kind, trace: r.problem.traceId });
       if (kind === 'rateLimited' && r.problem.retryAfterSeconds) {
-        const t0 = Date.now();
+        const t0 = monoNow();
         setNow(t0);
         setRetryUntil(t0 + r.problem.retryAfterSeconds * 1000);
+        waitUntilBySubject.set(userId, t0 + r.problem.retryAfterSeconds * 1000);
       }
       setFocusTick(n => n + 1);
       return;
@@ -161,7 +184,7 @@ export function RevealDialog({
           <DialogDescription>{t('dialog.description')}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={submit} noValidate className="flex flex-col gap-4" data-testid="reveal-form">
+        <form key={openCount} onSubmit={submit} noValidate className="flex flex-col gap-4" data-testid="reveal-form">
           {/* error summary: focused on a failed submit, each item links to its field (aria-live via role=alert) */}
           {summaryItems.length > 0 ? (
             <div

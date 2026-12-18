@@ -3,6 +3,8 @@ import { auditHref, dayRange, parseAuditFilters } from './audit-query';
 import {
   REASON_CODES,
   clock,
+  deadlineFor,
+  isLive,
   isMaskedFor,
   isMaskedNumber,
   purposeForStatus,
@@ -286,5 +288,26 @@ describe('audit URL hardening', () => {
     const row = { id: 'a1', createdAt: '2026-12-17T10:00:00Z', kind: 'Brand new', outcome: 'Success' };
     // Act / Assert
     expect(toAuditPage({ items: [row], page: 1, pageSize: 50, total: 1 }).rows[0].kind).toBe('Unknown');
+  });
+});
+
+describe('monotonic deadlines', () => {
+  it('counts a grant from when the request left, capped at five minutes', () => {
+    // Arrange / Act / Assert
+    expect(deadlineFor(1000, 3000)).toBe(4000);
+    expect(deadlineFor(1000, 10 * 60_000)).toBe(1000 + 5 * 60_000);
+  });
+
+  it('is over exactly at the deadline, never one tick later', () => {
+    expect(isLive(4000, 3999)).toBe(true);
+    expect(isLive(4000, 4000)).toBe(false);
+    expect(isLive(4000, 9_999_999)).toBe(false);
+  });
+
+  it('an answer that took longer than its lifetime is dead on arrival', () => {
+    // Arrange: a 1s grant requested at t=100ms, answered at t=1900ms (1.8s of transport)
+    const until = deadlineFor(100, 1000);
+    // Act / Assert
+    expect(isLive(until, 1900)).toBe(false);
   });
 });

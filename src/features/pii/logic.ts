@@ -1,5 +1,6 @@
 import type { Failure } from '@/lib/api/problem';
 import type { PiiBookingPurpose } from '@/lib/api/core/data-contracts';
+import { MAX_TTL_MS } from './model';
 
 /**
  * Why staff reveal: a CODE from zinc's fixed list (never free text; zinc rejects anything else).
@@ -53,6 +54,22 @@ export function revealFailureKind(f: Pick<Failure, 'code' | 'reason' | 'status'>
   if (f.code === 'reveal_rate_limited' || f.reason === 'reveal_rate_limited' || f.status === 429) return 'rateLimited';
   if (f.code === 'reveal_username_mismatch' || f.reason === 'reveal_username_mismatch') return 'mismatch';
   return 'other';
+}
+
+/**
+ * The MONOTONIC clock (milliseconds since the page started; it never steps, whatever happens to the wall clock).
+ * Every reveal deadline and countdown uses it, so a system clock set back can never keep a grant alive.
+ */
+export const monoNow = (): number => performance.now();
+
+/** When a grant that was requested at `startedAt` (monotonic) must be masked again: its lifetime, capped at five minutes. */
+export function deadlineFor(startedAt: number, ttlMs: number): number {
+  return startedAt + Math.min(ttlMs, MAX_TTL_MS);
+}
+
+/** Still showing? Exactly at the deadline it is already over. */
+export function isLive(until: number, now: number): boolean {
+  return now < until;
 }
 
 /** "4:07" for a remaining time; never negative. */

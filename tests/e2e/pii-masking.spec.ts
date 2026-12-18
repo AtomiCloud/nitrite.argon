@@ -17,6 +17,8 @@ const PASSPORT_MASKED = 'G55****3C';
 
 async function openReveal(page: Page) {
   const dialog = page.getByRole('dialog', { name: 'Reveal personal details' });
+  // a dialog that is still closing (Escape, success) must be gone before the next one opens: no reuse of its fields
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   // retried: on the dev server a click only works once React has hydrated
   await expect(async () => {
     if (!(await dialog.isVisible())) await page.getByTestId('reveal-details').first().click();
@@ -91,6 +93,56 @@ test.describe('staff', () => {
     await banner.getByTestId('hide-all').click();
     await expect(banner).toHaveCount(0);
     await expect(page.getByTestId('booking-card').first()).toContainText(WONG_MASKED);
+  });
+
+  test('a system clock set BACK cannot keep an expired grant alive or show a late one', async ({ page, request }) => {
+    // Arrange: a 1-second grant whose answer is held for 1.8 seconds
+    await request.post(`${ZINC_URL}/__mock/pii/reset`, { data: { ttlSeconds: 1 } });
+    await page.clock.install();
+    await page.route('**/pii/reveal', async route => {
+      const response = await route.fetch();
+      await new Promise(r => setTimeout(r, 1800));
+      await route.fulfill({ response });
+    });
+    await page.goto(OTHER);
+    const dialog = await submitReveal(page, 'wong-kx');
+    // Act: while the answer is in flight the wall clock is corrected 10 minutes BACKWARDS
+    await page.waitForTimeout(400);
+    await page.clock.setSystemTime(Date.now() - 600_000);
+    // Assert: the grant is over by the monotonic clock, so nothing is shown
+    await expect(dialog.getByTestId('reveal-errors')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('reveal-banner')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText(WONG);
+  });
+
+  test('a displayed grant still expires on time after the system clock is set back', async ({ page, request }) => {
+    await request.post(`${ZINC_URL}/__mock/pii/reset`, { data: { ttlSeconds: 3 } });
+    await page.clock.install();
+    await page.goto(OTHER);
+    await submitReveal(page, 'wong-kx');
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG);
+    // the wall clock jumps back 10 minutes: under a wall-clock timer this would add ten minutes to the grant
+    await page.clock.setSystemTime(Date.now() - 600_000);
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG_MASKED, { timeout: 8000 });
+    await expect(page.getByTestId('reveal-banner')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText(WONG);
+  });
+
+  test('a throttled timer cannot leave a grant on screen: time jumps past the deadline, then the tab is focused', async ({
+    page,
+    request,
+  }) => {
+    await request.post(`${ZINC_URL}/__mock/pii/reset`, { data: { ttlSeconds: 3 } });
+    await page.clock.install();
+    await page.goto(OTHER);
+    await submitReveal(page, 'wong-kx');
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG);
+    // time passes in one jump (a suspended laptop, a throttled background tab): the sweep and the focus check both
+    // see the deadline is past
+    await page.clock.fastForward(60_000);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.getByTestId('booking-card').first()).toContainText(WONG_MASKED);
+    await expect(page.getByTestId('reveal-banner')).toHaveCount(0);
   });
 
   test('a hidden tab or a page restored from the back-forward cache masks everything again', async ({ page }) => {
@@ -207,6 +259,29 @@ test.describe('staff', () => {
     const dialog = await submitReveal(page, 'wong-kx');
     await expect(dialog.getByTestId('reveal-errors')).toContainText('Too many attempts');
     await expect(page.getByTestId('reveal-banner')).toHaveCount(0);
+    // zinc's Retry-After shows as a countdown and switches submit off
+    await expect(dialog.getByTestId('reveal-errors')).toContainText(/Try again in \d+:\d{2}/);
+    await expect(dialog.getByTestId('reveal-submit')).toBeDisabled();
+    // the wait is remembered (in memory) when the dialog is closed and opened again
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    const again = await openReveal(page);
+    await expect(again.getByTestId('reveal-errors')).toContainText(/Try again in \d+:\d{2}/);
+    await expect(again.getByTestId('reveal-submit')).toBeDisabled();
+  });
+
+  test('a real name pasted into a delete confirmation is gone when the reveal ends', async ({ page, request }) => {
+    await request.post(`${ZINC_URL}/__mock/pii/reset`, { data: { ttlSeconds: 3 } });
+    await page.goto('/passengers?userId=mock-user-0002');
+    await submitReveal(page, 'wong-kx');
+    const card = page.getByTestId('passenger-card').first();
+    await expect(card).toContainText(WONG);
+    await card.getByRole('button', { name: /^Delete / }).click();
+    await page.getByRole('dialog').getByRole('textbox').fill(WONG); // copied from the revealed row
+    // the grant ends: the dialog closes with it and nothing typed survives
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 8000 });
+    await card.getByRole('button', { name: /^Delete / }).click();
+    await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue('');
   });
 
   test('a completed trip has no ticket for staff until ticket repair access, which needs no username', async ({

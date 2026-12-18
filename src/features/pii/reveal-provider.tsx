@@ -11,7 +11,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { MAX_TTL_MS, type BookingAccess, type PayoutAccess, type RevealBundle } from './model';
+import { deadlineFor, isLive, monoNow } from './logic';
+import type { BookingAccess, PayoutAccess, RevealBundle } from './model';
 
 /**
  * Where revealed personal data lives: React state, in memory, nowhere else. Never localStorage, sessionStorage,
@@ -35,7 +36,7 @@ type Value =
 
 interface Active {
   value: Value;
-  /** local clock instant it re-masks: when it arrived + the server's own lifetime (clock-skew safe) */
+  /** monotonic instant it re-masks: when the request LEFT + the server's own lifetime (clock-skew safe) */
   until: number;
 }
 
@@ -72,8 +73,8 @@ interface Reveals {
   live: { userId: string; until: number }[];
 }
 
-/** the clock, read at call time (a render-time read of Date.now() is flagged as impure) */
-const nowMs = () => Date.now();
+/** the monotonic clock, read at call time (a render-time read of a clock is flagged as impure) */
+const nowMs = () => monoNow();
 
 const NONE_REVEALS: Record<string, Active> = {};
 const NONE: Reveals = {
@@ -107,6 +108,15 @@ export function PiiRevealProvider({ children }: { children: React.ReactNode }) {
   }, [state.gen]);
 
   const reset = useCallback(() => setState(s => ({ ...s, gen: s.gen + 1, reveals: {} })), []);
+  // drops every grant whose monotonic deadline has passed; a no-op (same state) when none has
+  const prune = useCallback(
+    () =>
+      setState(s => {
+        const keep = Object.entries(s.reveals).filter(([, a]) => isLive(a.until, monoNow()));
+        return keep.length === Object.keys(s.reveals).length ? s : { ...s, reveals: Object.fromEntries(keep) };
+      }),
+    [],
+  );
 
   // A reveal belongs to the route it was made on: leave the route and it is dropped for good (coming back to the
   // same route later shows everything masked again). Adjusting state while rendering is React's own pattern for
@@ -127,45 +137,49 @@ export function PiiRevealProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') reset();
+      else prune();
     };
+    // a throttled or frozen timer may not have fired: coming back to the tab re-checks every deadline at once
+    const onFocus = () => prune();
     const onPageHide = () => reset();
     const onPageShow = (e: PageTransitionEvent) => {
       if (e.persisted) reset();
     };
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('focus', onFocus);
     window.addEventListener('pageshow', onPageShow);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('focus', onFocus);
       window.removeEventListener('pageshow', onPageShow);
     };
-  }, [reset]);
+  }, [reset, prune]);
 
   const next = Object.values(reveals).reduce<number | null>((m, a) => (m === null || a.until < m ? a.until : m), null);
   useEffect(() => {
     if (next === null) return;
-    // wake exactly at the soonest expiry and drop whatever is over; each drop re-runs this for the next one
-    const timer = setTimeout(
-      () =>
-        setState(s => ({
-          ...s,
-          reveals: Object.fromEntries(Object.entries(s.reveals).filter(([, a]) => a.until > Date.now())),
-        })),
-      Math.max(0, next - Date.now()),
-    );
-    return () => clearTimeout(timer);
-  }, [next]);
+    // wake exactly at the soonest deadline; a one-second sweep backs it up (a throttled timer, a re-render, a clock
+    // that jumped): whatever is over is dropped from state, so nothing depends on a single timer firing
+    const timer = setTimeout(prune, Math.max(0, next - monoNow()));
+    const sweep = setInterval(prune, 1000);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(sweep);
+    };
+  }, [next, prune]);
 
-  const begin = useCallback((): Ticket => ({ gen: genRef.current, startedAt: Date.now() }), []);
+  const begin = useCallback((): Ticket => ({ gen: genRef.current, startedAt: monoNow() }), []);
 
   const add = useCallback(
     (key: string, value: Value, ttlMs: number, t: Ticket): PutResult => {
       // refused: the screen was masked, navigated or hidden since the request left
       if (t.gen !== genRef.current || document.visibilityState === 'hidden') return 'stale';
       // counted from when the request LEFT (the grant was made at or after that), never from when it arrived
-      const until = t.startedAt + Math.min(ttlMs, MAX_TTL_MS);
-      if (until <= Date.now()) return 'expired';
+      // (monotonic: a system clock that steps back changes nothing)
+      const until = deadlineFor(t.startedAt, ttlMs);
+      if (!isLive(until, monoNow())) return 'expired';
       setState(s =>
         s.gen !== t.gen
           ? s
@@ -203,7 +217,7 @@ export function PiiRevealProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<Reveals>(() => {
     // every read re-checks the clock: an expired grant is never handed out, even before its timer has fired
-    const alive = (a: Active | undefined) => (a && a.until > nowMs() ? a.value : undefined);
+    const alive = (a: Active | undefined) => (a && isLive(a.until, nowMs()) ? a.value : undefined);
     const live = new Map<string, number>();
     for (const a of Object.values(reveals)) {
       if (!alive(a)) continue;

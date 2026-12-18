@@ -3,7 +3,7 @@ import { LockOpen } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { clock } from './logic';
+import { clock, monoNow } from './logic';
 import { useReveals } from './reveal-provider';
 
 /** Re-reads the clock every second while something is revealed (a render never reads the clock itself). */
@@ -11,7 +11,7 @@ function useNow(active: boolean): number {
   const [now, setNow] = useState(0);
   useEffect(() => {
     if (!active) return;
-    const tick = () => setNow(Date.now());
+    const tick = () => setNow(monoNow());
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
