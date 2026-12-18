@@ -10,6 +10,7 @@ import type { FeeRes, WithdrawalAction, WithdrawalPrincipalRes } from './model';
 import { moneyApi } from './api';
 import { piiApi } from '@/features/pii/api';
 import { isMaskedNumber } from '@/features/pii/logic';
+import { InlineRevealStatus } from '@/features/pii/reveal-banner';
 import { useReveals } from '@/features/pii/reveal-provider';
 import { calcFee } from './fee';
 import { completeManualI18nPrefix, isCardRefund, rmiActions, withdrawalNet } from './withdrawal';
@@ -245,6 +246,7 @@ export function WithdrawalActions({
                           values,
                         )}
                   </p>
+                  {payout && !card && <InlineRevealStatus userId={payout.userId} />}
                   {numberMasked && !card && (
                     <div className="flex flex-col items-start gap-1">
                       <p className="text-muted-foreground text-xs">{t('withdrawals.payout.hint')}</p>

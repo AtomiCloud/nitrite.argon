@@ -24,7 +24,7 @@ export default async function PassengersPage({ searchParams }: { searchParams: S
   // Staff cannot search another user's passengers by name (masked for them; zinc answers 400): search by user id.
   const masked = viewer.isAdmin && requested.userId !== userId;
   const filters = viewer.isAdmin ? { ...requested, search: masked ? '' : requested.search } : { ...requested, userId };
-  if (filters.userId !== requested.userId) redirect(passengersHref(filters));
+  if (passengersHref(filters) !== passengersHref(requested)) redirect(passengersHref(filters));
   const t = await getTranslations('passengers.list');
   const data = await loadPassengers(viewer.session.accessToken, filters);
 

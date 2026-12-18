@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { piiApi } from './api';
-import { REASON_CODES, revealFailureKind, validateReveal, type RevealField } from './logic';
+import { REASON_CODES, clock, revealFailureKind, validateReveal, type RevealField } from './logic';
 import { useReveals } from './reveal-provider';
 import { STICKY_FOOTER } from '@/features/trips/trip-bits';
 
@@ -30,10 +30,13 @@ export function RevealDialog({
   userId,
   open,
   onOpenChange,
+  onCloseAutoFocus,
 }: {
   userId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** where focus goes when the dialog closes (the caller's button) */
+  onCloseAutoFocus?: (e: Event) => void;
 }) {
   const t = useTranslations('adminOps.pii');
   const te = useTranslations('adminOps.pii.errors');
@@ -47,6 +50,18 @@ export function RevealDialog({
   const [failure, setFailure] = useState<{ kind: 'mismatch' | 'rateLimited' | 'other'; trace?: string | null } | null>(
     null,
   );
+  // a rate limit says how long to wait: submit stays off until then, with a countdown
+  const [retryUntil, setRetryUntil] = useState<number | null>(null);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (retryUntil === null) return;
+    const id = setInterval(() => {
+      setNow(Date.now());
+    }, 500);
+    return () => clearInterval(id);
+  }, [retryUntil]);
+  const waitMs = retryUntil === null ? 0 : Math.max(0, retryUntil - now);
+  const waiting = waitMs > 0;
   const summary = useRef<HTMLDivElement>(null);
   // bumped when a submit fails: the error summary has rendered by the time this effect runs, so it can take focus
   const [focusTick, setFocusTick] = useState(0);
@@ -67,6 +82,7 @@ export function RevealDialog({
     setTouched({});
     setSubmitted(false);
     setFailure(null);
+    setRetryUntil(null);
   }
 
   function change(next: boolean) {
@@ -90,7 +106,13 @@ export function RevealDialog({
     const r = await piiApi().reveal(userId, { username, reason }, te('other'));
     setBusy(false);
     if (!r.ok) {
-      setFailure({ kind: revealFailureKind(r.problem), trace: r.problem.traceId });
+      const kind = revealFailureKind(r.problem);
+      setFailure({ kind, trace: r.problem.traceId });
+      if (kind === 'rateLimited' && r.problem.retryAfterSeconds) {
+        const t0 = Date.now();
+        setNow(t0);
+        setRetryUntil(t0 + r.problem.retryAfterSeconds * 1000);
+      }
       setFocusTick(n => n + 1);
       return;
     }
@@ -112,12 +134,25 @@ export function RevealDialog({
       : [
           ...(shown('username') ? [{ field: 'username' as const, text: te(shown('username')!) }] : []),
           ...(shown('reason') ? [{ field: 'reason' as const, text: te(shown('reason')!) }] : []),
-          ...(failure ? [{ field: mismatch ? ('username' as const) : null, text: te(failure.kind) }] : []),
+          ...(failure
+            ? [
+                {
+                  field: mismatch ? ('username' as const) : null,
+                  text:
+                    failure.kind === 'rateLimited' && waiting
+                      ? te('rateLimitedIn', { time: clock(waitMs) })
+                      : te(failure.kind),
+                },
+              ]
+            : []),
         ];
 
   return (
     <Dialog open={open} onOpenChange={change}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <DialogContent
+        onCloseAutoFocus={onCloseAutoFocus}
+        className="max-h-[90dvh] overflow-y-auto pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ShieldAlert className="text-primary size-5 shrink-0" aria-hidden="true" />
@@ -225,6 +260,7 @@ export function RevealDialog({
               type="submit"
               className="h-11"
               loading={busy}
+              disabled={waiting}
               loadingLabel={t('dialog.submitting')}
               data-testid="reveal-submit"
             >

@@ -241,6 +241,37 @@ test.describe('staff', () => {
     await expect(dialog).toContainText('******67');
     await dialog.getByTestId('show-payout-number').click();
     await expect(dialog).toContainText('91234567');
+    // the page-level bar is behind the modal, so the dialog carries its own "Hide now"
+    await dialog.getByTestId('inline-hide').click();
+    await expect(dialog).toContainText('******67');
+    await expect(dialog).not.toContainText('91234567');
+  });
+
+  test('focus returns to the row button after Escape, Cancel and a successful reveal', async ({ page }) => {
+    await page.goto(OTHER);
+    const eye = page.getByTestId('reveal-details').first();
+    await openReveal(page);
+    await page.keyboard.press('Escape');
+    await expect(eye).toBeFocused();
+    const dialog = await openReveal(page);
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(eye).toBeFocused();
+    await submitReveal(page, 'wong-kx');
+    // the same spot now holds "Hide details": focus lands there
+    await expect(page.getByTestId('hide-details').first()).toBeFocused();
+  });
+
+  test('screen readers hear one message when details open and one when they hide again, not the countdown', async ({
+    page,
+  }) => {
+    await page.goto(OTHER);
+    await expect(page.getByTestId('reveal-announce')).toHaveText('');
+    await submitReveal(page, 'wong-kx');
+    await expect(page.getByTestId('reveal-announce')).toHaveText('Full details showing for 1 customer.');
+    // the bar itself is not a live region (its countdown would be re-read every second)
+    await expect(page.getByTestId('reveal-banner')).not.toHaveAttribute('aria-live', /.+/);
+    await page.getByTestId('hide-all').click();
+    await expect(page.getByTestId('reveal-announce')).toHaveText('Personal details are hidden again.');
   });
 
   test('ticket repair: staff replace a completed booking\u2019s ticket without the Tin machine, audited', async ({
@@ -271,6 +302,21 @@ test.describe('staff', () => {
     await expect(page.getByTestId('reveal-banner')).toBeVisible();
     await page.goto('/pii-access-log');
     await expect(page.getByText('Fraud review').locator('visible=true').first()).toBeVisible();
+  });
+
+  test('the audit kind filter survives typing a customer id, and a pill resets the draft', async ({ page }) => {
+    await page.goto('/pii-access-log');
+    await page.getByTestId('audit-kinds').getByRole('link', { name: 'Ticket repair' }).click();
+    await expect(page).toHaveURL(/kind=TicketRepair/);
+    await page.getByLabel('Customer user ID').fill('mock-user-0002');
+    await expect(page).toHaveURL(/subjectUserId=mock-user-0002/);
+    await expect(page).toHaveURL(/kind=TicketRepair/);
+    // another navigation (a pill) shows what the URL says, not the old draft
+    await page.getByTestId('audit-kinds').getByRole('link', { name: 'Manual payout' }).click();
+    await expect(page).toHaveURL(/kind=ManualPayout/);
+    await expect(page.getByLabel('Customer user ID')).toHaveValue('mock-user-0002');
+    await page.goto('/pii-access-log?from=2026-02-31&page=99999');
+    await expect(page.getByRole('heading', { level: 1, name: 'PII access log' })).toBeVisible();
   });
 
   test('booking detail: masked passenger and owner email, revealed on request', async ({ page }) => {

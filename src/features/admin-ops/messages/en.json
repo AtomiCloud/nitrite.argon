@@ -111,12 +111,15 @@
         "rateLimited": "You can try 5 times every 10 minutes. Wait a little, then try again.",
         "otherTitle": "Couldn't reveal the details",
         "other": "Nothing was shown. Try again; if it keeps failing, send support the trace id.",
-        "reasonRequired": "Pick why you need the details"
+        "reasonRequired": "Pick why you need the details",
+        "usernameLong": "A username is at most 256 characters",
+        "rateLimitedIn": "Too many attempts. Try again in {time}."
       },
       "banner": {
         "showing": "{count, plural, one {Full details showing for # customer.} other {Full details showing for # customers.}}",
         "remasks": "Hides again in {time}.",
-        "hideNow": "Hide now"
+        "hideNow": "Hide now",
+        "hiddenAgain": "Personal details are hidden again."
       },
       "log": {
         "title": "PII access log",

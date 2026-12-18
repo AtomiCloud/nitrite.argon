@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFormat } from '@/hooks/use-format';
 import { Pagination } from '@/features/trips/pagination';
-import { AUDIT_KINDS, auditHref, type AuditFilters } from './audit-query';
+import { AUDIT_KINDS, auditHref, parseAuditFilters, type AuditFilters } from './audit-query';
 import type { AuditPage, AuditRow } from './model';
 
 const OUTCOME_TONE: Record<AuditRow['outcome'], Tone> = {
@@ -38,19 +38,31 @@ export function AuditView({ page, filters }: { page: AuditPage; filters: AuditFi
   const [pending, start] = useTransition();
   const [draft, setDraft] = useState(filters);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // the last URL this view wrote itself: any other URL change (a pill, back/forward, a typed link) resets the draft
+  const wrote = useRef(auditHref(filters));
+  const urlKey = auditHref(filters);
   const filtering = Boolean(filters.subjectUserId || filters.actorUserId || filters.kind || filters.from || filters.to);
 
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+  useEffect(() => {
+    if (urlKey === wrote.current) return;
+    // another navigation won: cancel a stale debounce and show what the URL says
+    if (timer.current) clearTimeout(timer.current);
+    wrote.current = urlKey;
+    setDraft(parseAuditFilters(Object.fromEntries(new URL(urlKey, 'http://x').searchParams)));
+  }, [urlKey]);
 
   const push = (next: AuditFilters, delay: number) => {
     if (timer.current) clearTimeout(timer.current);
+    wrote.current = auditHref({ ...next, page: 1 });
     timer.current = setTimeout(
       () => start(() => router.replace(auditHref({ ...next, page: 1 }), { scroll: false })),
       delay,
     );
   };
   const update = (key: 'subjectUserId' | 'actorUserId' | 'from' | 'to', value: string, delay = DEBOUNCE_MS) => {
-    const next = { ...draft, [key]: value };
+    // the kind lives in the URL (the pills), so it is always the current one, never the draft's first copy
+    const next = { ...draft, kind: filters.kind, [key]: value };
     setDraft(next);
     push(next, delay);
   };
@@ -101,7 +113,7 @@ export function AuditView({ page, filters }: { page: AuditPage; filters: AuditFi
       header: t('colKind'),
       cell: r => (
         <span className="flex min-w-0 flex-col text-left">
-          <span className="font-medium">{t(`kind.${r.kind}`)}</span>
+          <span className="font-medium">{r.kind === 'Unknown' ? t('unknown') : t(`kind.${r.kind}`)}</span>
           {r.withdrawalId || r.bookingId ? (
             <span className="text-muted-foreground truncate font-mono text-xs">{r.withdrawalId ?? r.bookingId}</span>
           ) : null}

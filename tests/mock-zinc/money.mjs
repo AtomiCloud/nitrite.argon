@@ -1,5 +1,5 @@
 import { withdrawalSettings, resetWithdrawalSettings } from './_shared.mjs';
-import { auditScoped, masksFor, maskPhone, SCOPE_TTL_MS, scopeProblem } from './pii.mjs';
+import { auditScoped, masksFor, maskPhone, SCOPE_TTL_MS, scopeProblem, viewerIsStaff } from './pii.mjs';
 
 /** Local, deterministic sandbox fixtures. No network payment/ticket calls. */
 export function makeRoutes({ json, problem, body, USER_ID }) {
@@ -213,29 +213,28 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       'POST',
       /^\/api\/v1(?:\.0)?\/Withdrawal\/([^/]+)\/payout-details$/,
       (res, [id]) => {
+        if (!viewerIsStaff()) return problem(res, 403, 'Forbidden', 'admin only');
         const w = id === otherWithdrawal.id ? otherWithdrawal : withdrawals.find(w => w.id === id);
         if (!w) return problem(res, 404, 'Not Found', 'Withdrawal not found');
         const subject = w.subject ?? USER_ID;
         const status = w.status.status;
         if (w.record.method !== 'PayNow' || !['Pending', 'RequireManualIntervention'].includes(status)) {
-          if (masksFor(subject))
-            auditScoped({
-              kind: 'ManualPayout',
-              subjectUserId: subject,
-              reason: 'manual_payout',
-              outcome: 'NotApplicable',
-              withdrawalId: id,
-            });
-          return scopeProblem(json, res, 'manual_payout', status);
-        }
-        if (masksFor(subject))
           auditScoped({
             kind: 'ManualPayout',
             subjectUserId: subject,
             reason: 'manual_payout',
-            outcome: 'Success',
+            outcome: 'NotApplicable',
             withdrawalId: id,
           });
+          return scopeProblem(json, res, 'manual_payout', status);
+        }
+        auditScoped({
+          kind: 'ManualPayout',
+          subjectUserId: subject,
+          reason: 'manual_payout',
+          outcome: 'Success',
+          withdrawalId: id,
+        });
         const now = Date.now();
         json(res, 200, {
           withdrawalId: id,

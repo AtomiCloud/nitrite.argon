@@ -111,12 +111,15 @@
         "rateLimited": "每 10 分钟最多尝试 5 次。请稍等片刻再试。",
         "otherTitle": "无法显示详情",
         "other": "没有显示任何内容。请重试；如果持续失败，请把追踪编号发给支持团队。",
-        "reasonRequired": "请选择需要这些详情的原因"
+        "reasonRequired": "请选择需要这些详情的原因",
+        "usernameLong": "用户名最多 256 个字符",
+        "rateLimitedIn": "尝试次数过多。请在 {time} 后重试。"
       },
       "banner": {
         "showing": "{count, plural, other {正在显示 # 位客户的完整详情。}}",
         "remasks": "{time} 后自动隐藏。",
-        "hideNow": "立即隐藏"
+        "hideNow": "立即隐藏",
+        "hiddenAgain": "个人信息已再次隐藏。"
       },
       "log": {
         "title": "个人信息访问日志",

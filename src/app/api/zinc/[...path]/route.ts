@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
  */
 // idempotency-key: zinc's purchase and submit-lines replay a retry that carries the same key instead of booking twice
 const FORWARD_REQUEST_HEADERS = ['content-type', 'accept', 'accept-language', 'idempotency-key'];
-const FORWARD_RESPONSE_HEADERS = ['content-type', 'content-disposition', 'cache-control'];
+const FORWARD_RESPONSE_HEADERS = ['content-type', 'content-disposition', 'cache-control', 'retry-after'];
 
 function sameOrigin(request: NextRequest): boolean {
   // Browsers send Sec-Fetch-Site on every fetch; reject cross-site writes (CSRF).

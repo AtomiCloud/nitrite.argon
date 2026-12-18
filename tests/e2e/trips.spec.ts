@@ -202,9 +202,28 @@ test.describe('bookings list: admin', () => {
   });
 
   test('an old link that searches by passenger name is ignored for staff instead of failing', async ({ page }) => {
-    await page.goto('/bookings?passengerName=wong&sortBy=PassportNumber');
+    // every request the page makes (list and count) is watched: none may carry a masked-field predicate
+    const sent: string[] = [];
+    page.on('request', r => {
+      if (/\/Booking\//.test(r.url())) sent.push(r.url());
+    });
+    await page.goto('/bookings?status=Pending&passengerName=wong&passportNumber=G55&sortBy=PassportNumber');
     await expect(page.getByTestId('booking-card').first()).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
+    // the URL itself is cleaned, other filters stay
+    await expect(page).toHaveURL(/status=Pending/);
+    await expect(page).not.toHaveURL(/passengerName|passportNumber|PassportNumber/);
+    expect(sent.filter(u => /PassengerName|PassportNumber|passengerName|passportNumber/.test(u))).toEqual([]);
+  });
+
+  test('old passenger-name and email links are cleaned for staff too', async ({ page }) => {
+    await page.goto('/passengers?userId=mock-user-0002&search=wong');
+    await expect(page.getByTestId('passenger-card').first()).toBeVisible();
+    await expect(page).not.toHaveURL(/search=/);
+    await page.goto('/users?username=alice&email=a%40b.com');
+    await expect(page.getByTestId('users-count')).toBeVisible();
+    await expect(page).toHaveURL(/username=alice/);
+    await expect(page).not.toHaveURL(/email=/);
   });
 
   test('manual-intervention rows offer refund, revert and complete', async ({ page }) => {

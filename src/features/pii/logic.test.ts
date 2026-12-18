@@ -263,3 +263,28 @@ describe('scoped access mappers', () => {
     expect(isMaskedNumber(null)).toBe(false);
   });
 });
+
+describe('audit URL hardening', () => {
+  it('drops dates that are not real days and bounds the page to 1..10000', () => {
+    // Arrange / Act
+    const bad = parseAuditFilters({ from: '2026-02-31', to: '2026-13-01', page: '999999' });
+    const low = parseAuditFilters({ page: '-4' });
+    // Assert
+    expect(bad).toMatchObject({ from: '', to: '', page: 10000 });
+    expect(low.page).toBe(1);
+  });
+
+  it('puts a reversed range the right way round', () => {
+    expect(parseAuditFilters({ from: '2026-12-20', to: '2026-12-01' })).toMatchObject({
+      from: '2026-12-01',
+      to: '2026-12-20',
+    });
+  });
+
+  it('never mislabels an unknown kind as a username reveal', () => {
+    // Arrange
+    const row = { id: 'a1', createdAt: '2026-12-17T10:00:00Z', kind: 'Brand new', outcome: 'Success' };
+    // Act / Assert
+    expect(toAuditPage({ items: [row], page: 1, pageSize: 50, total: 1 }).rows[0].kind).toBe('Unknown');
+  });
+});

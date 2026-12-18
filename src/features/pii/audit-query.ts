@@ -28,17 +28,29 @@ export const EMPTY_AUDIT_FILTERS: AuditFilters = {
 };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** zinc's validator: pages are 1..10000 */
+export const MAX_AUDIT_PAGE = 10_000;
+
+/** A real calendar day (2026-02-31 is not one), yyyy-MM-dd. */
+function realDay(v: string | null): string {
+  if (!v || !DAY.test(v)) return '';
+  const d = new Date(`${v}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v ? '' : v;
+}
 
 export function parseAuditFilters(sp: Awaited<SearchParams>): AuditFilters {
   const page = Number.parseInt(one(sp.page) ?? '', 10);
-  const day = (v: string | null) => (v && DAY.test(v) ? v : '');
+  let from = realDay(one(sp.from));
+  let to = realDay(one(sp.to));
+  // a reversed range is put the right way round rather than refused
+  if (from && to && from > to) [from, to] = [to, from];
   return {
     subjectUserId: (one(sp.subjectUserId) ?? '').trim(),
     actorUserId: (one(sp.actorUserId) ?? '').trim(),
     kind: AUDIT_KINDS.find(k => k === one(sp.kind)) ?? '',
-    from: day(one(sp.from)),
-    to: day(one(sp.to)),
-    page: Number.isFinite(page) && page > 0 ? page : 1,
+    from,
+    to,
+    page: Number.isFinite(page) && page > 0 ? Math.min(page, MAX_AUDIT_PAGE) : 1,
   };
 }
 

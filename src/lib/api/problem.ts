@@ -69,6 +69,19 @@ export interface Failure {
   reason?: string;
   /** Typed payload for the few Problems a screen acts on; narrowed here and nowhere else. */
   payload?: FailurePayload;
+  /** How long to wait before trying again (a rate limit): zinc's typed `retryAfterSeconds` or its Retry-After header. */
+  retryAfterSeconds?: number;
+}
+
+/** Seconds from a typed field or a Retry-After header value; only a sane positive wait counts (capped at one hour). */
+export function toRetryAfter(value: unknown): number | undefined {
+  const n =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string' && /^\d{1,6}$/.test(value.trim())
+        ? Number(value)
+        : NaN;
+  return Number.isFinite(n) && n > 0 ? Math.min(3600, Math.ceil(n)) : undefined;
 }
 
 /**
@@ -179,6 +192,7 @@ function toFailure(p: Problem): Failure {
     detail: p.detail ? p.detail : undefined,
     reason: typeof p.code === 'string' && p.code !== '' ? p.code : undefined,
     payload: identity ? narrow(identity, p.data) : undefined,
+    retryAfterSeconds: toRetryAfter((p.data as { retryAfterSeconds?: unknown } | null | undefined)?.retryAfterSeconds),
   };
 }
 
@@ -211,9 +225,13 @@ function isHttpResponse(value: unknown): value is HttpResponse<unknown, unknown>
 }
 
 function fromResponse(r: HttpResponse<unknown, unknown>, fallback: string): Failure {
-  return (
-    parseFailure(r.error) ?? localProblem(fallback, typeof r.error === 'string' ? r.error : r.statusText, r.status)
-  );
+  const failure =
+    parseFailure(r.error) ?? localProblem(fallback, typeof r.error === 'string' ? r.error : r.statusText, r.status);
+  // the Retry-After header is the fallback when the typed body field is absent
+  const header = toRetryAfter(r.headers?.get?.('retry-after'));
+  return failure.retryAfterSeconds === undefined && header !== undefined
+    ? { ...failure, retryAfterSeconds: header }
+    : failure;
 }
 
 /** Fold anything a generated-client call can throw (the Response, a network error) into a Failure. */

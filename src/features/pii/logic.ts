@@ -23,7 +23,9 @@ export function isMaskedFor(actor: { isAdmin: boolean; userId: string }, subject
 }
 
 export type RevealField = 'username' | 'reason';
-export type RevealFieldError = 'usernameRequired' | 'reasonRequired';
+export type RevealFieldError = 'usernameRequired' | 'usernameLong' | 'reasonRequired';
+/** zinc refuses a longer username outright */
+export const USERNAME_MAX = 256;
 
 /**
  * Live validation of the reveal form. The username is checked only for being empty: zinc compares it EXACTLY as
@@ -35,6 +37,7 @@ export function validateReveal(input: {
 }): Partial<Record<RevealField, RevealFieldError>> {
   const errors: Partial<Record<RevealField, RevealFieldError>> = {};
   if (input.username === '') errors.username = 'usernameRequired';
+  else if (input.username.length > USERNAME_MAX) errors.username = 'usernameLong';
   if (!(REASON_CODES as readonly string[]).includes(input.reason)) errors.reason = 'reasonRequired';
   return errors;
 }

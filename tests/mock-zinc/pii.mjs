@@ -31,7 +31,11 @@ export function maskName(value) {
     return c[0] + stars(Math.max(c.length - 1, 3));
   }
   const [first, ...rest] = ws;
-  return [first, ...rest.map(w => elements(w)[0] + stars(elements(w).length - 1))].join(' ');
+  // a one-letter later word is a single star; longer ones keep their first character
+  return [
+    first,
+    ...rest.map(w => (elements(w).length === 1 ? '*' : elements(w)[0] + stars(elements(w).length - 1))),
+  ].join(' ');
 }
 
 /** E7612341B -> E76****1B; shorter than 6 characters keeps only the first one. */
@@ -42,6 +46,20 @@ export function maskPassport(value) {
   return c.slice(0, 3).join('') + stars(c.length - 5) + c.slice(-2).join('');
 }
 
+const isDomain = domain =>
+  domain.length > 0 &&
+  domain.length <= 253 &&
+  domain
+    .split('.')
+    .every(
+      label =>
+        label.length > 0 &&
+        label.length <= 63 &&
+        !label.startsWith('-') &&
+        !label.endsWith('-') &&
+        /^[\p{L}\p{Nd}-]+$/u.test(label),
+    );
+
 /** john@example.com -> j***@e***.com; not shaped like an email -> first character and '***'. */
 export function maskEmail(value) {
   const text = typeof value === 'string' ? value.trim() : '';
@@ -51,6 +69,8 @@ export function maskEmail(value) {
   const local = elements(text.slice(0, at));
   const domain = text.slice(at + 1);
   const dot = domain.lastIndexOf('.');
+  // the WHOLE domain must be well formed before any of its labels is shown
+  if (!isDomain(domain)) return local[0] + '***@***';
   const host = elements(dot > 0 ? domain.slice(0, dot) : domain);
   const tld = dot > 0 && dot < domain.length - 1 ? domain.slice(dot) : '';
   return local[0] + '***@' + host[0] + '***' + tld;
@@ -208,6 +228,7 @@ export function makeRoutes({ json, body, USER_ID }) {
         while (attempts.length > 0 && now - attempts[0] > REVEAL_WINDOW_MS) attempts.shift();
         if (attempts.length >= REVEAL_LIMIT) {
           record('RateLimited', subjectUserId, reason);
+          res.setHeader('retry-after', '300');
           return typed(res, 429, 'reveal_rate_limited', 'Too many attempts', 'try again later', {
             code: 'reveal_rate_limited',
             retryAfterSeconds: 300,
@@ -217,7 +238,7 @@ export function makeRoutes({ json, body, USER_ID }) {
         }
         attempts.push(now);
         // a malformed body counts toward the limit too (and is audited)
-        if (username === '' || !REASON_CODES.includes(reason)) {
+        if (username === '' || username.length > 256 || !REASON_CODES.includes(reason)) {
           record('Mismatch', subjectUserId, 'invalid_request');
           return typed(res, 400, 'validation_error', 'Invalid', 'a username and a reason code');
         }

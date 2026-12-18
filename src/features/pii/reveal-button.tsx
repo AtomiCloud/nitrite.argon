@@ -1,7 +1,7 @@
 'use client';
 import { Eye, EyeOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { RevealDialog } from './reveal-dialog';
 import { useReveals } from './reveal-provider';
@@ -33,6 +33,8 @@ export function RevealButton({
   const reveals = useReveals();
   const [open, setOpen] = useState(false);
   const active = reveals.get(userId) !== null;
+  // focus goes back to this row's button when the dialog closes (on success it is the "Hide details" button)
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <>
@@ -42,6 +44,7 @@ export function RevealButton({
           size={iconOnly ? 'icon-sm' : size}
           variant={variant}
           className={className}
+          ref={triggerRef}
           onClick={() => reveals.hide(userId)}
           aria-label={who ? t('hideFor', { who }) : iconOnly ? t('hide') : undefined}
           title={t('hide')}
@@ -56,6 +59,7 @@ export function RevealButton({
           size={iconOnly ? 'icon-sm' : size}
           variant={variant}
           className={className}
+          ref={triggerRef}
           onClick={() => setOpen(true)}
           aria-label={who ? t('revealFor', { who }) : iconOnly ? t('reveal') : undefined}
           title={t('reveal')}
@@ -65,7 +69,16 @@ export function RevealButton({
           {iconOnly ? null : (label ?? t('reveal'))}
         </Button>
       )}
-      {open ? <RevealDialog userId={userId} open={open} onOpenChange={setOpen} /> : null}
+      <RevealDialog
+        userId={userId}
+        open={open}
+        onOpenChange={setOpen}
+        onCloseAutoFocus={e => {
+          e.preventDefault();
+          // after the re-render: on success the button has become "Hide details"
+          setTimeout(() => triggerRef.current?.focus(), 0);
+        }}
+      />
     </>
   );
 }

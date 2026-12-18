@@ -133,7 +133,8 @@ export interface AuditRow {
   subjectUserId: string;
   reason: string;
   outcome: RevealOutcome | 'Unknown';
-  kind: AuditKind;
+  /** 'Unknown' for a kind this build does not know: never mislabelled as another door */
+  kind: AuditKind | 'Unknown';
   /** the withdrawal / booking a scoped access was for */
   withdrawalId: string | null;
   bookingId: string | null;
@@ -151,7 +152,7 @@ export function toAuditRow(r: PiiAuditRowRes): AuditRow {
     subjectUserId: r.subjectUserId ?? '',
     reason: r.reason ?? '',
     outcome: OUTCOMES.includes(r.outcome ?? '') ? (r.outcome as RevealOutcome) : 'Unknown',
-    kind: KINDS.includes(r.kind ?? '') ? (r.kind as AuditKind) : 'UsernameReveal',
+    kind: KINDS.includes(r.kind ?? '') ? (r.kind as AuditKind) : 'Unknown',
     withdrawalId: r.withdrawalId ?? null,
     bookingId: r.bookingId ?? null,
   };

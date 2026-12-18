@@ -404,6 +404,7 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
       'POST',
       new RegExp(`^/api/v1(?:\\.0)?/Booking/(${mine.source})/pii/access$`),
       async (res, [bid], _q, req) => {
+        if (!viewerIsStaff()) return problem(res, 403, 'Forbidden', 'admin only');
         const b = find(bid);
         if (!b) return notFound(res);
         const { purpose } = (await body(req)) ?? {};
@@ -416,12 +417,10 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
         const [statuses, reason] = gates[purpose];
         const subjectUserId = b.userId;
         if (!statuses.split(',').includes(b.status)) {
-          if (masksFor(subjectUserId))
-            auditScoped({ kind: 'BookingAccess', subjectUserId, reason, outcome: 'NotApplicable', bookingId: bid });
+          auditScoped({ kind: 'BookingAccess', subjectUserId, reason, outcome: 'NotApplicable', bookingId: bid });
           return scopeProblem(json, res, purpose, b.status);
         }
-        if (masksFor(subjectUserId))
-          auditScoped({ kind: 'BookingAccess', subjectUserId, reason, outcome: 'Success', bookingId: bid });
+        auditScoped({ kind: 'BookingAccess', subjectUserId, reason, outcome: 'Success', bookingId: bid });
         const now = Date.now();
         json(res, 200, {
           bookingId: bid,

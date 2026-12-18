@@ -4,7 +4,7 @@ import { maskEmail, maskName, maskPassport, maskPhone } from './pii.mjs';
 
 /**
  * The mask formats are CONTRACT v1 shared with zinc. These tables are copied 1:1 from zinc's
- * UnitTest/Pii/PiiMaskTests.cs (AtomiCloud/nitrite.zinc PR 36), so the e2e specs prove the formats the real API
+ * UnitTest/Pii/PiiMaskTests.cs (AtomiCloud/nitrite.zinc PR 36, head 4ad68b6), so the e2e specs prove the formats the real API
  * returns. Pure, stable, unicode-safe, never throwing.
  */
 const NAMES: [string | null, string][] = [
@@ -15,7 +15,9 @@ const NAMES: [string | null, string][] = [
   ['A', 'A***'],
   ['  LIM   MEI  ', 'LIM M**'],
   ['LIM\tMEI\nLING', 'LIM M** L***'],
-  ['LIM M', 'LIM M'],
+  ['LIM A B', 'LIM * *'],
+  ['TAN J', 'TAN *'],
+  ['LIM M', 'LIM *'],
   ['LIM MEI LING TAN', 'LIM M** L*** T**'],
   ['陈 大文', '陈 大*'],
   ['陈大文', '陈***'],
@@ -51,6 +53,11 @@ const EMAILS: [string | null, string][] = [
   ['not-an-email', 'n***'],
   ['@example.com', '@***'],
   ['john@', 'j***'],
+  ['john@exa_mple.com', 'j***@***'],
+  ['john@example..com', 'j***@***'],
+  ['john@.com', 'j***@***'],
+  ['john@-x.com', 'j***@***'],
+  ['john@..', 'j***@***'],
   [null, ''],
   ['', ''],
   ['   ', ''],

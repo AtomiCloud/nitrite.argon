@@ -111,12 +111,15 @@
         "rateLimited": "Anda boleh mencuba 5 kali setiap 10 minit. Tunggu sebentar, kemudian cuba lagi.",
         "otherTitle": "Tidak dapat mendedahkan butiran",
         "other": "Tiada apa dipaparkan. Cuba lagi; jika terus gagal, hantar id jejak kepada sokongan.",
-        "reasonRequired": "Pilih mengapa anda perlukan butiran"
+        "reasonRequired": "Pilih mengapa anda perlukan butiran",
+        "usernameLong": "Nama pengguna paling banyak 256 aksara",
+        "rateLimitedIn": "Terlalu banyak percubaan. Cuba lagi dalam {time}."
       },
       "banner": {
         "showing": "{count, plural, other {Butiran penuh dipaparkan untuk # pelanggan.}}",
         "remasks": "Disembunyikan semula dalam {time}.",
-        "hideNow": "Sembunyikan sekarang"
+        "hideNow": "Sembunyikan sekarang",
+        "hiddenAgain": "Butiran peribadi disembunyikan semula."
       },
       "log": {
         "title": "Log akses PII",

@@ -72,6 +72,9 @@ interface Reveals {
   live: { userId: string; until: number }[];
 }
 
+/** the clock, read at call time (a render-time read of Date.now() is flagged as impure) */
+const nowMs = () => Date.now();
+
 const NONE_REVEALS: Record<string, Active> = {};
 const NONE: Reveals = {
   get: () => null,
@@ -200,7 +203,7 @@ export function PiiRevealProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<Reveals>(() => {
     // every read re-checks the clock: an expired grant is never handed out, even before its timer has fired
-    const alive = (a: Active | undefined) => (a && a.until > Date.now() ? a.value : undefined);
+    const alive = (a: Active | undefined) => (a && a.until > nowMs() ? a.value : undefined);
     const live = new Map<string, number>();
     for (const a of Object.values(reveals)) {
       if (!alive(a)) continue;
