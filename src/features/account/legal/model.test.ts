@@ -297,6 +297,10 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
   type Need = Record<string, string[]>;
   const NEEDS: Record<string, Need> = {
     en: {
+      purposeI: ['Who we share your data with', 'only for the reason given there', 'where the law requires'],
+      disclosureB: ['Who we share your data with', 'only for the reason given there'],
+      purposesContinueItem: ['Retention of personal data'],
+      retentionItem2: ['sign-in account', 'without your name or passport', '5 years', '30 days'],
       transfersItem: [
         'Singapore (AWS)',
         'Airwallex',
@@ -352,6 +356,14 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
       ],
     },
     ms: {
+      purposeI: [
+        'Dengan siapa kami berkongsi data anda',
+        'hanya atas sebab yang dinyatakan di situ',
+        'apabila dikehendaki oleh undang-undang',
+      ],
+      disclosureB: ['Dengan siapa kami berkongsi data anda', 'hanya atas sebab yang dinyatakan di situ'],
+      purposesContinueItem: ['Penyimpanan data peribadi'],
+      retentionItem2: ['akaun log masuk', 'tanpa nama atau pasport anda', '5 tahun', '30 hari'],
       transfersItem: [
         'Singapura (AWS)',
         'Airwallex',
@@ -412,6 +424,10 @@ describe('legal/privacy: each ruled clause carries the approved facts in every l
       ],
     },
     zh: {
+      purposeI: ['我们与谁分享您的数据', '仅限其中所述原因', '在法律要求时'],
+      disclosureB: ['我们与谁分享您的数据', '仅限其中所述原因'],
+      purposesContinueItem: ['个人数据的保留'],
+      retentionItem2: ['登录账户', '不含您的姓名或护照资料', '5 年', '30 天'],
       transfersItem: [
         '新加坡（AWS）',
         'Airwallex',

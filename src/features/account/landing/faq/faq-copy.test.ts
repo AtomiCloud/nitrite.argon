@@ -190,6 +190,8 @@ describe('FAQ leads keep the scope of the original answers', () => {
     expect(claims).not.toMatch(
       /once payments are settled|selepas pembayaran diselesaikan|付款结清后|consensually|secara sukarela|自愿提供/,
     );
+    // the "why us" safety line must not claim we only keep what you hand over (sign-in IP/browser data is kept too)
+    expect(catalogs[name].landing.faq.bb.q2.safeKeep).not.toMatch(/consensually|secara sukarela|自愿提供/);
     expect(claims).not.toMatch(/No data is shared|Tiada data dikongsi|不与(任何)?外部方共享/);
   });
 
