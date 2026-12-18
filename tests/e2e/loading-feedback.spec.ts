@@ -109,7 +109,7 @@ test.describe('route loading', () => {
     await expect(ticket).toBeVisible();
     await expect(ticket).toContainText(/loading/i);
     await expect(ticket.locator('[data-mood="loading"]')).toHaveCount(1);
-    await expect(page.getByRole('status')).toContainText(/loading/i);
+    await expect(page.getByTestId('loading-seal').getByRole('status')).toContainText(/loading/i);
     await expect(page.getByTestId('loading-seal')).toHaveCSS('position', 'fixed'); // takes no room
     await expect(page.locator('main [data-slot=skeleton]').first()).toBeVisible();
 
