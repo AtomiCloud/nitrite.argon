@@ -14,6 +14,48 @@ const overlaps = (a: Rect, b: Rect) =>
 const SEAL = '[data-scene="hero"]:visible';
 const TAB_BAR = 'nav.fixed.inset-x-0.bottom-0';
 
+const afterFontLayout = (page: Page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    // Let the font layout paint and deliver its layout-shift entries before measuring.
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
+
+const fontTest = test.extend<{
+  delayedFonts: { waitUntilHeld: () => Promise<void>; load: () => Promise<void> };
+}>({
+  delayedFonts: async ({ page }, provide) => {
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => (release = resolve));
+    let requests = 0;
+    await page.route(/\.woff2(?:\?|$)/, async route => {
+      requests++;
+      await gate;
+      await route.continue();
+    });
+    try {
+      await provide({
+        waitUntilHeld: async () => {
+          await expect(page.getByTestId('hero-search')).toBeVisible();
+          await expect.poll(() => requests).toBeGreaterThan(0);
+          await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loading');
+          await page.evaluate(
+            () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+          );
+        },
+        load: async () => {
+          release();
+          await afterFontLayout(page);
+          expect(await page.evaluate(() => [...document.fonts].some(face => face.status === 'loaded'))).toBe(true);
+        },
+      });
+    } finally {
+      release();
+      await page.unrouteAll({ behavior: 'wait' });
+    }
+  },
+});
+
 async function settle(
   page: Page,
   width: number,
@@ -297,25 +339,41 @@ test('short phones: sizes follow the height-capped seal (320x640 declares 192px,
   expect((await rect(page, SEAL)).width).toBeLessThanOrEqual(192);
 });
 
-test('station font fallback cannot move the ticket or its submit button', async ({ page }) => {
-  await settle(page, 390, 844);
+fontTest('station font fallback cannot move the ticket or its submit button', async ({ page, delayedFonts }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await delayedFonts.waitUntilHeld();
+  await delayedFonts.load();
   const layout = async () => ({
     ticket: await rect(page, '[data-testid="hero-search"]'),
     submit: await rect(page, '[data-testid="hero-search"] button[type="submit"]'),
   });
   const loaded = await layout();
-  // Monospace faces differ across runners. Eleven glyphs fit "Woodlands" but
-  // not "Woodlands CIQ", so the fallback must use the reserved second line.
+  // Preserve the eleven-glyph width: "Woodlands" fits but "Woodlands CIQ" must use two lines.
   const fallbackStyle = await page.addStyleTag({
+    // Use a bundled face with identical metrics on every runner, rather than the OS's generic monospace face.
     content:
-      '[data-testid="hero-from"], [data-testid="hero-to"] { font-family: monospace !important; letter-spacing: normal; max-inline-size: 11ch; }',
+      '[data-testid="hero-from"], [data-testid="hero-to"] { font-family: var(--font-geist-mono), monospace !important; letter-spacing: normal; max-inline-size: 11ch; }',
   });
-  const wrappedLines = await page.getByTestId('hero-from').evaluate(element => {
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    return new Set([...range.getClientRects()].map(rect => rect.top)).size;
+  const loadedFaces = await page.getByTestId('hero-from').evaluate(async element => {
+    const style = getComputedStyle(element);
+    const faces = await document.fonts.load(
+      `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+      element.textContent!,
+    );
+    return faces.length;
   });
-  expect(wrappedLines).toBe(2);
+  expect(loadedFaces).toBeGreaterThan(0);
+  await afterFontLayout(page);
+  await expect
+    .poll(() =>
+      page.getByTestId('hero-from').evaluate(element => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return new Set([...range.getClientRects()].map(rect => rect.top)).size;
+      }),
+    )
+    .toBe(2);
   const fallback = await layout();
   expect(Math.abs(fallback.ticket.height - loaded.ticket.height)).toBeLessThanOrEqual(0.5);
   expect(Math.abs(fallback.ticket.y - loaded.ticket.y)).toBeLessThanOrEqual(0.5);
@@ -323,39 +381,37 @@ test('station font fallback cannot move the ticket or its submit button', async 
   await fallbackStyle.evaluate(element => {
     element.parentNode?.removeChild(element);
   });
+  await afterFontLayout(page);
   const restored = await layout();
   expect(Math.abs(restored.ticket.y - loaded.ticket.y)).toBeLessThanOrEqual(0.5);
   expect(Math.abs(restored.submit.y - loaded.submit.y)).toBeLessThanOrEqual(0.5);
 });
 
-test('a late web-font swap re-wraps the copy without moving the seal or the ticket (CLS)', async ({ page }) => {
-  // arrange: the fonts arrive 1.5s late, like a slow CI runner or a cold phone: the page paints with the fallback face
-  await page.route(/\.woff2/, async route => {
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    await route.continue();
-  });
-  await page.addInitScript(() => {
-    (window as unknown as { cls: number }).cls = 0;
-    new PerformanceObserver(list => {
-      for (const entry of list.getEntries() as unknown as { value: number }[])
-        (window as unknown as { cls: number }).cls += entry.value;
-    }).observe({ type: 'layout-shift', buffered: true });
-  });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
-  const positions = async () => ({
-    seal: (await rect(page, SEAL)).y,
-    ticket: (await rect(page, '[data-testid="hero-search"]')).y,
-  });
-  const fallback = await positions();
-  // act: wait for the web fonts to land and re-wrap the text
-  await expect
-    .poll(() => page.evaluate(() => [...document.fonts].some(face => face.status === 'loaded')), { timeout: 15_000 })
-    .toBe(true);
-  await page.waitForTimeout(300);
-  const swapped = await positions();
-  // assert: the art and the ticket stay put; the page's total shift stays well under the 0.1 budget
-  expect(Math.abs(swapped.seal - fallback.seal)).toBeLessThanOrEqual(0.5);
-  expect(Math.abs(swapped.ticket - fallback.ticket)).toBeLessThanOrEqual(0.5);
-  expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThanOrEqual(0.05);
-});
+fontTest(
+  'a late web-font swap re-wraps the copy without moving the seal or the ticket (CLS)',
+  async ({ page, delayedFonts }) => {
+    // Hold every web-font response until the fallback layout has actually painted.
+    await page.addInitScript(() => {
+      (window as unknown as { cls: number }).cls = 0;
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries() as unknown as { value: number }[])
+          (window as unknown as { cls: number }).cls += entry.value;
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await delayedFonts.waitUntilHeld();
+    const positions = async () => ({
+      seal: (await rect(page, SEAL)).y,
+      ticket: (await rect(page, '[data-testid="hero-search"]')).y,
+    });
+    const fallback = await positions();
+    // Release all responses, then wait for all fonts and the resulting layout, not just the first loaded face.
+    await delayedFonts.load();
+    const swapped = await positions();
+    // assert: the art and the ticket stay put; the page's total shift stays well under the 0.1 budget
+    expect(Math.abs(swapped.seal - fallback.seal)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(swapped.ticket - fallback.ticket)).toBeLessThanOrEqual(0.5);
+    expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThanOrEqual(0.05);
+  },
+);
