@@ -963,7 +963,7 @@
             },
             "Terminated": {
               "label": "Part refund",
-              "line": "Returned to your card once KTMB confirms the cancellation.",
+              "line": "Returned to the original card once KTMB confirms the cancellation.",
               "line2": "Minus our fee (currently 50% of the ticket, max SGD 5)."
             },
             "Refunded": {
@@ -984,10 +984,10 @@
           "detail": {
             "d1": "Not secured yet: nothing is charged, priority fee included. Any hold on your card is released.",
             "d2": "Cards are charged only when we secure the ticket.",
-            "d3": "Terminated: money comes back to your card once KTMB confirms the cancellation.",
+            "d3": "Terminated: money goes back to the original card you paid with, once KTMB confirms the cancellation.",
             "d4": "We keep our termination fee (currently 50% of the ticket, max SGD 5).",
             "d5": "The priority fee is not refunded: it was already used.",
-            "d6": "Refunds follow Airwallex’s timeline. Your bank decides how fast it shows.",
+            "d6": "Refunds go to the card you paid with and follow Airwallex’s timeline. Your bank decides how fast it shows.",
             "d7": "If the card cannot take a refund (for example the payment is over 180 days old), we refund by PayNow and contact you.",
             "d8": "If KTMB’s site is down for long and we cannot book, you are not charged, or you are refunded in full."
           }
@@ -1004,12 +1004,12 @@
           "privacyAfter": "to read more about __BRAND__'s personal data handling.",
           "ktmbBefore": "If you would like to find out how your personal data is handled on the KTMB website, you may visit",
           "ktmbLinkText": "here",
-          "lead": "We share only what booking and payment need. Nothing is sold.",
+          "lead": "We never sell your data. See who gets it below.",
           "tilesLabel": "How we handle your data",
           "privacyCta": "Read our privacy policy",
           "ktmbCta": "KTMB's privacy policy",
           "tile1": "Database and backups are encrypted at rest (Singapore).",
-          "tile2": "Shared only with the services that book and pay for you, unless the law requires. Never sold.",
+          "tile2": "Shared only with the parties listed here, for the reason shown, unless the law requires. Never sold.",
           "tile3": "Staff see masked details by default. Every access is logged.",
           "tile4": "Say no to marketing: nothing is collected for it, only what booking needs.",
           "tile5": "Delete your account: your information is deleted from our database once payments are settled.",
@@ -1239,7 +1239,7 @@
       "privacyBodyLink": "here",
       "registrationHeading": "Registration on Website and Booking Service",
       "registrationBody1": "Information collected from our users may be used for various reasons.",
-      "registrationBody2": "We are committed to safeguarding your privacy. We share your information only with the parties listed in our Privacy Policy, and only so that we can book, pay for and host your tickets; we do not sell it. We do not otherwise disclose specific information about our users to any third parties unless so required by law or any government agencies. In the event that you participate in contests or other promotional programs on our site sponsored or organized by third parties or purchase goods and services offered by third parties or offer goods and services to third parties on our sites, your information may be disclosed to and used by such third parties.",
+      "registrationBody2": "We are committed to safeguarding your privacy. We share your information only with the parties listed in our Privacy Policy, and only so that we can book your tickets, take payment, host the service and, if you choose it, sign you in with Google; we do not sell it. We do not otherwise disclose specific information about our users to any third parties unless so required by law or any government agencies. In the event that you participate in contests or other promotional programs on our site sponsored or organized by third parties or purchase goods and services offered by third parties or offer goods and services to third parties on our sites, your information may be disclosed to and used by such third parties.",
       "accuracyHeading": "Accuracy of Information",
       "accuracyBody1": "You warrant and undertake that all health declarations submitted by you are the complete and true declarations of yourself and all the people for whom you are purchasing tickets.",
       "accuracyBody2": "Please note that if you do not submit full and accurate declarations for all ticket holders, you may not be able to purchase tickets to or board the train. __BRAND__ will not be liable for inaccurate information inputted by you.",
@@ -1320,7 +1320,7 @@
       "interestsItem6": "Withhold funds within your account at any time, without notice.",
       "interestsItem7": "Escalate any violation of this policy to the relevant authorities, without notice.",
       "deliveryItem8": "Withdrawals from your __BRAND__ wallet incur a 4% processing fee, deducted from the withdrawn amount; deposits are free. This fee was introduced to prevent abuse of the wallet system, and the rate may be revised with notice.",
-      "limitationsBody2CardOnly": "We strive to fulfill all orders. However, in the scenario where we are unable to meet orders due to the KTMB site being down, under maintenance or inaccessible for an extended period of time, full refunds will be provided to the card you paid with. However, we do not accept liabilities outside of providing a full refund for affected tickets.",
+      "limitationsBody2CardOnly": "We strive to fulfill all orders. However, in the scenario where we are unable to meet orders due to the KTMB site being down, under maintenance or inaccessible for an extended period of time, you are not charged: the hold on your card is released, and any amount already charged is refunded in full to the original card you paid with. However, we do not accept liabilities outside of releasing the hold or providing that full refund for affected tickets.",
       "feesCancellationBodyCardOnly": "If you cancel a booking while it is Pending (before we start buying your ticket), or we are unable to buy a ticket for you, nothing is charged: the hold on your card is released, including for any priority boost fee.",
       "feesWithdrawalHeadingCardOnly": "Refunds to your card",
       "feesWithdrawalBody1CardOnly": "Every refund under these terms goes back to the original card you paid with. The only deduction is our termination fee, and only when you terminate after we have bought your ticket. We charge no processing fee of any kind, and we do not hold stored funds for you.",
@@ -1330,7 +1330,8 @@
       "fairUseItem2CardOnly": "Using __BRAND__ to pay for anything that is not a train ticket, or as a mechanism to transfer or move funds.",
       "feesTerminationBodyCardOnly": "If you give up a ticket we have already bought, at least 2 hours before departure, we refund the amount you paid minus our termination fee — currently 50% of the ticket amount, capped at SGD 5.00 — to the original card, once KTMB confirms the cancellation. Any priority boost fee is not refunded at this stage, as the boost has already been consumed.",
       "feesRefundFallbackCardOnly": "If the card cannot receive a refund — for example because the card payment is more than about 180 days old, or the card is closed — we refund you by PayNow instead and contact you for the details.",
-      "fairUseConsequence3CardOnly": "Declining or cancelling bookings, and withholding any refunds owed to you, until the violation is resolved."
+      "fairUseConsequence3CardOnly": "Declining or cancelling bookings, and withholding any refunds owed to you, until the violation is resolved.",
+      "deliveryItem1CardOnly": "Tickets that have not been successfully secured by the __BRAND__ system on the KTMB website are not charged: the hold on your card is released, and any amount already charged is refunded in full to the original card you paid with."
     },
     "privacy": {
       "heading": "Privacy Policy",
@@ -1419,7 +1420,7 @@
       "bookingProcessStep4": "Booking efforts will continue up until 30 minutes before the scheduled departure time in the train direction you ordered.",
       "bookingProcessStep5": "If successful, you will be promptly notified of your confirmed booking details.",
       "bookingProcessStep6": "If unsuccessful, you will be notified and refunded the full amount of the ticket to your __BRAND__ account wallet.",
-      "ticketRefundsItem1CardOnly": "If our system has not successfully secured your ticket on KTMB, you will be eligible for a full refund, which will be returned to the card you paid with.",
+      "ticketRefundsItem1CardOnly": "If our system has not successfully secured your ticket on KTMB, nothing is charged: the hold on your card is released. If an amount was already charged, you are eligible for a full refund to the original card you paid with.",
       "cardRefundsHeadingCardOnly": "Card Refunds",
       "cardRefundsBody1CardOnly": "Where refunds go, what is deducted and how long they take is set out in our ",
       "cardRefundsBody2CardOnly": "For any conflict, questions or concerns, please contact us via WhatsApp, Telegram, or email.",

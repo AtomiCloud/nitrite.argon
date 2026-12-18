@@ -168,3 +168,40 @@ describe('what the money table says', () => {
     },
   );
 });
+
+describe('card-only wording: hold released vs money returned, the original card', () => {
+  it.each(names)(
+    '%s: Terminated and the refund detail name the original card, the sharing lead never narrows the table',
+    name => {
+      // arrange
+      const bb = catalogs[name].landing.faq.bb as unknown as {
+        q5: { rows: { Terminated: { line: string } }; detail: { d3: string; d6: string } };
+        q7: { lead: string };
+      };
+      // act + assert: "original card" (en) / "kad asal" (ms) / "原银行卡" (zh) or the card you paid with
+      const original = /original card|kad asal|原银行卡|card you paid with|kad yang anda gunakan|您付款所用的/;
+      expect(bb.q5.rows.Terminated.line).toMatch(/original card|kad asal|原银行卡/);
+      expect(bb.q5.detail.d3).toMatch(original);
+      expect(bb.q5.detail.d6).toMatch(original);
+      // the short lead promises only "never sold" (the table below lists every party and purpose)
+      expect(bb.q7.lead).not.toMatch(/booking and payment|tempahan dan bayaran|订票和付款/i);
+    },
+  );
+
+  it.each(names)('%s: card-only policy and terms release the hold and refund only what was charged', name => {
+    // arrange
+    const lg = catalogs[name].legal as unknown as {
+      policy: { ticketRefundsItem1CardOnly: string };
+      terms: { deliveryItem1CardOnly: string; limitationsBody2CardOnly: string; registrationBody2: string };
+    };
+    // act + assert
+    for (const text of [
+      lg.policy.ticketRefundsItem1CardOnly,
+      lg.terms.deliveryItem1CardOnly,
+      lg.terms.limitationsBody2CardOnly,
+    ]) {
+      expect(text).toMatch(/hold on your card|pegangan pada kad|预授权/);
+    }
+    expect(lg.terms.registrationBody2).toMatch(/Google/);
+  });
+});

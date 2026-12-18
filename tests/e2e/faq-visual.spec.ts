@@ -31,12 +31,18 @@ async function open(page: Page, n: number) {
   return q;
 }
 
+/** Open every question (and, if asked, every nested More detail) by clicking the summaries, like a person. */
 async function openAll(page: Page, withDetail = true) {
-  await page.evaluate(detail => {
-    document
-      .querySelectorAll('#faq details')
-      .forEach(d => ((d as HTMLDetailsElement).open = detail || d.classList.contains('group')));
-  }, withDetail);
+  const questions = page.locator('#faq details.group');
+  for (let i = 0; i < (await questions.count()); i++) {
+    const q = questions.nth(i);
+    if ((await q.getAttribute('open')) === null) await q.locator(':scope > summary').click();
+    if (!withDetail) continue;
+    const folds = q.locator('details');
+    for (let k = 0; k < (await folds.count()); k++) {
+      if ((await folds.nth(k).getAttribute('open')) === null) await folds.nth(k).locator(':scope > summary').click();
+    }
+  }
 }
 
 async function setLocale(page: Page, baseURL: string | undefined, locale: 'en' | 'ms' | 'zh') {
@@ -183,7 +189,7 @@ test.describe('FAQ: one-line answers and visuals', () => {
       .getByRole('row')
       .filter({ has: page.getByRole('rowheader', { name: 'Terminated', exact: true }) });
     await expect(terminated).toContainText('Part refund');
-    await expect(terminated).toContainText('Returned to your card once KTMB confirms the cancellation');
+    await expect(terminated).toContainText('Returned to the original card once KTMB confirms the cancellation');
     await expect(terminated).toContainText('Minus our fee');
     await expect(terminated).not.toContainText('cancellation charge');
   });
@@ -311,7 +317,7 @@ test.describe('FAQ: one-line answers and visuals', () => {
     const tiles = q.getByRole('list', { name: 'How we handle your data' }).getByRole('listitem');
     const table = q.getByRole('table', { name: 'Who gets your data, what and why' });
     // assert
-    await expect(q.getByTestId('faq-lead')).toHaveText('We share only what booking and payment need. Nothing is sold.');
+    await expect(q.getByTestId('faq-lead')).toHaveText('We never sell your data. See who gets it below.');
     await expect(tiles).toHaveCount(5);
     await expect(tiles.nth(0)).toContainText('Database and backups are encrypted at rest');
     await expect(tiles.nth(1)).toContainText('Never sold');
@@ -514,7 +520,7 @@ test.describe('FAQ: languages', () => {
       table: 'Apa yang boleh anda buat, mengikut status',
       more: 'Butiran lanjut',
       clock: /PG|PTG/,
-      scope: 'Dikongsi hanya untuk tempahan dan bayaran',
+      scope: 'Dikongsi hanya dengan pihak dalam jadual',
     },
     {
       locale: 'zh' as const,
@@ -522,7 +528,7 @@ test.describe('FAQ: languages', () => {
       table: '各状态下您可以做什么',
       more: '更多详情',
       clock: /上午|下午/,
-      scope: '只分享给替您订票和付款的服务',
+      scope: '只分享给这里列出的各方',
     },
   ];
 

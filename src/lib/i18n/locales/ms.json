@@ -963,7 +963,7 @@
             },
             "Terminated": {
               "label": "Pemulangan separa",
-              "line": "Dipulangkan ke kad anda selepas KTMB mengesahkan pembatalan.",
+              "line": "Dipulangkan ke kad asal selepas KTMB mengesahkan pembatalan.",
               "line2": "Tolak yuran kami (kini 50% harga tiket, maksimum SGD 5)."
             },
             "Refunded": {
@@ -984,10 +984,10 @@
           "detail": {
             "d1": "Belum dibeli: tiada bayaran dicaj, termasuk yuran keutamaan. Sebarang tahanan pada kad anda dilepaskan.",
             "d2": "Kad hanya dicaj apabila kami berjaya membeli tiket.",
-            "d3": "Ditamatkan: wang dipulangkan ke kad anda selepas KTMB mengesahkan pembatalan.",
+            "d3": "Ditamatkan: wang dipulangkan ke kad asal yang anda gunakan, selepas KTMB mengesahkan pembatalan.",
             "d4": "Kami menolak yuran penamatan kami (kini 50% harga tiket, maksimum SGD 5).",
             "d5": "Yuran keutamaan tidak dipulangkan: ia sudah digunakan.",
-            "d6": "Pemulangan mengikut garis masa Airwallex. Bank anda menentukan kelajuannya.",
+            "d6": "Pemulangan ke kad yang anda gunakan, mengikut garis masa Airwallex. Bank anda menentukan kelajuannya.",
             "d7": "Jika kad tidak boleh menerima pemulangan, kami pulangkan melalui PayNow dan hubungi anda.",
             "d8": "Jika laman KTMB tergendala lama dan kami tidak dapat menempah, anda tidak dicaj, atau dipulangkan sepenuhnya."
           }
@@ -1004,12 +1004,12 @@
           "privacyAfter": "untuk membaca lebih lanjut tentang pengendalian data peribadi __BRAND__.",
           "ktmbBefore": "Jika anda ingin mengetahui bagaimana data peribadi anda dikendalikan di laman web KTMB, anda boleh melawati",
           "ktmbLinkText": "di sini",
-          "lead": "Kongsi hanya untuk tempahan dan bayaran. Tiada dijual.",
+          "lead": "Kami tidak menjual data anda. Lihat siapa menerimanya di bawah.",
           "tilesLabel": "Cara kami mengendalikan data anda",
           "privacyCta": "Baca dasar privasi kami",
           "ktmbCta": "Dasar privasi KTMB",
           "tile1": "Pangkalan data dan sandaran disulitkan semasa rehat (Singapura).",
-          "tile2": "Dikongsi hanya untuk tempahan dan bayaran, kecuali jika undang-undang menghendaki. Tidak dijual.",
+          "tile2": "Dikongsi hanya dengan pihak dalam jadual, kecuali jika undang-undang menghendaki. Tidak dijual.",
           "tile3": "Kakitangan melihat butiran separa tersembunyi secara lalai. Setiap akses direkodkan.",
           "tile4": "Tolak pemasaran: tiada data dikumpul untuknya, hanya yang perlu untuk tempahan.",
           "tile5": "Padam akaun: maklumat anda dipadamkan selepas pembayaran diselesaikan.",
@@ -1053,7 +1053,7 @@
             "d3": "Cloudflare hanya untuk DNS. Google hanya mendapat data jika anda log masuk dengan Google.",
             "d4": "Kakitangan melihat butiran separa tersembunyi secara lalai (cth. LIM M** L***, E76****1B).",
             "d5": "Butiran penuh dibuka hanya apabila anda meminta bantuan kami. Kami semak nama pengguna anda.",
-            "d6": "Kakitangan juga boleh membukanya untuk melengkapkan tempahan atau pembayaran anda.",
+            "d6": "Kakitangan juga boleh membukanya untuk melengkapkan tempahan atau bayaran kepada anda.",
             "d7": "Setiap akses direkodkan.",
             "d8": "Jika anda tolak pemasaran, kami tidak mengumpul apa-apa untuknya.",
             "d9": "Kami hanya mengumpul apa yang perlu untuk menempah tiket.",
@@ -1239,7 +1239,7 @@
       "privacyBodyLink": "di sini",
       "registrationHeading": "Pendaftaran di Laman Web dan Perkhidmatan Tempahan",
       "registrationBody1": "Maklumat yang dikumpul daripada pengguna kami mungkin digunakan untuk pelbagai sebab.",
-      "registrationBody2": "Kami komited untuk melindungi privasi anda. Kami berkongsi maklumat anda hanya dengan pihak yang disenaraikan dalam Dasar Privasi kami, dan hanya supaya kami dapat menempah, membayar dan menghoskan tiket anda; kami tidak menjualnya. Selain itu, kami tidak mendedahkan maklumat khusus tentang pengguna kami kepada mana-mana pihak ketiga melainkan dikehendaki oleh undang-undang atau mana-mana agensi kerajaan. Sekiranya anda menyertai peraduan atau program promosi lain di laman kami yang ditaja atau dianjurkan oleh pihak ketiga atau membeli barangan dan perkhidmatan yang ditawarkan oleh pihak ketiga atau menawarkan barangan dan perkhidmatan kepada pihak ketiga di laman kami, maklumat anda mungkin didedahkan kepada dan digunakan oleh pihak ketiga tersebut.",
+      "registrationBody2": "Kami komited untuk melindungi privasi anda. Kami berkongsi maklumat anda hanya dengan pihak yang disenaraikan dalam Dasar Privasi kami, dan hanya supaya kami dapat menempah tiket anda, menerima bayaran, menghoskan perkhidmatan dan, jika anda memilihnya, melog masuk anda dengan Google; kami tidak menjualnya. Selain itu, kami tidak mendedahkan maklumat khusus tentang pengguna kami kepada mana-mana pihak ketiga melainkan dikehendaki oleh undang-undang atau mana-mana agensi kerajaan. Sekiranya anda menyertai peraduan atau program promosi lain di laman kami yang ditaja atau dianjurkan oleh pihak ketiga atau membeli barangan dan perkhidmatan yang ditawarkan oleh pihak ketiga atau menawarkan barangan dan perkhidmatan kepada pihak ketiga di laman kami, maklumat anda mungkin didedahkan kepada dan digunakan oleh pihak ketiga tersebut.",
       "accuracyHeading": "Ketepatan Maklumat",
       "accuracyBody1": "Anda menjamin dan berjanji bahawa semua perisytiharan kesihatan yang diserahkan oleh anda adalah perisytiharan yang lengkap dan benar tentang diri anda dan semua orang yang anda belikan tiket.",
       "accuracyBody2": "Sila ambil perhatian bahawa jika anda tidak menyerahkan perisytiharan yang lengkap dan tepat untuk semua pemegang tiket, anda mungkin tidak dapat membeli tiket atau menaiki kereta api. __BRAND__ tidak akan bertanggungjawab atas maklumat tidak tepat yang dimasukkan oleh anda.",
@@ -1320,7 +1320,7 @@
       "interestsItem6": "Menahan dana dalam akaun anda pada bila-bila masa, tanpa notis.",
       "interestsItem7": "Mengeskalasikan sebarang pelanggaran dasar ini kepada pihak berkuasa yang berkaitan, tanpa notis.",
       "deliveryItem8": "Pengeluaran daripada dompet __BRAND__ anda dikenakan yuran pemprosesan 4% yang ditolak daripada jumlah pengeluaran; deposit adalah percuma. Yuran ini diperkenalkan untuk mencegah penyalahgunaan sistem dompet, dan kadarnya boleh disemak semula dengan notis.",
-      "limitationsBody2CardOnly": "Kami berusaha memenuhi semua pesanan. Walau bagaimanapun, dalam senario di mana kami tidak dapat memenuhi pesanan disebabkan laman KTMB tidak berfungsi, dalam penyelenggaraan atau tidak dapat diakses untuk tempoh yang lama, bayaran balik penuh akan diberikan ke kad yang anda gunakan untuk membayar. Walau bagaimanapun, kami tidak menerima liabiliti selain daripada menyediakan bayaran balik penuh untuk tiket yang terjejas.",
+      "limitationsBody2CardOnly": "Kami berusaha memenuhi semua pesanan. Walau bagaimanapun, dalam senario di mana kami tidak dapat memenuhi pesanan disebabkan laman KTMB tidak berfungsi, dalam penyelenggaraan atau tidak dapat diakses untuk tempoh yang lama, anda tidak dicaj: pegangan pada kad anda dilepaskan, dan sebarang jumlah yang sudah dicaj dibayar balik sepenuhnya ke kad asal yang anda gunakan untuk membayar. Walau bagaimanapun, kami tidak menerima liabiliti selain daripada melepaskan pegangan atau menyediakan bayaran balik penuh itu untuk tiket yang terjejas.",
       "feesCancellationBodyCardOnly": "Jika anda membatalkan tempahan semasa ia Belum Selesai (sebelum kami mula membeli tiket anda), atau kami tidak dapat membeli tiket untuk anda, tiada apa-apa dikenakan: pegangan pada kad anda dilepaskan, termasuk bagi sebarang yuran rangsangan keutamaan.",
       "feesWithdrawalHeadingCardOnly": "Bayaran balik ke kad anda",
       "feesWithdrawalBody1CardOnly": "Setiap bayaran balik di bawah terma ini dikembalikan ke kad asal yang anda gunakan untuk membayar. Satu-satunya potongan ialah fi penamatan kami, dan hanya apabila anda menamatkan selepas kami membeli tiket anda. Kami tidak mengenakan sebarang yuran pemprosesan, dan kami tidak menyimpan dana tersimpan untuk anda.",
@@ -1330,7 +1330,8 @@
       "fairUseItem2CardOnly": "Menggunakan __BRAND__ untuk membayar apa-apa yang bukan tiket kereta api atau sebagai mekanisme untuk memindahkan atau mengalihkan dana.",
       "feesTerminationBodyCardOnly": "Jika anda melepaskan tiket yang telah kami beli, sekurang-kurangnya 2 jam sebelum berlepas, kami akan membayar balik jumlah yang anda bayar ditolak fi penamatan kami — pada masa ini 50% daripada harga tiket, dihadkan pada SGD 5.00 — ke kad asal, selepas KTMB mengesahkan pembatalan. Sebarang yuran rangsangan keutamaan tidak dikembalikan pada peringkat ini kerana rangsangan telah pun digunakan.",
       "feesRefundFallbackCardOnly": "Jika kad tidak dapat menerima bayaran balik — contohnya kerana pembayaran kad itu telah melebihi kira-kira 180 hari, atau kad itu telah ditutup — kami akan membayar balik kepada anda melalui PayNow dan menghubungi anda untuk butiran.",
-      "fairUseConsequence3CardOnly": "Menolak atau membatalkan tempahan dan menahan sebarang bayaran balik yang terhutang kepada anda sehingga pelanggaran diselesaikan."
+      "fairUseConsequence3CardOnly": "Menolak atau membatalkan tempahan dan menahan sebarang bayaran balik yang terhutang kepada anda sehingga pelanggaran diselesaikan.",
+      "deliveryItem1CardOnly": "Tiket yang tidak berjaya diperoleh oleh sistem __BRAND__ di laman web KTMB tidak dicaj: pegangan pada kad anda dilepaskan, dan sebarang jumlah yang sudah dicaj dibayar balik sepenuhnya ke kad asal yang anda gunakan untuk membayar."
     },
     "privacy": {
       "heading": "Dasar Privasi",
@@ -1400,7 +1401,7 @@
       "sharingNotSold": "Kami tidak menjual data peribadi anda. Kami juga mungkin mendedahkannya jika dikehendaki oleh undang-undang.",
       "safeguardHeading": "PENYULITAN DAN AKSES KAKITANGAN",
       "encryptionBody": "Pangkalan data kami dan sandarannya disulitkan semasa rehat (volum disulitkan AWS dan S3, wilayah Singapura).",
-      "staffBody": "Kakitangan melihat butiran separa tersembunyi secara lalai. Butiran penuh dibuka hanya apabila anda meminta bantuan kami (kami semak nama pengguna anda), atau apabila kakitangan memerlukannya untuk melengkapkan tempahan atau pembayaran anda. Setiap akses direkodkan."
+      "staffBody": "Kakitangan melihat butiran separa tersembunyi secara lalai. Butiran penuh dibuka hanya apabila anda meminta bantuan kami (kami semak nama pengguna anda), atau apabila kakitangan memerlukannya untuk melengkapkan tempahan atau bayaran kepada anda. Setiap akses direkodkan."
     },
     "policy": {
       "heading": "Dasar Penghantaran, Pembatalan & Bayaran Balik",
@@ -1419,7 +1420,7 @@
       "bookingProcessStep4": "Usaha tempahan akan diteruskan sehingga 30 minit sebelum waktu berlepas yang dijadualkan dalam arah kereta api yang anda pesan.",
       "bookingProcessStep5": "Jika berjaya, anda akan dimaklumkan dengan segera tentang butiran tempahan anda yang disahkan.",
       "bookingProcessStep6": "Jika tidak berjaya, anda akan dimaklumkan dan dibayar balik jumlah penuh tiket ke dompet akaun __BRAND__ anda.",
-      "ticketRefundsItem1CardOnly": "Jika sistem kami tidak berjaya memperoleh tiket anda di KTMB, anda layak mendapat bayaran balik penuh, yang akan dikembalikan ke kad yang anda gunakan untuk membayar.",
+      "ticketRefundsItem1CardOnly": "Jika sistem kami tidak berjaya memperoleh tiket anda di KTMB, tiada apa-apa dikenakan: pegangan pada kad anda dilepaskan. Jika sesuatu jumlah sudah dicaj, anda layak mendapat bayaran balik penuh ke kad asal yang anda gunakan untuk membayar.",
       "cardRefundsHeadingCardOnly": "Bayaran Balik ke Kad",
       "cardRefundsBody1CardOnly": "Ke mana bayaran balik dihantar, apa yang ditolak dan berapa lama ia mengambil masa dinyatakan dalam ",
       "cardRefundsBody2CardOnly": "Untuk sebarang konflik, soalan atau kebimbangan, sila hubungi kami melalui WhatsApp, Telegram, atau e-mel.",

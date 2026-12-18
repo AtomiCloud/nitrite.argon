@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { test } from './coverage';
+import { ZINC_URL } from './ports';
 
 /**
  * FAQ facts: the glossary, the status tables and the privacy answer. The chips are the app's own status chips, so the
@@ -196,7 +197,7 @@ test.describe('FAQ facts: change and refund answers use the real statuses', () =
       q.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) });
     // assert: money returned and a released hold are different lines
     await expect(row('Terminated')).toContainText('50% of the ticket, max SGD 5');
-    await expect(row('Terminated')).toContainText('Returned to your card once KTMB confirms the cancellation');
+    await expect(row('Terminated')).toContainText('Returned to the original card once KTMB confirms the cancellation');
     await expect(row('Completed')).toContainText('Up to 2 hours before departure');
     for (const status of ['Cancelled', 'Refunded', 'Duplicate']) {
       await expect(row(status)).toContainText('Not charged');
@@ -297,10 +298,10 @@ test.describe('FAQ facts: phone ergonomics in every language', () => {
       await setLocale(page, baseURL, locale);
       await page.goto('/');
       for (const id of ['faq-glossary', 'faq-change', 'faq-refunds', 'faq-data']) {
-        await question(page, id).evaluate(el => ((el as HTMLDetailsElement).open = true));
-        await question(page, id)
-          .locator('details')
-          .evaluateAll(ds => ds.forEach(d => ((d as HTMLDetailsElement).open = true)));
+        // opened by clicking the summaries, like a person (setting `open` directly caused hydration warnings)
+        await question(page, id).locator(':scope > summary').click();
+        const folds = question(page, id).locator('details');
+        for (let k = 0; k < (await folds.count()); k++) await folds.nth(k).locator(':scope > summary').click();
       }
       // act
       const report = await page.evaluate(() => {
@@ -399,5 +400,56 @@ test.describe('FAQ facts: the policy the FAQ links to says the same rule', () =>
     await expect(article.getByText('at least 2 hours before departure', { exact: false }).first()).toBeVisible();
     await expect(article.getByText('50% of the ticket amount, capped at SGD 5.00', { exact: false })).toBeVisible();
     await expect(article.getByText('any priority boost fee is not refunded', { exact: false })).toBeVisible();
+  });
+});
+
+test.describe('FAQ facts: card-only (no wallet) policy and terms say hold released vs money returned', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  const OFF = { walletTopUp: false, walletWithdrawal: false, walletPurchase: false };
+
+  test.beforeEach(async ({ request }) => {
+    await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: { features: OFF } });
+  });
+  test.afterAll(async ({ request }) => {
+    await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: {} });
+  });
+
+  for (const locale of ['en', 'ms', 'zh'] as const) {
+    test(`${locale}: the refunds FAQ link opens the card-only policy and terms: hold released, charged amount to the original card`, async ({
+      page,
+      baseURL,
+    }) => {
+      // arrange
+      await setLocale(page, baseURL, locale);
+      await page.goto('/');
+      const c = catalogs[locale];
+      const q = await openQuestion(page, 'faq-refunds');
+      // act
+      await q.locator('a[href="/policy"]').first().click();
+      await page.waitForURL('**/policy');
+      const policy = page.locator('article');
+      // assert: the first-refund clause is the hold + original card one, not a bare "full refund"
+      await expect(policy.getByText(c.legal.policy.ticketRefundsItem1CardOnly)).toBeVisible();
+      await expect(policy.getByText(c.legal.policy.ticketRefundsItem2CardOnly)).toBeVisible();
+      expect(await policy.innerText()).not.toMatch(/wallet|dompet|钱包/i);
+      await page.goto('/terms');
+      const terms = page.locator('article');
+      await expect(terms.getByText(c.legal.terms.deliveryItem1CardOnly.split('__BRAND__')[1])).toBeVisible();
+      await expect(terms.getByText(c.legal.terms.limitationsBody2CardOnly)).toBeVisible();
+      await expect(terms.getByText(c.legal.terms.feesTerminationBodyCardOnly)).toBeVisible();
+      expect(await terms.innerText()).not.toMatch(/wallet|dompet|钱包/i);
+    });
+  }
+
+  test('en: the Q5 answers name the original card', async ({ page }) => {
+    // arrange
+    await page.goto('/');
+    const q = await openQuestion(page, 'faq-refunds');
+    // act
+    await q.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
+    // assert
+    await expect(q.getByText('Returned to the original card once KTMB confirms the cancellation.')).toBeVisible();
+    await expect(q.getByText('money goes back to the original card you paid with', { exact: false })).toBeVisible();
+    await expect(q.getByText('Refunds go to the card you paid with', { exact: false })).toBeVisible();
   });
 });
