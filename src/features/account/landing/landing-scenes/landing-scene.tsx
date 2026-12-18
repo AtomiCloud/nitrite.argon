@@ -74,9 +74,10 @@ function usePainting(ref: React.RefObject<HTMLDivElement | null>, scene: Scene) 
         const paint = painter(canvas, scene, images);
         draw = ms => {
           const width = Math.min(1536, Math.ceil((surface!.clientWidth * devicePixelRatio) / 3) * 3);
-          if (width !== canvas.width) {
+          const height = (width * 2) / 3;
+          if (width !== canvas.width || height !== canvas.height) {
             canvas.width = width;
-            canvas.height = (width * 2) / 3;
+            canvas.height = height;
           }
           paint(ms);
         };

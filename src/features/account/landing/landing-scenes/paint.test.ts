@@ -60,6 +60,9 @@ describe.each(scenes)('%s painting', scene => {
 
 it.each(scenes.filter(scene => scene !== 'hero'))('%s draws its whole seal once and loops continuously', scene => {
   const images = layers[scene].map(src => ({ src, naturalWidth: 780, naturalHeight: 780 })) as HTMLImageElement[];
+  const pup = images.find(image => image.src === scene);
+  expect(pup).toBeDefined();
+  expect(images[1]).toBe(pup);
   const commands: unknown[][] = [];
   const record = (...args: unknown[]) => commands.push(args);
   const context = {
@@ -81,11 +84,15 @@ it.each(scenes.filter(scene => scene !== 'hero'))('%s draws its whole seal once 
   const frame = (ms: number) => {
     paint(ms);
     const calls = commands.splice(0);
-    const seal = calls.filter(args => args[0] === images[1]);
+    const seal = calls.filter(args => args[0] === pup);
     expect(seal).toHaveLength(1);
     expect(seal[0]).toHaveLength(5); // drawImage(image,x,y,w,h), with no source crop
     return calls;
   };
   expect(frame(0)).toEqual(frame(duration));
   expect(frame(0)).not.toEqual(frame(duration / 4));
+  // Across the wrap, the distant scenery moves about one pixel in two 30 fps frames.
+  const backdropX = (ms: number) => Number(frame(ms).find(args => args[0] === images[0])?.[1]);
+  const interval = 1000 / 30;
+  expect(Math.abs(backdropX(duration - interval) - backdropX(interval))).toBeLessThan(1.1);
 });

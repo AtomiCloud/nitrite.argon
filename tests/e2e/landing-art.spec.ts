@@ -73,6 +73,20 @@ function pixels(scene: Locator) {
   return scene.locator('canvas').evaluate((surface: HTMLCanvasElement) => surface.toDataURL('image/jpeg', 0.4));
 }
 
+test.describe('initial canvas size', () => {
+  test.use({ deviceScaleFactor: 1 });
+
+  test('a 300px painting replaces the browser default 300×150 bitmap', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.addStyleTag({ content: '.landing-art-player { width: 300px; height: 200px; }' });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const canvas = page.locator('[data-scene="hero"]:visible canvas');
+    await expect(canvas).toHaveJSProperty('width', 300);
+    await expect(canvas).toHaveJSProperty('height', 200);
+  });
+});
+
 test('each painting animates only after its layers have decoded', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');

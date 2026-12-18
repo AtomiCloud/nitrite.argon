@@ -29,13 +29,18 @@ export function causeway(c: CanvasRenderingContext2D, [sky, strait, train, seal,
   const tex = cloth.getContext('2d')!;
   tex.imageSmoothingQuality = 'high';
   tex.drawImage(scarf, 0, 0, 1000, 310);
+  // Two-pixel strips past the moving tip stay fixed at the knot.
+  const pinned = 546;
+  for (let i = pinned; i < silk.width; i += 2) {
+    const tuck = i > 585 ? 36 * Math.pow((i - 585) / 415, 2) : 0;
+    fabric.drawImage(cloth, i, 0, 2, 310, i, 42 + tuck, 2, 310);
+  }
   function wind(t: number) {
-    fabric.clearRect(0, 0, 1000, 394);
-    for (let i = 0; i < 1000; i += 2) {
-      const u = Math.max(0, 1 - i / 545);
+    fabric.clearRect(0, 0, pinned, silk.height);
+    for (let i = 0; i < pinned; i += 2) {
+      const u = 1 - i / 545;
       const lift = u * u * (36 * sin(4 * t - u * 6.3) + 11 * sin(7 * t - u * 8));
-      const tuck = i > 585 ? 36 * Math.pow((i - 585) / 415, 2) : 0;
-      fabric.drawImage(cloth, i, 0, 2, 310, i, 42 + lift + tuck, 2, 310);
+      fabric.drawImage(cloth, i, 0, 2, 310, i, 42 + lift, 2, 310);
     }
     c.drawImage(silk, 448, 513, 906, 336);
   }
