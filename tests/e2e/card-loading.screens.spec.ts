@@ -1,7 +1,7 @@
 import { expect, type Browser, type Page } from '@playwright/test';
 import { mkdir, rm } from 'node:fs/promises';
 import { test } from './coverage';
-import { sgtDate } from './helpers';
+import { appAlert, sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -76,7 +76,7 @@ async function run(browser: Browser, baseURL: string, flow: Flow, size: keyof ty
   await flow.add(page);
   await page.waitForTimeout(700);
   await shot(page, name(`${TAG}-failing`));
-  await expect(page.getByRole('alert').filter({ hasText: /./ }).first()).toBeVisible({ timeout: 10_000 });
+  await expect(appAlert(page).filter({ hasText: /./ }).first()).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(900);
   await shot(page, name(`${TAG}-failed`));
 
