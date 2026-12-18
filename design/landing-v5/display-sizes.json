@@ -1,0 +1,120 @@
+{
+  "desktop": {
+    "viewport": [1280, 900],
+    "scenes": {
+      "hero": {
+        "cssWidth": 416,
+        "cssHeight": 277.328125,
+        "width": 832,
+        "height": 555
+      },
+      "pick": {
+        "cssWidth": 544,
+        "cssHeight": 362.65625,
+        "width": 1088,
+        "height": 725
+      },
+      "relax": {
+        "cssWidth": 544,
+        "cssHeight": 362.65625,
+        "width": 1088,
+        "height": 725
+      },
+      "watch": {
+        "cssWidth": 544,
+        "cssHeight": 362.65625,
+        "width": 1088,
+        "height": 725
+      },
+      "catch": {
+        "cssWidth": 544,
+        "cssHeight": 362.65625,
+        "width": 1088,
+        "height": 725
+      },
+      "inbox": {
+        "cssWidth": 544,
+        "cssHeight": 362.65625,
+        "width": 1088,
+        "height": 725
+      },
+      "why": {
+        "cssWidth": 320,
+        "cssHeight": 213.328125,
+        "width": 640,
+        "height": 427
+      },
+      "cta": {
+        "cssWidth": 320,
+        "cssHeight": 213.328125,
+        "width": 640,
+        "height": 427
+      }
+    }
+  },
+  "phone": {
+    "viewport": [390, 844],
+    "scenes": {
+      "hero": {
+        "cssWidth": 208,
+        "cssHeight": 138.65625,
+        "width": 416,
+        "height": 277
+      },
+      "pick": {
+        "cssWidth": 352,
+        "cssHeight": 234.65625,
+        "width": 704,
+        "height": 469
+      },
+      "relax": {
+        "cssWidth": 352,
+        "cssHeight": 234.65625,
+        "width": 704,
+        "height": 469
+      },
+      "watch": {
+        "cssWidth": 352,
+        "cssHeight": 234.65625,
+        "width": 704,
+        "height": 469
+      },
+      "catch": {
+        "cssWidth": 352,
+        "cssHeight": 234.65625,
+        "width": 704,
+        "height": 469
+      },
+      "inbox": {
+        "cssWidth": 352,
+        "cssHeight": 234.65625,
+        "width": 704,
+        "height": 469
+      },
+      "why": {
+        "cssWidth": 256,
+        "cssHeight": 170.65625,
+        "width": 512,
+        "height": 341
+      },
+      "cta": {
+        "cssWidth": 288,
+        "cssHeight": 192,
+        "width": 576,
+        "height": 384
+      }
+    },
+    "bottomNavigation": {
+      "x": 0,
+      "y": 784,
+      "width": 390,
+      "height": 60
+    },
+    "bookingBox": {
+      "x": 16,
+      "y": 475.890625,
+      "width": 358,
+      "height": 295.5
+    }
+  }
+}

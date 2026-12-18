@@ -8,7 +8,16 @@ test('the complete booking box fits a 390 by 844 phone without scrolling', async
   await expect(page.getByTestId('landing-scene-hero-mobile')).toBeVisible();
   const box = (await page.getByTestId('hero-search').boundingBox())!;
   expect(box.y).toBeGreaterThanOrEqual(0);
-  expect(box.y + box.height + 8).toBeLessThanOrEqual(844); // include the ticket's drop shadow
+  const navigation = page.locator('nav.fixed:visible');
+  const navigationBox = (await navigation.count()) ? await navigation.boundingBox() : null;
+  expect(box.y + box.height + 8).toBeLessThanOrEqual(navigationBox?.y ?? 844);
+  const submit = page.getByTestId('hero-search').locator('button[type="submit"]');
+  expect(
+    await submit.evaluate(element => {
+      const box = element.getBoundingClientRect();
+      return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    }),
+  ).toBe(true);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 

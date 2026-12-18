@@ -1,0 +1,296 @@
+{
+  "criteria": {
+    "frames": "0..300 inclusive, real Lottie SVG transforms",
+    "resolution": "twice measured CSS size",
+    "halo": "additional alpha >1 versus the original hard-alpha paint rendered with identical transforms; raw antialias and thin-ink reconstruction candidates also recorded",
+    "fringe": "premultiplied moving-part RGB delta >32 from original generated paint rendered with identical transforms",
+    "gap": "either side of a declared overlap disk below alpha 250, or an 8-connected enclosed transparent component (alpha <128) in the anatomy-only union within 40 artboard pixels of an anatomical pivot; all enclosed anatomical components also recorded",
+    "boundary": "frame 0 -> first 60 and actual frame 300 -> next 60: RMSE <=0.05, max delta <=3; poster at 0 and 300 RMSE <=5; first-60 vs 300 cache drift reported separately"
+  },
+  "probe": false,
+  "pass": true,
+  "scenes": [
+    {
+      "animationSha256": "de475d5aa030580ae7f5701183a650a06a9f0db932053fd82c0e35fb626c721f",
+      "assetsSha256": {
+        "background.webp": "64ff58e5a939e5e2d740ccf7837bff2a383441d53d3134604f3c044127f2d36a",
+        "scarf-back.webp": "7b5dfe06174b260a85f043be620290ff78e8529367ff656d953d8eb2114daa88",
+        "tail.webp": "4f27ac8b62d1c58fff326c59561d4001080c4821f01289bab1d2e435c13fd13f",
+        "body.webp": "ee2ac02806561952a8c7f587986308f529d52b194a090e34efff8c3996a97e97",
+        "far-flipper.webp": "759c124d8b7a4607218ac63f00562cc50c10ffa817e3dcb66f3d7ba813bc78f8",
+        "beam.webp": "eba0c908c4b431d57b3788f2b40c0a8431af0fa0851506dc0ce54be2276f63f4",
+        "foreground.webp": "fe2e14890ad57564e5588036e0935d35e9581c31fcc06cfb8eb3e31453ded1c4",
+        "near-flipper.webp": "88cab1497f50c145b5cb53cd5a56dfe67758d8e746fe546ebfad2fa45e31ed54",
+        "head.webp": "4d964f6f1e11498df35931f11bb757a6cc5eb5d3a5415fed8e54f10c399f2930",
+        "eye-left.webp": "d88abc87cca68d462cf15bf0add07df19fb6d1d66085eb1bef11d9025240f405",
+        "eye-left-half.webp": "696166bbb78ec97c50a0251f0adf4749f2acc7992b757b0177bcd1707ca7ccec",
+        "eye-left-eyelid.webp": "202e295ee06a2bd0266771558c305cb09189603c89d6c3a8e580ff9019caf7af",
+        "mouth.webp": "7177868d3d1e0327a9663e5cd5714873ce49646b7ba8d476cd2e9c22cac273d8",
+        "scarf.webp": "1222b127945b2e1222140033c5173de73d5ef79f0eea1639caaef268e76a6d02",
+        "binoculars.webp": "0d2b1398b46915ad9bffb26a4741826a2be1884b43cb0aa0aebf7f83faaed9ce"
+      },
+      "scene": "watch",
+      "device": "desktop",
+      "viewport": [1280, 900],
+      "renderSize": [1088, 725],
+      "scale": 2,
+      "probe": false,
+      "pass": true,
+      "qualityPass": true,
+      "totals": {
+        "frames": 301,
+        "haloPixels": 0,
+        "fringePixels": 0,
+        "jointMissingPixels": 0,
+        "enclosedJointGapPixels": 0,
+        "jointSamples": 126872
+      },
+      "boundary": {
+        "posterAt0": {
+          "rmse": 2.438698618493294,
+          "maximumChannelDelta": 62.752941176470586,
+          "channelsOver8": 49568
+        },
+        "frame0To60": {
+          "rmse": 0,
+          "maximumChannelDelta": 0,
+          "channelsOver8": 0
+        },
+        "loop60To300": {
+          "rmse": 0.056903033612410454,
+          "maximumChannelDelta": 4,
+          "channelsOver8": 0
+        },
+        "loop300ToNext60": {
+          "rmse": 0,
+          "maximumChannelDelta": 0,
+          "channelsOver8": 0
+        },
+        "loopFrame300Sha256": "6837dfbb496c1af1175367b19f49151e06862547c7785cfa3891a10aaeb3a161",
+        "loopNext60Sha256": "6837dfbb496c1af1175367b19f49151e06862547c7785cfa3891a10aaeb3a161",
+        "posterAt300": {
+          "rmse": 2.4389574866184724,
+          "maximumChannelDelta": 62.752941176470586,
+          "channelsOver8": 49591
+        }
+      },
+      "crops": [
+        {
+          "joint": "neck",
+          "frames": [0, 25, 160, 60, 300],
+          "file": "watch-desktop-neck-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "near-flipper shoulder",
+          "frames": [0, 28, 150, 60, 300],
+          "file": "watch-desktop-near-flipper-shoulder-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "far-flipper shoulder",
+          "frames": [0, 28, 150, 60, 300],
+          "file": "watch-desktop-far-flipper-shoulder-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "tail",
+          "frames": [0, 187, 30, 60, 300],
+          "file": "watch-desktop-tail-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "optics grip",
+          "frames": [0, 28, 150, 60, 300],
+          "file": "watch-desktop-optics-grip-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "far optics grip",
+          "frames": [0, 28, 150, 60, 300],
+          "file": "watch-desktop-far-optics-grip-400pct.png",
+          "zoom": 4
+        }
+      ],
+      "extrema": {
+        "neck": {
+          "minimum": -0.017453293449405313,
+          "maximum": 0.018299297403791798,
+          "minFrame": 25,
+          "maxFrame": 160
+        },
+        "near-flipper shoulder": {
+          "minimum": -1.5132353605997972,
+          "maximum": -1.458798127634898,
+          "minFrame": 28,
+          "maxFrame": 150
+        },
+        "far-flipper shoulder": {
+          "minimum": 1.252291128307878,
+          "maximum": 1.3077536491774053,
+          "minFrame": 28,
+          "maxFrame": 150
+        },
+        "tail": {
+          "minimum": -2.111843872385756,
+          "maximum": -2.06297920133854,
+          "minFrame": 187,
+          "maxFrame": 30
+        },
+        "optics grip": {
+          "minimum": -0.026179936503070433,
+          "maximum": 0.028629975499354428,
+          "minFrame": 28,
+          "maxFrame": 150
+        },
+        "far optics grip": {
+          "minimum": -0.026179936503070433,
+          "maximum": 0.028629975499354428,
+          "minFrame": 28,
+          "maxFrame": 150
+        }
+      }
+    },
+    {
+      "animationSha256": "de475d5aa030580ae7f5701183a650a06a9f0db932053fd82c0e35fb626c721f",
+      "assetsSha256": {
+        "background.webp": "64ff58e5a939e5e2d740ccf7837bff2a383441d53d3134604f3c044127f2d36a",
+        "scarf-back.webp": "7b5dfe06174b260a85f043be620290ff78e8529367ff656d953d8eb2114daa88",
+        "tail.webp": "4f27ac8b62d1c58fff326c59561d4001080c4821f01289bab1d2e435c13fd13f",
+        "body.webp": "ee2ac02806561952a8c7f587986308f529d52b194a090e34efff8c3996a97e97",
+        "far-flipper.webp": "759c124d8b7a4607218ac63f00562cc50c10ffa817e3dcb66f3d7ba813bc78f8",
+        "beam.webp": "eba0c908c4b431d57b3788f2b40c0a8431af0fa0851506dc0ce54be2276f63f4",
+        "foreground.webp": "fe2e14890ad57564e5588036e0935d35e9581c31fcc06cfb8eb3e31453ded1c4",
+        "near-flipper.webp": "88cab1497f50c145b5cb53cd5a56dfe67758d8e746fe546ebfad2fa45e31ed54",
+        "head.webp": "4d964f6f1e11498df35931f11bb757a6cc5eb5d3a5415fed8e54f10c399f2930",
+        "eye-left.webp": "d88abc87cca68d462cf15bf0add07df19fb6d1d66085eb1bef11d9025240f405",
+        "eye-left-half.webp": "696166bbb78ec97c50a0251f0adf4749f2acc7992b757b0177bcd1707ca7ccec",
+        "eye-left-eyelid.webp": "202e295ee06a2bd0266771558c305cb09189603c89d6c3a8e580ff9019caf7af",
+        "mouth.webp": "7177868d3d1e0327a9663e5cd5714873ce49646b7ba8d476cd2e9c22cac273d8",
+        "scarf.webp": "1222b127945b2e1222140033c5173de73d5ef79f0eea1639caaef268e76a6d02",
+        "binoculars.webp": "0d2b1398b46915ad9bffb26a4741826a2be1884b43cb0aa0aebf7f83faaed9ce"
+      },
+      "scene": "watch",
+      "device": "phone",
+      "viewport": [390, 844],
+      "renderSize": [704, 469],
+      "scale": 2,
+      "probe": false,
+      "pass": true,
+      "qualityPass": true,
+      "totals": {
+        "frames": 301,
+        "haloPixels": 0,
+        "fringePixels": 0,
+        "jointMissingPixels": 0,
+        "enclosedJointGapPixels": 0,
+        "jointSamples": 52813
+      },
+      "boundary": {
+        "posterAt0": {
+          "rmse": 3.248948113698193,
+          "maximumChannelDelta": 74.70588235294116,
+          "channelsOver8": 35230
+        },
+        "frame0To60": {
+          "rmse": 0,
+          "maximumChannelDelta": 0,
+          "channelsOver8": 0
+        },
+        "loop60To300": {
+          "rmse": 0.04605295669317814,
+          "maximumChannelDelta": 2,
+          "channelsOver8": 0
+        },
+        "loop300ToNext60": {
+          "rmse": 0,
+          "maximumChannelDelta": 0,
+          "channelsOver8": 0
+        },
+        "loopFrame300Sha256": "d3a3d9eee591150f89d21df8d75a0cbcaea34982943218a4a906e266d2881f1c",
+        "loopNext60Sha256": "d3a3d9eee591150f89d21df8d75a0cbcaea34982943218a4a906e266d2881f1c",
+        "posterAt300": {
+          "rmse": 3.2486768450408943,
+          "maximumChannelDelta": 74.70588235294116,
+          "channelsOver8": 35249
+        }
+      },
+      "crops": [
+        {
+          "joint": "neck",
+          "frames": [0, 25, 160, 60, 300],
+          "file": "watch-phone-neck-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "near-flipper shoulder",
+          "frames": [0, 28, 150, 60, 300],
+          "file": "watch-phone-near-flipper-shoulder-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "far-flipper shoulder",
+          "frames": [0, 28, 150, 60, 300],
+          "file": "watch-phone-far-flipper-shoulder-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "tail",
+          "frames": [0, 187, 30, 60, 300],
+          "file": "watch-phone-tail-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "optics grip",
+          "frames": [0, 28, 150, 60, 300],
+          "file": "watch-phone-optics-grip-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "far optics grip",
+          "frames": [0, 28, 150, 60, 300],
+          "file": "watch-phone-far-optics-grip-400pct.png",
+          "zoom": 4
+        }
+      ],
+      "extrema": {
+        "neck": {
+          "minimum": -0.017453293449405313,
+          "maximum": 0.018299297403791798,
+          "minFrame": 25,
+          "maxFrame": 160
+        },
+        "near-flipper shoulder": {
+          "minimum": -1.5132353605997972,
+          "maximum": -1.458798127634898,
+          "minFrame": 28,
+          "maxFrame": 150
+        },
+        "far-flipper shoulder": {
+          "minimum": 1.252291128307878,
+          "maximum": 1.3077536491774053,
+          "minFrame": 28,
+          "maxFrame": 150
+        },
+        "tail": {
+          "minimum": -2.111843872385756,
+          "maximum": -2.06297920133854,
+          "minFrame": 187,
+          "maxFrame": 30
+        },
+        "optics grip": {
+          "minimum": -0.026179936503070433,
+          "maximum": 0.028629975499354428,
+          "minFrame": 28,
+          "maxFrame": 150
+        },
+        "far optics grip": {
+          "minimum": -0.026179936503070433,
+          "maximum": 0.028629975499354428,
+          "minFrame": 28,
+          "maxFrame": 150
+        }
+      }
+    }
+  ]
+}

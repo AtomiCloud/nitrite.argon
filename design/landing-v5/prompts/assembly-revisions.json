@@ -1,0 +1,31 @@
+[
+  {
+    "scene": "catch",
+    "part": "head",
+    "prompt": "Edit ONLY this complete isolated cartoon seal head. Preserve its exact shape, pose, tuft, spots, blush, whiskers, lavender scalp, ivory face and smooth pastel shading. RESTORE a continuous clean DARK NAVY exterior outline around the ENTIRE silhouette, including the complete bottom chin and the currently open lower-left neck edge. No contour gap anywhere, and NO white/pale rim, feathering or fading at any edge. The entire head including hidden neck remains solid opaque paint on a clean transparent background. Blank normal opaque eye/nose/mouth areas as in the reference. No torso, limbs, eyes, nose, mouth or props. Same thin navy stroke weight as existing outer cheeks. One complete high resolution square image.",
+    "reference": ["design/landing-v5/references/catch-head-before-assembly-review.png"],
+    "source": "design/landing-v5/generated/catch-head.png"
+  },
+  {
+    "scene": "catch",
+    "part": "body",
+    "prompt": "Edit ONLY the complete isolated torso in image1, preserving exactly its shape, proportions, orientation, opaque cream belly/neck and lavender back. Image2 shows the assembled seal and the bad tail seam to fix, and image3 is its separate complete tail. WIDEN the uninked insertion on the lower-LEFT hindquarter: remove the dark outline along the LEFTMOST rounded torso perimeter from about45% to90% of torso height, including the long inward U-shaped closing line that currently crosses the tail root in image2. Replace that line with FULL opaque matching lavender root paint, not a pale edge, cut or hole. Keep the actual exposed top and bottom body outlines wherever they do not overlap the tail, tapering their ink smoothly into the concealed insertion. No white fringe or fuzzy alpha at the insertion. No added tail, flippers or head. Complete full torso with generous hidden overlap, transparent background, at least1254px square.",
+    "reference": [
+      "design/landing-v5/references/catch-body-before-assembly-review.png",
+      "design/landing-v5/references/catch-before-assembly-review.png",
+      "design/landing-v5/generated/catch-tail.png"
+    ],
+    "source": "design/landing-v5/generated/catch-body.png"
+  },
+  {
+    "scene": "relax",
+    "part": "tail",
+    "prompt": "Create a NEW complete TWO-FLUKE baby seal tail animation layer, matching the pastel lavender/ivory paint and thin clean navy outline of reference1. CHANGE its orientation to the actual final pose, instead of the old diagonal source: the broad complete proximal stalk starts at the LOWER LEFT (15% x,65% y); it runs horizontally RIGHT, then forks into two broad rounded flukes entirely on the RIGHT half. The upper fluke points UP-RIGHT ending near80% x,10% y; the lower fluke points RIGHT ending near95% x,70% y. The fork and the broad lobes begin only after65% of image width; keep a long broad stalk in the LEFT half to overlap the reclining torso. Match reference2's horizontal torso paint at that stalk: its UPPER side is warm ivory belly continuing to the upper fluke, and its LOWER side is pale lavender continuing to the lower fluke. The colour transition follows the body's smooth curve, not a straight patch. Image3 shows the final reclining scene; use it for target tail pose and skin continuity only. The root is full solid opaque skin, with no spots or highlights on the stalk. Navy outline on all exposed lateral sides and rounded fluke tips; only the short LEFT end cap has no crosswise ink because it will be fully hidden under torso. No other body part, head, hammock, glass, scene or text. One COMPLETE isolated appendage on transparent background, crisp nonfeathered alpha,1254px square or larger.",
+    "reference": [
+      "design/landing-v5/references/relax-tail-before-assembly-review.png",
+      "design/landing-v5/generated/relax-body.png",
+      "design/landing-v5/references/relax-before-assembly-review.png"
+    ],
+    "source": "design/landing-v5/generated/relax-tail.png"
+  }
+]

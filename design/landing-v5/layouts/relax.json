@@ -1,0 +1,770 @@
+{
+  "scene": "relax",
+  "artboard": [960, 640],
+  "layers": [
+    {
+      "name": "background",
+      "file": "background.webp",
+      "parent": null,
+      "anatomy": false,
+      "facial": false,
+      "plate": true,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/background.png",
+      "box": [0, 0, 960, 640],
+      "pivot": null,
+      "imageAnchor": [0, 0],
+      "imageScale": [1, 1],
+      "imageMatrix": [1, 0, 0, 1, 0, 0],
+      "source": "design/landing-v5/generated/relax-background.png",
+      "sourceStats": {
+        "sourceWidth": 1536,
+        "sourceHeight": 1024,
+        "sourceBounds": {
+          "left": 0,
+          "top": 0,
+          "width": 1536,
+          "height": 1024
+        },
+        "resampleKernel": "lanczos3",
+        "width": 960,
+        "height": 640,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": null,
+        "minimumSourceDensityAt2x": 1.411764705882353
+      },
+      "encoding": {
+        "quality": 72
+      },
+      "sha256": "d5a3deacc7a4ecffdbb32f70388a226c45153f879d0dd2c3b29e722a18a84a22"
+    },
+    {
+      "name": "tail",
+      "file": "tail.webp",
+      "parent": "body",
+      "anatomy": true,
+      "facial": false,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/tail.png",
+      "box": [650, 412, 155, 100],
+      "pivot": [650.5, 412.5],
+      "imageAnchor": [23.5, 75.5],
+      "imageScale": [1, 1],
+      "imageMatrix": [1, 0, 0, 1, 627, 337],
+      "source": "design/landing-v5/generated/relax-tail.png",
+      "sourceStats": {
+        "sourceWidth": 1388,
+        "sourceHeight": 1133,
+        "sourceBounds": {
+          "left": 78,
+          "top": 152,
+          "width": 1220,
+          "height": 798
+        },
+        "resampleKernel": "lanczos3",
+        "width": 155,
+        "height": 100,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 7192,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 6.944971537001898
+      },
+      "encoding": {
+        "quality": 100
+      },
+      "sha256": "bc43c42bbfc4acf116382b21e40457f52bfc79fd2f5d41cfb486c4560d3a0c9b"
+    },
+    {
+      "name": "far-flipper",
+      "file": "far-flipper.webp",
+      "parent": "body",
+      "anatomy": true,
+      "facial": false,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/far-flipper.png",
+      "box": [480, 403, 95, 55],
+      "pivot": [480.5, 403.5],
+      "imageAnchor": [74.5, 12.5],
+      "imageScale": [1, 1],
+      "imageMatrix": [
+        0.766044443118978, -0.6427876096865393, 0.6427876096865393, 0.766044443118978, 415.3948438665544,
+        441.81212138266
+      ],
+      "source": "design/landing-v5/generated/relax-far-flipper.png",
+      "sourceStats": {
+        "sourceWidth": 1254,
+        "sourceHeight": 1254,
+        "sourceBounds": {
+          "left": 164,
+          "top": 192,
+          "width": 949,
+          "height": 888
+        },
+        "resampleKernel": "lanczos3",
+        "width": 95,
+        "height": 55,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 2799,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 8.814241486068113
+      },
+      "encoding": {
+        "quality": 100
+      },
+      "sha256": "510970b3064b339605f0268ac43da0e3254e9740c81f00b87810b4d555b69570"
+    },
+    {
+      "name": "body",
+      "file": "body.webp",
+      "parent": "character",
+      "anatomy": true,
+      "facial": false,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/body.png",
+      "box": [315, 330, 390, 155],
+      "pivot": [480, 405],
+      "imageAnchor": [0, 0],
+      "imageScale": [1, 1],
+      "imageMatrix": [1, 0, 0, 1, 315, 330],
+      "source": "design/landing-v5/generated/relax-body.png",
+      "sourceStats": {
+        "sourceWidth": 1388,
+        "sourceHeight": 1133,
+        "sourceBounds": {
+          "left": 91,
+          "top": 301,
+          "width": 1188,
+          "height": 542
+        },
+        "resampleKernel": "linear",
+        "width": 390,
+        "height": 155,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 47502,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 2.6877828054298645
+      },
+      "encoding": {
+        "quality": 100
+      },
+      "sha256": "385cac485c4798752fff5b96021a1ea3bfb0ec451199955817c420b07ad18bec"
+    },
+    {
+      "name": "near-flipper",
+      "file": "near-flipper.webp",
+      "parent": "body",
+      "anatomy": true,
+      "facial": false,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/near-flipper.png",
+      "box": [420, 385, 100, 100],
+      "pivot": [420.5, 385.5],
+      "imageAnchor": [18.5, 82.5],
+      "imageScale": [1, 1],
+      "imageMatrix": [
+        0.37460659341591196, 0.9271838545667874, -0.9271838545667874, 0.37460659341591196, 490.0624460235656,
+        337.4420547337017
+      ],
+      "source": "design/landing-v5/generated/relax-near-flipper.png",
+      "sourceStats": {
+        "sourceWidth": 1254,
+        "sourceHeight": 1254,
+        "sourceBounds": {
+          "left": 177,
+          "top": 219,
+          "width": 917,
+          "height": 888
+        },
+        "resampleKernel": "lanczos3",
+        "width": 100,
+        "height": 100,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 4577,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 7.835294117647059
+      },
+      "encoding": {
+        "quality": 100
+      },
+      "sha256": "a6c378906d40abb853612e7d1146b02f07d7ed24a896fc7efc5cea48813db6c7"
+    },
+    {
+      "name": "head",
+      "file": "head.webp",
+      "parent": "body",
+      "anatomy": true,
+      "facial": false,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/head.png",
+      "box": [180, 180, 305, 265],
+      "pivot": [390, 365],
+      "imageAnchor": [0, 0],
+      "imageScale": [1, 1],
+      "imageMatrix": [1, 0, 0, 1, 180, 180],
+      "source": "design/landing-v5/generated/relax-head.png",
+      "sourceStats": {
+        "sourceWidth": 1254,
+        "sourceHeight": 1254,
+        "sourceBounds": {
+          "left": 152,
+          "top": 129,
+          "width": 950,
+          "height": 1019
+        },
+        "resampleKernel": "linear",
+        "width": 305,
+        "height": 265,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 56505,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 2.74831243972999
+      },
+      "encoding": {
+        "nearLossless": true,
+        "quality": 20
+      },
+      "sha256": "4a6adb4a79856fd1588b98668a2bb6262b1b0cfd12050c534cd0c7c3841f30d8"
+    },
+    {
+      "name": "eye-left",
+      "file": "eye-left.webp",
+      "parent": "head",
+      "anatomy": false,
+      "facial": true,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/eye-left.png",
+      "box": [241, 286, 64, 74],
+      "pivot": null,
+      "imageAnchor": [0, 0],
+      "imageScale": [1, 1],
+      "imageMatrix": [1, 0, 0, 1, 241, 286],
+      "source": "design/landing-v5/generated/common-eye-open.png",
+      "sourceStats": {
+        "sourceWidth": 1254,
+        "sourceHeight": 1254,
+        "sourceBounds": {
+          "left": 285,
+          "top": 224,
+          "width": 684,
+          "height": 814
+        },
+        "resampleKernel": "lanczos3",
+        "width": 64,
+        "height": 74,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 3731,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 9.430147058823529
+      },
+      "encoding": {
+        "lossless": true
+      },
+      "sha256": "0aca1b62a1f7db9cbcdfbc2f0f52cf79a1c3827e8f069f10e1f7f9d20f2b6782"
+    },
+    {
+      "name": "eye-left-half",
+      "file": "eye-left-half.webp",
+      "parent": "head",
+      "anatomy": false,
+      "facial": true,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/eye-left-half.png",
+      "box": [241, 286, 64, 74],
+      "pivot": null,
+      "imageAnchor": [0, 0],
+      "imageScale": [1, 1],
+      "imageMatrix": [1, 0, 0, 1, 241, 286],
+      "source": "design/landing-v5/generated/common-eye-half.png",
+      "sourceStats": {
+        "sourceWidth": 1254,
+        "sourceHeight": 1254,
+        "sourceBounds": {
+          "left": 336,
+          "top": 277,
+          "width": 588,
+          "height": 709
+        },
+        "resampleKernel": "lanczos3",
+        "width": 64,
+        "height": 74,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 3722,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 8.106617647058824
+      },
+      "encoding": {
+        "lossless": true
+      },
+      "sha256": "275bfb310ef1f3f0af15cbbbf90da520af95b74b32a9aa472448efa2d2889ef0"
+    },
+    {
+      "name": "eye-left-eyelid",
+      "file": "eye-left-eyelid.webp",
+      "parent": "head",
+      "anatomy": false,
+      "facial": true,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/eye-left-eyelid.png",
+      "box": [241, 327, 64, 12],
+      "pivot": null,
+      "imageAnchor": [0, 0],
+      "imageScale": [1, 1],
+      "imageMatrix": [1, 0, 0, 1, 241, 327],
+      "source": "design/landing-v5/generated/common-eye-closed.png",
+      "sourceStats": {
+        "sourceWidth": 1254,
+        "sourceHeight": 1254,
+        "sourceBounds": {
+          "left": 309,
+          "top": 602,
+          "width": 631,
+          "height": 119
+        },
+        "resampleKernel": "lanczos3",
+        "width": 64,
+        "height": 12,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 303,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 8.699448529411764
+      },
+      "encoding": {
+        "lossless": true
+      },
+      "sha256": "adff4a38a2ea937a4447da770fc7f733b2c726adf2da4c1167444051c9127272"
+    },
+    {
+      "name": "eye-right",
+      "file": "eye-right.webp",
+      "parent": "head",
+      "anatomy": false,
+      "facial": true,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/eye-right.png",
+      "box": [360, 299, 58, 69],
+      "pivot": null,
+      "imageAnchor": [0, 0],
+      "imageScale": [1, 1],
+      "imageMatrix": [1, 0, 0, 1, 360, 299],
+      "source": "design/landing-v5/generated/common-eye-open.png",
+      "sourceStats": {
+        "sourceWidth": 1254,
+        "sourceHeight": 1254,
+        "sourceBounds": {
+          "left": 285,
+          "top": 224,
+          "width": 684,
+          "height": 814
+        },
+        "resampleKernel": "lanczos3",
+        "width": 58,
+        "height": 69,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 3152,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 10.405679513184584
+      },
+      "encoding": {
+        "lossless": true
+      },
+      "sha256": "d9360061860ef5ff2efd1af50ec15411cf92a989bc21724e93acbbf25ad438af"
+    },
+    {
+      "name": "eye-right-half",
+      "file": "eye-right-half.webp",
+      "parent": "head",
+      "anatomy": false,
+      "facial": true,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/eye-right-half.png",
+      "box": [360, 299, 58, 69],
+      "pivot": null,
+      "imageAnchor": [0, 0],
+      "imageScale": [1, 1],
+      "imageMatrix": [1, 0, 0, 1, 360, 299],
+      "source": "design/landing-v5/generated/common-eye-half.png",
+      "sourceStats": {
+        "sourceWidth": 1254,
+        "sourceHeight": 1254,
+        "sourceBounds": {
+          "left": 336,
+          "top": 277,
+          "width": 588,
+          "height": 709
+        },
+        "resampleKernel": "lanczos3",
+        "width": 58,
+        "height": 69,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 3140,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 8.94523326572008
+      },
+      "encoding": {
+        "lossless": true
+      },
+      "sha256": "72fa5858d059466fff4c74e59821e592325d8df3ea77122dea58a75033af6e48"
+    },
+    {
+      "name": "eye-right-eyelid",
+      "file": "eye-right-eyelid.webp",
+      "parent": "head",
+      "anatomy": false,
+      "facial": true,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/eye-right-eyelid.png",
+      "box": [360, 338, 58, 11],
+      "pivot": null,
+      "imageAnchor": [0, 0],
+      "imageScale": [1, 1],
+      "imageMatrix": [1, 0, 0, 1, 360, 338],
+      "source": "design/landing-v5/generated/common-eye-closed.png",
+      "sourceStats": {
+        "sourceWidth": 1254,
+        "sourceHeight": 1254,
+        "sourceBounds": {
+          "left": 309,
+          "top": 602,
+          "width": 631,
+          "height": 119
+        },
+        "resampleKernel": "lanczos3",
+        "width": 58,
+        "height": 11,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 258,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 9.545454545454545
+      },
+      "encoding": {
+        "lossless": true
+      },
+      "sha256": "36abf614c0975808871c9bb9682c797def01833fd51e5c5558c919c76aa85a81"
+    },
+    {
+      "name": "mouth",
+      "file": "mouth.webp",
+      "parent": "head",
+      "anatomy": false,
+      "facial": true,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/mouth.png",
+      "box": [296, 352, 85, 66],
+      "pivot": null,
+      "imageAnchor": [0, 0],
+      "imageScale": [1, 1],
+      "imageMatrix": [1, 0, 0, 1, 296, 352],
+      "source": "design/landing-v5/generated/common-mouth-smile.png",
+      "sourceStats": {
+        "sourceWidth": 1254,
+        "sourceHeight": 1254,
+        "sourceBounds": {
+          "left": 355,
+          "top": 442,
+          "width": 542,
+          "height": 386
+        },
+        "resampleKernel": "lanczos3",
+        "width": 85,
+        "height": 66,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 2353,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 5.160427807486631
+      },
+      "encoding": {
+        "lossless": true
+      },
+      "sha256": "e83c09ba244443873151abfeff8d7be38f02c713d0d7ce536d442a101ea95664"
+    },
+    {
+      "name": "sunglasses",
+      "file": "sunglasses.webp",
+      "parent": "head",
+      "anatomy": false,
+      "facial": false,
+      "plate": false,
+      "translucent": false,
+      "referenceFile": "test-results/landing-v5-reference/relax/sunglasses.png",
+      "box": [200, 225, 260, 120],
+      "pivot": [330, 285],
+      "imageAnchor": [130, 60],
+      "imageScale": [1, 1],
+      "imageMatrix": [
+        0.9781476007338057, 0.20791169081775931, -0.20791169081775931, 0.9781476007338057, 215.3155133536708,
+        199.28262414966292
+      ],
+      "source": "design/landing-v5/generated/relax-sunglasses.png",
+      "sourceStats": {
+        "sourceWidth": 1254,
+        "sourceHeight": 1254,
+        "sourceBounds": {
+          "left": 141,
+          "top": 481,
+          "width": 972,
+          "height": 330
+        },
+        "resampleKernel": "lanczos3",
+        "width": 260,
+        "height": 120,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 23724,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 2.426470588235294
+      },
+      "encoding": {
+        "quality": 100
+      },
+      "sha256": "c98122f41b112f01f41bf335d2ad560a1e10508187114f62d9ce8c6c6b93f8ef"
+    },
+    {
+      "name": "sparkle",
+      "file": "sparkle.webp",
+      "parent": "sunglasses",
+      "anatomy": false,
+      "facial": false,
+      "plate": false,
+      "translucent": true,
+      "referenceFile": "test-results/landing-v5-reference/relax/sparkle.png",
+      "box": [333, 261, 22, 22],
+      "pivot": [344, 272],
+      "imageAnchor": [0, 0],
+      "imageScale": [1, 1],
+      "imageMatrix": [1, 0, 0, 1, 333, 261],
+      "source": "design/landing-v5/generated/common-sparkle.png",
+      "sourceStats": {
+        "sourceWidth": 1254,
+        "sourceHeight": 1254,
+        "sourceBounds": {
+          "left": 311,
+          "top": 280,
+          "width": 632,
+          "height": 677
+        },
+        "resampleKernel": "lanczos3",
+        "width": 22,
+        "height": 22,
+        "sourcePinholes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "interiorPaintAlphaCanonicalizations": 0,
+        "holes": {
+          "count": 0,
+          "pixels": 0
+        },
+        "edges": {
+          "partialBefore": 211,
+          "partialAfter": 0
+        },
+        "minimumSourceDensityAt2x": 25.3475935828877
+      },
+      "encoding": {
+        "nearLossless": true,
+        "quality": 20
+      },
+      "sha256": "69ca574bb10ca62bc83b46de522b4a004d396bd8222942fd754b0281f4a983f3"
+    }
+  ],
+  "joints": [
+    {
+      "name": "neck",
+      "a": "body",
+      "b": "head",
+      "parent": "body",
+      "point": [390, 365],
+      "radius": 5
+    },
+    {
+      "name": "near-flipper shoulder",
+      "a": "body",
+      "b": "near-flipper",
+      "parent": "body",
+      "point": [420.5, 385.5],
+      "radius": 5
+    },
+    {
+      "name": "far-flipper shoulder",
+      "a": "body",
+      "b": "far-flipper",
+      "parent": "body",
+      "point": [480.5, 403.5],
+      "radius": 5
+    },
+    {
+      "name": "tail",
+      "a": "body",
+      "b": "tail",
+      "parent": "body",
+      "point": [650.5, 412.5],
+      "radius": 5
+    },
+    {
+      "name": "glasses bridge",
+      "parent": "head",
+      "point": [344, 300],
+      "radius": 1.5,
+      "a": "head",
+      "b": "sunglasses"
+    }
+  ],
+  "inspectionPoints": [
+    {
+      "name": "tail exit",
+      "track": "tail",
+      "parent": "body",
+      "point": [701, 412],
+      "localPoint": [386, 82]
+    }
+  ]
+}

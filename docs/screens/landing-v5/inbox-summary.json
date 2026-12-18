@@ -1,0 +1,306 @@
+{
+  "criteria": {
+    "frames": "0..300 inclusive, real Lottie SVG transforms",
+    "resolution": "twice measured CSS size",
+    "halo": "additional alpha >1 versus the original hard-alpha paint rendered with identical transforms; raw antialias and thin-ink reconstruction candidates also recorded",
+    "fringe": "premultiplied moving-part RGB delta >32 from original generated paint rendered with identical transforms",
+    "gap": "either side of a declared overlap disk below alpha 250, or an 8-connected enclosed transparent component (alpha <128) in the anatomy-only union within 40 artboard pixels of an anatomical pivot; all enclosed anatomical components also recorded",
+    "boundary": "frame 0 -> first 60 and actual frame 300 -> next 60: RMSE <=0.05, max delta <=3; poster at 0 and 300 RMSE <=5; first-60 vs 300 cache drift reported separately"
+  },
+  "probe": false,
+  "pass": true,
+  "scenes": [
+    {
+      "animationSha256": "06b85556a4203b922d3eb5d8a4dda7272f62089dba21fb2d45f890eb8e046a2c",
+      "assetsSha256": {
+        "background.webp": "080ad08fdd73acd02e1fb811fefa4fc3fb07d744d0aee46acfd8562d782b0c2f",
+        "envelope-back.webp": "0da92769d953dec8411d709b275e47d2d77ed63bd82bd90779245af9f787404b",
+        "envelope-flap.webp": "597d2a3d9794c56d3fd93703ed5b8d07e30b44c5dfef63d99abe8bfa1702c4e1",
+        "tail.webp": "ac59522e177f107d6808b420db5433b5b30cea09647267cbd9eb43a1aa09aa97",
+        "body.webp": "914b8c8e724a2539cb688006ea2432f3c539551714da6c91b7b3c6ba562fa788",
+        "head.webp": "5392f97baba3f01d7201851fe4454169e1ca3d54eec6f63ca5be3ae44d19e822",
+        "eye-left.webp": "c376125871cd650c1149a57a8f1002add3c0f1efd121a2007b45c49941064167",
+        "eye-left-half.webp": "d88d28e1d7c8a533558de05d566d30ca0009997d56fda64e627af0df2c956728",
+        "eye-left-eyelid.webp": "152b26b1f9df64038fecc14dda4a6b0d8d83e6c340eb482278b0f44bc7fbf700",
+        "eye-right.webp": "db0482af94098851db959ced02470263914a0b1d267697e3a03b5df5090ea35a",
+        "eye-right-half.webp": "d2f947fdd16a7e028e71f3702d22cf8a4bbb0fe72916790f3190d8683bb4bdb4",
+        "eye-right-eyelid.webp": "baab1b3d23accf8683c105983960b6cf70016200e7f973540dd24a50408f8821",
+        "mouth.webp": "5176d958d1d77a2bf4c2149c2822408eea4f75b9d8d66b180868b62eb5e6e0c0",
+        "ticket.webp": "48c6d0c8c7d59926ba7acfd1c97d83ad8d0031b6cd5796fb9a6b29dd2923bf03",
+        "near-flipper.webp": "5e507e4a4c8dae9e0c37ae7703cdadfa31553d8a96fb8d0393f4f1b481a758dd",
+        "far-flipper.webp": "1ef712db9b4289e5a5f3bc68f2ea52560879c45721fde29083db5753bfe4796f",
+        "envelope-front.webp": "6dda33c2c22d1a90270bddd4e48383686c0ac721528ce6f44982ca8dcfe482e2",
+        "confetti-mint.webp": "cfb4fb6f8aec18d7490ce1497ae53bd06a1937b3eb194812ded846a3dbedd76d",
+        "confetti-gold.webp": "f4cec9184d0aad4b92ae07ca709e5f3d2797e0420276c9f14289b9d90ab0f27c",
+        "confetti-coral.webp": "e11cff6373606b90a7e87f67f62f645d42a5366987ba8a94273669ed51b72e73"
+      },
+      "scene": "inbox",
+      "device": "desktop",
+      "viewport": [1280, 900],
+      "renderSize": [1088, 725],
+      "scale": 2,
+      "probe": false,
+      "pass": true,
+      "qualityPass": true,
+      "totals": {
+        "frames": 301,
+        "haloPixels": 0,
+        "fringePixels": 0,
+        "jointMissingPixels": 0,
+        "enclosedJointGapPixels": 0,
+        "jointSamples": 127536
+      },
+      "boundary": {
+        "posterAt0": {
+          "rmse": 2.2154783406428087,
+          "maximumChannelDelta": 72,
+          "channelsOver8": 43393
+        },
+        "frame0To60": {
+          "rmse": 0,
+          "maximumChannelDelta": 0,
+          "channelsOver8": 0
+        },
+        "loop60To300": {
+          "rmse": 0.03137359675894326,
+          "maximumChannelDelta": 3,
+          "channelsOver8": 0
+        },
+        "loop300ToNext60": {
+          "rmse": 0,
+          "maximumChannelDelta": 0,
+          "channelsOver8": 0
+        },
+        "loopFrame300Sha256": "3e11ea190ba5d0423c96c03ae3da38b010a8f31fd404c085c6dbf3d99b705cda",
+        "loopNext60Sha256": "3e11ea190ba5d0423c96c03ae3da38b010a8f31fd404c085c6dbf3d99b705cda",
+        "posterAt300": {
+          "rmse": 2.2155744139964666,
+          "maximumChannelDelta": 72,
+          "channelsOver8": 43393
+        }
+      },
+      "crops": [
+        {
+          "joint": "neck",
+          "frames": [0, 25, 158, 60, 300],
+          "file": "inbox-desktop-neck-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "near-flipper shoulder",
+          "frames": [0, 176, 60, 300],
+          "file": "inbox-desktop-near-flipper-shoulder-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "far-flipper shoulder",
+          "frames": [0, 176, 60, 300],
+          "file": "inbox-desktop-far-flipper-shoulder-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "tail",
+          "frames": [0, 183, 30, 60, 300],
+          "file": "inbox-desktop-tail-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "left paper grip",
+          "frames": [0, 60, 300],
+          "file": "inbox-desktop-left-paper-grip-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "right paper grip",
+          "frames": [0, 60, 300],
+          "file": "inbox-desktop-right-paper-grip-400pct.png",
+          "zoom": 4
+        }
+      ],
+      "extrema": {
+        "neck": {
+          "minimum": -0.017453293449405313,
+          "maximum": 0.013953458489114666,
+          "minFrame": 25,
+          "maxFrame": 158
+        },
+        "near-flipper shoulder": {
+          "minimum": -0.5235987833701112,
+          "maximum": -0.5201144555749022,
+          "minFrame": 0,
+          "maxFrame": 176
+        },
+        "far-flipper shoulder": {
+          "minimum": 0.5235987833701112,
+          "maximum": 0.5270831729503044,
+          "minFrame": 0,
+          "maxFrame": 176
+        },
+        "tail": {
+          "minimum": -0.02267973693388945,
+          "maximum": 0.03141592389358982,
+          "minFrame": 183,
+          "maxFrame": 30
+        },
+        "left paper grip": {
+          "minimum": 0,
+          "maximum": 0,
+          "minFrame": 0,
+          "maxFrame": 0
+        },
+        "right paper grip": {
+          "minimum": 0,
+          "maximum": 0,
+          "minFrame": 0,
+          "maxFrame": 0
+        }
+      }
+    },
+    {
+      "animationSha256": "06b85556a4203b922d3eb5d8a4dda7272f62089dba21fb2d45f890eb8e046a2c",
+      "assetsSha256": {
+        "background.webp": "080ad08fdd73acd02e1fb811fefa4fc3fb07d744d0aee46acfd8562d782b0c2f",
+        "envelope-back.webp": "0da92769d953dec8411d709b275e47d2d77ed63bd82bd90779245af9f787404b",
+        "envelope-flap.webp": "597d2a3d9794c56d3fd93703ed5b8d07e30b44c5dfef63d99abe8bfa1702c4e1",
+        "tail.webp": "ac59522e177f107d6808b420db5433b5b30cea09647267cbd9eb43a1aa09aa97",
+        "body.webp": "914b8c8e724a2539cb688006ea2432f3c539551714da6c91b7b3c6ba562fa788",
+        "head.webp": "5392f97baba3f01d7201851fe4454169e1ca3d54eec6f63ca5be3ae44d19e822",
+        "eye-left.webp": "c376125871cd650c1149a57a8f1002add3c0f1efd121a2007b45c49941064167",
+        "eye-left-half.webp": "d88d28e1d7c8a533558de05d566d30ca0009997d56fda64e627af0df2c956728",
+        "eye-left-eyelid.webp": "152b26b1f9df64038fecc14dda4a6b0d8d83e6c340eb482278b0f44bc7fbf700",
+        "eye-right.webp": "db0482af94098851db959ced02470263914a0b1d267697e3a03b5df5090ea35a",
+        "eye-right-half.webp": "d2f947fdd16a7e028e71f3702d22cf8a4bbb0fe72916790f3190d8683bb4bdb4",
+        "eye-right-eyelid.webp": "baab1b3d23accf8683c105983960b6cf70016200e7f973540dd24a50408f8821",
+        "mouth.webp": "5176d958d1d77a2bf4c2149c2822408eea4f75b9d8d66b180868b62eb5e6e0c0",
+        "ticket.webp": "48c6d0c8c7d59926ba7acfd1c97d83ad8d0031b6cd5796fb9a6b29dd2923bf03",
+        "near-flipper.webp": "5e507e4a4c8dae9e0c37ae7703cdadfa31553d8a96fb8d0393f4f1b481a758dd",
+        "far-flipper.webp": "1ef712db9b4289e5a5f3bc68f2ea52560879c45721fde29083db5753bfe4796f",
+        "envelope-front.webp": "6dda33c2c22d1a90270bddd4e48383686c0ac721528ce6f44982ca8dcfe482e2",
+        "confetti-mint.webp": "cfb4fb6f8aec18d7490ce1497ae53bd06a1937b3eb194812ded846a3dbedd76d",
+        "confetti-gold.webp": "f4cec9184d0aad4b92ae07ca709e5f3d2797e0420276c9f14289b9d90ab0f27c",
+        "confetti-coral.webp": "e11cff6373606b90a7e87f67f62f645d42a5366987ba8a94273669ed51b72e73"
+      },
+      "scene": "inbox",
+      "device": "phone",
+      "viewport": [390, 844],
+      "renderSize": [704, 469],
+      "scale": 2,
+      "probe": false,
+      "pass": true,
+      "qualityPass": true,
+      "totals": {
+        "frames": 301,
+        "haloPixels": 0,
+        "fringePixels": 0,
+        "jointMissingPixels": 0,
+        "enclosedJointGapPixels": 0,
+        "jointSamples": 53361
+      },
+      "boundary": {
+        "posterAt0": {
+          "rmse": 2.849510844700086,
+          "maximumChannelDelta": 101,
+          "channelsOver8": 25212
+        },
+        "frame0To60": {
+          "rmse": 0,
+          "maximumChannelDelta": 0,
+          "channelsOver8": 0
+        },
+        "loop60To300": {
+          "rmse": 0.02930062119966079,
+          "maximumChannelDelta": 2,
+          "channelsOver8": 0
+        },
+        "loop300ToNext60": {
+          "rmse": 0,
+          "maximumChannelDelta": 0,
+          "channelsOver8": 0
+        },
+        "loopFrame300Sha256": "d8569b8a3b7c44c9db2c65dbeb18f77b98ebcf8aa7a1b57e197971bed00f8147",
+        "loopNext60Sha256": "d8569b8a3b7c44c9db2c65dbeb18f77b98ebcf8aa7a1b57e197971bed00f8147",
+        "posterAt300": {
+          "rmse": 2.849310469789128,
+          "maximumChannelDelta": 101,
+          "channelsOver8": 25203
+        }
+      },
+      "crops": [
+        {
+          "joint": "neck",
+          "frames": [0, 25, 158, 60, 300],
+          "file": "inbox-phone-neck-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "near-flipper shoulder",
+          "frames": [0, 176, 60, 300],
+          "file": "inbox-phone-near-flipper-shoulder-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "far-flipper shoulder",
+          "frames": [0, 176, 60, 300],
+          "file": "inbox-phone-far-flipper-shoulder-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "tail",
+          "frames": [0, 183, 30, 60, 300],
+          "file": "inbox-phone-tail-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "left paper grip",
+          "frames": [0, 60, 300],
+          "file": "inbox-phone-left-paper-grip-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "right paper grip",
+          "frames": [0, 60, 300],
+          "file": "inbox-phone-right-paper-grip-400pct.png",
+          "zoom": 4
+        }
+      ],
+      "extrema": {
+        "neck": {
+          "minimum": -0.017453293449405313,
+          "maximum": 0.013953458489114666,
+          "minFrame": 25,
+          "maxFrame": 158
+        },
+        "near-flipper shoulder": {
+          "minimum": -0.5235987833701112,
+          "maximum": -0.5201144555749022,
+          "minFrame": 0,
+          "maxFrame": 176
+        },
+        "far-flipper shoulder": {
+          "minimum": 0.5235987833701112,
+          "maximum": 0.5270831729503044,
+          "minFrame": 0,
+          "maxFrame": 176
+        },
+        "tail": {
+          "minimum": -0.02267973693388945,
+          "maximum": 0.03141592389358982,
+          "minFrame": 183,
+          "maxFrame": 30
+        },
+        "left paper grip": {
+          "minimum": 0,
+          "maximum": 0,
+          "minFrame": 0,
+          "maxFrame": 0
+        },
+        "right paper grip": {
+          "minimum": 0,
+          "maximum": 0,
+          "minFrame": 0,
+          "maxFrame": 0
+        }
+      }
+    }
+  ]
+}

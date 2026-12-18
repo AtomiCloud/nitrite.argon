@@ -1,5 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 type Property = { a: number; k: number | number[] | { t: number; s: number[] }[] };
@@ -15,6 +16,7 @@ type Rig = {
   markers: { tm: number; cm: string; dr: number }[];
 };
 const scenes = ['hero', 'pick', 'relax', 'watch', 'catch', 'inbox', 'why', 'cta'];
+const sha256 = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
 function sample(property: Property, frame: number): number[] {
   if (!property.a) return Array.isArray(property.k) ? (property.k as number[]) : [property.k as number];
   const keys = property.k as { t: number; s: number[] }[];
@@ -63,12 +65,14 @@ describe.each(scenes)('%s Lottie export', scene => {
   });
 
   if (scene === 'pick')
-    it('rolls the train from its original poster position and brakes without reversing', () => {
+    it('keeps the small train settled at the poster and loop boundaries', () => {
       const train = rig.layers.find(layer => layer.nm === 'train joint')!;
       const anchor = sample(train.ks.a, 0);
       expect(sample(train.ks.p, 0)).toEqual(anchor);
-      const positions = [0, 44, 60, 300].map(frame => sample(train.ks.p, frame)[0]);
-      expect(positions).toEqual([anchor[0], anchor[0] + 30, anchor[0] + 30, anchor[0] + 30]);
+      for (const frame of [0, 60, 300]) expect(sample(train.ks.p, frame)).toEqual(anchor);
+      const middle = sample(train.ks.p, 30);
+      expect(Math.hypot(middle[0] - anchor[0], middle[1] - anchor[1])).toBeLessThanOrEqual(14);
+      expect(middle[0]).toBeLessThan(anchor[0]);
     });
 
   if (scene === 'catch' || scene === 'inbox')
@@ -120,6 +124,72 @@ describe.each(scenes)('%s Lottie export', scene => {
     while (ancestor) {
       for (const property of Object.values(ancestor.ks)) expect(property.a).toBe(0);
       ancestor = ancestor.parent === undefined ? undefined : byId.get(ancestor.parent);
+    }
+  });
+});
+
+describe('generated-layer evidence integrity', () => {
+  it('binds all 4,816 checked frames to the shipped animation and sprites', () => {
+    const root = join(process.cwd(), 'docs/screens/landing-v5');
+    const aggregate = JSON.parse(readFileSync(join(root, 'check-report.json'), 'utf8'));
+    expect(aggregate.pass).toBe(true);
+    expect(aggregate.probe).toBe(false);
+    expect(aggregate.scenes).toHaveLength(16);
+    for (const scene of scenes)
+      for (const device of ['desktop', 'phone']) {
+        const report = JSON.parse(readFileSync(join(root, `${scene}-${device}-frames.json`), 'utf8'));
+        const directory = join(process.cwd(), 'public/brand/landing-lottie', scene);
+        expect(report.pass, `${scene}/${device}`).toBe(true);
+        expect(report.probe).toBe(false);
+        expect(report.rows.map((row: { frame: number }) => row.frame)).toEqual(
+          Array.from({ length: 301 }, (_, n) => n),
+        );
+        expect(report.animationSha256).toBe(sha256(join(directory, 'animation.json')));
+        for (const [file, hash] of Object.entries(report.assetsSha256))
+          expect(sha256(join(directory, file))).toBe(hash);
+        expect(report.totals).toMatchObject({
+          frames: 301,
+          haloPixels: 0,
+          fringePixels: 0,
+          jointMissingPixels: 0,
+          enclosedJointGapPixels: 0,
+        });
+        expect(report.boundary.loop300ToNext60.rmse).toBeLessThanOrEqual(0.05);
+        expect(report.boundary.loop300ToNext60.maximumChannelDelta).toBeLessThanOrEqual(3);
+        expect(report.boundary.loopFrame300Sha256).toBe(report.rows[300].rgbaSha256);
+        for (const row of report.rows) expect(row.rgbaSha256).toMatch(/^[a-f0-9]{64}$/);
+      }
+  });
+  it('binds independent visual PASS verdicts to all eight shipped scenes', () => {
+    const review = JSON.parse(readFileSync('docs/screens/landing-v5/visual-review.json', 'utf8'));
+    expect(review).toMatchObject({ model: 'gpt-6.2-sol', effort: 'high', fastMode: false });
+    expect(review.scenes.map((item: { scene: string }) => item.scene).sort()).toEqual([...scenes].sort());
+    for (const item of review.scenes) {
+      expect(item.verdict).toBe('PASS');
+      expect(item.reviewedNativeFrames).toBeGreaterThan(0);
+      expect(item.reviewedIndividual400PercentCrops).toBeGreaterThan(0);
+      const directory = join('public/brand/landing-lottie', item.scene);
+      expect(item.animationSha256).toBe(sha256(join(directory, 'animation.json')));
+      for (const [file, hash] of Object.entries(item.assetsSha256)) expect(sha256(join(directory, file))).toBe(hash);
+    }
+  });
+
+  it('retains separately generated sources at least twice their display size', () => {
+    const generation = JSON.parse(readFileSync('design/landing-v5/prompts/generation.json', 'utf8'));
+    expect(new Set(generation.map((source: { source: string }) => source.source)).size).toBe(generation.length);
+    for (const source of generation) {
+      expect(source.tool).toBe('built-in image_gen');
+      expect(sha256(source.source)).toBe(source.sourceSha256);
+    }
+    for (const scene of scenes) {
+      const layout = JSON.parse(readFileSync(`design/landing-v5/layouts/${scene}.json`, 'utf8'));
+      for (const part of layout.layers) {
+        expect(part.source).toMatch(/^design\/landing-v5\/generated\/[a-z-]+\.png$/);
+        if (part.sourceStats.staticOccluder) continue;
+        expect(part.sourceStats.minimumSourceDensityAt2x).toBeGreaterThanOrEqual(1);
+        if (part.anatomy) expect(part.sourceStats.holes.pixels).toBe(0);
+        if (!part.plate && !part.translucent) expect(part.sourceStats.edges.partialAfter).toBe(0);
+      }
     }
   });
 });

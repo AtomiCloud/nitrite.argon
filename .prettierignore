@@ -4,5 +4,5 @@ spec/
 pnpm-lock.yaml
 src/lib/api/core/
 infra/
-# Generated Lottie geometry stays compact; rebuild from design/landing-lottie/.
+# Generated Lottie geometry stays compact; rebuild from design/landing-v5/.
 public/brand/landing-lottie/**/animation.json

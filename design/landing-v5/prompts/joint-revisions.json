@@ -1,0 +1,299 @@
+[
+  {
+    "scene": "pick",
+    "part": "head",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw the COMPLETE head in image 1 in exactly the same orientation, proportions, tuft, forehead spots, blush and whiskers, with its normal opaque blank eye and nose/mouth areas (no eyes, eyelids, nose or mouth: those are separate glyphs). Correct the attachment: REPLACE the gray neck pedestal/tab with a broad short IVORY neck continuation that flows from the chin. Remove ALL dark jaw closure lines across the bottom central 65 percent and around that neck attachment; the ivory head and torso must merge without a collar or outlined oval. Keep navy exterior ink on the outer cheeks and forehead, tapering it out before the central lower neck interface. The whole lower head/neck is complete, solid, opaque, crisply edged ivory, not erased or feathered. No body, limbs, props or text.",
+    "reference": [
+      "design/landing-v5/references/pick-head-previous.png",
+      "design/landing-v5/generated/hero-head.png",
+      "public/brand/landing-v3/pick-960.webp"
+    ],
+    "source": "design/landing-v5/generated/pick-head.png"
+  },
+  {
+    "scene": "watch",
+    "part": "body",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the complete torso in image 1. Preserve its exact outer silhouette, pose and proportions. Continue the warm ivory belly ALL THE WAY UP the front of the upper neck attachment to its top, like image 2. No gray neck collar or navy horizontal top closure. The outer left/right flank joint areas are consistent lavender #CECBDC, with no dark spots or shading seams in the attachment areas. Keep the ivory front neck #F8EBDE and smooth side shading elsewhere. Omit the inward outline at the lower-right tail attachment, with full opaque lavender skin there. No head, face, flippers, tail, props, extra anatomy or text. Full hidden attachment paint, not holes.",
+    "reference": [
+      "design/landing-v5/references/watch-body-previous.png",
+      "design/landing-v5/generated/hero-body.png",
+      "public/brand/landing-v3/watch-960.webp"
+    ],
+    "source": "design/landing-v5/generated/watch-body.png"
+  },
+  {
+    "scene": "relax",
+    "part": "head",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw the COMPLETE head in image 1 in exactly the same orientation, proportions, tuft, forehead spots, blush and whiskers, with its normal opaque blank eye and nose/mouth areas (no eyes, eyelids, nose or mouth: those are separate glyphs). Correct the attachment: REPLACE the gray neck pedestal/tab with a broad short IVORY neck continuation that flows from the chin. Remove ALL dark jaw closure lines across the bottom central 65 percent and around that neck attachment; the ivory head and torso must merge without a collar or outlined oval. Keep navy exterior ink on the outer cheeks and forehead, tapering it out before the central lower neck interface. The whole lower head/neck is complete, solid, opaque, crisply edged ivory, not erased or feathered. No body, limbs, props or text.",
+    "reference": [
+      "design/landing-v5/references/relax-head-previous.png",
+      "design/landing-v5/generated/hero-head.png",
+      "public/brand/landing-v3/relax-960.webp"
+    ],
+    "source": "design/landing-v5/generated/relax-head.png"
+  },
+  {
+    "scene": "pick",
+    "part": "body",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the complete torso in image 1. Preserve its exact outer silhouette, pose and proportions. Continue the warm ivory belly ALL THE WAY UP the front of the upper neck attachment to its top, like image 2. No gray neck collar or navy horizontal top closure. The outer left/right flank joint areas are consistent lavender #CECBDC, with no dark spots or shading seams in the attachment areas. Keep the ivory front neck #F8EBDE and smooth side shading elsewhere. At the lower-left flank where a separate tail attaches, omit the inward attachment ink arc; keep full filled anatomy. No head, face, flippers, tail, props, extra anatomy or text. Full hidden attachment paint, not holes.",
+    "reference": [
+      "design/landing-v5/references/pick-body-previous.png",
+      "design/landing-v5/generated/hero-body.png",
+      "public/brand/landing-v3/pick-960.webp"
+    ],
+    "source": "design/landing-v5/generated/pick-body.png"
+  },
+  {
+    "scene": "relax",
+    "part": "body",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the complete torso in image 1. Preserve its exact outer silhouette, pose and proportions. Continue the warm ivory belly ALL THE WAY UP the front of the upper neck attachment to its top, like image 2. No gray neck collar or navy horizontal top closure. The outer left/right flank joint areas are consistent lavender #CECBDC, with no dark spots or shading seams in the attachment areas. Keep the ivory front neck #F8EBDE and smooth side shading elsewhere. At the far right hindquarter where the tail attaches, omit the internal attachment outline. Keep a complete horizontal bean torso with NO tail, flukes, head or limbs. No head, face, flippers, tail, props, extra anatomy or text. Full hidden attachment paint, not holes.",
+    "reference": [
+      "design/landing-v5/references/relax-body-previous.png",
+      "design/landing-v5/generated/hero-body.png",
+      "public/brand/landing-v3/relax-960.webp"
+    ],
+    "source": "design/landing-v5/generated/relax-body.png"
+  },
+  {
+    "scene": "inbox",
+    "part": "body",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the complete torso in image 1. Preserve its exact outer silhouette, pose and proportions. Continue the warm ivory belly ALL THE WAY UP the front of the upper neck attachment to its top, like image 2. No gray neck collar or navy horizontal top closure. The outer left/right flank joint areas are consistent lavender #CECBDC, with no dark spots or shading seams in the attachment areas. Keep the ivory front neck #F8EBDE and smooth side shading elsewhere. Keep the complete plump torso only; no envelope, head or flippers. No head, face, flippers, tail, props, extra anatomy or text. Full hidden attachment paint, not holes.",
+    "reference": [
+      "design/landing-v5/references/inbox-body-previous.png",
+      "design/landing-v5/generated/hero-body.png",
+      "public/brand/landing-v3/inbox-960.webp"
+    ],
+    "source": "design/landing-v5/generated/inbox-body.png"
+  },
+  {
+    "scene": "why",
+    "part": "head",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw the COMPLETE head in image 1 in exactly the same orientation, proportions, tuft, forehead spots, blush and whiskers, with its normal opaque blank eye and nose/mouth areas (no eyes, eyelids, nose or mouth: those are separate glyphs). Correct the attachment: REPLACE the gray neck pedestal/tab with a broad short IVORY neck continuation that flows from the chin. Remove ALL dark jaw closure lines across the bottom central 65 percent and around that neck attachment; the ivory head and torso must merge without a collar or outlined oval. Keep navy exterior ink on the outer cheeks and forehead, tapering it out before the central lower neck interface. The whole lower head/neck is complete, solid, opaque, crisply edged ivory, not erased or feathered. No body, limbs, props or text.",
+    "reference": [
+      "design/landing-v5/references/why-head-previous.png",
+      "design/landing-v5/generated/hero-head.png",
+      "public/brand/landing-v3/why-960.webp"
+    ],
+    "source": "design/landing-v5/generated/why-head.png"
+  },
+  {
+    "scene": "watch",
+    "part": "head",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw the COMPLETE head in image 1 in exactly the same orientation, proportions, tuft, forehead spots, blush and whiskers, with its normal opaque blank eye and nose/mouth areas (no eyes, eyelids, nose or mouth: those are separate glyphs). Correct the attachment: REPLACE the gray neck pedestal/tab with a broad short IVORY neck continuation that flows from the chin. Remove ALL dark jaw closure lines across the bottom central 65 percent and around that neck attachment; the ivory head and torso must merge without a collar or outlined oval. Keep navy exterior ink on the outer cheeks and forehead, tapering it out before the central lower neck interface. The whole lower head/neck is complete, solid, opaque, crisply edged ivory, not erased or feathered. No body, limbs, props or text.",
+    "reference": [
+      "design/landing-v5/references/watch-head-previous.png",
+      "design/landing-v5/generated/hero-head.png",
+      "public/brand/landing-v3/watch-960.webp"
+    ],
+    "source": "design/landing-v5/generated/watch-head.png"
+  },
+  {
+    "scene": "why",
+    "part": "body",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the complete torso in image 1. Preserve its exact outer silhouette, pose and proportions. Continue the warm ivory belly ALL THE WAY UP the front of the upper neck attachment to its top, like image 2. No gray neck collar or navy horizontal top closure. The outer left/right flank joint areas are consistent lavender #CECBDC, with no dark spots or shading seams in the attachment areas. Keep the ivory front neck #F8EBDE and smooth side shading elsewhere. At the bottom central taper, continue ivory belly paint to a BROAD complete tail attachment, not a pointed leg or pinched stump. No dark closing line across this bottom tail interface. The separate forked tail will overlap it. No head, face, flippers, tail, props, extra anatomy or text. Full hidden attachment paint, not holes.",
+    "reference": [
+      "design/landing-v5/references/why-body-previous.png",
+      "design/landing-v5/generated/hero-body.png",
+      "public/brand/landing-v3/why-960.webp"
+    ],
+    "source": "design/landing-v5/generated/why-body.png"
+  },
+  {
+    "scene": "catch",
+    "part": "head",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw the COMPLETE head in image 1 in exactly the same orientation, proportions, tuft, forehead spots, blush and whiskers, with its normal opaque blank eye and nose/mouth areas (no eyes, eyelids, nose or mouth: those are separate glyphs). Correct the attachment: REPLACE the gray neck pedestal/tab with a broad short IVORY neck continuation that flows from the chin. Remove ALL dark jaw closure lines across the bottom central 65 percent and around that neck attachment; the ivory head and torso must merge without a collar or outlined oval. Keep navy exterior ink on the outer cheeks and forehead, tapering it out before the central lower neck interface. The whole lower head/neck is complete, solid, opaque, crisply edged ivory, not erased or feathered. No body, limbs, props or text.",
+    "reference": [
+      "design/landing-v5/references/catch-head-previous.png",
+      "design/landing-v5/generated/hero-head.png",
+      "public/brand/landing-v3/catch-960.webp"
+    ],
+    "source": "design/landing-v5/generated/catch-head.png"
+  },
+  {
+    "scene": "cta",
+    "part": "head",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw the COMPLETE head in image 1 in exactly the same orientation, proportions, tuft, forehead spots, blush and whiskers, with its normal opaque blank eye and nose/mouth areas (no eyes, eyelids, nose or mouth: those are separate glyphs). Correct the attachment: REPLACE the gray neck pedestal/tab with a broad short IVORY neck continuation that flows from the chin. Remove ALL dark jaw closure lines across the bottom central 65 percent and around that neck attachment; the ivory head and torso must merge without a collar or outlined oval. Keep navy exterior ink on the outer cheeks and forehead, tapering it out before the central lower neck interface. The whole lower head/neck is complete, solid, opaque, crisply edged ivory, not erased or feathered. No body, limbs, props or text.",
+    "reference": [
+      "design/landing-v5/references/cta-head-previous.png",
+      "design/landing-v5/generated/hero-head.png",
+      "public/brand/landing-v3/cta-960.webp"
+    ],
+    "source": "design/landing-v5/generated/cta-head.png"
+  },
+  {
+    "scene": "inbox",
+    "part": "head",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw the COMPLETE head in image 1 in exactly the same orientation, proportions, tuft, forehead spots, blush and whiskers, with its normal opaque blank eye and nose/mouth areas (no eyes, eyelids, nose or mouth: those are separate glyphs). Correct the attachment: REPLACE the gray neck pedestal/tab with a broad short IVORY neck continuation that flows from the chin. Remove ALL dark jaw closure lines across the bottom central 65 percent and around that neck attachment; the ivory head and torso must merge without a collar or outlined oval. Keep navy exterior ink on the outer cheeks and forehead, tapering it out before the central lower neck interface. The whole lower head/neck is complete, solid, opaque, crisply edged ivory, not erased or feathered. No body, limbs, props or text.",
+    "reference": [
+      "design/landing-v5/references/inbox-head-previous.png",
+      "design/landing-v5/generated/hero-head.png",
+      "public/brand/landing-v3/inbox-960.webp"
+    ],
+    "source": "design/landing-v5/generated/inbox-head.png"
+  },
+  {
+    "scene": "cta",
+    "part": "body",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the complete torso in image 1. Preserve its exact outer silhouette, pose and proportions. Continue the warm ivory belly ALL THE WAY UP the front of the upper neck attachment to its top, like image 2. No gray neck collar or navy horizontal top closure. The outer left/right flank joint areas are consistent lavender #CECBDC, with no dark spots or shading seams in the attachment areas. Keep the ivory front neck #F8EBDE and smooth side shading elsewhere. Keep the same complete diagonal torso, no case, head, tail or limbs. No head, face, flippers, tail, props, extra anatomy or text. Full hidden attachment paint, not holes.",
+    "reference": [
+      "design/landing-v5/references/cta-body-previous.png",
+      "design/landing-v5/generated/hero-body.png",
+      "public/brand/landing-v3/cta-960.webp"
+    ],
+    "source": "design/landing-v5/generated/cta-body.png"
+  },
+  {
+    "scene": "why",
+    "part": "tail",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY one complete compact FAN-SHAPED seal tail, with exactly two broad rounded flukes side by side and a SHORT BROAD root at the TOP CENTER (not top right). The tail is symmetric around a vertical axis and supports a standing baby seal. Root is at 50 percent x,15 percent y, and flows directly into the fork: no thin stalk, no leg, no little separate feet. The upper half root is warm IVORY #F8EBDE, fully opaque and without ANY closing outline, highlights or spots across its attachment. The root is wide enough to overlap a broad torso taper. Distal two flukes have pale lavender sides and ivory center, with thin navy exposed outer contour only. No body, head, limbs, rock or props.",
+    "reference": [
+      "design/landing-v5/references/why-tail-previous.png",
+      "design/landing-v5/references/why-body-previous.png",
+      "public/brand/landing-v3/why-960.webp"
+    ],
+    "source": "design/landing-v5/generated/why-tail.png"
+  },
+  {
+    "scene": "pick",
+    "part": "tail",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY one COMPLETE seal tail with exactly TWO broad rounded flukes, like image 1. The broad complete proximal root stays at the UPPER RIGHT and the two flukes point toward the LOWER LEFT. Make the peduncle SHORTER AND BROADER, flowing into the flukes rather than a long thin handle or leg. The proximal upper-right 35 percent has uniform lavender #CECBDC with NO navy/gray closing contour anywhere across its attachment, NO spots or edge highlight in that root. The root must disappear seamlessly under/over matching torso skin, rather than being an outlined oval pasted onto it. Thin navy ink is only on the exposed distal sides and fluke tips. Preserve pale ivory underside on distal tail where the original has it. Full opaque unoccluded anatomy; no torso, other parts or props.",
+    "reference": [
+      "design/landing-v5/references/pick-tail-previous.png",
+      "design/landing-v5/references/pick-body-previous.png",
+      "public/brand/landing-v3/pick-960.webp"
+    ],
+    "source": "design/landing-v5/generated/pick-tail.png"
+  },
+  {
+    "scene": "relax",
+    "part": "tail",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY one COMPLETE seal tail with exactly TWO broad rounded flukes, like image 1. The broad complete proximal root stays at the UPPER RIGHT and the two flukes point toward the LOWER LEFT. Make the peduncle SHORTER AND BROADER, flowing into the flukes rather than a long thin handle or leg. The proximal upper-right 35 percent has uniform lavender #CECBDC with NO navy/gray closing contour anywhere across its attachment, NO spots or edge highlight in that root. The root must disappear seamlessly under/over matching torso skin, rather than being an outlined oval pasted onto it. Thin navy ink is only on the exposed distal sides and fluke tips. Preserve pale ivory underside on distal tail where the original has it. Full opaque unoccluded anatomy; no torso, other parts or props.",
+    "reference": [
+      "design/landing-v5/references/relax-tail-previous.png",
+      "design/landing-v5/references/relax-body-previous.png",
+      "public/brand/landing-v3/relax-960.webp"
+    ],
+    "source": "design/landing-v5/generated/relax-tail.png"
+  },
+  {
+    "scene": "pick",
+    "part": "near-flipper",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the COMPLETE near flipper in image 1, preserving the paddle's exact orientation and one-ended anatomy. Broad complete shoulder root is LOWER LEFT, rounded distal finger tip UPPER RIGHT. Fix the hidden root: the lower-left proximal 35 percent is uniform lavender #CECBDC, NO ivory patch, no dots, no closing outline, no bright rim and no crease across the shoulder. It extends generously under the torso. Keep thin navy outer ink on the exposed distal sides and rounded tip, and one subtle finger crease only at that upper-right TIP. Not a tail, not forked, not two-ended hands. No torso or props.",
+    "reference": [
+      "design/landing-v5/references/pick-near-flipper-previous.png",
+      "design/landing-v5/references/pick-body-previous.png",
+      "public/brand/landing-v3/pick-960.webp"
+    ],
+    "source": "design/landing-v5/generated/pick-near-flipper.png"
+  },
+  {
+    "scene": "watch",
+    "part": "tail",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY one COMPLETE seal tail with exactly TWO broad rounded flukes, like image 1. The broad complete proximal root stays at the UPPER RIGHT and the two flukes point toward the LOWER LEFT. Make the peduncle SHORTER AND BROADER, flowing into the flukes rather than a long thin handle or leg. The proximal upper-right 35 percent has uniform lavender #CECBDC with NO navy/gray closing contour anywhere across its attachment, NO spots or edge highlight in that root. The root must disappear seamlessly under/over matching torso skin, rather than being an outlined oval pasted onto it. Thin navy ink is only on the exposed distal sides and fluke tips. Preserve pale ivory underside on distal tail where the original has it. Full opaque unoccluded anatomy; no torso, other parts or props.",
+    "reference": [
+      "design/landing-v5/references/watch-tail-previous.png",
+      "design/landing-v5/references/watch-body-previous.png",
+      "public/brand/landing-v3/watch-960.webp"
+    ],
+    "source": "design/landing-v5/generated/watch-tail.png"
+  },
+  {
+    "scene": "catch",
+    "part": "near-flipper",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the COMPLETE near flipper in image 1, preserving the paddle's exact orientation and one-ended anatomy. Broad complete shoulder root is LOWER LEFT, rounded distal finger tip UPPER RIGHT. Fix the hidden root: the lower-left proximal 35 percent is uniform lavender #CECBDC, NO ivory patch, no dots, no closing outline, no bright rim and no crease across the shoulder. It extends generously under the torso. Keep thin navy outer ink on the exposed distal sides and rounded tip, and one subtle finger crease only at that upper-right TIP. Not a tail, not forked, not two-ended hands. No torso or props.",
+    "reference": [
+      "design/landing-v5/references/catch-near-flipper-previous.png",
+      "design/landing-v5/references/catch-body-previous.png",
+      "public/brand/landing-v3/catch-960.webp"
+    ],
+    "source": "design/landing-v5/generated/catch-near-flipper.png"
+  },
+  {
+    "scene": "relax",
+    "part": "sunglasses",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Generate ONE COMPLETE pair of glossy navy sunglasses in a FRONT VIEW AS WORN on the baby seal. Two large rounded lenses and a short bridge, matching the reference. Both complete temples extend STRAIGHT BACK in perspective and are naturally hidden behind their own lenses from this frontal camera view: do NOT draw a hook lying on the forehead, a big raised loop above a lens, or arms sticking across the face. Keep a short neat side hinge at each outer edge. The lower edges are level with each other, no long drooping left lens; bridge sits above the nose with ample muzzle clearance. Crisp navy outer ink, no gray fur, face or other props.",
+    "reference": [
+      "design/landing-v5/references/relax-sunglasses-previous.png",
+      "public/brand/landing-v3/relax-960.webp"
+    ],
+    "source": "design/landing-v5/generated/relax-sunglasses.png"
+  },
+  {
+    "scene": "why",
+    "part": "near-flipper",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the COMPLETE near flipper in image 1, preserving the paddle's exact orientation and one-ended anatomy. Broad complete shoulder root is LOWER LEFT, rounded distal finger tip UPPER RIGHT. Fix the hidden root: the lower-left proximal 35 percent is uniform lavender #CECBDC, NO ivory patch, no dots, no closing outline, no bright rim and no crease across the shoulder. It extends generously under the torso. Keep thin navy outer ink on the exposed distal sides and rounded tip, and one subtle finger crease only at that upper-right TIP. Not a tail, not forked, not two-ended hands. No torso or props.",
+    "reference": [
+      "design/landing-v5/references/why-near-flipper-previous.png",
+      "design/landing-v5/references/why-body-previous.png",
+      "public/brand/landing-v3/why-960.webp"
+    ],
+    "source": "design/landing-v5/generated/why-near-flipper.png"
+  },
+  {
+    "scene": "catch",
+    "part": "tail",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY one COMPLETE seal tail with exactly TWO broad rounded flukes, like image 1. The broad complete proximal root stays at the UPPER RIGHT and the two flukes point toward the LOWER LEFT. Make the peduncle SHORTER AND BROADER, flowing into the flukes rather than a long thin handle or leg. The proximal upper-right 35 percent has uniform lavender #CECBDC with NO navy/gray closing contour anywhere across its attachment, NO spots or edge highlight in that root. The root must disappear seamlessly under/over matching torso skin, rather than being an outlined oval pasted onto it. Thin navy ink is only on the exposed distal sides and fluke tips. Preserve pale ivory underside on distal tail where the original has it. Full opaque unoccluded anatomy; no torso, other parts or props.",
+    "reference": [
+      "design/landing-v5/references/catch-tail-previous.png",
+      "design/landing-v5/references/catch-body-previous.png",
+      "public/brand/landing-v3/catch-960.webp"
+    ],
+    "source": "design/landing-v5/generated/catch-tail.png"
+  },
+  {
+    "scene": "watch",
+    "part": "scarf",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY the FRONT PASS of a soft CORAL knitted scarf with subtle stitch texture, tails blowing RIGHT. This is a separately generated complete foreground cloth piece for a wrapping rig, not a closed collar ring. Draw a shallow CURVED SOLID FABRIC BAND across the front of the neck with the knot/fold and complete streaming tails. The band is thick enough to cover the throat seam. NO hollow ellipse, NO open oval hole, NO rear rim across the throat, NO donut/ring. Its upper edge is a shallow curve fitted under the seal's chin, lower edge sags gently. Natural folded cloth shading. No neck, seal, props or text.",
+    "reference": ["design/landing-v5/references/watch-scarf-previous.png", "public/brand/landing-v3/watch-960.webp"],
+    "source": "design/landing-v5/generated/watch-scarf.png"
+  },
+  {
+    "scene": "relax",
+    "part": "near-flipper",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY ONE COMPLETE near flipper, a long curved one-ended paddle. Broad smooth shoulder root at LOWER LEFT around 18 percent x,82 percent y, and ONE rounded paddle tip at UPPER RIGHT. There must be NO fork, NO pair of flukes, NO second tip, NO split fingers like a tail. A single subtle curved finger crease is near the one upper-right distal tip. Proximal lower-left 35 percent is complete uniform lavender #CECBDC, without outlines, spots or a bright edge across its shoulder attachment. Distal exposed sides have thin navy ink and an ivory underside. Whole hidden anatomy, no head/body/chair/props.",
+    "reference": [
+      "design/landing-v5/references/pick-near-flipper-previous.png",
+      "public/brand/landing-v3/relax-960.webp"
+    ],
+    "source": "design/landing-v5/generated/relax-near-flipper.png"
+  },
+  {
+    "scene": "watch",
+    "part": "scarf-back",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY the REAR PASS of a soft CORAL knitted scarf with subtle stitch texture, tails blowing RIGHT, without any tails or front knot. A single shallow upward curved rear fabric arc with two short side ends, like the BACK HALF of a collar seen behind a neck. The center is empty true alpha because a separately painted opaque seal neck will cover it. NOT a closed ellipse or donut; the lower front half is absent because it is a DIFFERENT separate cloth piece. Whole complete rear cloth arc with solid paint and clean navy exposed silhouette. No neck, seal, props or text.",
+    "reference": ["design/landing-v5/references/watch-scarf-previous.png", "public/brand/landing-v3/watch-960.webp"],
+    "source": "design/landing-v5/generated/watch-scarf-back.png"
+  },
+  {
+    "scene": "cta",
+    "part": "far-flipper",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY ONE COMPLETE long WAVING far flipper, a narrow gently curved single paddle. Broad shoulder root at LOWER LEFT around 18 percent x,82 percent y, long forearm rising UP AND RIGHT to a rounded single upper-right paddle tip. The long forearm must remain visible beside the head rather than looking like a short ear. No fork, no flukes. Proximal lower-left 35 percent is opaque lavender #CECBDC, no closing ink line/bright edge/spots on that hidden shoulder root. Thin navy ink only on exposed distal silhouette, one short finger crease at the upper tip. Full part, no head/body/scarf/case/props.",
+    "reference": ["design/landing-v5/generated/hero-near-flipper.png", "public/brand/landing-v3/cta-960.webp"],
+    "source": "design/landing-v5/generated/cta-far-flipper.png"
+  },
+  {
+    "scene": "cta",
+    "part": "scarf",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY the FRONT PASS of a warm GOLD scarf with ivory stripes, a small knot at the left and two broad tails blowing LEFT. This is a separately generated complete foreground cloth piece for a wrapping rig, not a closed collar ring. Draw a shallow CURVED SOLID FABRIC BAND across the front of the neck with the knot/fold and complete streaming tails. The band is thick enough to cover the throat seam. NO hollow ellipse, NO open oval hole, NO rear rim across the throat, NO donut/ring. Its upper edge is a shallow curve fitted under the seal's chin, lower edge sags gently. Natural folded cloth shading. No neck, seal, props or text.",
+    "reference": ["design/landing-v5/references/cta-scarf-previous.png", "public/brand/landing-v3/cta-960.webp"],
+    "source": "design/landing-v5/generated/cta-scarf.png"
+  },
+  {
+    "scene": "cta",
+    "part": "scarf-back",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY the REAR PASS of a warm GOLD scarf with ivory stripes, a small knot at the left and two broad tails blowing LEFT, without any tails or front knot. A single shallow upward curved rear fabric arc with two short side ends, like the BACK HALF of a collar seen behind a neck. The center is empty true alpha because a separately painted opaque seal neck will cover it. NOT a closed ellipse or donut; the lower front half is absent because it is a DIFFERENT separate cloth piece. Whole complete rear cloth arc with solid paint and clean navy exposed silhouette. No neck, seal, props or text.",
+    "reference": ["design/landing-v5/references/cta-scarf-previous.png", "public/brand/landing-v3/cta-960.webp"],
+    "source": "design/landing-v5/generated/cta-scarf-back.png"
+  },
+  {
+    "scene": "catch",
+    "part": "body",
+    "source": "design/landing-v5/generated/catch-body.png",
+    "prompt": "Create one simple cartoon baby-seal body sprite on true transparent alpha. Use reference image 1 to preserve the exact rounded diagonal bean silhouette and gentle pose. This is an animal illustration piece for a friendly train-booking mascot, with no human figure. The rear LEFT third is pale lavender #CECBDC; the front RIGHT two thirds are warm ivory #F8EBDE, including the front chest and the full neck top. Keep the front shoulder region ivory, matching the light underside of the reference flipper. Use smooth pastel paint and upper-left light like reference 2. There is no dark horizontal line on the neck top or at the rear-left connection where the tail sits. The full closed shape is opaque and complete, with a clean crisp edge. No grey collar, cut marks, feathered edge, hole, pointed tail, flukes, head, eyes, mouth, limbs, scenery or lettering. Leave a generous transparent margin. High resolution square.",
+    "reference": [
+      "design/landing-v5/references/catch-body-previous.png",
+      "design/landing-v5/generated/hero-body.png",
+      "design/landing-v5/references/catch-near-flipper-previous.png"
+    ]
+  }
+]
