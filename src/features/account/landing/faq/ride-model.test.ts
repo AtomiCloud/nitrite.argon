@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clock, EXAMPLE_DEPARTURE_MIN, gateMarkerPercent, GATE_CLOSE_MIN, rideTimeline } from './ride-model';
+import { clock, EXAMPLE_DEPARTURE_MIN, rideTimeline } from './ride-model';
 
 describe('rideTimeline', () => {
   it('lays out the 9.45 example: queue 9.15, gates 9.25, depart 9.45, arrive 9.50', () => {
@@ -20,35 +20,6 @@ describe('rideTimeline', () => {
     expect(r.queueBy).toBe(departs - 30);
     expect(r.gatesClose).toBe(departs - 20);
     expect(r.arrives).toBe(departs + 5);
-  });
-});
-
-describe('gateMarkerPercent', () => {
-  it('puts the longest closing time at the far end of the rail', () => {
-    // arrange
-    const minutes = GATE_CLOSE_MIN.sgToJb;
-    // act
-    const at = gateMarkerPercent(minutes);
-    // assert
-    expect(at).toBe(0);
-  });
-
-  it('draws 10 minutes half as far from the train as 20', () => {
-    // arrange
-    const minutes = GATE_CLOSE_MIN.jbToSg;
-    // act
-    const at = gateMarkerPercent(minutes);
-    // assert
-    expect(at).toBe(50);
-  });
-
-  it('keeps the marker on the rail for out-of-range input', () => {
-    // arrange / act
-    const tooLong = gateMarkerPercent(99);
-    const negative = gateMarkerPercent(-5);
-    // assert
-    expect(tooLong).toBe(0);
-    expect(negative).toBe(100);
   });
 });
 

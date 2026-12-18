@@ -15,42 +15,25 @@ const flatten = (node: Tree, prefix = ''): [string, string][] =>
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
 
 describe('FAQ copy vs the numbers the diagrams are drawn from', () => {
-  it.each(names)('%s: the gate-closing labels still say 20 and 10 minutes', name => {
+  it.each(names)('%s: the timeline and the 30-minute badge take their numbers from the model', name => {
     // arrange
     const ktmb = catalogs[name].landing.faq.ktmb;
     // act
-    const [twenty, ten] = [ktmb.twentyMinutes, ktmb.tenMinutes];
-    // assert
-    expect(twenty).toContain(String(GATE_CLOSE_MIN.sgToJb));
-    expect(ten).toContain(String(GATE_CLOSE_MIN.jbToSg));
-  });
-
-  it.each(names)('%s: the worked example still says 30 and 20 minutes', name => {
-    // arrange
-    const detail = catalogs[name].landing.faq.ktmb.q1.detail;
-    const p2 = `${detail.d2} ${detail.d3}`;
-    // act
-    const found = [QUEUE_LEAD_MIN, GATE_CLOSE_MIN.sgToJb].map(n => p2.includes(String(n)));
-    // assert
-    expect(found).toEqual([true, true]);
-  });
-
-  it.each(names)('%s: the why-train answer still says a %i-minute journey', name => {
-    // arrange
-    const answer = Object.values(catalogs[name].landing.faq.ktmb.q4.detail).join(' ');
-    // act
-    const says = answer.includes(String(JOURNEY_MIN));
-    // assert
-    expect(says).toBe(true);
+    const used = [ktmb.q1.timeline.queueBody, ktmb.q1.timeline.gatesBody, ktmb.journeyMinutes, ktmb.q4.quick].map(
+      placeholders,
+    );
+    // assert: the numbers (30, 20, 30) are never typed into the copy
+    expect(used.slice(0, 3)).toEqual([['n'], ['n'], ['n']]);
+    expect([QUEUE_LEAD_MIN, GATE_CLOSE_MIN.sgToJb, JOURNEY_MIN]).toEqual([30, 20, 30]);
   });
 
   it('the worked example is the 9.45 train', () => {
     // arrange
     const stated = `${Math.floor(EXAMPLE_DEPARTURE_MIN / 60)}.${EXAMPLE_DEPARTURE_MIN % 60}`;
     // act
-    const p1 = en.landing.faq.ktmb.q1.detail.d1;
+    const label = en.landing.faq.ktmb.q1.timeline.label;
     // assert
-    expect(p1).toContain(stated);
+    expect(label).toContain(stated);
   });
 
   it.each(names)('%s: the leads take their numbers from the model (placeholders, not typed digits)', name => {
@@ -86,9 +69,10 @@ describe('FAQ copy across languages', () => {
     // arrange
     const english = new Map(flatten(en.landing.faq as Tree));
     const translated = flatten(catalogs[name].landing.faq as Tree);
-    const newKeys = /(^moreDetail$|\.lead$|\.flow\.|\.timeline\.|\.table\.|\.glossary\.|\.q[45]\.(rows|detail)\.)/;
+    const newKeys =
+      /(\.lead$|^groups\.|\.flow\.|\.timeline\.|\.statuses\.|\.words\.|\.byStatus\.|\.phases\.|\.good|\.q5\.(rows|title)|\.compare\.|\.who\.|\.staff|\.promisesLabel$)/;
     // brand names (KTMB, Airwallex …) and the word 'Status' are the same in every language
-    const sameEverywhere = /(\.parties\.\w+\.name$|\.corner$|\.statusCorner$)/;
+    const sameEverywhere = /(\.parties\.\w+\.name$)/;
     // act
     const leaked = translated
       .filter(([k, v]) => newKeys.test(k) && !sameEverywhere.test(k) && /\p{L}/u.test(v) && v === english.get(k))
@@ -118,14 +102,13 @@ describe('FAQ leads keep the scope of the original answers', () => {
     // arrange
     const q7 = catalogs[name].landing.faq.bb.q7;
     // act
-    const parties = q7.table.parties;
-    const claims = [q7.lead, q7.tile2, ...Object.values(q7.detail)].join(' ');
+    const parties = q7.who.parties;
+    const claims = [q7.lead, q7.tile1, q7.tile2, q7.tile3, q7.tile4, q7.tile5, q7.staffAsk, q7.staffWork].join(' ');
     // assert: KTMB, Airwallex, AWS, Google and Cloudflare are all named, and the old false claim is gone
     expect(Object.values(parties).map(p => p.name)).toEqual(['KTMB', 'Airwallex', 'AWS', 'Google', 'Cloudflare']);
-    // the lead and the table carry the facts; the bullets say sharing is limited and never a sale
-    expect(q7.table.parties.google.what).toContain('Google');
-    expect(q7.detail.d3).toContain('Cloudflare');
-    expect(q7.detail.d3).toContain('Google');
+    // the who-gets-what list carries the limits: Google only for Google sign-in, Cloudflare DNS only
+    expect(parties.google.what).toContain('Google');
+    expect(parties.cloudflare.what).toContain('DNS');
     expect(claims).not.toMatch(/No data is shared|Tiada data dikongsi|不与(任何)?外部方共享/);
   });
 
@@ -136,13 +119,13 @@ describe('FAQ leads keep the scope of the original answers', () => {
       const q4 = catalogs[name].landing.faq.ktmb.q4;
       // act
       const lead = q4.lead;
-      const other = q4.table.customsOther;
-      const detail = q4.detail.d2;
+      const other = q4.compare.customsOther;
+      const train = q4.compare.customsTrain;
       // assert
       expect(lead.length).toBeLessThan(70);
       expect(lead).not.toContain('4');
       expect(other).toContain('4');
-      expect(detail).toContain('4');
+      expect(train).not.toContain('4');
     },
   );
 

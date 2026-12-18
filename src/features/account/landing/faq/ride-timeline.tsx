@@ -1,10 +1,10 @@
 import { getLocale } from 'next-intl/server';
 import { cn } from '@/lib/utils';
 import { clock, GATE_CLOSE_MIN, QUEUE_LEAD_MIN, rideTimeline } from './ride-model';
-import { faqT, panel } from './ui';
+import { faqT } from './ui';
 
 /**
- * The worked example from the long answer (the 9.45 train): queue, gates close + customs, depart,
+ * The worked example (the 9.45 train): queue, gates close + customs, depart,
  * arrive. Times are computed from ride-model.ts, so they follow the same numbers as the lead.
  */
 export async function RideTimeline() {
@@ -32,10 +32,8 @@ export async function RideTimeline() {
     { time: at(r.arrives), title: t('ktmb.q1.timeline.arrives'), body: t('ktmb.q1.timeline.arrivesBody') },
   ];
   return (
-    <figure className={cn(panel, 'p-4 md:p-5')}>
-      <figcaption className="text-muted-foreground mb-4 text-base font-semibold">
-        {t('ktmb.q1.timeline.label')}
-      </figcaption>
+    <figure data-testid="ride-timeline">
+      <figcaption className="mb-4 text-base font-bold">{t('ktmb.q1.timeline.label')}</figcaption>
       <ol className="flex flex-col">
         {stops.map((s, i) => (
           <li

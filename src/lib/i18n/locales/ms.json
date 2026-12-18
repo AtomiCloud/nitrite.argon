@@ -831,13 +831,6 @@
             "s4Title": "Kami menempah",
             "s4Body": "Kami menempah tiket bagi pihak anda.",
             "stock": "Kami tidak menyimpan stok tiket. Kami hanya menempah untuk pesanan yang belum diselesaikan."
-          },
-          "detail": {
-            "s1": "Anda membuat pesanan.",
-            "s2": "Kami menggunakan sistem AI untuk meramal bila tiket akan dikembalikan atau dikeluarkan semula di tapak KTMB.",
-            "s3": "Slot masa yang sepadan dengan pesanan anda dikembalikan dan disediakan di tapak KTMB.",
-            "s4": "Kami menempah tiket bagi pihak anda.",
-            "stock": "Kami tidak menyimpan stok tiket. Kami hanya menempah untuk pesanan yang belum selesai."
           }
         },
         "q2": {
@@ -847,67 +840,27 @@
           "queueTitle": "Semak barisan tiket untuk merancang perjalanan",
           "safeTitle": "Selamat",
           "lead": "Kami yang menyemak. Anda nampak status dan barisan.",
-          "convenienceShort": "Kami pantau KTMB dan tempah tempat sebaik sahaja ia dibuka.",
           "statusShort": "Setiap tiket dalam pesanan anda menunjukkan statusnya sendiri.",
           "queueShort": "Lihat bilangan tiket yang menunggu di hadapan anda.",
           "safeShort": "Kami mematuhi PDPA.",
           "queueExample": {
             "label": "Contoh: barisan untuk satu slot masa",
-            "alt": "Contoh: Pelanggan 1 telah membuat pesanan untuk 3 orang pada satu slot masa. Pelanggan 2, yang ingin membuat pesanan untuk 5 orang pada slot masa yang sama, melihat 3 tiket belum selesai, lalu memilih slot masa yang sama atau yang lain.",
             "customer1": "Pelanggan 1",
             "customer2": "Pelanggan 2",
             "orders": "Memesan untuk {n} orang",
             "wants": "Ingin memesan untuk {n} orang",
             "sees": "Nampak: {n} tiket belum selesai",
-            "choice": "Slot masa yang sama, atau yang lain?"
+            "date": "31/12/2023",
+            "time": "8.30 pagi",
+            "direction": "CIQ → JB Sentral",
+            "then": "Pelanggan 2 boleh pilih slot masa yang sama atau yang lain."
           },
           "queueScope": "Bagi setiap slot masa pada hari dan arah yang anda pilih.",
           "safeKeep": "Kami hanya menyimpan apa yang anda berikan secara sukarela untuk memenuhi pesanan anda.",
           "safeMarketing": "Maklumat pemasaran: hanya dengan kebenaran anda.",
-          "detail": {
-            "convenience": {
-              "c1": "Kami semak KTMB untuk anda, sepanjang hari.",
-              "c2": "Kami menempah tiket sebaik sahaja ada."
-            },
-            "status": {
-              "s1": "Semak status pesanan anda bila-bila masa.",
-              "s2": "Setiap tiket menunjukkan statusnya, seperti Belum Selesai, Membeli atau Selesai."
-            },
-            "queue": {
-              "q1": "Lihat berapa banyak tiket menunggu di hadapan anda.",
-              "q2": "Ia merangkumi hari dan arah yang anda pilih."
-            },
-            "example": {
-              "title": "Contoh",
-              "rows": {
-                "r1": {
-                  "label": "Tarikh",
-                  "value": "31/12/2023"
-                },
-                "r2": {
-                  "label": "Masa",
-                  "value": "8.30 pagi"
-                },
-                "r3": {
-                  "label": "Arah",
-                  "value": "CIQ → JB Sentral"
-                },
-                "r4": {
-                  "label": "Pelanggan 1",
-                  "value": "memesan untuk 3 orang"
-                },
-                "r5": {
-                  "label": "Pelanggan 2",
-                  "value": "ingin memesan untuk 5 orang"
-                },
-                "r6": {
-                  "label": "Pelanggan 2 nampak",
-                  "value": "3 tiket belum selesai"
-                }
-              },
-              "then": "Pelanggan 2 boleh pilih slot masa yang sama atau yang lain."
-            }
-          }
+          "convenience1": "Kami semak KTMB untuk anda, sepanjang hari.",
+          "convenience2": "Kami menempah tiket sebaik sahaja ada.",
+          "statusAnytime": "Semak status pesanan anda bila-bila masa."
         },
         "q3": {
           "question": "Bagaimana saya boleh menyemak status pembelian pesanan saya?",
@@ -917,31 +870,19 @@
         "q4": {
           "question": "Bolehkah saya menukar pesanan saya selepas pengesahan pesanan?",
           "lead": "Batal jika Belum Selesai. Tamatkan hingga {hours} jam sebelum berlepas.",
-          "table": {
-            "caption": "Apa yang boleh anda buat, mengikut status",
-            "corner": "Status",
-            "cancel": "Batal",
-            "terminate": "Tamatkan",
-            "yes": "Ya",
-            "no": "Tidak",
-            "until": "Sehingga {hours} jam sebelum berlepas"
-          },
-          "detail": {
-            "d1": "Batal: hanya semasa tempahan Belum Selesai. Tiada bayaran dikenakan.",
-            "d2": "Pembatalan juga menggugurkan diskaun dan tempat anda dalam giliran.",
-            "d3": "Jika anda menempah semula, anda bermula di belakang.",
-            "d4": "Tamatkan: hanya tiket Selesai, sehingga {hours} jam sebelum berlepas. Yuran dikenakan.",
-            "d5": "Membeli, Dalam Pemulihan dan Memerlukan Campur Tangan Manual: kami sedang menguruskannya, jadi tiada apa perlu diubah."
+          "byStatus": {
+            "title": "Apa yang boleh anda buat, mengikut status",
+            "pendingQueue": "Pembatalan juga menggugurkan diskaun dan tempat anda dalam giliran.",
+            "pendingAgain": "Jika anda menempah semula, anda bermula di belakang.",
+            "pending": "Anda boleh batalkan. Tiada bayaran dikenakan.",
+            "completed": "Anda boleh tamatkan sehingga {hours} jam sebelum berlepas. Yuran dikenakan.",
+            "working": "Kami sedang menguruskannya, jadi tiada apa perlu diubah.",
+            "ended": "Tempahan ini sudah berakhir. Tiada apa perlu diubah."
           }
         },
         "q5": {
           "question": "Adakah pemulangan wang dibenarkan?",
           "lead": "Belum dibeli: tiada caj. Ditamatkan: pulangan tolak yuran kami.",
-          "table": {
-            "caption": "Apa berlaku pada wang anda, mengikut status",
-            "corner": "Status",
-            "money": "Wang anda"
-          },
           "rows": {
             "Pending": {
               "label": "Tidak dicaj",
@@ -956,41 +897,36 @@
               "line": "Tamatkan untuk pemulangan separa.",
               "line2": "Sehingga {hours} jam sebelum berlepas."
             },
-            "Cancelled": {
-              "label": "Tidak dicaj",
-              "line": "Tiada apa-apa diambil daripada kad anda.",
-              "line2": "Sebarang tahanan pada kad anda dilepaskan."
-            },
             "Terminated": {
               "label": "Pemulangan separa",
               "line": "Dipulangkan ke kad asal selepas KTMB mengesahkan pembatalan.",
               "line2": "Tolak yuran kami (kini 50% harga tiket, maksimum SGD 5)."
             },
-            "Refunded": {
-              "label": "Tidak dicaj",
-              "line": "Kami tidak dapat membeli tiket anda.",
-              "line2": "Sebarang tahanan pada kad anda dilepaskan."
-            },
-            "Duplicate": {
-              "label": "Tidak dicaj",
-              "line": "Anda sudah ada tiket, atau konflik KTMB tidak dapat diselesaikan.",
-              "line2": "Sebarang tahanan pada kad anda dilepaskan."
-            },
             "RequireManualIntervention": {
               "label": "Wang anda selamat",
               "line": "Pasukan kami sedang menyemaknya."
+            },
+            "ended": {
+              "label": "Tidak dicaj",
+              "line": "Sebarang tahanan pada kad anda dilepaskan."
             }
           },
-          "detail": {
-            "d1": "Belum dibeli: tiada bayaran dicaj, termasuk yuran keutamaan. Sebarang tahanan pada kad anda dilepaskan.",
-            "d2": "Kad hanya dicaj apabila kami berjaya membeli tiket.",
-            "d3": "Ditamatkan: wang dipulangkan ke kad asal yang anda gunakan, selepas KTMB mengesahkan pembatalan.",
-            "d4": "Kami menolak yuran penamatan kami (kini 50% harga tiket, maksimum SGD 5).",
-            "d5": "Yuran keutamaan tidak dipulangkan: ia sudah digunakan.",
-            "d6": "Pemulangan ke kad yang anda gunakan, mengikut garis masa Airwallex. Bank anda menentukan kelajuannya.",
-            "d7": "Jika kad tidak boleh menerima pemulangan, kami pulangkan melalui PayNow dan hubungi anda.",
-            "d8": "Jika laman KTMB tergendala lama dan kami tidak dapat menempah, anda tidak dicaj, atau dipulangkan sepenuhnya."
-          }
+          "title": "Apa berlaku pada wang anda, mengikut status",
+          "good": {
+            "g1": "Belum dibeli: tiada bayaran dicaj, termasuk yuran keutamaan. Sebarang tahanan pada kad anda dilepaskan.",
+            "g2": "Kad hanya dicaj apabila kami berjaya membeli tiket.",
+            "g3": "Yuran keutamaan tidak dipulangkan: ia sudah digunakan.",
+            "g4": "Pemulangan ke kad yang anda gunakan, mengikut garis masa Airwallex. Bank anda menentukan kelajuannya.",
+            "g5": "Jika kad tidak boleh menerima pemulangan, kami pulangkan melalui PayNow dan hubungi anda.",
+            "g6": "Jika laman KTMB tergendala lama dan kami tidak dapat menempah, anda tidak dicaj, atau dipulangkan sepenuhnya."
+          },
+          "phases": {
+            "before": "Sebelum kami membeli tiket anda",
+            "after": "Selepas kami membeli tiket anda",
+            "ended": "Berakhir tanpa tiket",
+            "check": "Semasa pasukan kami menyemaknya"
+          },
+          "goodTitle": "Perlu tahu"
         },
         "q6": {
           "question": "Adakah __BRAND__ membenarkan prapesanan?",
@@ -1005,20 +941,18 @@
           "ktmbBefore": "Jika anda ingin mengetahui bagaimana data peribadi anda dikendalikan di laman web KTMB, anda boleh melawati",
           "ktmbLinkText": "di sini",
           "lead": "Kami tidak menjual data anda. Lihat siapa menerimanya di bawah.",
-          "tilesLabel": "Cara kami mengendalikan data anda",
           "privacyCta": "Baca dasar privasi kami",
           "ktmbCta": "Dasar privasi KTMB",
-          "tile1": "Pangkalan data dan sandaran disulitkan semasa rehat (Singapura).",
+          "tile1": "Disulitkan semasa rehat: pangkalan data dan sandaran (volum disulitkan AWS dan S3, Singapura).",
           "tile2": "Dikongsi hanya dengan pihak dalam jadual, kecuali jika undang-undang menghendaki. Tidak dijual.",
           "tile3": "Kakitangan melihat butiran separa tersembunyi secara lalai. Setiap akses direkodkan.",
           "tile4": "Tolak pemasaran: tiada data dikumpul untuknya, hanya yang perlu untuk tempahan.",
           "tile5": "Padam akaun: maklumat anda dipadamkan selepas pembayaran diselesaikan.",
           "maskedLabel": "Contoh butiran separa tersembunyi",
-          "table": {
-            "caption": "Siapa mendapat data anda, apa dan mengapa",
-            "corner": "Siapa",
-            "what": "Apa",
-            "why": "Mengapa",
+          "staffAsk": "Butiran penuh dibuka hanya apabila anda meminta bantuan kami. Kami semak nama pengguna anda.",
+          "staffWork": "Kakitangan juga boleh membukanya untuk melengkapkan tempahan atau bayaran kepada anda.",
+          "who": {
+            "title": "Siapa mendapat data anda, apa dan mengapa",
             "parties": {
               "ktmb": {
                 "name": "KTMB",
@@ -1047,18 +981,7 @@
               }
             }
           },
-          "detail": {
-            "d1": "Disulitkan semasa rehat: pangkalan data dan sandaran (volum disulitkan AWS dan S3, Singapura).",
-            "d2": "Kami hanya berkongsi data dengan pihak dalam jadual, kecuali jika undang-undang menghendaki. Kami tidak menjualnya.",
-            "d3": "Cloudflare hanya untuk DNS. Google hanya mendapat data jika anda log masuk dengan Google.",
-            "d4": "Kakitangan melihat butiran separa tersembunyi secara lalai (cth. LIM M** L***, E76****1B).",
-            "d5": "Butiran penuh dibuka hanya apabila anda meminta bantuan kami. Kami semak nama pengguna anda.",
-            "d6": "Kakitangan juga boleh membukanya untuk melengkapkan tempahan atau bayaran kepada anda.",
-            "d7": "Setiap akses direkodkan.",
-            "d8": "Jika anda tolak pemasaran, kami tidak mengumpul apa-apa untuknya.",
-            "d9": "Kami hanya mengumpul apa yang perlu untuk menempah tiket.",
-            "d10": "Jika anda memadam akaun, maklumat anda dipadamkan daripada pangkalan data kami selepas pembayaran diselesaikan."
-          }
+          "promisesLabel": "Cara kami menjaganya"
         },
         "q8": {
           "question": "Apakah kadar kejayaan perkhidmatan tempahan __BRAND__?",
@@ -1069,15 +992,8 @@
           "label": "Setiap tiket menunjukkan satu status, contohnya"
         },
         "policyCta": "Dasar penghantaran, pembatalan dan pemulangan wang",
-        "glossary": {
-          "question": "Apakah maksud status dan istilah tempahan?",
+        "statuses": {
           "lead": "Setiap tempahan ada satu status. Ini maksudnya.",
-          "statusCaption": "Status tempahan",
-          "statusCorner": "Status",
-          "statusMeaning": "Maksudnya",
-          "wordsCaption": "Istilah yang kami guna",
-          "wordsCorner": "Istilah",
-          "wordsMeaning": "Maksudnya",
           "status": {
             "Pending": "Menunggu dalam giliran untuk tempat duduk KTMB. Belum ada bayaran dicaj.",
             "Buying": "Kami menjumpai tempat duduk dan sedang membeli tiket anda.",
@@ -1089,7 +1005,15 @@
             "Recovering": "KTMB melaporkan konflik pasport. Kami mungkin cuba semula. Tempahan mungkin ditutup atau disemak.",
             "RequireManualIntervention": "Kami menghentikannya untuk semakan pasukan. Wang anda selamat. Kami akan e-mel anda."
           },
-          "words": {
+          "question": "Apakah maksud status tempahan saya?",
+          "groups": {
+            "usual": "Laluan biasa",
+            "ended": "Bagaimana tempahan boleh berakhir",
+            "rare": "Jarang berlaku: semakan diperlukan"
+          }
+        },
+        "words": {
+          "items": {
             "priority": {
               "term": "Giliran keutamaan",
               "line": "Tempahan keutamaan dibeli sebelum giliran biasa."
@@ -1122,12 +1046,12 @@
               "term": "Tamatkan",
               "line": "Lepaskan tiket Selesai hingga {hours} jam sebelum berlepas. Yuran dikenakan."
             }
-          }
+          },
+          "question": "Apakah maksud perkataan yang kami gunakan?",
+          "lead": "Setiap perkataan kami, dalam satu baris mudah."
         }
       },
       "ktmb": {
-        "tenMinutes": "10 minit",
-        "twentyMinutes": "20 minit",
         "q1": {
           "question": "Bagaimana menaiki kereta api antara Singapura dan JB berfungsi?",
           "lead": "Pagar ditutup {sg} min sebelum berlepas di SG, {jb} min di JB.",
@@ -1142,66 +1066,44 @@
             "arrivesBody": "Anda bebas bersiar-siar.",
             "customs": "Kedua-dua kastam",
             "customsBody": "Singapura dan Malaysia, sebelum perjalanan."
-          },
-          "detail": {
-            "d1": "Contoh: kereta api 9.45 pagi dari SG ke JB.",
-            "d2": "Pintu pagar ditutup tepat 20 minit sebelum berlepas.",
-            "d3": "Beratur sekurang-kurangnya 30 minit lebih awal (9.15 pagi).",
-            "d4": "9.25 pagi hingga 9.45 pagi: anda melalui kastam Singapura dan Malaysia.",
-            "d5": "9.45 pagi kereta api berlepas. 9.50 pagi anda tiba di JB Sentral dan bebas bersiar-siar.",
-            "note": "Nota: pintu pagar ditutup {sg} minit sebelum berlepas dari Singapura dan {jb} dari Johor."
           }
         },
         "q2": {
           "question": "Apakah slot masa yang tersedia untuk tempahan?",
-          "caption": "Slot masa yang tersedia untuk tempahan",
           "sgToJb": "SG -> JB",
           "jbToSg": "JB -> SG",
           "lead": "{sg} slot masa dari SG ke JB, {jb} dari JB ke SG.",
-          "railLabel": "Slot masa sepanjang hari",
-          "railAlt": "{direction}: {count} slot masa, dari {first} hingga {last}.",
-          "count": "{count} slot masa",
-          "range": "Pertama {first} · terakhir {last}",
-          "corner": "Arah",
-          "times": "Slot masa"
+          "count": "{count} slot masa"
         },
         "q3": {
           "question": "Bila pintu pagar ditutup sebelum pelepasan?",
-          "sgToJohor": "Singapura ke Johor:",
-          "johorToSg": "Johor ke Singapura:",
-          "beforeDeparture": "sebelum pelepasan",
-          "lead": "SG: pagar ditutup {sg} min sebelum berlepas. JB: {jb} min.",
-          "rail": {
-            "gate": "Pintu pagar ditutup",
-            "departure": "Pelepasan"
-          }
+          "lead": "SG: pagar ditutup {sg} min sebelum berlepas. JB: {jb} min."
         },
         "q4": {
           "question": "Mengapa saya patut menaiki kereta api ke JB/SG dan bukannya mod pengangkutan lain?",
           "lead": "Kereta api tiada trafik jalan dan ada kastam khas.",
-          "table": {
-            "caption": "Kereta api berbanding mod pengangkutan lain",
-            "corner": "Perkara",
-            "train": "Kereta api",
-            "other": "Mod lain",
+          "quick": "Tempat duduk terhad dan pemeriksaan kastam khas memastikan ia pantas.",
+          "compare": {
             "trafficRow": "Trafik jalan raya yang tidak dapat diramal",
             "trafficTrain": "Dielakkan",
             "trafficOther": "Mungkin",
             "customsRow": "Kastam",
             "customsTrain": "Pemeriksaan khas (penumpang sahaja)",
-            "customsOther": "Kemungkinan kelewatan 4 jam"
-          },
-          "quick": "Tempat duduk terhad dan pemeriksaan kastam khas memastikan ia pantas.",
-          "detail": {
-            "d1": "Menempah kereta api ialah pilihan yang boleh dipercayai.",
-            "d2": "Ia mengelakkan lalu lintas yang tidak menentu dan kemungkinan kelewatan kastam 4 jam dengan mod pengangkutan lain.",
-            "d3": "Tempat duduk terhad dan pemeriksaan kastam khusus (hanya penumpang kereta api) mempercepatkan perjalanan anda.",
-            "d4": "Hasilnya: perjalanan pantas 30 minit ke destinasi anda."
+            "customsOther": "Kemungkinan kelewatan 4 jam",
+            "train": "Kereta api",
+            "other": "Mod lain"
           }
         },
         "journeyMinutes": "Perjalanan {n} min"
       },
-      "moreDetail": "Butiran lanjut"
+      "groups": {
+        "label": "Lompat ke topik",
+        "before": "Sebelum menempah",
+        "waiting": "Semasa menunggu",
+        "after": "Selepas menempah",
+        "money": "Wang dan pemulangan",
+        "account": "Akaun dan privasi"
+      }
     },
     "finalCta": {
       "heading": "Mulakan Hari Ini",

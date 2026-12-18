@@ -200,13 +200,11 @@ test('recordings', async ({ browser, baseURL }) => {
     await page.waitForTimeout(8_000);
   });
 
-  // worried + sleepy (FAQ seals) on a phone
+  // worried (the FAQ seal) on a phone
   await record(browser, baseURL!, 'faq-moods-phone', { width: 390, height: 844 }, async page => {
     await page.goto('/');
     await centre(page, page.locator('.seal[data-mood=worried]').first());
     await page.waitForTimeout(5_500);
-    await centre(page, page.locator('.seal[data-mood=sleepy]').first());
-    await page.waitForTimeout(6_500);
   });
 });
 

@@ -831,13 +831,6 @@
             "s4Title": "We book it",
             "s4Body": "We book the ticket on your behalf.",
             "stock": "We keep no ticket stock. We only book for pending orders."
-          },
-          "detail": {
-            "s1": "You make an order.",
-            "s2": "We use our AI systems to predict when tickets will be refunded or re-released on the KTMB site.",
-            "s3": "A timeslot that matches your order is refunded and made available on the KTMB site.",
-            "s4": "We book the ticket on your behalf.",
-            "stock": "We keep no train tickets in stock. We only book for pending orders."
           }
         },
         "q2": {
@@ -847,67 +840,27 @@
           "queueTitle": "Check ticket queue to plan for travels",
           "safeTitle": "Safe",
           "lead": "We do the checking. You see your status and the queue.",
-          "convenienceShort": "We watch KTMB and book seats the moment they open.",
           "statusShort": "Every ticket in your order shows its own status.",
           "queueShort": "See how many tickets are pending before yours.",
           "safeShort": "We follow PDPA.",
           "queueExample": {
             "label": "Example: the queue for one timeslot",
-            "alt": "Example: customer 1 has ordered for 3 people on a timeslot. Customer 2, looking to order for 5 people on the same timeslot, sees 3 pending tickets, then chooses the same timeslot or another.",
             "customer1": "Customer 1",
             "customer2": "Customer 2",
             "orders": "Ordered for {n} people",
             "wants": "Looking to order for {n} people",
             "sees": "Sees: {n} pending tickets",
-            "choice": "Same timeslot, or another?"
+            "date": "31/12/2023",
+            "time": "8.30 AM",
+            "direction": "CIQ → JB Sentral",
+            "then": "Customer 2 can then pick the same timeslot or another."
           },
           "queueScope": "For each timeslot of the day and direction you choose.",
           "safeKeep": "We keep only what you consensually give us to fulfil your booking orders.",
           "safeMarketing": "Marketing information: only with your consent.",
-          "detail": {
-            "convenience": {
-              "c1": "We check KTMB for you, all day.",
-              "c2": "We book a ticket the moment one is available."
-            },
-            "status": {
-              "s1": "Check your order status whenever you like.",
-              "s2": "Each ticket shows its own status, such as Pending, Buying or Completed."
-            },
-            "queue": {
-              "q1": "See how many tickets are pending before yours.",
-              "q2": "It covers the day and direction you choose."
-            },
-            "example": {
-              "title": "Example",
-              "rows": {
-                "r1": {
-                  "label": "Date",
-                  "value": "31/12/2023"
-                },
-                "r2": {
-                  "label": "Time",
-                  "value": "8.30 AM"
-                },
-                "r3": {
-                  "label": "Direction",
-                  "value": "CIQ → JB Sentral"
-                },
-                "r4": {
-                  "label": "Customer 1",
-                  "value": "ordered for 3 people"
-                },
-                "r5": {
-                  "label": "Customer 2",
-                  "value": "wants to order for 5 people"
-                },
-                "r6": {
-                  "label": "Customer 2 sees",
-                  "value": "3 pending tickets"
-                }
-              },
-              "then": "Customer 2 can then pick the same timeslot or another."
-            }
-          }
+          "convenience1": "We check KTMB for you, all day.",
+          "convenience2": "We book a ticket the moment one is available.",
+          "statusAnytime": "Check your order status whenever you like."
         },
         "q3": {
           "question": "How can I check the purchase status of my order?",
@@ -917,31 +870,19 @@
         "q4": {
           "question": "Can I change my order after order confirmation?",
           "lead": "Cancel while Pending. Terminate up to {hours} hours before departure.",
-          "table": {
-            "caption": "What you can do, by status",
-            "corner": "Status",
-            "cancel": "Cancel",
-            "terminate": "Terminate",
-            "yes": "Yes",
-            "no": "No",
-            "until": "Until {hours} hours before departure"
-          },
-          "detail": {
-            "d1": "Cancel: only while the booking is Pending. Nothing is charged.",
-            "d2": "Cancelling also drops your discounts and your place in the queue.",
-            "d3": "If you book again, you start at the back.",
-            "d4": "Terminate: Completed tickets only, until {hours} hours before departure. A fee applies.",
-            "d5": "Buying, Recovering and Requires Manual Intervention: we are working on it, so there is nothing to change."
+          "byStatus": {
+            "title": "What you can do, by status",
+            "pendingQueue": "Cancelling also drops your discounts and your place in the queue.",
+            "pendingAgain": "If you book again, you start at the back.",
+            "pending": "You can cancel. Nothing is charged.",
+            "completed": "You can terminate until {hours} hours before departure. A fee applies.",
+            "working": "We are working on it, so there is nothing to change.",
+            "ended": "This booking has ended. There is nothing to change."
           }
         },
         "q5": {
           "question": "Are refunds allowed?",
           "lead": "Not bought yet: nothing is charged. Terminated: refunded minus our fee.",
-          "table": {
-            "caption": "What happens to your money, by status",
-            "corner": "Status",
-            "money": "Your money"
-          },
           "rows": {
             "Pending": {
               "label": "Not charged",
@@ -956,41 +897,36 @@
               "line": "Terminate for a part refund.",
               "line2": "Up to {hours} hours before departure."
             },
-            "Cancelled": {
-              "label": "Not charged",
-              "line": "Nothing was taken from your card.",
-              "line2": "Any hold on your card is released."
-            },
             "Terminated": {
               "label": "Part refund",
               "line": "Returned to the original card once KTMB confirms the cancellation.",
               "line2": "Minus our fee (currently 50% of the ticket, max SGD 5)."
             },
-            "Refunded": {
-              "label": "Not charged",
-              "line": "We could not buy your ticket.",
-              "line2": "Any hold on your card is released."
-            },
-            "Duplicate": {
-              "label": "Not charged",
-              "line": "You already had a ticket, or a KTMB conflict could not be resolved.",
-              "line2": "Any hold on your card is released."
-            },
             "RequireManualIntervention": {
               "label": "Money is safe",
               "line": "Our team is checking it."
+            },
+            "ended": {
+              "label": "Not charged",
+              "line": "Any hold on your card is released."
             }
           },
-          "detail": {
-            "d1": "Not secured yet: nothing is charged, priority fee included. Any hold on your card is released.",
-            "d2": "Cards are charged only when we secure the ticket.",
-            "d3": "Terminated: money goes back to the original card you paid with, once KTMB confirms the cancellation.",
-            "d4": "We keep our termination fee (currently 50% of the ticket, max SGD 5).",
-            "d5": "The priority fee is not refunded: it was already used.",
-            "d6": "Refunds go to the card you paid with and follow Airwallex’s timeline. Your bank decides how fast it shows.",
-            "d7": "If the card cannot take a refund (for example the payment is over 180 days old), we refund by PayNow and contact you.",
-            "d8": "If KTMB’s site is down for long and we cannot book, you are not charged, or you are refunded in full."
-          }
+          "title": "What happens to your money, by status",
+          "good": {
+            "g1": "Not secured yet: nothing is charged, priority fee included. Any hold on your card is released.",
+            "g2": "Cards are charged only when we secure the ticket.",
+            "g3": "The priority fee is not refunded: it was already used.",
+            "g4": "Refunds go to the card you paid with and follow Airwallex’s timeline. Your bank decides how fast it shows.",
+            "g5": "If the card cannot take a refund (for example the payment is over 180 days old), we refund by PayNow and contact you.",
+            "g6": "If KTMB’s site is down for long and we cannot book, you are not charged, or you are refunded in full."
+          },
+          "phases": {
+            "before": "Before we buy your ticket",
+            "after": "After we buy your ticket",
+            "ended": "Ended without a ticket",
+            "check": "While our team checks it"
+          },
+          "goodTitle": "Good to know"
         },
         "q6": {
           "question": "Does __BRAND__ allow preorders?",
@@ -1005,20 +941,18 @@
           "ktmbBefore": "If you would like to find out how your personal data is handled on the KTMB website, you may visit",
           "ktmbLinkText": "here",
           "lead": "We never sell your data. See who gets it below.",
-          "tilesLabel": "How we handle your data",
           "privacyCta": "Read our privacy policy",
           "ktmbCta": "KTMB's privacy policy",
-          "tile1": "Database and backups are encrypted at rest (Singapore).",
+          "tile1": "Encrypted at rest: the database and its backups (AWS encrypted volumes and S3, Singapore region).",
           "tile2": "Shared only with the parties listed here, for the reason shown, unless the law requires. Never sold.",
           "tile3": "Staff see masked details by default. Every access is logged.",
           "tile4": "Say no to marketing: nothing is collected for it, only what booking needs.",
           "tile5": "Delete your account: your information is deleted from our database once payments are settled.",
           "maskedLabel": "Example of masked details",
-          "table": {
-            "caption": "Who gets your data, what and why",
-            "corner": "Who",
-            "what": "What",
-            "why": "Why",
+          "staffAsk": "Full details open only when you ask us for help. We check your username.",
+          "staffWork": "Staff can also open them to complete your booking or a payout.",
+          "who": {
+            "title": "Who gets your data, what and why",
             "parties": {
               "ktmb": {
                 "name": "KTMB",
@@ -1047,18 +981,7 @@
               }
             }
           },
-          "detail": {
-            "d1": "Encrypted at rest: the database and its backups (AWS encrypted volumes and S3, Singapore region).",
-            "d2": "We share data only with the parties in the table, except where the law requires. We never sell it.",
-            "d3": "Cloudflare is DNS only. Google gets data only if you sign in with Google.",
-            "d4": "Staff see masked details by default (e.g. LIM M** L***, E76****1B).",
-            "d5": "Full details open only when you ask us for help. We check your username.",
-            "d6": "Staff can also open them to complete your booking or a payout.",
-            "d7": "Every access is logged.",
-            "d8": "If you refuse marketing, we collect nothing for it.",
-            "d9": "We collect only what booking tickets needs.",
-            "d10": "If you delete your account, your information is deleted from our database once payments are settled."
-          }
+          "promisesLabel": "How we keep it safe"
         },
         "q8": {
           "question": "What is the success rate of __BRAND__ booking service?",
@@ -1069,15 +992,8 @@
           "label": "Each ticket shows a status, for example"
         },
         "policyCta": "Delivery, cancellation and refund policy",
-        "glossary": {
-          "question": "What do the booking statuses and words mean?",
+        "statuses": {
           "lead": "Every booking has one status. Here is each one, in plain words.",
-          "statusCaption": "Booking statuses",
-          "statusCorner": "Status",
-          "statusMeaning": "What it means",
-          "wordsCaption": "Words we use",
-          "wordsCorner": "Word",
-          "wordsMeaning": "What it means",
           "status": {
             "Pending": "Waiting in the queue for a KTMB seat. Nothing is charged yet.",
             "Buying": "We found a seat and are buying your ticket now.",
@@ -1089,7 +1005,15 @@
             "Recovering": "KTMB reported a conflict with this passport. We may retry. The booking may be closed or sent for review.",
             "RequireManualIntervention": "We hit a snag and paused it for a check by our team. Your money is safe. We will email you."
           },
-          "words": {
+          "question": "What does my booking status mean?",
+          "groups": {
+            "usual": "The usual path",
+            "ended": "How a booking can end",
+            "rare": "Less common: a check is needed"
+          }
+        },
+        "words": {
+          "items": {
             "priority": {
               "term": "Priority queue",
               "line": "Priority bookings are bought before the standard queue."
@@ -1122,12 +1046,12 @@
               "term": "Terminate",
               "line": "Give up a Completed ticket up to {hours} hours before departure. A fee applies."
             }
-          }
+          },
+          "question": "What do the words we use mean?",
+          "lead": "Each word we use, in one plain line."
         }
       },
       "ktmb": {
-        "tenMinutes": "10 minutes",
-        "twentyMinutes": "20 minutes",
         "q1": {
           "question": "How does taking train between Singapore and JB work?",
           "lead": "Gates close {sg} min before departure in SG, {jb} min in JB.",
@@ -1142,66 +1066,44 @@
             "arrivesBody": "You are free to roam.",
             "customs": "Both customs",
             "customsBody": "Singapore and Malaysia, before the ride."
-          },
-          "detail": {
-            "d1": "Example: the 9.45am train from SG to JB.",
-            "d2": "Gates close strictly 20 minutes before departure.",
-            "d3": "Be in the queue at least 30 minutes before departure (9.15am).",
-            "d4": "9.25am to 9.45am: you clear both Singapore and Malaysia customs.",
-            "d5": "9.45am the train departs. 9.50am you reach JB Sentral and are free to roam.",
-            "note": "Note: gates close {sg} minutes before departure from Singapore and {jb} from Johor."
           }
         },
         "q2": {
           "question": "What are the timeslots available for booking?",
-          "caption": "Timeslots available for booking",
           "sgToJb": "SG -> JB",
           "jbToSg": "JB -> SG",
           "lead": "{sg} timeslots from SG to JB, {jb} from JB to SG.",
-          "railLabel": "Timeslots across the day",
-          "railAlt": "{direction}: {count} timeslots, from {first} to {last}.",
-          "count": "{count} timeslots",
-          "range": "First {first} · last {last}",
-          "corner": "Direction",
-          "times": "Timeslots"
+          "count": "{count} timeslots"
         },
         "q3": {
           "question": "When do the gates close before departure?",
-          "sgToJohor": "Singapore to Johor:",
-          "johorToSg": "Johor to Singapore:",
-          "beforeDeparture": "before departure",
-          "lead": "Singapore: gates close {sg} minutes before departure. Johor: {jb} minutes.",
-          "rail": {
-            "gate": "Gates close",
-            "departure": "Departure"
-          }
+          "lead": "Singapore: gates close {sg} minutes before departure. Johor: {jb} minutes."
         },
         "q4": {
           "question": "Why should I take the train to JB/SG instead of other modes of transport?",
           "lead": "The train skips road traffic and has its own customs check.",
-          "table": {
-            "caption": "Train compared with other modes of transport",
-            "corner": "What",
-            "train": "Train",
-            "other": "Other modes",
+          "quick": "Limited seats and a dedicated customs check keep it quick.",
+          "compare": {
             "trafficRow": "Unpredictable road traffic",
             "trafficTrain": "Avoided",
             "trafficOther": "Possible",
             "customsRow": "Customs",
             "customsTrain": "Dedicated check, train passengers only",
-            "customsOther": "Potential 4-hour delays"
-          },
-          "quick": "Limited seats and a dedicated customs check keep it quick.",
-          "detail": {
-            "d1": "Booking a train is a reliable choice.",
-            "d2": "It avoids unpredictable traffic and potential 4-hour customs delays with other modes of transport.",
-            "d3": "Limited seats and a dedicated customs check (train passengers only) speed up your journey.",
-            "d4": "The result: a swift 30-minute journey to your destination."
+            "customsOther": "Potential 4-hour delays",
+            "train": "Train",
+            "other": "Other modes"
           }
         },
         "journeyMinutes": "{n} min journey"
       },
-      "moreDetail": "More detail"
+      "groups": {
+        "label": "Jump to a topic",
+        "before": "Before you book",
+        "waiting": "While you wait",
+        "after": "After you book",
+        "money": "Money and refunds",
+        "account": "Account and privacy"
+      }
     },
     "finalCta": {
       "heading": "Get Started Today",

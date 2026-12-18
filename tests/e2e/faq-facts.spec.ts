@@ -1,11 +1,12 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { test } from './coverage';
 import { ZINC_URL } from './ports';
 
 /**
- * FAQ facts: the glossary, the status tables and the privacy answer. The chips are the app's own status chips, so the
- * labels are read from the catalog's `status.booking` (what the bookings list shows), never typed twice.
+ * FAQ facts: the status answer, the change and refund answers and the privacy answer, checked against the catalogs in
+ * every language. The chips are the app's own status chips, so the labels are read from the catalog's
+ * `status.booking` (what the bookings list shows), never typed twice.
  */
 const load = (l: string) =>
   JSON.parse(readFileSync(new URL(`../../src/lib/i18n/locales/${l}.json`, import.meta.url), 'utf8'));
@@ -13,8 +14,9 @@ const en = load('en');
 const catalogs = { en, ms: load('ms'), zh: load('zh') } as const;
 type Locale = keyof typeof catalogs;
 
-const faq = (page: Page) => page.locator('#faq');
 const question = (page: Page, id: string) => page.locator(`#${id}`);
+const row = (q: Locator, statuses: string) => q.locator(`[data-testid=status-row][data-statuses="${statuses}"]`);
+const hours = (s: string) => s.replace('{hours}', '2');
 
 async function openQuestion(page: Page, id: string) {
   const q = question(page, id);
@@ -26,54 +28,52 @@ async function setLocale(page: Page, baseURL: string | undefined, locale: Locale
   await page.context().addCookies([{ name: 'locale', value: locale, url: baseURL! }]);
 }
 
-const ALL = [
-  'Pending',
-  'Buying',
-  'Completed',
-  'Cancelled',
-  'Terminated',
-  'Refunded',
-  'Duplicate',
-  'Recovering',
-  'RequireManualIntervention',
-] as const;
+const PATH = {
+  usual: ['Pending', 'Buying', 'Completed'],
+  ended: ['Cancelled', 'Terminated', 'Refunded', 'Duplicate'],
+  rare: ['Recovering', 'RequireManualIntervention'],
+} as const;
+const ALL = [...PATH.usual, ...PATH.ended, ...PATH.rare];
 
-test.describe('FAQ facts: glossary', () => {
+test.describe('FAQ facts: what each status means', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   for (const locale of ['en', 'ms', 'zh'] as const) {
-    test(`${locale}: every status is a table row with its real chip and one plain line`, async ({ page, baseURL }) => {
+    test(`${locale}: every status shows its real chip and its one plain line, in path order`, async ({
+      page,
+      baseURL,
+    }) => {
       // arrange
       await setLocale(page, baseURL, locale);
       await page.goto('/');
       const c = catalogs[locale];
-      const g = c.landing.faq.bb.glossary;
+      const s = c.landing.faq.bb.statuses;
       // act
-      const q = await openQuestion(page, 'faq-glossary');
-      const table = q.getByRole('table', { name: g.statusCaption });
+      const q = await openQuestion(page, 'faq-statuses');
       // assert
-      await expect(q.getByTestId('faq-lead')).toHaveText(g.lead);
-      await expect(table.getByRole('rowheader')).toHaveText(ALL.map(s => c.status.booking[s]));
-      for (const s of ALL) {
-        const row = table
-          .getByRole('row')
-          .filter({ has: page.getByRole('rowheader', { name: c.status.booking[s], exact: true }) });
-        await expect(row).toContainText(g.status[s].replace('{hours}', '2'));
+      await expect(q.getByTestId('faq-lead')).toHaveText(s.lead);
+      await expect(q.getByRole('heading', { level: 4 })).toHaveText([s.groups.usual, s.groups.ended, s.groups.rare]);
+      await expect(q.locator('[data-status-chip]')).toHaveText(ALL.map(st => c.status.booking[st]));
+      const usual = q.getByTestId('status-usual').getByRole('listitem');
+      for (const [i, st] of PATH.usual.entries()) await expect(usual.nth(i)).toContainText(s.status[st]);
+      for (const part of ['ended', 'rare'] as const) {
+        const rows = q.getByTestId(`status-${part}`).getByTestId('term-row');
+        for (const [i, st] of PATH[part].entries()) {
+          await expect(rows.nth(i).locator('dt')).toHaveText(c.status.booking[st]);
+          await expect(rows.nth(i).locator('dd')).toHaveText(hours(s.status[st]));
+        }
       }
-      await expect(table.locator('th[scope=col]')).toHaveCount(2);
-      await expect(table.locator('th[scope=row]')).toHaveCount(ALL.length);
     });
   }
 
   test('the chips look like the bookings list: same label, same tone classes', async ({ page }) => {
     // arrange
     await page.goto('/');
-    const q = await openQuestion(page, 'faq-glossary');
-    const table = q.getByRole('table', { name: 'Booking statuses' });
+    const q = await openQuestion(page, 'faq-statuses');
     // act
-    const tones = await table.getByRole('rowheader').evaluateAll(els =>
+    const tones = await q.locator('[data-status-chip]').evaluateAll(els =>
       els.map(el => {
-        const chip = el.querySelector('[data-status-chip] > span');
+        const chip = el.querySelector(':scope > span');
         return [
           el.textContent?.trim(),
           chip?.className.match(/bg-(success|warning|danger|info)-soft|bg-secondary/)?.[0],
@@ -93,41 +93,18 @@ test.describe('FAQ facts: glossary', () => {
     });
   });
 
-  test('the words table has the priority badge, timeslot, pre-order and KTMB release', async ({ page }) => {
+  test('the words answer has the priority badge, timeslot, pre-order and KTMB release', async ({ page }) => {
     // arrange
     await page.goto('/');
-    const q = await openQuestion(page, 'faq-glossary');
+    const q = await openQuestion(page, 'faq-words');
     // act
-    const table = q.getByRole('table', { name: 'Words we use' });
+    const rows = q.getByTestId('term-row');
     // assert
-    await expect(table.getByRole('rowheader')).toHaveText([
-      /Priority queue\s*Priority/,
-      'Standard queue',
-      'Timeslot',
-      'Pre-order',
-      'KTMB release',
-      'Secured',
-      'Cancel',
-      'Terminate',
-    ]);
-    await expect(table.getByRole('row').filter({ hasText: 'Pre-order' })).toContainText('KTMB has not released yet');
-    await expect(table.getByRole('row').filter({ hasText: 'KTMB release' })).toContainText(
+    await expect(rows.filter({ hasText: 'Pre-order' })).toContainText('KTMB has not released yet');
+    await expect(rows.filter({ hasText: 'KTMB release' })).toContainText(
       'new batches, or seats returned after a refund',
     );
-  });
-
-  test('on a phone the rows stack into cards and the tables fit', async ({ page }) => {
-    // arrange
-    await page.goto('/');
-    const q = await openQuestion(page, 'faq-glossary');
-    // act
-    const tables = q.getByRole('table');
-    const boxes = await Promise.all([0, 1].map(i => tables.nth(i).boundingBox()));
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    // assert
-    for (const b of boxes) expect(b!.width).toBeLessThanOrEqual(390);
-    expect(overflow).toBeLessThanOrEqual(0);
-    await expect(tables.first().locator('thead')).toHaveCSS('position', 'absolute');
+    await expect(rows.filter({ hasText: 'Priority queue' }).locator('[data-status-chip]')).toBeVisible();
   });
 });
 
@@ -143,30 +120,29 @@ test.describe('FAQ facts: change and refund answers use the real statuses', () =
       await setLocale(page, baseURL, locale);
       await page.goto('/');
       const c = catalogs[locale];
-      const t = c.landing.faq.bb.q4.table;
+      const b = c.landing.faq.bb.q4.byStatus;
+      const label = (s: (typeof ALL)[number]) => c.status.booking[s];
       // act
       const q = await openQuestion(page, 'faq-change');
-      const table = q.getByRole('table', { name: t.caption });
-      const rowOf = (status: string) => table.getByRole('row').filter({ has: page.getByText(status, { exact: true }) });
+      const list = q.getByRole('list', { name: b.title });
       // assert
-      await expect(table.getByRole('columnheader')).toHaveText([t.corner, t.cancel, t.terminate]);
-      const label = (s: (typeof ALL)[number]) => c.status.booking[s];
-      await expect(rowOf(label('Pending')).getByRole('cell').nth(0)).toContainText(t.yes);
-      await expect(rowOf(label('Pending')).getByRole('cell').nth(1)).toContainText(t.no);
-      await expect(rowOf(label('Buying')).getByRole('cell').nth(0)).toContainText(t.no);
-      await expect(rowOf(label('Completed')).getByRole('cell').nth(0)).toContainText(t.no);
-      await expect(rowOf(label('Completed')).getByRole('cell').nth(1)).toContainText(t.yes);
-      await expect(rowOf(label('Completed')).getByRole('cell').nth(1)).toContainText(t.until.replace('{hours}', '2'));
+      await expect(list.getByTestId('status-row')).toHaveCount(4);
+      await expect(row(q, 'Pending')).toContainText(b.pending);
+      await expect(row(q, 'Pending')).toContainText(b.pendingQueue);
+      await expect(row(q, 'Pending')).toContainText(b.pendingAgain);
+      await expect(row(q, 'Completed')).toContainText(hours(b.completed));
+      const working = row(q, 'Buying Recovering RequireManualIntervention');
+      await expect(working.locator('[data-status-chip]')).toHaveText(
+        (['Buying', 'Recovering', 'RequireManualIntervention'] as const).map(label),
+      );
+      await expect(working).toContainText(b.working);
       // the ended statuses share one row: nothing to do
-      const ended = table.getByRole('row').filter({ has: page.getByText(label('Terminated'), { exact: true }) });
-      for (const s of ['Cancelled', 'Terminated', 'Refunded', 'Duplicate'] as const) {
-        await expect(ended.getByText(label(s), { exact: true })).toBeVisible();
-      }
-      await expect(ended.getByRole('cell').nth(0)).toContainText(t.no);
-      await expect(ended.getByRole('cell').nth(1)).toContainText(t.no);
+      const ended = row(q, 'Cancelled Terminated Refunded Duplicate');
+      await expect(ended.locator('[data-status-chip]')).toHaveText(PATH.ended.map(label));
+      await expect(ended).toContainText(b.ended);
     });
 
-    test(`${locale}: the refund table says what happens to money in each status`, async ({ page, baseURL }) => {
+    test(`${locale}: the refund answer says what happens to money at each moment`, async ({ page, baseURL }) => {
       // arrange
       await setLocale(page, baseURL, locale);
       await page.goto('/');
@@ -174,38 +150,47 @@ test.describe('FAQ facts: change and refund answers use the real statuses', () =
       const q5 = c.landing.faq.bb.q5;
       // act
       const q = await openQuestion(page, 'faq-refunds');
-      const table = q.getByRole('table', { name: q5.table.caption });
       // assert
       await expect(q.getByTestId('faq-lead')).toHaveText(q5.lead);
-      for (const s of ['Pending', 'Terminated', 'Refunded', 'Duplicate', 'RequireManualIntervention'] as const) {
-        const row = table.getByRole('row').filter({ has: page.getByText(c.status.booking[s], { exact: true }) });
-        await expect(row).toContainText(q5.rows[s].label);
-        await expect(row).toContainText(q5.rows[s].line);
-        if (q5.rows[s].line2) await expect(row).toContainText(q5.rows[s].line2.replace('{hours}', '2'));
+      const rows: [string, keyof typeof q5.rows][] = [
+        ['Pending', 'Pending'],
+        ['Buying', 'Buying'],
+        ['Completed', 'Completed'],
+        ['Terminated', 'Terminated'],
+        ['Cancelled Refunded Duplicate', 'ended'],
+        ['RequireManualIntervention', 'RequireManualIntervention'],
+      ];
+      for (const [statuses, key] of rows) {
+        const r = row(q, statuses);
+        const copy = q5.rows[key] as { label: string; line: string; line2?: string };
+        await expect(r.getByTestId('status-outcome')).toHaveText(copy.label);
+        await expect(r).toContainText(hours(copy.line));
+        if (copy.line2) await expect(r).toContainText(hours(copy.line2));
       }
+      await expect(q.getByTestId('money-good').getByRole('listitem')).toHaveText(
+        [1, 2, 3, 4, 5, 6].map(n => q5.good[`g${n}` as keyof typeof q5.good]),
+      );
     });
   }
 
-  test('Terminated has our fee only; a Cancelled or Refunded booking only has a released hold, no refund wording', async ({
+  test('Terminated has our fee only; a Cancelled, Refunded or Duplicate booking only has a released hold', async ({
     page,
   }) => {
     // arrange
     await page.goto('/');
     const q = await openQuestion(page, 'faq-refunds');
     // act
-    const row = (name: string) =>
-      q.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+    const ended = row(q, 'Cancelled Refunded Duplicate');
     // assert: money returned and a released hold are different lines
-    await expect(row('Terminated')).toContainText('50% of the ticket, max SGD 5');
-    await expect(row('Terminated')).toContainText('Returned to the original card once KTMB confirms the cancellation');
-    await expect(row('Completed')).toContainText('Up to 2 hours before departure');
-    for (const status of ['Cancelled', 'Refunded', 'Duplicate']) {
-      await expect(row(status)).toContainText('Not charged');
-      await expect(row(status)).toContainText('Any hold on your card is released.');
-      await expect(row(status).getByRole('cell')).not.toContainText(/refund/i);
-    }
-    await q.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
-    await expect(q.getByText('We keep our termination fee', { exact: false })).toBeVisible();
+    await expect(row(q, 'Terminated')).toContainText('50% of the ticket, max SGD 5');
+    await expect(row(q, 'Terminated')).toContainText(
+      'Returned to the original card once KTMB confirms the cancellation',
+    );
+    await expect(row(q, 'Completed')).toContainText('Up to 2 hours before departure');
+    await expect(ended.getByTestId('status-outcome')).toHaveText('Not charged');
+    await expect(ended).toContainText('Any hold on your card is released.');
+    // the words under the chips (the chip itself says "Refunded") never promise a refund
+    for (const text of await ended.locator('p').allInnerTexts()) expect(text).not.toMatch(/refund/i);
     await expect(q.getByText('The priority fee is not refunded', { exact: false })).toBeVisible();
     await expect(q.getByText('refund by PayNow', { exact: false })).toBeVisible();
     expect(await q.innerText()).not.toMatch(/cancellation charge/i);
@@ -216,7 +201,7 @@ test.describe('FAQ facts: privacy', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   for (const locale of ['en', 'ms', 'zh'] as const) {
-    test(`${locale}: the who-gets-what table is a real table and nothing says "no data is shared"`, async ({
+    test(`${locale}: the who-gets-what list names every party, what and why, and nothing says "no data is shared"`, async ({
       page,
       baseURL,
     }) => {
@@ -226,36 +211,39 @@ test.describe('FAQ facts: privacy', () => {
       const q7 = catalogs[locale].landing.faq.bb.q7;
       // act
       const q = await openQuestion(page, 'faq-data');
-      const table = q.getByRole('table', { name: q7.table.caption });
+      const promises = q.getByRole('list', { name: q7.promisesLabel });
+      const parties = q.getByTestId('data-who').getByTestId('term-row');
       // assert
       await expect(q.getByTestId('faq-lead')).toHaveText(q7.lead);
-      await expect(table.getByRole('columnheader')).toHaveText([q7.table.corner, q7.table.what, q7.table.why]);
-      await expect(table.getByRole('rowheader')).toHaveText(['KTMB', 'Airwallex', 'AWS', 'Google', 'Cloudflare']);
-      for (const p of Object.values(q7.table.parties) as { name: string; what: string; why: string }[]) {
-        const row = table.getByRole('row').filter({ has: page.getByText(p.name, { exact: true }) });
-        await expect(row).toContainText(p.what);
-        await expect(row).toContainText(p.why);
+      await expect(promises.getByRole('listitem')).toHaveCount(5);
+      await expect(q.getByTestId('data-who').getByRole('heading')).toHaveText(q7.who.title);
+      await expect(parties.locator('dt')).toHaveText(['KTMB', 'Airwallex', 'AWS', 'Google', 'Cloudflare']);
+      for (const [i, p] of (Object.values(q7.who.parties) as { name: string; what: string; why: string }[]).entries()) {
+        await expect(parties.nth(i).locator('dd')).toHaveText([p.what, p.why]);
       }
       expect(await q.innerText()).not.toMatch(/No data is shared|Tiada data dikongsi|不与(任何)?外部方共享/);
     });
   }
 
-  test('the staff-access wording is the approved one, in short lines', async ({ page }) => {
+  test('the staff-access wording is the approved one, in short lines, on screen without a second tap', async ({
+    page,
+  }) => {
     // arrange
     await page.goto('/');
-    const q = await openQuestion(page, 'faq-data');
     // act
-    await q.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
+    const q = await openQuestion(page, 'faq-data');
     // assert
-    await expect(q.getByText('Staff see masked details by default (e.g. LIM M** L***, E76****1B).')).toBeVisible();
+    await expect(q.getByText('Staff see masked details by default. Every access is logged.')).toBeVisible();
+    await expect(q.getByTestId('masked-samples')).toContainText('LIM M** L***');
     await expect(q.getByText('Full details open only when you ask us for help. We check your username.')).toBeVisible();
     await expect(q.getByText('Staff can also open them to complete your booking or a payout.')).toBeVisible();
-    await expect(q.getByText('Every access is logged.', { exact: true })).toBeVisible();
-    await expect(q.getByText('except where the law requires', { exact: false })).toBeVisible();
+    await expect(q.getByText('unless the law requires', { exact: false })).toBeVisible();
     await expect(q.getByText('once payments are settled', { exact: false }).first()).toBeVisible();
     await expect(
       q.getByText('Encrypted at rest: the database and its backups (AWS encrypted volumes and S3, Singapore region).'),
     ).toBeVisible();
+    await expect(q.getByText('DNS only: our web address')).toBeVisible();
+    await expect(q.getByText('Your sign-in, only if you choose Google')).toBeVisible();
   });
 
   test('the Privacy Policy page lists who we share with and the staff-access rule', async ({ page }) => {
@@ -297,20 +285,16 @@ test.describe('FAQ facts: phone ergonomics in every language', () => {
       // arrange
       await setLocale(page, baseURL, locale);
       await page.goto('/');
-      for (const id of ['faq-glossary', 'faq-change', 'faq-refunds', 'faq-data']) {
-        // opened by clicking the summaries, like a person (setting `open` directly caused hydration warnings)
-        await question(page, id).locator(':scope > summary').click();
-        const folds = question(page, id).locator('details');
-        for (let k = 0; k < (await folds.count()); k++) await folds.nth(k).locator(':scope > summary').click();
-      }
+      const ids = ['faq-statuses', 'faq-words', 'faq-change', 'faq-refunds', 'faq-data'];
+      // opened by clicking the summaries, like a person (setting `open` directly caused hydration warnings)
+      for (const id of ids) await question(page, id).locator(':scope > summary').click();
       // act
-      const report = await page.evaluate(() => {
+      const report = await page.evaluate(ids => {
         const limit = window.innerWidth;
         const small: string[] = [];
         const tiny: string[] = [];
         const wide: string[] = [];
-        const scope = ['faq-glossary', 'faq-change', 'faq-refunds', 'faq-data'].map(id => document.getElementById(id)!);
-        for (const root of scope) {
+        for (const root of ids.map(id => document.getElementById(id)!)) {
           root.querySelectorAll('summary, button, a').forEach(el => {
             const r = el.getBoundingClientRect();
             if (r.height < 43.5 || r.width < 43.5)
@@ -330,7 +314,7 @@ test.describe('FAQ facts: phone ergonomics in every language', () => {
           });
         }
         return { small, tiny, wide, over: document.documentElement.scrollWidth - window.innerWidth };
-      });
+      }, ids);
       // assert
       expect(report.small).toEqual([]);
       expect(report.tiny).toEqual([]);
@@ -338,23 +322,6 @@ test.describe('FAQ facts: phone ergonomics in every language', () => {
       expect(report.over).toBeLessThanOrEqual(0);
     });
   }
-});
-
-test.describe('FAQ facts: desktop', () => {
-  test.use({ viewport: { width: 1440, height: 1000 } });
-
-  test('the glossary is a plain two-column table with a visible header, nothing overflows', async ({ page }) => {
-    // arrange
-    await page.goto('/');
-    const q = await openQuestion(page, 'faq-glossary');
-    // act
-    const table = q.getByRole('table', { name: 'Booking statuses' });
-    // assert
-    await expect(table.locator('thead')).toBeVisible();
-    await expect(table.getByRole('columnheader')).toHaveText(['Status', 'What it means']);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-    await expect(faq(page).locator('#faq-glossary')).toBeVisible();
-  });
 });
 
 test.describe('FAQ facts: the policy the FAQ links to says the same rule', () => {
@@ -441,15 +408,13 @@ test.describe('FAQ facts: card-only (no wallet) policy and terms say hold releas
     });
   }
 
-  test('en: the Q5 answers name the original card', async ({ page }) => {
+  test('en: the Q5 answer names the original card', async ({ page }) => {
     // arrange
     await page.goto('/');
-    const q = await openQuestion(page, 'faq-refunds');
     // act
-    await q.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
+    const q = await openQuestion(page, 'faq-refunds');
     // assert
     await expect(q.getByText('Returned to the original card once KTMB confirms the cancellation.')).toBeVisible();
-    await expect(q.getByText('money goes back to the original card you paid with', { exact: false })).toBeVisible();
     await expect(q.getByText('Refunds go to the card you paid with', { exact: false })).toBeVisible();
   });
 });
