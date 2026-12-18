@@ -79,17 +79,20 @@ a[data-nav-pending]:not([data-loading]) {
   }
 }
 /* a placeholder kept on screen for the rest of its minimum after the page arrived (src/lib/route-hold.ts): already
-   shown, so no second fade. The arrived page waits underneath at opacity 0. Opacity, not visibility: opacity is not
-   inherited, so no transition anywhere inside the page can let it show through (Tailwind's `transition` animates
-   visibility), and fixed bars inside the page hide with it. */
+   shown, so no second fade. The arrived page waits underneath at opacity 0 (set by the script's own <style>). Opacity,
+   not visibility: opacity is not inherited, so no transition anywhere inside the page can let it show through
+   (Tailwind's `transition` animates visibility), and fixed bars inside the page hide with it. */
 [data-route-hold-layer] :where(:has(> [data-testid='loading-seal'])),
 [data-route-hold-layer] .loading-seal-delayed {
   animation: none;
   opacity: 1;
 }
-html[data-route-hold] #main > * {
-  opacity: 0 !important;
-  transition: none !important;
+/* a nested placeholder that takes over from a shown one in the same navigation (route-hold.ts): one wait, so it is
+   already shown, with no second delay or fade */
+[data-loader-continue],
+[data-loader-continue] .loading-seal-delayed {
+  animation: none !important;
+  opacity: 1 !important;
 }
 .loading-seal-in {
   animation: loading-seal-in 180ms var(--ease-out) both;

@@ -196,12 +196,24 @@ function TimedSave({ ms, label, testId }: { ms: number; label: string; testId: s
   );
 }
 
+/** A page placeholder as a route shows one: the skeleton with the seal (keyed, so React swaps it out whole). */
+function DemoPlaceholder({ testId }: { testId: string }) {
+  return (
+    <div key={testId} className="flex h-64 flex-col gap-3" data-testid={testId}>
+      <Skeleton className="h-8 w-48 rounded-lg" />
+      <Skeleton className="h-40 w-full rounded-2xl" />
+      <LoadingSeal className="top-4" />
+    </div>
+  );
+}
+
 /**
- * A section that loads for `ms` behind a page placeholder (skeleton + LoadingSeal), then swaps to its content, the way
- * React swaps a route's loading fallback: shows the page-loader debounce and its minimum (src/lib/route-hold.ts).
+ * A section that loads for `ms` behind a page placeholder, then swaps to its content the way React swaps a route's
+ * loading fallback: shows the page-loader debounce and its minimum (src/lib/route-hold.ts). With `nestedMs` the
+ * content first arrives with its own nested placeholder (a Suspense fallback of the same navigation) for that long.
  */
-function PlaceholderDemo({ ms, testId }: { ms: number; testId: string }) {
-  const [phase, setPhase] = React.useState<'idle' | 'loading' | 'done'>('idle');
+function PlaceholderDemo({ ms, nestedMs, testId }: { ms: number; nestedMs?: number; testId: string }) {
+  const [phase, setPhase] = React.useState<'idle' | 'loading' | 'nested' | 'done'>('idle');
   return (
     <div className="flex flex-col gap-3">
       <Button
@@ -211,18 +223,20 @@ function PlaceholderDemo({ ms, testId }: { ms: number; testId: string }) {
         data-testid={testId}
         onClick={() => {
           setPhase('loading');
-          window.setTimeout(() => setPhase('done'), ms);
-          window.setTimeout(() => setPhase('idle'), ms + 2500); // tidy up the demo's fixed bar
+          const done = ms + (nestedMs ?? 0);
+          if (nestedMs) window.setTimeout(() => setPhase('nested'), ms);
+          window.setTimeout(() => setPhase('done'), done);
+          window.setTimeout(() => setPhase('idle'), done + 2500); // tidy up the demo's fixed bar
         }}
       >
-        Load a section ({ms / 1000}s)
+        Load a section ({(ms + (nestedMs ?? 0)) / 1000}s{nestedMs ? ', nested' : ''})
       </Button>
       {phase === 'loading' ? (
-        // keyed, so React swaps the placeholder out whole (as it does a Suspense fallback) instead of reusing its div
-        <div key="placeholder" className="flex h-64 flex-col gap-3" data-testid={`${testId}-placeholder`}>
-          <Skeleton className="h-8 w-48 rounded-lg" />
-          <Skeleton className="h-40 w-full rounded-2xl" />
-          <LoadingSeal className="top-4" />
+        <DemoPlaceholder key="placeholder" testId={`${testId}-placeholder`} />
+      ) : phase === 'nested' ? (
+        <div key="nested" className="flex flex-col gap-3" data-testid={`${testId}-partial`}>
+          <p className="font-bold">Part of the section</p>
+          <DemoPlaceholder testId={`${testId}-nested`} />
         </div>
       ) : phase === 'done' ? (
         <div
@@ -230,7 +244,16 @@ function PlaceholderDemo({ ms, testId }: { ms: number; testId: string }) {
           className="flex h-64 items-center justify-center rounded-2xl border-2"
           data-testid={`${testId}-content`}
         >
-          Loaded
+          <Button
+            variant="outline"
+            data-testid={`${testId}-action`}
+            onClick={() => {
+              const w = window as unknown as { __demoClicks?: number };
+              w.__demoClicks = (w.__demoClicks ?? 0) + 1;
+            }}
+          >
+            Loaded: an action
+          </Button>
           {/* like checkout's mobile total bar: fixed, above the page (z-40); must stay hidden during a hold too */}
           <div
             className="bg-primary text-primary-foreground fixed inset-x-0 bottom-0 z-40 p-3 text-center"
@@ -368,7 +391,7 @@ export function Gallery() {
           <TimedSave ms={1500} label="Slow save (1.5s)" testId="g-debounce-slow" />
         </div>
         <PlaceholderDemo ms={450} testId="g-placeholder" />
-        <PlaceholderDemo ms={1500} testId="g-placeholder-slow" />
+        <PlaceholderDemo ms={450} nestedMs={1000} testId="g-placeholder-nested" />
       </Section>
 
       <Section id="g-states" title={c.states}>

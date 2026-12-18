@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOADER_MIN_MS } from './loading';
+import { LOADER_MIN_MS, NAV_START_EVENT } from './loading';
 import { routeHoldScript } from './route-hold';
 
 describe('routeHoldScript (inline, so it must be valid plain JS on its own)', () => {
@@ -12,8 +12,8 @@ describe('routeHoldScript (inline, so it must be valid plain JS on its own)', ()
     expect(compile).not.toThrow();
   });
 
-  it('uses the shared minimum', () => {
-    expect(routeHoldScript()).toContain(`var MIN = ${LOADER_MIN_MS};`);
+  it('uses the shared minimum and navigation-start event', () => {
+    expect(routeHoldScript()).toContain(`var MIN = ${LOADER_MIN_MS}, NAV = ${JSON.stringify(NAV_START_EVENT)};`);
   });
 
   it('does nothing without a <main id=main> (and installs once)', () => {
