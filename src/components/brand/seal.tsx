@@ -1,59 +1,12 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- static, pre-optimised WebP layers with srcset (public/brand/seal); next/image would need sharp at runtime */
-import { useEffect, useId, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 import { DURATION, EASE, SPRING, lookToward, nextBlink, shouldAnimate, type SealMood } from '@/lib/motion';
-import rig from './seal-rig.json';
-
-/**
- * The SnatcherSeal mascot, animated. Three layers sliced from the owner's art
- * (scripts/brand/slice-seal.mjs): tail behind, body, head in front, with eyelids over the eyes.
- * Choreography is CSS (src/app/motion.css, `.seal`); this file only adds what CSS cannot:
- *  - pause when off screen / in a hidden tab (`data-live`), entrance only if it scrolls in (`data-enter`)
- *  - a natural, randomised blink (sometimes double)
- *  - fine pointers: the head turns toward the cursor; hover perks up; a tap gives a soft squish
- * With `prefers-reduced-motion: reduce` none of this runs; each mood keeps a still pose.
- *
- * Moods:
- *  idle     breathes, looks around, blinks              (why-us, wallet)
- *  wave     friendly head tilt + a two-beat tail flick   (hero, sign-in, register, footer, profile)
- *  cheer    one squash-and-settle, smiling eyes, sparkle burst, then idle (success)
- *  worried  bowed head, slanted lids, fidget, sweat drop (errors, 404, declined)
- *  sleepy   eyes shut, slow deep breaths, nodding, z's   (empty lists)
- *  loading  keeping watch: looks left … right …, tail taps slowly (a booking being snatched)
- */
 export type { SealMood };
 
-const LAYERS = ['tail', 'body', 'head'] as const;
-const srcSet = (layer: (typeof LAYERS)[number] | 'mouth-closed') =>
-  [360, 720, 1080].map(w => `/brand/seal/${layer}-${w}.webp ${w}w`).join(', ');
-
-const rigStyle = {
-  '--head-x': `${rig.pivots.head.x}%`,
-  '--head-y': `${rig.pivots.head.y}%`,
-  '--tail-x': `${rig.pivots.tail.x}%`,
-  '--tail-y': `${rig.pivots.tail.y}%`,
-  '--seal-lid-top': rig.lid.top,
-  '--seal-lid-bottom': rig.lid.bottom,
-} as CSSProperties;
-
-// sleepy keeps the smile line but closes the open mouth (rig.mouth: the patch's box)
-const mouthStyle: CSSProperties = {
-  left: `${rig.mouth.left}%`,
-  top: `${rig.mouth.top}%`,
-  width: `${rig.mouth.width}%`,
-  height: `${rig.mouth.height}%`,
-};
-
-// eye boxes, grown a little so the lids cover the anti-aliased ink ring
-const EYE_PAD = 0.14;
-const eyeStyle = (e: (typeof rig.eyes)[number]): CSSProperties => ({
-  left: `${e.left - e.width * EYE_PAD}%`,
-  top: `${e.top - e.height * EYE_PAD}%`,
-  width: `${e.width * (1 + 2 * EYE_PAD)}%`,
-  height: `${e.height * (1 + 2 * EYE_PAD)}%`,
-});
-
+// Each image contains three complete poses, open, half-blink and closed.
+// Coordinates and lighting come from the same drawing as the landing and logo.
 const SPARKS: [x: number, y: number, colour: string][] = [
   [12, 22, 'var(--sun)'],
   [88, 18, 'var(--sky)'],
@@ -78,7 +31,8 @@ export function Seal({
   alt?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const skin = `seal-skin-${useId().replace(/:/g, '')}`;
+  const pose = mood === 'sleepy' || mood === 'worried' ? mood : mood === 'wave' || mood === 'cheer' ? 'wave' : 'idle';
+  const asset = (w: number) => `/brand/seal/${pose}-${w}.webp`;
   useSealMotion(ref, mood);
   return (
     <div
@@ -88,78 +42,50 @@ export function Seal({
       role={alt ? 'img' : undefined}
       aria-label={alt || undefined}
       aria-hidden={alt ? undefined : true}
-      style={rigStyle}
     >
       <div className="seal-stage">
         <div className="seal-lift">
           <div className="seal-squish">
             <div className="seal-breathe">
-              {LAYERS.map(layer => {
-                const img = (
+              <div className="seal-head-look">
+                <div className="seal-head">
                   <img
-                    key={layer}
-                    src={`/brand/seal/${layer}-720.webp`}
-                    srcSet={srcSet(layer)}
+                    className="seal-layer seal-lid seal-lid-top"
+                    src={asset(720)}
+                    srcSet={[360, 720, 1080].map(w => asset(w) + ' ' + w + 'w').join(', ')}
+                    width={720}
+                    height={2394}
                     sizes={sizes}
-                    width={rig.box.width}
-                    height={rig.box.height}
                     alt=""
                     draggable={false}
                     loading={priority ? 'eager' : 'lazy'}
-                    fetchPriority={priority && layer !== 'tail' ? 'high' : undefined}
+                    fetchPriority={priority ? 'high' : undefined}
                     decoding="async"
-                    className={cn('seal-layer', `seal-${layer}`)}
                   />
-                );
-                if (layer !== 'head') return img;
-                return (
-                  <div key={layer} className="seal-head-look">
-                    <div className="seal-head">
-                      {img}
-                      {rig.eyes.map((e, i) => (
-                        <span key={e.left} className="seal-eye" style={eyeStyle(e)}>
-                          <Lids skin={`${skin}-${i}`} />
-                        </span>
-                      ))}
-                      {mood === 'worried' ? (
-                        <svg className="seal-fx seal-drop top-[13%] right-[12%] w-[8%]" viewBox="0 0 20 28" aria-hidden>
-                          <path
-                            d="M10 1C6 9 2 14 2 19a8 8 0 0016 0c0-5-4-10-8-18z"
-                            fill="var(--sky-soft)"
-                            stroke="var(--sky)"
-                            strokeWidth="2.5"
-                          />
-                        </svg>
-                      ) : null}
-                      {mood === 'sleepy' ? (
-                        <img
-                          src="/brand/seal/mouth-closed-720.webp"
-                          srcSet={srcSet('mouth-closed')}
-                          sizes={sizes}
-                          alt=""
-                          draggable={false}
-                          loading={priority ? 'eager' : 'lazy'}
-                          decoding="async"
-                          className="seal-mouth absolute select-none"
-                          style={mouthStyle}
-                        />
-                      ) : null}
-                      {mood === 'sleepy' ? (
-                        <svg className="seal-fx top-[-2%] right-[4%] w-[20%]" viewBox="0 0 40 40" aria-hidden>
-                          <g className="font-display" fontWeight={800} fill="var(--sky)">
-                            <text className="seal-z" x="6" y="34" fontSize="18">
-                              z
-                            </text>
-                            <text className="seal-z" x="20" y="20" fontSize="13">
-                              z
-                            </text>
-                          </g>
-                        </svg>
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              })}
+                  {mood === 'worried' ? (
+                    <svg className="seal-fx seal-drop top-[13%] right-[12%] w-[8%]" viewBox="0 0 20 28" aria-hidden>
+                      <path
+                        d="M10 1C6 9 2 14 2 19a8 8 0 0016 0c0-5-4-10-8-18z"
+                        fill="var(--sky-soft)"
+                        stroke="var(--sky)"
+                        strokeWidth="2.5"
+                      />
+                    </svg>
+                  ) : null}
+                  {mood === 'sleepy' ? (
+                    <svg className="seal-fx top-[-2%] right-[4%] w-[20%]" viewBox="0 0 40 40" aria-hidden>
+                      <g className="font-display" fontWeight={800} fill="var(--sky)">
+                        <text className="seal-z" x="6" y="34" fontSize="18">
+                          z
+                        </text>
+                        <text className="seal-z" x="20" y="20" fontSize="13">
+                          z
+                        </text>
+                      </g>
+                    </svg>
+                  ) : null}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -180,31 +106,6 @@ export function Seal({
         ) : null}
       </div>
     </div>
-  );
-}
-
-/**
- * Eyelids, drawn in the eye box (viewBox 100×100): an upper lid of head skin whose lower edge is a
- * soft ‿ with one even lash stroke, and a lower lid fading grey → cream like the face below the eye.
- * Open = slid out of the (round, clipped) eye box; closed = translate 0. Colours are sampled from the art.
- */
-function Lids({ skin }: { skin: string }) {
-  return (
-    <>
-      <svg className="seal-lid seal-lid-bottom" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-        <defs>
-          <linearGradient id={skin} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0.6" stopColor="var(--seal-lid-top)" />
-            <stop offset="0.95" stopColor="var(--seal-lid-bottom)" />
-          </linearGradient>
-        </defs>
-        <path d="M-5 105V72Q50 34 105 72V105Z" fill={`url(#${skin})`} />
-      </svg>
-      <svg className="seal-lid seal-lid-top" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-        <path d="M-5-5H105V58Q50 80-5 58Z" fill="var(--seal-lid-top)" />
-        <path d="M4 57Q50 79 96 57" fill="none" stroke="var(--seal-ink)" strokeWidth="5.5" strokeLinecap="round" />
-      </svg>
-    </>
   );
 }
 
@@ -252,14 +153,12 @@ function followPointer(fn: (p: { x: number; y: number }) => void) {
 }
 
 function blink(root: HTMLElement) {
-  root.querySelectorAll<HTMLElement>('.seal-lid').forEach(lid => {
-    const from = getComputedStyle(lid).transform;
-    const closed = 'translateY(0)';
-    lid.animate([{ transform: from }, { transform: closed, offset: 0.4 }, { transform: from }], {
-      duration: DURATION.quick,
-      easing: EASE.inOut,
-    });
-  });
+  const image = root.querySelector('.seal-lid');
+  image?.getAnimations().forEach(a => a.cancel());
+  image?.animate(
+    [0, 50, 100, 50, 0].map(y => ({ objectPosition: '50% ' + y + '%', easing: 'steps(1, end)' })),
+    { duration: DURATION.quick, composite: 'replace' },
+  );
 }
 
 function squish(root: HTMLElement) {
@@ -270,7 +169,7 @@ function squish(root: HTMLElement) {
     ?.animate(
       [
         { transform: 'none', easing: EASE.out },
-        { transform: 'scale(1.06, 0.92)', offset: press / duration, easing: SPRING.squish.easing },
+        { transform: 'translateY(2%) scale(0.97)', offset: press / duration, easing: SPRING.squish.easing },
         { transform: 'none' },
       ],
       { duration, composite: 'add' },
@@ -312,18 +211,17 @@ function useSealMotion(ref: React.RefObject<HTMLDivElement | null>, mood: SealMo
       clearTimeout(blinkTimer);
       stopLooking?.();
       stopLooking = undefined;
-      if (!live) return;
+      if (!live) {
+        root
+          .querySelector('.seal-lid')
+          ?.getAnimations()
+          .forEach(a => a.cancel());
+        return;
+      }
       scheduleBlink();
       if (finePointer.matches && mood !== 'sleepy') stopLooking = followPointer(look);
     };
 
-    const layers = [...root.querySelectorAll<HTMLImageElement>('img.seal-layer')];
-    if (layers.some(img => !img.complete)) {
-      root.setAttribute('data-pending', '');
-      Promise.all(layers.map(img => img.decode().catch(() => undefined))).then(() =>
-        root.removeAttribute('data-pending'),
-      );
-    }
     const unwatch = watchInView(root, isIn => {
       // a seal that starts off screen gets an entrance when it scrolls in; one already painted does not pop
       if (!seen && !isIn && !reduce.matches) root.setAttribute('data-enter', '');

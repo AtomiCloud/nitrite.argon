@@ -2,13 +2,13 @@
 import { cn } from '@/lib/utils';
 
 /**
- * The SnatcherSeal mascot: the animated, layered seal (./seal.tsx; motion system in
+ * The SnatcherSeal mascot: the animated, whole seal (./seal.tsx; motion system in
  * src/lib/motion.ts + src/app/motion.css). `Mascot` stays the name every page imports.
  */
 export { Seal as Mascot } from './seal';
 export type { SealMood as MascotMood } from '@/lib/motion';
 
-/** "How it works" step art (1–5), from the owner's step illustrations. */
+/** "How it works" step art (1–5), from the same first frames as the landing scenes. */
 export function StepArt({
   step,
   className,
@@ -50,6 +50,7 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <img
       src="/brand/logo-96.webp"
+      fetchPriority="low"
       srcSet="/brand/logo-96.webp 1x, /brand/logo-192.webp 2x"
       width={96}
       height={90}

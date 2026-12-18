@@ -1,6 +1,7 @@
-// Run from the project root with Bun. PW_CHROMIUM_PATH can select a system Chromium.
+// Run from the project root with Node and Bun on PATH. PW_CHROMIUM_PATH can select a system Chromium.
 // Use the production painter directly, without a Next server or real-time animation.
 import { chromium } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -9,16 +10,36 @@ import { strict as assert } from 'node:assert';
 const require = createRequire(createRequire(import.meta.url).resolve('next/package.json'));
 const sharp = require('sharp');
 const root = 'public/brand/landing';
-const out = 'docs/screens/landing-v6';
-const frames = [0, 18, 38, 55, 75, 93, 95, 112, 131, 149];
-const bundle = await Bun.build({
-  entrypoints: ['src/features/account/landing/landing-scenes/paint.ts'],
-  target: 'browser',
-});
-if (!bundle.success) throw new AggregateError(bundle.logs);
-const code = await bundle.outputs[0].text();
+const out = 'docs/screens/landing-sgmy';
+const frames = [0, 18, 38, 55, 75, 92, 95, 112, 131, 149];
+const code = execFileSync(
+  'bun',
+  ['build', 'src/features/account/landing/landing-scenes/paint.ts', '--target=browser'],
+  { encoding: 'utf8' },
+);
+
+// Keep both social cards in lockstep with the actual hero, including the
+// destination board. No second illustration embedded in either JPEG.
+async function socialCards(still) {
+  const text = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+ <rect width="1200" height="630" fill="#fff8eb"/>
+ <path d="M0 526Q184 488 429 536T918 532T1340 515V630H0Z" fill="#c9ecec"/>
+ <path d="M0 574Q200 539 416 574T855 575T1270 566V630H0Z" fill="#17415b"/>
+ <g font-family="DejaVu Sans,sans-serif" fill="#142445">
+ <text x="54" y="244" font-weight="bold" font-size="66">SnatcherSeal</text>
+ <path d="M59 267Q234 258 457 268" stroke="#f56c56" stroke-width="9" stroke-linecap="round"/>
+ <text x="54" y="342" font-size="36">Woodlands ↔ JB Sentral</text>
+ <text x="54" y="402" font-size="32" fill="#265d72">Cross-border train tickets</text>
+ </g></svg>`);
+  const art = await sharp(still).resize(690).png().toBuffer();
+  const card = sharp(text)
+    .composite([{ input: art, left: 499, top: 85 }])
+    .jpeg({ quality: 92, progressive: true });
+  for (const name of ['opengraph', 'twitter']) await card.clone().toFile('src/app/' + name + '-image.jpg');
+}
 
 async function posters(name, still) {
+  if (name === 'hero') await socialCards(still);
   const widths = name === 'hero' ? [480, 600, 672, 960, 1008, 1200] : [480, 960, 1088];
   await mkdir(join(root, name), { recursive: true });
   // AVIF keeps a smooth alpha channel without spending most of the
@@ -27,7 +48,10 @@ async function posters(name, still) {
     widths.map(width =>
       sharp(still)
         .resize(width)
-        .avif({ quality: name === 'hero' ? (width === 1008 ? 35 : 42) : 49, effort: 4 })
+        .avif({
+          quality: name === 'hero' ? { 480: 31, 600: 32, 672: 32, 960: 33, 1008: 27, 1200: 34 }[width] : 49,
+          effort: name === 'hero' ? (width === 1200 ? 7 : 6) : 4,
+        })
         .toFile(join(root, name, 'poster-' + width + '.avif')),
     ),
   );
@@ -51,7 +75,7 @@ async function edges() {
       .toFile(join(out, 'layers', filename));
   }
 }
-for (const folder of ['layers', 'full', 'strips']) await mkdir(join(out, folder), { recursive: true });
+for (const folder of ['layers', 'full', 'strips', 'waterline']) await mkdir(join(out, folder), { recursive: true });
 if (process.argv.includes('--edges-only')) {
   await edges();
   process.exit(0);
@@ -59,10 +83,21 @@ if (process.argv.includes('--edges-only')) {
 async function checkRail(page) {
   // Fixed patches in the 1536 × 1024 originals. Moving water at the
   // edges of a pier and the seal passing in front of it are excluded.
+  const left = {
+    pier: [429, 708, 29, 70],
+    deck: [369, 649, 124, 29],
+    train: [374, 452, 136, 80],
+    sea: [294, 711, 84, 55],
+  };
   const samples = {
-    hero: { pier: [330, 825, 18, 54], train: [310, 725, 40, 30], sea: [275, 620, 55, 40] },
-    watch: { pier: [356, 560, 24, 40], train: [357, 516, 32, 18], sea: [370, 664, 120, 16] },
-    catch: { pier: [190, 564, 26, 36], train: [122, 492, 36, 23], sea: [144, 673, 56, 60] },
+    hero: left,
+    watch: left,
+    catch: {
+      pier: [1078, 709, 26, 66],
+      deck: [955, 651, 107, 35],
+      train: [1255, 491, 63, 43],
+      sea: [1150, 715, 90, 55],
+    },
   };
   for (const [scene, regions] of Object.entries(samples)) {
     await page.evaluate(
@@ -73,14 +108,16 @@ async function checkRail(page) {
         const pixels = region => context.getImageData(...region).data;
         draw(0);
         const pier = pixels(regions.pier);
+        const deck = pixels(regions.deck);
         const train = pixels(regions.train);
         const sea = pixels(regions.sea);
         const changed = (region, initial) => pixels(region).some((value, i) => value !== initial[i]);
         for (let frame = 1; frame <= 150; frame++) {
           draw((window.art.duration * frame) / 150);
+          if (changed(regions.deck, deck)) throw new Error(scene + ' deck moved at frame ' + frame);
           if (changed(regions.pier, pier)) throw new Error(scene + ' pier moved at frame ' + frame);
-          if (frame === 38 && (!changed(regions.train, train) || !changed(regions.sea, sea)))
-            throw new Error(scene + ' train or sea stopped');
+          if (frame === 38 && !changed(regions.train, train)) throw new Error(scene + ' train stopped');
+          if (frame === 38 && !changed(regions.sea, sea)) throw new Error(scene + ' sea stopped');
         }
       },
       { scene, regions },
@@ -114,17 +151,56 @@ try {
       }, frame),
       'base64',
     );
+  const faces = [];
   for (const name of railOnly ? [] : scenes) {
     await page.evaluate(async scene => {
       window.paint = window.art.painter(document.querySelector('canvas'), scene, await window.art.loadLayers(scene));
     }, name);
     const still = await render(0);
     assert(still.equals(await render(150)), name + ' loop did not close');
-    await posters(name, still);
+
+    if (!process.argv.includes('--proof-only')) await posters(name, still);
+    if (!process.argv.includes('--proof-only')) {
+      for (const width of [480, 960]) {
+        const img = sharp(still).resize(width);
+        await img
+          .clone()
+          .webp({ quality: 84 })
+          .toFile('public/brand/landing-v3/' + name + '-' + width + '.webp');
+        const step = ['pick', 'relax', 'watch', 'catch', 'inbox'].indexOf(name);
+        if (step >= 0) {
+          const height = Math.round(([826, 796, 933, 724, 885][step] * width) / 960);
+          await img
+            .resize(width, height, { fit: 'contain', background: '#00000000' })
+            .webp({ quality: 86 })
+            .toFile('public/brand/step' + (step + 1) + '-' + width + '.webp');
+        }
+      }
+    }
     if (process.argv.includes('--posters-only')) continue;
     await sharp(still)
       .webp({ quality: 94 })
       .toFile(join(out, 'full', name + '.webp'));
+
+    if (['hero', 'catch', 'watch'].includes(name))
+      await sharp(still)
+        .extract({ left: name === 'catch' ? 906 : 126, top: 385, width: 558, height: 478 })
+        .resize(1116)
+        .png()
+        .toFile(join(out, 'waterline', name + '.png'));
+    const [x, y, w] = await page.evaluate(n => window.art.poses[n], name);
+    const left = Math.round(x - 350),
+      top = Math.max(0, Math.round(y - w * 0.77 - 327));
+    const i = scenes.indexOf(name);
+    for (const [j, f] of [0, 92].entries()) {
+      const input = await sharp(f ? await render(f) : still)
+        .extract({ left, top, width: 700, height: 634 })
+        .resize(1400, 1268)
+        .png()
+        .toBuffer();
+      faces.push({ input, left: 1404 * (j + 2 * (i % 2)), top: Math.floor(i / 2) * 1272 });
+    }
+    if (process.argv.includes('--preview')) continue;
     const tiles = [];
     for (const [index, frame] of frames.entries()) {
       const input = await sharp(await render(frame))
@@ -138,7 +214,11 @@ try {
       .webp({ quality: 89 })
       .toFile(join(out, 'strips', name + '.webp'));
   }
+  if (faces.length)
+    await sharp({ create: { width: 5616, height: 5088, channels: 3, background: '#f7eada' } })
+      .composite(faces)
+      .webp({ quality: 94 })
+      .toFile(join(out, 'faces-2x.webp'));
 } finally {
   await browser.close();
 }
-if (!railOnly && !process.argv.includes('--posters-only')) await edges();

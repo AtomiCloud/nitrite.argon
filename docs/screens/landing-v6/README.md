@@ -1,5 +1,7 @@
 # A painted ride from Woodlands to Johor Bahru
 
+This folder preserves the round 6 motion study. See the [current paintings and motion checks](../landing-sgmy/README.md) for the artwork now on the page.
+
 The owner chose the [painted train window](directions/b-causeway.png). The page uses the six independently painted layers from that motion study and seven new poses of the same pup. The [original comparison and staging audit](studies.md) document the earlier designs.
 
 Each row links to the real page at two viewport widths, a full 1536 × 1024 frame, ten samples of the loop and 2× details of the painted edges.
@@ -32,9 +34,10 @@ The hero still loads at high priority. The 672w WebP is 33,956 bytes and the 100
 Run the following from the repo root with Chromium available. Set `PW_CHROMIUM_PATH` to use a system browser. The renderer uses Bun, Playwright and the Sharp package installed with Next.
 
 ```sh
-bun scripts/brand/render-landing.mjs
+node scripts/brand/render-landing.mjs
+node scripts/brand/render-landing.mjs --edges-only
 pnpm run test:unit
 pnpm exec playwright test tests/e2e/landing-art.spec.ts tests/e2e/landing-hero.spec.ts --project=desktop --project=mobile
 ```
 
-The render script regenerates the responsive posters, full frames, strips and individual silhouettes from the shipped [WebP layers](../../../public/brand/landing/layers). Viewport screenshots and the selected detail sheets document the visual review.
+The default run regenerates responsive posters, share cards, full frames, strips, waterline details and a face sheet from the shipped [WebP layers](../../../public/brand/landing/layers). The separate `--edges-only` run exports individual silhouettes to `docs/screens/landing-sgmy/layers/`. Both commands leave this archive untouched.
