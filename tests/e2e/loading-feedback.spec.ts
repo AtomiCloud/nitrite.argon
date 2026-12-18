@@ -260,6 +260,8 @@ test.describe('async buttons', () => {
     test.skip(info.project.name !== 'desktop', 'creates a passenger in the mock: desktop project only');
     // arrange
     await page.goto('/passengers');
+    await page.waitForLoadState('networkidle').catch(() => undefined);
+    await page.waitForTimeout(500); // hydrate, so the click opens the dialog
     await page.getByTestId('create-passenger').first().click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Full Name').fill('LOADFB PERSON');
