@@ -77,10 +77,16 @@ test.describe('FAQ: groups by the moment', () => {
       await expect(section.locator('details.group')).toHaveCount(g.questions);
       await expect(nav.getByRole('link', { name: g.name })).toHaveAttribute('href', `#${g.id}`);
     }
-    // a jump lands on the group heading
-    await nav.getByRole('link', { name: 'Money and refunds' }).click();
-    await expect(page).toHaveURL(/#faq-money$/);
-    await expect(page.locator('#faq-money-title')).toBeInViewport();
+    // every jump lands on its group heading, by mouse and by keyboard
+    for (const g of GROUPS) {
+      await nav.getByRole('link', { name: g.name }).click();
+      await expect(page).toHaveURL(new RegExp(`#${g.id}$`));
+      await expect(page.locator(`#${g.id}-title`)).toBeInViewport();
+    }
+    await nav.getByRole('link', { name: 'Before you book' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#faq-before$/);
+    await expect(page.locator('#faq-before-title')).toBeInViewport();
   });
 
   test('one decorative seal for the whole FAQ, none in the group headings', async ({ page }) => {
@@ -268,10 +274,10 @@ test.describe('FAQ: one-line answers and simple visuals', () => {
     await expect(row(q, 'Pending')).toContainText('If you book again, you start at the back.');
     await expect(row(q, 'Completed')).toContainText('You can terminate until 2 hours before departure. A fee applies.');
     await expect(row(q, 'Buying Recovering RequireManualIntervention')).toContainText(
-      'We are working on it, so there is nothing to change.',
+      'You cannot cancel or terminate. We are working on it.',
     );
     await expect(row(q, 'Cancelled Terminated Refunded Duplicate')).toContainText(
-      'This booking has ended. There is nothing to change.',
+      'This booking has ended. You cannot cancel or terminate it.',
     );
     await expect(q.getByText('Secured tickets are not refunded')).toHaveCount(0);
     await expect(q.getByRole('link', { name: 'Delivery, cancellation and refund policy' })).toHaveAttribute(
@@ -587,7 +593,7 @@ test.describe('FAQ: languages', () => {
       byStatus: 'Apa yang boleh anda buat, mengikut status',
       groups: ['Sebelum menempah', 'Semasa menunggu', 'Selepas menempah', 'Wang dan pemulangan', 'Akaun dan privasi'],
       clock: /PG|PTG/,
-      scope: 'Dikongsi hanya dengan pihak dalam jadual',
+      scope: 'Dikongsi hanya dengan pihak di sini',
     },
     {
       locale: 'zh' as const,

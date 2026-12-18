@@ -9,8 +9,7 @@ import { test } from './coverage';
  * Chinese (Chinese needs a Han system font, see tests/support/capture-fonts.ts).
  *
  * The only copy allowed under 16px: the shared booking-status chip and Priority badge (`[data-status-chip]`, the
- * same component as the bookings list) and the chart's hour ticks (`[data-chart-tick]`). Money outcome pills
- * ("Not charged", "Money is safe" …) are copy and must be 16px.
+ * same component as the bookings list). Money outcomes ("Not charged", "Money is safe" …) are copy and must be 16px.
  */
 const QUESTION_COUNT = 13; // 11 originals + statuses + words; the success-rate question stays owner-gated off (claims.ts)
 const MAX_LEAD_LINES = 2;
@@ -49,7 +48,7 @@ const BLOCKS = `(() => {
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     if (!n.textContent.trim()) continue;
     const el = n.parentElement;
-    if (!el.closest('details.group') || el.closest('.sr-only, [data-chart-tick]')) continue;
+    if (!el.closest('details.group') || el.closest('.sr-only')) continue;
     // a shut fold is not on screen (its summary still is)
     const shut = el.closest('details:not([open])');
     if (shut && !el.closest('summary')) continue;

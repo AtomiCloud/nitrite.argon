@@ -51,3 +51,5 @@ Screens: `docs/screens/faq-structure/` (`*-before-*` = old, `*-after-*` = new, 3
   time and direction, AWS encrypted volumes and S3, and the two staff-access lines.
 - New short copy (en, ms, zh): the five group names, the status and words questions, the "by status" lines for
   change order, the four refund moments and "Good to know".
+- The change-order rows keep the old table's explicit "No": every status other than Pending and Completed says
+  "You cannot cancel or terminate" (pinned per language in `faq-copy.test.ts`).

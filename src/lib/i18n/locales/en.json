@@ -876,8 +876,8 @@
             "pendingAgain": "If you book again, you start at the back.",
             "pending": "You can cancel. Nothing is charged.",
             "completed": "You can terminate until {hours} hours before departure. A fee applies.",
-            "working": "We are working on it, so there is nothing to change.",
-            "ended": "This booking has ended. There is nothing to change."
+            "working": "You cannot cancel or terminate. We are working on it.",
+            "ended": "This booking has ended. You cannot cancel or terminate it."
           }
         },
         "q5": {
@@ -911,7 +911,6 @@
               "line": "Any hold on your card is released."
             }
           },
-          "title": "What happens to your money, by status",
           "good": {
             "g1": "Not secured yet: nothing is charged, priority fee included. Any hold on your card is released.",
             "g2": "Cards are charged only when we secure the ticket.",

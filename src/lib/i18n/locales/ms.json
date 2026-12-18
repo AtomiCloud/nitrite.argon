@@ -876,8 +876,8 @@
             "pendingAgain": "Jika anda menempah semula, anda bermula di belakang.",
             "pending": "Anda boleh batalkan. Tiada bayaran dikenakan.",
             "completed": "Anda boleh tamatkan sehingga {hours} jam sebelum berlepas. Yuran dikenakan.",
-            "working": "Kami sedang menguruskannya, jadi tiada apa perlu diubah.",
-            "ended": "Tempahan ini sudah berakhir. Tiada apa perlu diubah."
+            "working": "Anda tidak boleh batalkan atau tamatkan. Kami sedang menguruskannya.",
+            "ended": "Tempahan ini sudah berakhir. Anda tidak boleh batalkan atau tamatkannya."
           }
         },
         "q5": {
@@ -911,13 +911,12 @@
               "line": "Sebarang tahanan pada kad anda dilepaskan."
             }
           },
-          "title": "Apa berlaku pada wang anda, mengikut status",
           "good": {
             "g1": "Belum dibeli: tiada bayaran dicaj, termasuk yuran keutamaan. Sebarang tahanan pada kad anda dilepaskan.",
             "g2": "Kad hanya dicaj apabila kami berjaya membeli tiket.",
             "g3": "Yuran keutamaan tidak dipulangkan: ia sudah digunakan.",
             "g4": "Pemulangan ke kad yang anda gunakan, mengikut garis masa Airwallex. Bank anda menentukan kelajuannya.",
-            "g5": "Jika kad tidak boleh menerima pemulangan, kami pulangkan melalui PayNow dan hubungi anda.",
+            "g5": "Jika kad tidak boleh terima pemulangan (cth. bayaran lebih 180 hari), kami pulangkan melalui PayNow dan hubungi anda.",
             "g6": "Jika laman KTMB tergendala lama dan kami tidak dapat menempah, anda tidak dicaj, atau dipulangkan sepenuhnya."
           },
           "phases": {
@@ -944,10 +943,10 @@
           "privacyCta": "Baca dasar privasi kami",
           "ktmbCta": "Dasar privasi KTMB",
           "tile1": "Disulitkan semasa rehat: pangkalan data dan sandaran (volum disulitkan AWS dan S3, Singapura).",
-          "tile2": "Dikongsi hanya dengan pihak dalam jadual, kecuali jika undang-undang menghendaki. Tidak dijual.",
+          "tile2": "Dikongsi hanya dengan pihak di sini, atas sebab tertera, kecuali dikehendaki undang-undang. Tidak dijual.",
           "tile3": "Kakitangan melihat butiran separa tersembunyi secara lalai. Setiap akses direkodkan.",
           "tile4": "Tolak pemasaran: tiada data dikumpul untuknya, hanya yang perlu untuk tempahan.",
-          "tile5": "Padam akaun: maklumat anda dipadamkan selepas pembayaran diselesaikan.",
+          "tile5": "Padam akaun: maklumat anda dipadamkan daripada pangkalan data kami selepas pembayaran diselesaikan.",
           "maskedLabel": "Contoh butiran separa tersembunyi",
           "staffAsk": "Butiran penuh dibuka hanya apabila anda meminta bantuan kami. Kami semak nama pengguna anda.",
           "staffWork": "Kakitangan juga boleh membukanya untuk melengkapkan tempahan atau bayaran kepada anda.",
@@ -1088,7 +1087,7 @@
             "trafficTrain": "Dielakkan",
             "trafficOther": "Mungkin",
             "customsRow": "Kastam",
-            "customsTrain": "Pemeriksaan khas (penumpang sahaja)",
+            "customsTrain": "Pemeriksaan khas, hanya penumpang kereta api",
             "customsOther": "Kemungkinan kelewatan 4 jam",
             "train": "Kereta api",
             "other": "Mod lain"

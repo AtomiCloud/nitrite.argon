@@ -1,4 +1,4 @@
-import { BOOKING_STATUSES, TERMINATE_CUTOFF_MINUTES, type BookingStatus } from '@/features/trips/status';
+import { TERMINATE_CUTOFF_MINUTES, type BookingStatus } from '@/features/trips/status';
 
 /**
  * What the FAQ says about each booking status, in one place. The statuses are the real ones (`BOOKING_STATUSES`, the
@@ -87,8 +87,6 @@ export const MONEY_PHASES: readonly { phase: 'before' | 'after' | 'ended' | 'che
     rows: [{ row: 'RequireManualIntervention', statuses: ['RequireManualIntervention'], second: false }],
   },
 ];
-
-export const isRealStatus = (s: string): s is BookingStatus => (BOOKING_STATUSES as readonly string[]).includes(s);
 
 /** The "words" answer, in order. `priority` wears the app's own Priority badge. */
 export const WORD_KEYS = [

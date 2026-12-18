@@ -82,6 +82,54 @@ describe('FAQ copy across languages', () => {
   });
 });
 
+/** The words each language uses for the two actions, and for the facts the old table and bullets spelled out. */
+const PINNED = {
+  en: {
+    cancel: /cancel/i,
+    terminate: /terminate/i,
+    database: 'database',
+    purpose: 'reason',
+    trainOnly: 'train passengers only',
+  },
+  ms: { cancel: /batal/i, terminate: /tamat/i, database: 'pangkalan data', purpose: 'sebab', trainOnly: 'kereta api' },
+  zh: { cancel: /取消/, terminate: /终止/, database: '数据库', purpose: '目的', trainOnly: '仅限火车乘客' },
+} as const;
+
+describe('FAQ: the explicit rules survive the restructure, in every language', () => {
+  it.each(names)(
+    '%s: cancel is for Pending, terminate for Completed, and every other row says you can do neither',
+    name => {
+      // arrange
+      const b = catalogs[name].landing.faq.bb.q4.byStatus;
+      const p = PINNED[name];
+      // act + assert
+      expect(b.pending).toMatch(p.cancel);
+      expect(b.pending).not.toMatch(p.terminate);
+      expect(b.completed).toMatch(p.terminate);
+      expect(b.completed).toContain('{hours}');
+      for (const line of [b.working, b.ended]) {
+        expect(line, name).toMatch(p.cancel);
+        expect(line, name).toMatch(p.terminate);
+      }
+    },
+  );
+
+  it.each(names)(
+    '%s: privacy keeps "for the reason shown" and "from our database"; PayNow keeps the 180-day example',
+    name => {
+      // arrange
+      const bb = catalogs[name].landing.faq.bb;
+      const p = PINNED[name];
+      // act + assert
+      expect(bb.q7.tile2).toContain(p.purpose);
+      expect(bb.q7.tile5).toContain(p.database);
+      expect(bb.q5.good.g5).toContain('180');
+      expect(bb.q5.good.g5).toContain('PayNow');
+      expect(catalogs[name].landing.faq.ktmb.q4.compare.customsTrain).toContain(p.trainOnly);
+    },
+  );
+});
+
 describe('FAQ leads keep the scope of the original answers', () => {
   it.each(names)(
     '%s: the ride lead gives BOTH direction cutoffs, and the 30-minute queue tip stays advice in the timeline',

@@ -114,14 +114,13 @@ export function FaqLinkButton({
   );
 }
 
-/** Short bullets (or numbered steps): one idea per line, none longer than ~3 lines. */
-export function DetailList({ items, ordered }: { items: React.ReactNode[]; ordered?: boolean }) {
-  const Tag = ordered ? 'ol' : 'ul';
+/** Short bullets: one idea per line, none longer than ~3 lines. */
+export function DetailList({ items }: { items: React.ReactNode[] }) {
   return (
-    <Tag className={cn('ml-5 flex flex-col gap-2', ordered ? 'list-decimal' : 'list-disc')}>
+    <ul className="ml-5 flex list-disc flex-col gap-2">
       {items.map((item, i) => (
         <li key={i}>{item}</li>
       ))}
-    </Tag>
+    </ul>
   );
 }
