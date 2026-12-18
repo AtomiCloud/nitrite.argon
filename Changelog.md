@@ -1,3 +1,10 @@
+## [1.18.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.18.0...v1.18.1) (2026-12-18)
+
+
+### 🐛 Bug Fixes 🐛
+
+* blend the landing paintings and anchor the railway ([#69](https://github.com/AtomiCloud/nitrite.argon/issues/69)) ([f35f23c](https://github.com/AtomiCloud/nitrite.argon/commit/f35f23c6d003fc117de134180e68bcf4b9cb95e3))
+
 ## [1.18.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.17.0...v1.18.0) (2026-12-18)
 
 
