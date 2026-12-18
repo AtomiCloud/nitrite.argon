@@ -190,6 +190,17 @@ test.describe('bookings list: admin', () => {
     await expect(page.getByTestId('pagination')).toContainText('4 results');
   });
 
+  test('switching staff from their own bookings to another user clears the name search from the URL', async ({
+    page,
+  }) => {
+    await page.goto('/bookings?userId=mock-user-0001&passengerName=lim');
+    await openFilters(page, page.getByPlaceholder('Filter by user ID...'));
+    await page.getByPlaceholder('Filter by user ID...').fill('mock-user-0002');
+    await expect(page).toHaveURL(/userId=mock-user-0002/);
+    await expect(page).not.toHaveURL(/passengerName/);
+    await expect(page.getByPlaceholder('Filter by passenger name...')).toHaveCount(0);
+  });
+
   test('an old link that searches by passenger name is ignored for staff instead of failing', async ({ page }) => {
     await page.goto('/bookings?passengerName=wong&sortBy=PassportNumber');
     await expect(page.getByTestId('booking-card').first()).toBeVisible();

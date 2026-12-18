@@ -92,7 +92,6 @@
       "hide": "隐藏详情",
       "revealFor": "显示 {who} 的详情",
       "hideFor": "隐藏 {who} 的详情",
-      "toast": "详情已显示，{minutes} 分钟后自动隐藏。",
       "dialog": {
         "title": "显示个人详情",
         "description": "仅限客户向我们求助时使用。请输入客户在求助中提供的用户名，必须完全一致。每次尝试都会连同你的姓名和原因被记录。",
@@ -101,9 +100,7 @@
         "reasonLabel": "为什么需要这些详情？",
         "cancel": "取消",
         "submit": "显示详情",
-        "submitting": "正在显示…",
-        "noteLabel": "备注（可选）",
-        "noteHelp": "最多 {max} 个字符，不会显示在日志中。"
+        "submitting": "正在显示…"
       },
       "errors": {
         "summaryTitle": "请先修正以下问题",
@@ -114,8 +111,7 @@
         "rateLimited": "每 10 分钟最多尝试 5 次。请稍等片刻再试。",
         "otherTitle": "无法显示详情",
         "other": "没有显示任何内容。请重试；如果持续失败，请把追踪编号发给支持团队。",
-        "reasonRequired": "请选择需要这些详情的原因",
-        "noteLong": "备注请控制在 200 个字符以内"
+        "reasonRequired": "请选择需要这些详情的原因"
       },
       "banner": {
         "showing": "{count, plural, other {正在显示 # 位客户的完整详情。}}",
@@ -137,7 +133,8 @@
           "Mismatch": "用户名错误",
           "RateLimited": "被限流",
           "Unknown": "未知",
-          "NotApplicable": "不允许"
+          "NotApplicable": "不允许",
+          "Failed": "失败"
         },
         "clearFilters": "清除筛选",
         "filterCustomer": "客户用户 ID",
@@ -155,7 +152,8 @@
         "kind": {
           "UsernameReveal": "用户名显示",
           "ManualPayout": "手动打款",
-          "BookingAccess": "预订任务"
+          "BookingAccess": "预订任务",
+          "TicketRepair": "修复车票"
         },
         "reasonCodes": {
           "support_request": "客户求助",

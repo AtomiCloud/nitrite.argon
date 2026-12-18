@@ -1,7 +1,7 @@
 import { one, type SearchParams } from '@/lib/search-params';
 import type { AuditKind } from './model';
 
-export const AUDIT_KINDS: readonly AuditKind[] = ['UsernameReveal', 'ManualPayout', 'BookingAccess'];
+export const AUDIT_KINDS: readonly AuditKind[] = ['UsernameReveal', 'ManualPayout', 'BookingAccess', 'TicketRepair'];
 
 /** Everything in the /pii-access-log query string. Empty string = not filtered. */
 export interface AuditFilters {

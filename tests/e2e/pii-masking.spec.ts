@@ -175,21 +175,19 @@ test.describe('staff', () => {
     });
     await dialog.getByRole('button', { name: 'Replace ticket' }).click();
     await expect(dialog).toBeHidden();
-    await page.goto('/pii-access-log?kind=BookingAccess');
+    await page.goto('/pii-access-log?kind=TicketRepair');
     await expect(page.getByText('Ticket repair').locator('visible=true').first()).toBeVisible();
   });
 
-  test('a reveal carries only a reason code and an optional note, never free text in the log', async ({ page }) => {
+  test('a reveal carries only a fixed reason code, so the log never holds free text', async ({ page }) => {
     await page.goto(OTHER);
     const dialog = await openReveal(page);
     await dialog.getByLabel("Customer's username").fill('wong-kx');
     await dialog.getByTestId('reason-fraud_review').check();
-    await dialog.getByLabel('Note (optional)').fill('private detail that must not be listed');
     await dialog.getByTestId('reveal-submit').click();
     await expect(page.getByTestId('reveal-banner')).toBeVisible();
     await page.goto('/pii-access-log');
     await expect(page.getByText('Fraud review').locator('visible=true').first()).toBeVisible();
-    await expect(page.locator('body')).not.toContainText('private detail');
   });
 
   test('booking detail: masked passenger and owner email, revealed on request', async ({ page }) => {

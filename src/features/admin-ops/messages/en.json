@@ -92,7 +92,6 @@
       "hide": "Hide details",
       "revealFor": "Reveal details for {who}",
       "hideFor": "Hide details for {who}",
-      "toast": "Details revealed. They hide again in {minutes} min.",
       "dialog": {
         "title": "Reveal personal details",
         "description": "Only when the customer asked us for help. Type their username exactly as they gave it in their request. Every attempt is logged with your name and reason.",
@@ -101,9 +100,7 @@
         "reasonLabel": "Why do you need the details?",
         "cancel": "Cancel",
         "submit": "Reveal details",
-        "submitting": "Revealing…",
-        "noteLabel": "Note (optional)",
-        "noteHelp": "Up to {max} characters. It is never shown in the log."
+        "submitting": "Revealing…"
       },
       "errors": {
         "summaryTitle": "Fix this to continue",
@@ -114,8 +111,7 @@
         "rateLimited": "You can try 5 times every 10 minutes. Wait a little, then try again.",
         "otherTitle": "Couldn't reveal the details",
         "other": "Nothing was shown. Try again; if it keeps failing, send support the trace id.",
-        "reasonRequired": "Pick why you need the details",
-        "noteLong": "Keep the note under 200 characters"
+        "reasonRequired": "Pick why you need the details"
       },
       "banner": {
         "showing": "{count, plural, one {Full details showing for # customer.} other {Full details showing for # customers.}}",
@@ -137,7 +133,8 @@
           "Mismatch": "Wrong username",
           "RateLimited": "Rate limited",
           "Unknown": "Unknown",
-          "NotApplicable": "Not allowed"
+          "NotApplicable": "Not allowed",
+          "Failed": "Failed"
         },
         "clearFilters": "Clear filters",
         "filterCustomer": "Customer user ID",
@@ -155,7 +152,8 @@
         "kind": {
           "UsernameReveal": "Username reveal",
           "ManualPayout": "Manual payout",
-          "BookingAccess": "Booking task"
+          "BookingAccess": "Booking task",
+          "TicketRepair": "Ticket repair"
         },
         "reasonCodes": {
           "support_request": "Customer support request",

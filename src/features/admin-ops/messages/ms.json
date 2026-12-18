@@ -92,7 +92,6 @@
       "hide": "Sembunyikan butiran",
       "revealFor": "Dedahkan butiran untuk {who}",
       "hideFor": "Sembunyikan butiran untuk {who}",
-      "toast": "Butiran didedahkan. Ia disembunyikan semula dalam {minutes} minit.",
       "dialog": {
         "title": "Dedahkan butiran peribadi",
         "description": "Hanya apabila pelanggan meminta bantuan kami. Taip nama pengguna mereka tepat seperti yang diberikan dalam permintaan. Setiap percubaan direkodkan dengan nama dan sebab anda.",
@@ -101,9 +100,7 @@
         "reasonLabel": "Mengapa anda perlukan butiran?",
         "cancel": "Batal",
         "submit": "Dedahkan butiran",
-        "submitting": "Mendedahkan…",
-        "noteLabel": "Nota (pilihan)",
-        "noteHelp": "Sehingga {max} aksara. Ia tidak pernah dipaparkan dalam log."
+        "submitting": "Mendedahkan…"
       },
       "errors": {
         "summaryTitle": "Baiki ini untuk teruskan",
@@ -114,8 +111,7 @@
         "rateLimited": "Anda boleh mencuba 5 kali setiap 10 minit. Tunggu sebentar, kemudian cuba lagi.",
         "otherTitle": "Tidak dapat mendedahkan butiran",
         "other": "Tiada apa dipaparkan. Cuba lagi; jika terus gagal, hantar id jejak kepada sokongan.",
-        "reasonRequired": "Pilih mengapa anda perlukan butiran",
-        "noteLong": "Pastikan nota kurang daripada 200 aksara"
+        "reasonRequired": "Pilih mengapa anda perlukan butiran"
       },
       "banner": {
         "showing": "{count, plural, other {Butiran penuh dipaparkan untuk # pelanggan.}}",
@@ -137,7 +133,8 @@
           "Mismatch": "Nama pengguna salah",
           "RateLimited": "Had kadar",
           "Unknown": "Tidak diketahui",
-          "NotApplicable": "Tidak dibenarkan"
+          "NotApplicable": "Tidak dibenarkan",
+          "Failed": "Gagal"
         },
         "clearFilters": "Kosongkan penapis",
         "filterCustomer": "ID pengguna pelanggan",
@@ -155,7 +152,8 @@
         "kind": {
           "UsernameReveal": "Pendedahan nama pengguna",
           "ManualPayout": "Bayaran manual",
-          "BookingAccess": "Tugas tempahan"
+          "BookingAccess": "Tugas tempahan",
+          "TicketRepair": "Baiki tiket"
         },
         "reasonCodes": {
           "support_request": "Permintaan sokongan pelanggan",

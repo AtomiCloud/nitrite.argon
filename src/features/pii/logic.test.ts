@@ -33,7 +33,7 @@ describe('isMaskedFor', () => {
 describe('validateReveal', () => {
   it('accepts a username and one of the fixed reason codes', () => {
     // Arrange
-    const input = { username: 'wong-kx', reason: 'support_request', note: 'asked by email' };
+    const input = { username: 'wong-kx', reason: 'support_request' };
     // Act
     const errors = validateReveal(input);
     // Assert
@@ -44,7 +44,6 @@ describe('validateReveal', () => {
     [{ username: '', reason: 'support_request' }, { username: 'usernameRequired' }],
     [{ username: 'a', reason: '' }, { reason: 'reasonRequired' }],
     [{ username: 'a', reason: 'because I said so' }, { reason: 'reasonRequired' }],
-    [{ username: 'a', reason: 'fraud_review', note: 'x'.repeat(201) }, { note: 'noteLong' }],
   ])('reports %j', (input, expected) => {
     expect(validateReveal(input)).toEqual(expected);
   });

@@ -177,7 +177,12 @@ export function PassengersView({
   // staff cannot search another user's passengers by name: it is masked for them (zinc answers 400)
   const nameSearch = !actor.isAdmin || filters.userId === actor.userId;
   const go = (next: { userId: string; search: string }) =>
-    start(() => router.replace(passengersHref({ ...next, ...keep }), { scroll: false }));
+    start(() =>
+      router.replace(
+        passengersHref({ ...next, search: actor.isAdmin && next.userId !== actor.userId ? '' : next.search, ...keep }),
+        { scroll: false },
+      ),
+    );
 
   return (
     <div className="flex flex-col gap-5">

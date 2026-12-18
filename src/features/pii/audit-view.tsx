@@ -20,6 +20,7 @@ const OUTCOME_TONE: Record<AuditRow['outcome'], Tone> = {
   Mismatch: 'warning',
   RateLimited: 'danger',
   NotApplicable: 'neutral',
+  Failed: 'danger',
   Unknown: 'neutral',
 };
 

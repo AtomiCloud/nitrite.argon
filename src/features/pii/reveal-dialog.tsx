@@ -2,7 +2,6 @@
 import { ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { piiApi } from './api';
-import { NOTE_MAX, REASON_CODES, revealFailureKind, validateReveal, type RevealField } from './logic';
+import { REASON_CODES, revealFailureKind, validateReveal, type RevealField } from './logic';
 import { useReveals } from './reveal-provider';
 import { STICKY_FOOTER } from '@/features/trips/trip-bits';
 
@@ -42,7 +41,6 @@ export function RevealDialog({
   const ids = useId();
   const [username, setUsername] = useState('');
   const [reason, setReason] = useState('');
-  const [note, setNote] = useState('');
   const [touched, setTouched] = useState<Partial<Record<RevealField, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -56,17 +54,16 @@ export function RevealDialog({
     if (focusTick > 0) summary.current?.focus();
   }, [focusTick]);
 
-  const errors = validateReveal({ username, reason, note });
+  const errors = validateReveal({ username, reason });
   // An untouched or empty field is only flagged by a submit: a blur must never grow the form under a pointer that is
   // about to press "Reveal" (the click would land on the moved layout). Typed-but-wrong text is flagged live.
-  const filled: Record<RevealField, boolean> = { username: username !== '', reason: reason !== '', note: note !== '' };
+  const filled: Record<RevealField, boolean> = { username: username !== '', reason: reason !== '' };
   const shown = (f: RevealField) => (submitted || (touched[f] && filled[f]) ? errors[f] : undefined);
   const mismatch = failure?.kind === 'mismatch';
 
   function reset() {
     setUsername('');
     setReason('');
-    setNote('');
     setTouched({});
     setSubmitted(false);
     setFailure(null);
@@ -89,7 +86,7 @@ export function RevealDialog({
       return;
     }
     setBusy(true);
-    const r = await piiApi().reveal(userId, { username, reason, ...(note !== '' ? { note } : {}) }, te('other'));
+    const r = await piiApi().reveal(userId, { username, reason }, te('other'));
     setBusy(false);
     if (!r.ok) {
       setFailure({ kind: revealFailureKind(r.problem), trace: r.problem.traceId });
@@ -99,7 +96,6 @@ export function RevealDialog({
     reveals.put(r.data);
     reset();
     onOpenChange(false);
-    toast.info(t('toast', { minutes: Math.max(1, Math.round(r.data.ttlMs / 60_000)) }));
   }
 
   const summaryItems: { field: RevealField | null; text: string }[] =
@@ -108,7 +104,6 @@ export function RevealDialog({
       : [
           ...(shown('username') ? [{ field: 'username' as const, text: te(shown('username')!) }] : []),
           ...(shown('reason') ? [{ field: 'reason' as const, text: te(shown('reason')!) }] : []),
-          ...(shown('note') ? [{ field: 'note' as const, text: te(shown('note')!) }] : []),
           ...(failure ? [{ field: mismatch ? ('username' as const) : null, text: te(failure.kind) }] : []),
         ];
 
@@ -213,33 +208,6 @@ export function RevealDialog({
               <FieldError id={`${ids}-reason-err`}>{shown('reason') ? te(shown('reason')!) : undefined}</FieldError>
             </div>
           </fieldset>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${ids}-note`}>{t('dialog.noteLabel')}</Label>
-            <textarea
-              id={`${ids}-note`}
-              name="note"
-              rows={2}
-              enterKeyHint="done"
-              value={note}
-              onChange={e => setNote(e.target.value)}
-              onBlur={() => setTouched(s => ({ ...s, note: true }))}
-              className={cn(
-                'border-input bg-card shadow-field min-h-16 w-full rounded-xl border-2 px-3.5 py-2.5 text-base outline-none md:text-sm',
-                'focus-visible:border-primary focus-visible:ring-primary/15 focus-visible:ring-4',
-                'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
-              )}
-              {...fieldErrorProps(`${ids}-note-err`, shown('note'))}
-              aria-describedby={`${ids}-note-help${shown('note') ? ` ${ids}-note-err` : ''}`}
-            />
-            <p id={`${ids}-note-help`} className="text-muted-foreground flex justify-between gap-2 text-xs">
-              <span>{t('dialog.noteHelp', { max: NOTE_MAX })}</span>
-              <span className="tabular shrink-0">{`${note.length}/${NOTE_MAX}`}</span>
-            </p>
-            <div className="min-h-5">
-              <FieldError id={`${ids}-note-err`}>{shown('note') ? te(shown('note')!) : undefined}</FieldError>
-            </div>
-          </div>
 
           <DialogFooter className={cn(STICKY_FOOTER, 'gap-2')}>
             <Button type="button" variant="outline" className="h-11" onClick={() => change(false)} disabled={busy}>

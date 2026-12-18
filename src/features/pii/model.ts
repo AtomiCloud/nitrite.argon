@@ -77,8 +77,8 @@ export function toRevealBundle(res: PiiRevealRes | null | undefined): RevealBund
   };
 }
 
-export type RevealOutcome = 'Success' | 'Mismatch' | 'RateLimited' | 'NotApplicable';
-export type AuditKind = 'UsernameReveal' | 'ManualPayout' | 'BookingAccess';
+export type RevealOutcome = 'Success' | 'Mismatch' | 'RateLimited' | 'NotApplicable' | 'Failed';
+export type AuditKind = 'UsernameReveal' | 'ManualPayout' | 'BookingAccess' | 'TicketRepair';
 
 /** One booking's real values for one staff task (scoped access, no username). In memory only. */
 export interface BookingAccess {
@@ -140,8 +140,8 @@ export interface AuditRow {
   bookingId: string | null;
 }
 
-const OUTCOMES: readonly string[] = ['Success', 'Mismatch', 'RateLimited', 'NotApplicable'];
-const KINDS: readonly string[] = ['UsernameReveal', 'ManualPayout', 'BookingAccess'];
+const OUTCOMES: readonly string[] = ['Success', 'Mismatch', 'RateLimited', 'NotApplicable', 'Failed'];
+const KINDS: readonly string[] = ['UsernameReveal', 'ManualPayout', 'BookingAccess', 'TicketRepair'];
 
 export function toAuditRow(r: PiiAuditRowRes): AuditRow {
   return {

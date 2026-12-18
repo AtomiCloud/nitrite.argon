@@ -56,7 +56,11 @@ export function TicketRepairDialog({ bookingId, className }: { bookingId: string
     const r = await bookingApi().repairTicket(bookingId, { file, bookingNo, ticketNo }, t('error'));
     setBusy(false);
     if (!r.ok) {
-      setError(r.problem.code === 'pii_scope_not_applicable' ? t('notApplicable') : t('error'));
+      setError(
+        r.problem.code === 'pii_scope_not_applicable' || r.problem.code === 'invalid_booking_operation'
+          ? t('notApplicable')
+          : t('error'),
+      );
       return;
     }
     toast.info(t('done'));

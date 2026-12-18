@@ -450,16 +450,23 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
         if (!b) return notFound(res);
         if (b.status !== 'Completed') {
           auditScoped({
-            kind: 'BookingAccess',
+            kind: 'TicketRepair',
             subjectUserId: b.userId,
             reason: 'ticket_repair',
             outcome: 'NotApplicable',
             bookingId: bid,
           });
-          return scopeProblem(json, res, 'ticket_repair', b.status);
+          // zinc answers a repair on a non-Completed booking with 400 invalid_booking_operation
+          return zincProblem(
+            res,
+            400,
+            'invalid_booking_operation',
+            'Invalid operation',
+            'only a completed booking can be repaired',
+          );
         }
         auditScoped({
-          kind: 'BookingAccess',
+          kind: 'TicketRepair',
           subjectUserId: b.userId,
           reason: 'ticket_repair',
           outcome: 'Success',

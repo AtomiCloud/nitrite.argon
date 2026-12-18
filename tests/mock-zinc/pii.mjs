@@ -117,7 +117,7 @@ export const registerPiiSource = (name, fn) => {
 
 /**
  * Scoped, audited access that needs NO username (same audit table): staff handling a manual payout or a booking
- * that needs its real values. `kind` is UsernameReveal | ManualPayout | BookingAccess.
+ * that needs its real values. `kind` is UsernameReveal | ManualPayout | BookingAccess | TicketRepair.
  */
 export function auditScoped({ kind, subjectUserId, reason, outcome, withdrawalId = null, bookingId = null }) {
   audit.unshift({
@@ -202,9 +202,6 @@ export function makeRoutes({ json, body, USER_ID }) {
         // the username is compared EXACTLY as typed (no trim, no case folding)
         const username = typeof b.username === 'string' ? b.username : '';
         const reason = typeof b.reason === 'string' ? b.reason : '';
-        const note = typeof b.note === 'string' ? b.note : '';
-        if (username === '' || !REASON_CODES.includes(reason) || note.length > 200)
-          return typed(res, 400, 'validation_error', 'Invalid', 'username, a reason code and an optional short note');
         // rate limit: 5 attempts per admin per 10 minutes (the 6th is refused and still audited); revealing your OWN
         // data needs the exact username too and counts the same
         const now = Date.now();
@@ -219,6 +216,11 @@ export function makeRoutes({ json, body, USER_ID }) {
           });
         }
         attempts.push(now);
+        // a malformed body counts toward the limit too (and is audited)
+        if (username === '' || !REASON_CODES.includes(reason)) {
+          record('Mismatch', subjectUserId, 'invalid_request');
+          return typed(res, 400, 'validation_error', 'Invalid', 'a username and a reason code');
+        }
         const subject = subjectOf(subjectUserId);
         // an unknown user answers exactly like a wrong username: no user enumeration
         if (!subject || subject.username !== username) {

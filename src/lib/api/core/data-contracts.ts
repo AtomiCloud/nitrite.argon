@@ -1454,8 +1454,6 @@ export interface PiiRevealReq {
   username: string;
   /** support_request | refund_or_payout | ticket_issue | fraud_review | legal_request */
   reason: string;
-  /** optional, up to 200 characters, never listed */
-  note?: string;
 }
 
 /** HAND-ADDED (zinc PII masking, contract v1): one passenger's unmasked details. */
@@ -1494,10 +1492,10 @@ export interface PiiRevealRes {
 }
 
 /** HAND-ADDED (zinc PII masking, contract v1): how an attempt ended (NotApplicable = refused by a status gate). */
-export type PiiRevealOutcome = 'Success' | 'Mismatch' | 'RateLimited' | 'NotApplicable';
+export type PiiRevealOutcome = 'Success' | 'Mismatch' | 'RateLimited' | 'NotApplicable' | 'Failed';
 
 /** HAND-ADDED (zinc PII masking, contract v1): which door was used. */
-export type PiiAuditKind = 'UsernameReveal' | 'ManualPayout' | 'BookingAccess';
+export type PiiAuditKind = 'UsernameReveal' | 'ManualPayout' | 'BookingAccess' | 'TicketRepair';
 
 /** HAND-ADDED (zinc PII masking, contract v1): why staff need one booking's real values (no username needed). */
 export type PiiBookingPurpose = 'manual_intervention' | 'ticket_repair' | 'terminate_refund';
