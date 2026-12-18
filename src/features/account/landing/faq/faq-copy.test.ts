@@ -82,50 +82,66 @@ describe('FAQ copy across languages', () => {
   });
 });
 
-/** The words each language uses for the two actions, and for the facts the old table and bullets spelled out. */
+/**
+ * The exact phrases each language uses for the rules the old table and bullets spelled out. Whole phrases, so a flip
+ * like "tidak boleh" to "boleh" or "不能" to "能" fails, not just a missing word.
+ */
 const PINNED = {
   en: {
-    cancel: /cancel/i,
-    terminate: /terminate/i,
-    database: 'database',
-    purpose: 'reason',
+    canCancel: 'You can cancel.',
+    canTerminate: 'You can terminate until {hours} hours before departure.',
+    neither: 'You cannot cancel or terminate',
+    purpose: 'for the reason shown',
+    database: 'deleted from our database once payments are settled',
+    paynow: 'over 180 days old), we refund by PayNow',
     trainOnly: 'train passengers only',
   },
-  ms: { cancel: /batal/i, terminate: /tamat/i, database: 'pangkalan data', purpose: 'sebab', trainOnly: 'kereta api' },
-  zh: { cancel: /取消/, terminate: /终止/, database: '数据库', purpose: '目的', trainOnly: '仅限火车乘客' },
+  ms: {
+    canCancel: 'Anda boleh batalkan.',
+    canTerminate: 'Anda boleh tamatkan sehingga {hours} jam sebelum berlepas.',
+    neither: 'Anda tidak boleh batalkan atau tamatkan',
+    purpose: 'atas sebab tertera',
+    database: 'dipadamkan daripada pangkalan data kami selepas pembayaran diselesaikan',
+    paynow: 'lebih 180 hari), kami pulangkan melalui PayNow',
+    trainOnly: 'hanya penumpang kereta api',
+  },
+  zh: {
+    canCancel: '可以取消。',
+    canTerminate: '最迟在发车前 {hours} 小时可以终止。',
+    neither: '不能取消或终止',
+    purpose: '且仅限所述目的',
+    database: '待付款结清后，您的信息会从我们的数据库删除',
+    paynow: '超过约 180 天），我们会改用 PayNow 退款',
+    trainOnly: '仅限火车乘客',
+  },
 } as const;
 
 describe('FAQ: the explicit rules survive the restructure, in every language', () => {
   it.each(names)(
-    '%s: cancel is for Pending, terminate for Completed, and every other row says you can do neither',
+    '%s: cancel is for Pending, terminate for Completed, every other row says you can do neither',
     name => {
       // arrange
       const b = catalogs[name].landing.faq.bb.q4.byStatus;
       const p = PINNED[name];
       // act + assert
-      expect(b.pending).toMatch(p.cancel);
-      expect(b.pending).not.toMatch(p.terminate);
-      expect(b.completed).toMatch(p.terminate);
-      expect(b.completed).toContain('{hours}');
-      for (const line of [b.working, b.ended]) {
-        expect(line, name).toMatch(p.cancel);
-        expect(line, name).toMatch(p.terminate);
-      }
+      expect(b.pending).toContain(p.canCancel);
+      expect(b.pending).not.toContain(p.neither);
+      expect(b.completed).toContain(p.canTerminate);
+      for (const line of [b.working, b.ended]) expect(line, name).toContain(p.neither);
     },
   );
 
   it.each(names)(
-    '%s: privacy keeps "for the reason shown" and "from our database"; PayNow keeps the 180-day example',
+    '%s: privacy keeps the purpose limit and database deletion; refunds keep the 180-day PayNow rule',
     name => {
       // arrange
-      const bb = catalogs[name].landing.faq.bb;
+      const faq = catalogs[name].landing.faq;
       const p = PINNED[name];
       // act + assert
-      expect(bb.q7.tile2).toContain(p.purpose);
-      expect(bb.q7.tile5).toContain(p.database);
-      expect(bb.q5.good.g5).toContain('180');
-      expect(bb.q5.good.g5).toContain('PayNow');
-      expect(catalogs[name].landing.faq.ktmb.q4.compare.customsTrain).toContain(p.trainOnly);
+      expect(faq.bb.q7.tile2).toContain(p.purpose);
+      expect(faq.bb.q7.tile5).toContain(p.database);
+      expect(faq.bb.q5.good.g5).toContain(p.paynow);
+      expect(faq.ktmb.q4.compare.customsTrain).toContain(p.trainOnly);
     },
   );
 });
