@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
+import { fillUsername } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -38,8 +39,7 @@ for (const size of SIZES) {
       await mkdir(OUT, { recursive: true });
       await page.context().addCookies([{ name: 'ss-mock-user', value: 'mock-new-user', url: baseURL! }]);
       await page.goto('/register');
-      await page.getByLabel('Username').fill(`seal-${size.name}`);
-      await page.getByText('Username has not been taken').waitFor();
+      await fillUsername(page, `seal-${size.name}`, 'Username has not been taken');
       await page.getByRole('checkbox', { name: /terms and conditions/i }).click();
       await page.getByRole('checkbox', { name: /privacy policy/i }).click();
       await page.waitForTimeout(400);

@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
-import { ADMIN_RUN, sgtDate } from './helpers';
+import { ADMIN_RUN, appAlert, sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -346,7 +346,7 @@ test.describe('decline email landing /card/updated (ARGON-R9-02)', () => {
     await reset(page.request, declined);
     await page.goto('/card/updated?t=stale');
     // the Next.js route announcer is also role=alert, and is briefly present: pick the page's own alert
-    await expect(page.getByRole('alert').filter({ hasText: 'not valid any more' })).toBeVisible();
+    await expect(appAlert(page).filter({ hasText: 'not valid any more' })).toBeVisible();
     await expect(page.getByTestId('landing-confirm')).toHaveCount(0);
     expect((await state(page)).card?.status).toBe('Invalid');
   });

@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './coverage';
+import { appAlert, fillUsername } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -33,8 +34,7 @@ test.beforeEach(async ({ page }) => {
 async function startRegister(page: Page, baseURL: string | undefined, name: string) {
   await page.context().addCookies([{ name: 'ss-mock-user', value: NEW_USER, url: baseURL! }]);
   await page.goto('/register');
-  await page.getByLabel('Username').fill(name);
-  await expect(page.getByTestId('username-status')).toHaveText('Username has not been taken');
+  await fillUsername(page, name, 'Username has not been taken');
 }
 
 test.describe('register', () => {
@@ -252,7 +252,7 @@ test.describe('register: the choice on screen is the choice being saved', () => 
     await box(page).click();
     await hook(page, 'fail-create', { status: 500 });
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(appAlert(page)).toBeVisible();
     await expect(box(page)).toBeEnabled();
     await expect(box(page)).toBeChecked();
     await box(page).click(); // the user can change it again
@@ -293,7 +293,7 @@ test.describe('profile switch: target, focus and one write per save', () => {
     await expect(sw(page)).toHaveAttribute('aria-busy', 'true');
     await expect(sw(page)).not.toHaveAttribute('disabled', /.*/);
     await expect(page.getByRole('status').filter({ hasText: 'Saving…' })).toBeVisible();
-    const spinner = page.getByRole('status').locator('svg');
+    const spinner = page.getByRole('status').filter({ hasText: 'Saving…' }).locator('svg');
     expect(await spinner.evaluate(el => getComputedStyle(el).animationName)).toBe('none'); // reduced motion
     await page.keyboard.press('Space');
     await sw(page).click({ force: true });
@@ -343,8 +343,7 @@ test.describe('mock zinc keeps consent per user', () => {
     await page.context().clearCookies();
     await page.context().addCookies([{ name: 'ss-mock-user', value: id, url: baseURL! }]);
     await page.goto('/register');
-    await page.getByLabel('Username').fill(username);
-    await expect(page.getByTestId('username-status')).toHaveText('Username has not been taken');
+    await fillUsername(page, username, 'Username has not been taken');
     await page.getByRole('checkbox', { name: /terms and conditions/i }).click();
     await page.getByRole('checkbox', { name: /privacy policy/i }).click();
     if (tick) await page.getByRole('checkbox', { name: /marketing about other products/i }).click();

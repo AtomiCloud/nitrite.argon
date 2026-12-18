@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './coverage';
-import { ADMIN_RUN, sgtDate } from './helpers';
+import { ADMIN_RUN, appAlert, sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -367,7 +367,7 @@ test.describe('states', () => {
       // Act
       await page.goto(`/bookings/${booking(1)}`);
       // Assert
-      const alert = page.getByRole('alert');
+      const alert = appAlert(page);
       await expect(alert.getByRole('button', { name: 'Retry' })).toBeVisible();
       await expect(alert.getByRole('link', { name: 'Go home' })).toHaveAttribute('href', '/');
     } finally {

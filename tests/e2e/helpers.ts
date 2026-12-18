@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 /**
  * True when the fake viewer is an admin (AUTH_MOCK_ROLES=admin[,owner]). Admins keep the wallet screens, the assisted
  * wallet purchase and see other people's bookings without their own card, so customer-only checks skip in that run.
@@ -60,4 +62,26 @@ export async function pickRange(
   await trigger.click();
   await clickPanelDay(page, fromZincDay);
   await clickPanelDay(page, toZincDay);
+}
+
+/**
+ * The app's own `role="alert"` elements. Next.js mounts a route announcer (`#__next-route-announcer__`, `role="alert"`,
+ * `aria-live="assertive"`) inside a shadow root that Playwright pierces, so a bare `getByRole('alert')` matches it too
+ * and trips strict mode as soon as a client navigation has filled it. Always use this instead of `getByRole('alert')`.
+ */
+export const appAlert = (page: import('@playwright/test').Page) =>
+  page.locator('[role="alert"]:not(#__next-route-announcer__)');
+
+/**
+ * Type a username on /register and wait until the page has checked it. The form only reacts once React has hydrated; a
+ * fill that lands before that is dropped, so the status never leaves its first state. Clear and refill until the check
+ * answers, instead of racing hydration.
+ */
+export async function fillUsername(page: import('@playwright/test').Page, name: string, status: string) {
+  const input = page.getByLabel('Username');
+  await expect(async () => {
+    await input.fill('');
+    await input.fill(name);
+    await expect(page.getByTestId('username-status')).toHaveText(status, { timeout: 4000 });
+  }).toPass({ timeout: 30_000 });
 }
