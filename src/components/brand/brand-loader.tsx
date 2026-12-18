@@ -55,13 +55,13 @@ export function BrandLoader({
         <circle
           cx="12"
           cy="11"
-          r="4.25"
+          r="5"
           fill="var(--loader-ball, var(--catch))"
           stroke="currentColor"
           strokeWidth={section ? 1.25 : 1.75}
         />
         {section ? (
-          <path d="M9.6 9.4a2.9 2.9 0 0 1 2.3-1.75" stroke="var(--card)" strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M9.1 9.6a3.4 3.4 0 0 1 2.6-2.2" stroke="var(--card)" strokeWidth="1.1" strokeLinecap="round" />
         ) : null}
       </g>
       <g className="brand-loader-sea">
