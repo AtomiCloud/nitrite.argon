@@ -66,11 +66,11 @@ for f in "${files[@]}"; do
     bad "$name: '$u' must set namespacelabs: 'false' (GitHub-hosted runners only)"
   done < <(yq -r '.jobs[]?.steps[]? | select((.uses // "") | test("^AtomiCloud/actions\\.")) | select((.with.namespacelabs // "") != "false") | .uses' "$f")
 
-  # a hung step must not hold a runner for the 6h default: every runner job has a timeout (<= 60 min)
+  # a hung step must not hold a runner for the 6h default: every runner job has a timeout (<= 90 min: the merge gatekeeper must outlast the 60 min E2E job)
   while IFS= read -r j; do
     [ -z "$j" ] && continue
-    bad "$name: job '$j' needs timeout-minutes of 1..60"
-  done < <(yq -r '.jobs | to_entries[] | select(.value["runs-on"] != null) | select((.value["timeout-minutes"] // 0) < 1 or (.value["timeout-minutes"] // 0) > 60) | .key' "$f")
+    bad "$name: job '$j' needs timeout-minutes of 1..90"
+  done < <(yq -r '.jobs | to_entries[] | select(.value["runs-on"] != null) | select((.value["timeout-minutes"] // 0) < 1 or (.value["timeout-minutes"] // 0) > 90) | .key' "$f")
 
   # no expression inside a script
   while IFS= read -r line; do
