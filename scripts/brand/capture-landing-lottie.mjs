@@ -1,5 +1,6 @@
 import { chromium } from '@playwright/test';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile, unlink } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -10,7 +11,7 @@ const phase = process.argv[2] ?? 'before';
 if (!['before', 'after'].includes(phase)) throw new Error('Expected before or after');
 const url =
   process.env.LANDING_URL ?? (phase === 'before' ? 'https://staging.snatcherseal.com' : 'http://localhost:3220');
-const root = 'docs/screens/landing-v4';
+const root = process.env.LANDING_EVIDENCE_DIR ?? 'docs/screens/landing-v4';
 const scenes = ['hero', 'pick', 'relax', 'watch', 'catch', 'inbox', 'why', 'cta'];
 const selectedScene = process.argv[3];
 if (selectedScene && !scenes.includes(selectedScene)) throw new Error(`Unknown scene: ${selectedScene}`);
@@ -52,9 +53,20 @@ try {
         await page.emulateMedia({ reducedMotion: 'no-preference' });
         await page.waitForFunction(el => el.dataset.lottieState === 'playing', await art.elementHandle());
       }
+      let sourceBinding = {};
+      if (phase === 'after') {
+        const directory = 'public/brand/landing-lottie/' + scene;
+        const animation = await readFile(directory + '/animation.json');
+        const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+        const assetsSha256 = {};
+        for (const asset of JSON.parse(animation).assets)
+          assetsSha256[asset.p] = digest(await readFile(directory + '/' + asset.p));
+        sourceBinding = { animationSha256: digest(animation), assetsSha256 };
+      }
       observations.push({
         scene,
         device,
+        ...sourceBinding,
         animations: await art.evaluate(el =>
           el.getAnimations({ subtree: true }).map(a => ({
             name: a.animationName,

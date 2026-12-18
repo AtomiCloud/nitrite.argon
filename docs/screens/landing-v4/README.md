@@ -1,5 +1,7 @@
 # Landing motion repair
 
+Historical evidence for the previous cutout revision. Production artwork and the compatibility exporter now use [complete generated v5 layers](../landing-v5/README.md).
+
 ## What was broken on staging
 
 Baseline: staging landing introduced in v1.10.0, observed in Chromium at 1280×900 and 390×844. The `before-*` nine-frame filmstrips and individual WebM recordings capture the existing motion without changing its animation settings.

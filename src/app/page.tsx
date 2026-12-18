@@ -83,10 +83,10 @@ export default async function Home() {
         aria-label={t('ariaLabel')}
         className="relative flex min-h-[calc(100svh-8rem)] flex-col overflow-x-clip md:min-h-[calc(100svh-4rem)]"
       >
-        <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-4 pb-4 sm:pt-8 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
-          <div className="page-enter flex flex-col items-center gap-5 text-center sm:gap-6 lg:items-start lg:text-left">
+        <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-1 pb-4 sm:pt-8 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+          <div className="page-enter flex flex-col items-center gap-2 text-center sm:gap-6 lg:items-start lg:text-left">
             {/* Phones retain their leading art slot; larger screens use the full HeroArt beside the words. */}
-            <LandingScene scene="hero" instance="mobile" className="-mb-2 max-w-52 sm:hidden" />
+            <LandingScene scene="hero" instance="mobile" className="max-w-52 sm:hidden" />
             <p className="text-muted-foreground text-sm font-semibold">{tl('eyebrow')}</p>
             <h1 className="text-[2.9rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[5.25rem]">
               {tl.rich('headlineRich', {

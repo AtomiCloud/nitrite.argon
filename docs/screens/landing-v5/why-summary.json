@@ -1,0 +1,274 @@
+{
+  "criteria": {
+    "frames": "0..300 inclusive, real Lottie SVG transforms",
+    "resolution": "twice measured CSS size",
+    "halo": "additional alpha >1 versus the original hard-alpha paint rendered with identical transforms; raw antialias and thin-ink reconstruction candidates also recorded",
+    "fringe": "premultiplied moving-part RGB delta >32 from original generated paint rendered with identical transforms",
+    "gap": "either side of a declared overlap disk below alpha 250, or an 8-connected enclosed transparent component (alpha <128) in the anatomy-only union within 40 artboard pixels of an anatomical pivot; all enclosed anatomical components also recorded",
+    "boundary": "frame 0 -> first 60 and actual frame 300 -> next 60: RMSE <=0.05, max delta <=3; poster at 0 and 300 RMSE <=5; first-60 vs 300 cache drift reported separately"
+  },
+  "probe": false,
+  "pass": true,
+  "scenes": [
+    {
+      "animationSha256": "f3e0adc09575301f8af97b14f11eef62f9e1b7cef7fe15117bc38ca91c721db3",
+      "assetsSha256": {
+        "background.webp": "21cecb1cac879489ca59c1ed3b2dd2eba6a95e42e498827342d6976f5d0bae04",
+        "tail.webp": "87c1425b8ace1c5f01b9c6edca4269f8680938f9361f1f002c2c927af9d376d6",
+        "near-flipper.webp": "4c44a46c61789fe6186ae4326a3551f9e6824733aa2ab05712a1081892c59931",
+        "far-flipper.webp": "6635f366ef29ac53393e18478b7b4102cbeae921a1bbf4c739c97163c61ec489",
+        "body.webp": "1e6c4dd6fbe54c13e1bab7658d8a3d97d1fcc8ec2a6071f7cb078a512a1ef628",
+        "head.webp": "abf98dc0cee6d3af063e847229cf15ba503fba3b6dd6ae67daf16eca37607a36",
+        "eye-left.webp": "1df0d0bca35f89e1d6f89ea8c9212c280811b47cdb1c5c118bbcd92fbda86ad1",
+        "eye-left-half.webp": "dae33a9d114033096e460c9400f11aceefd9ffcf5813986e93f4d58386da48e9",
+        "eye-left-eyelid.webp": "b9ad799e6c5a31be9128533bb3f3147b341523b07a0c4e61aa031abe876d290d",
+        "eye-right.webp": "e68746e6717900dc66e5964779e11c3bdb6b7e7c6513422ee1d9bdb154931744",
+        "eye-right-half.webp": "f3a80a0f60bcf0d83b72f1784c9794a3ea5fc5987abb5a40fc0a9f8ab2dcb426",
+        "eye-right-eyelid.webp": "0130886a4fe96972f06cd3a8d67ad32a81d08bb67130d5a1355d075b7c5223a2",
+        "mouth.webp": "719363d79abb90bb7b6ec9e41b58a6cfcd8a8cb485f76ccdd242efcb6ce69160",
+        "shield.webp": "897443042c5afa47f8b49210fac2b7bdeafaa235a4c8bb062b708c0ebed547a4",
+        "ticket.webp": "a5315e5aa95d00fed9edaf94d253d13390ffebaf20925be26fc2283c18f0de90",
+        "sparkle.webp": "fcd67a2ef7894f72501dad0882cba2e1837e94fb81c19b17e08e7547b0bb326e"
+      },
+      "scene": "why",
+      "device": "desktop",
+      "viewport": [1280, 900],
+      "renderSize": [640, 427],
+      "scale": 2,
+      "probe": false,
+      "pass": true,
+      "qualityPass": true,
+      "totals": {
+        "frames": 301,
+        "haloPixels": 0,
+        "fringePixels": 0,
+        "jointMissingPixels": 0,
+        "enclosedJointGapPixels": 0,
+        "jointSamples": 42670
+      },
+      "boundary": {
+        "posterAt0": {
+          "rmse": 2.3593449151159676,
+          "maximumChannelDelta": 67,
+          "channelsOver8": 14767
+        },
+        "frame0To60": {
+          "rmse": 0,
+          "maximumChannelDelta": 0,
+          "channelsOver8": 0
+        },
+        "loop60To300": {
+          "rmse": 0.12713671035937205,
+          "maximumChannelDelta": 7,
+          "channelsOver8": 0
+        },
+        "loop300ToNext60": {
+          "rmse": 0,
+          "maximumChannelDelta": 0,
+          "channelsOver8": 0
+        },
+        "loopFrame300Sha256": "b93ee49aebc5ba4f236bf342468b65e99d2f4d114d9d11bb4b67646dfc064e0e",
+        "loopNext60Sha256": "b93ee49aebc5ba4f236bf342468b65e99d2f4d114d9d11bb4b67646dfc064e0e",
+        "posterAt300": {
+          "rmse": 2.3604747895507954,
+          "maximumChannelDelta": 67,
+          "channelsOver8": 14815
+        }
+      },
+      "crops": [
+        {
+          "joint": "neck",
+          "frames": [0, 25, 160, 60, 300],
+          "file": "why-desktop-neck-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "near-flipper shoulder",
+          "frames": [0, 169, 60, 300],
+          "file": "why-desktop-near-flipper-shoulder-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "far-flipper shoulder",
+          "frames": [0, 25, 168, 60, 300],
+          "file": "why-desktop-far-flipper-shoulder-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "tail",
+          "frames": [0, 187, 30, 60, 300],
+          "file": "why-desktop-tail-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "shield grip",
+          "frames": [0, 25, 168, 60, 300],
+          "file": "why-desktop-shield-grip-400pct.png",
+          "zoom": 4
+        }
+      ],
+      "extrema": {
+        "neck": {
+          "minimum": -0.017453293449405313,
+          "maximum": 0.018299297403791798,
+          "minFrame": 25,
+          "maxFrame": 160
+        },
+        "near-flipper shoulder": {
+          "minimum": 1.1344639666369907,
+          "maximum": 1.1460663238561508,
+          "minFrame": 0,
+          "maxFrame": 169
+        },
+        "far-flipper shoulder": {
+          "minimum": 1.5393804029013067,
+          "maximum": 1.5855922887642726,
+          "minFrame": 25,
+          "maxFrame": 168
+        },
+        "tail": {
+          "minimum": -0.018721869025964764,
+          "maximum": 0.03141592389358982,
+          "minFrame": 187,
+          "maxFrame": 30
+        },
+        "shield grip": {
+          "minimum": -0.06283184658125483,
+          "maximum": 0.025356256595747324,
+          "minFrame": 25,
+          "maxFrame": 168
+        }
+      }
+    },
+    {
+      "animationSha256": "f3e0adc09575301f8af97b14f11eef62f9e1b7cef7fe15117bc38ca91c721db3",
+      "assetsSha256": {
+        "background.webp": "21cecb1cac879489ca59c1ed3b2dd2eba6a95e42e498827342d6976f5d0bae04",
+        "tail.webp": "87c1425b8ace1c5f01b9c6edca4269f8680938f9361f1f002c2c927af9d376d6",
+        "near-flipper.webp": "4c44a46c61789fe6186ae4326a3551f9e6824733aa2ab05712a1081892c59931",
+        "far-flipper.webp": "6635f366ef29ac53393e18478b7b4102cbeae921a1bbf4c739c97163c61ec489",
+        "body.webp": "1e6c4dd6fbe54c13e1bab7658d8a3d97d1fcc8ec2a6071f7cb078a512a1ef628",
+        "head.webp": "abf98dc0cee6d3af063e847229cf15ba503fba3b6dd6ae67daf16eca37607a36",
+        "eye-left.webp": "1df0d0bca35f89e1d6f89ea8c9212c280811b47cdb1c5c118bbcd92fbda86ad1",
+        "eye-left-half.webp": "dae33a9d114033096e460c9400f11aceefd9ffcf5813986e93f4d58386da48e9",
+        "eye-left-eyelid.webp": "b9ad799e6c5a31be9128533bb3f3147b341523b07a0c4e61aa031abe876d290d",
+        "eye-right.webp": "e68746e6717900dc66e5964779e11c3bdb6b7e7c6513422ee1d9bdb154931744",
+        "eye-right-half.webp": "f3a80a0f60bcf0d83b72f1784c9794a3ea5fc5987abb5a40fc0a9f8ab2dcb426",
+        "eye-right-eyelid.webp": "0130886a4fe96972f06cd3a8d67ad32a81d08bb67130d5a1355d075b7c5223a2",
+        "mouth.webp": "719363d79abb90bb7b6ec9e41b58a6cfcd8a8cb485f76ccdd242efcb6ce69160",
+        "shield.webp": "897443042c5afa47f8b49210fac2b7bdeafaa235a4c8bb062b708c0ebed547a4",
+        "ticket.webp": "a5315e5aa95d00fed9edaf94d253d13390ffebaf20925be26fc2283c18f0de90",
+        "sparkle.webp": "fcd67a2ef7894f72501dad0882cba2e1837e94fb81c19b17e08e7547b0bb326e"
+      },
+      "scene": "why",
+      "device": "phone",
+      "viewport": [390, 844],
+      "renderSize": [512, 341],
+      "scale": 2,
+      "probe": false,
+      "pass": true,
+      "qualityPass": true,
+      "totals": {
+        "frames": 301,
+        "haloPixels": 0,
+        "fringePixels": 0,
+        "jointMissingPixels": 0,
+        "enclosedJointGapPixels": 0,
+        "jointSamples": 27334
+      },
+      "boundary": {
+        "posterAt0": {
+          "rmse": 2.571484271426417,
+          "maximumChannelDelta": 61,
+          "channelsOver8": 9325
+        },
+        "frame0To60": {
+          "rmse": 0,
+          "maximumChannelDelta": 0,
+          "channelsOver8": 0
+        },
+        "loop60To300": {
+          "rmse": 0.058437418389264216,
+          "maximumChannelDelta": 2,
+          "channelsOver8": 0
+        },
+        "loop300ToNext60": {
+          "rmse": 0,
+          "maximumChannelDelta": 0,
+          "channelsOver8": 0
+        },
+        "loopFrame300Sha256": "fc0077477ac6be22d3b3cd73459a230bac748543d44ad2605687010f1a921e10",
+        "loopNext60Sha256": "fc0077477ac6be22d3b3cd73459a230bac748543d44ad2605687010f1a921e10",
+        "posterAt300": {
+          "rmse": 2.5717689970756203,
+          "maximumChannelDelta": 61,
+          "channelsOver8": 9336
+        }
+      },
+      "crops": [
+        {
+          "joint": "neck",
+          "frames": [0, 25, 160, 60, 300],
+          "file": "why-phone-neck-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "near-flipper shoulder",
+          "frames": [0, 169, 60, 300],
+          "file": "why-phone-near-flipper-shoulder-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "far-flipper shoulder",
+          "frames": [0, 25, 168, 60, 300],
+          "file": "why-phone-far-flipper-shoulder-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "tail",
+          "frames": [0, 187, 30, 60, 300],
+          "file": "why-phone-tail-400pct.png",
+          "zoom": 4
+        },
+        {
+          "joint": "shield grip",
+          "frames": [0, 25, 168, 60, 300],
+          "file": "why-phone-shield-grip-400pct.png",
+          "zoom": 4
+        }
+      ],
+      "extrema": {
+        "neck": {
+          "minimum": -0.017453293449405313,
+          "maximum": 0.018299297403791798,
+          "minFrame": 25,
+          "maxFrame": 160
+        },
+        "near-flipper shoulder": {
+          "minimum": 1.1344639666369907,
+          "maximum": 1.1460663238561508,
+          "minFrame": 0,
+          "maxFrame": 169
+        },
+        "far-flipper shoulder": {
+          "minimum": 1.5393804029013067,
+          "maximum": 1.5855922887642726,
+          "minFrame": 25,
+          "maxFrame": 168
+        },
+        "tail": {
+          "minimum": -0.018721869025964764,
+          "maximum": 0.03141592389358982,
+          "minFrame": 187,
+          "maxFrame": 30
+        },
+        "shield grip": {
+          "minimum": -0.06283184658125483,
+          "maximum": 0.025356256595747324,
+          "minFrame": 25,
+          "maxFrame": 168
+        }
+      }
+    }
+  ]
+}

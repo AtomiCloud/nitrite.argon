@@ -1,0 +1,805 @@
+[
+  {
+    "scene": "hero",
+    "part": "body",
+    "prompt": "Edit ONLY the complete isolated torso in image 1. Keep its WHOLE opaque pear-shaped anatomy, exact outer silhouette and orientation, transparent background, same pale gray baby-seal style, navy outer side contour, smooth pastel shading and upper-left light. Correct its neckline for seamless overlap under the separately animated head: extend the warm ivory front/belly fur ALL THE WAY UP through the full front of the neck to the top attachment, matching the ivory underside of reference head image 2. The upper neck front must be ivory, NOT a flat lavender wedge or gray collar. Leave lavender only along the far outer sides of the lower torso. Remove the navy horizontal closing stroke across the TOP neck attachment; keep thin navy ink only along exposed left and right outer body sides. The neck is complete solid opaque anatomy with generous hidden overlap, no holes, no feathering, no alpha fades, no cut patches. No head, face, flippers, tail, train, props or text. One isolated complete torso on true alpha, high resolution at least 1254 square.",
+    "reference": [
+      "design/landing-v5/references/hero-body-initial.png",
+      "design/landing-v5/references/hero-head-initial.png",
+      "public/brand/landing-v3/hero-960.webp"
+    ],
+    "source": "design/landing-v5/generated/hero-body.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "5946eb55fa726aa5f27d595eea72568d150b5256ab9369f1f9ee1dbc99234252",
+    "revisionNote": "Regenerated complete part after independent visual review of the neckline and resting flipper."
+  },
+  {
+    "scene": "hero",
+    "part": "head",
+    "prompt": "Edit ONLY the isolated complete baby seal head in image 1, preserving its exact pose, silhouette, tuft, gray forehead spots, ivory cheek area, blush, whiskers and upper-left smooth pastel shading. Eyes, nose and mouth remain absent: keep the normal opaque face paint where separate facial glyphs will go. Correct ONLY the lower neck attachment: the bottom central 55 percent of the head must have warm IVORY fur continuing down into a complete broad rounded hidden neck overlap, with NO dark horizontal jaw/chin closing contour through that central attachment. Keep the outer cheek contour at the left and right sides as thin dark navy ink, but let that exterior ink taper away smoothly before the bottom centre, so the ivory chin/neck can merge into the separate ivory upper torso. Remove the lavender gray chin collar/tab and dark lower semicircular pasted-on edge. Keep the ENTIRE head a closed opaque silhouette, including full hidden anatomy; no hole, no erasure, no feathered masks, no blur, no transparency within the head, no ring or fake patch. Transparent background. Original poster image 2 is style reference only; do not include the train, body or props. At least 1254 square.",
+    "reference": ["design/landing-v5/references/hero-head-initial.png", "public/brand/landing-v3/hero-960.webp"],
+    "source": "design/landing-v5/generated/hero-head.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "0713b19972cf0f137b50fc1a4faaaedffeddd1fee132944391f728328cc840a9",
+    "revisionNote": "Regenerated complete part after independent visual review of the neckline and resting flipper."
+  },
+  {
+    "scene": "hero",
+    "part": "near-flipper",
+    "prompt": "Use case: illustration-story. Asset type: a SINGLE complete anatomical animation sprite, not an assembled character. The attached original poster is STYLE AND CHARACTER REFERENCE ONLY. Match its adorable pale gray baby seal, ivory belly/face, thin dark navy outlines, clean smooth pastel shading and upper-left illumination. Generate at 1536x1536 with the isolated part filling about 75% of the square and generous transparent margin. True transparent alpha, crisp edges, no white matte, no cast shadow, no feathering, no blur, no text, no border. Draw the WHOLE part including hidden anatomy: no missing wedges, no erased patches or holes. Solid opaque paint inside the entire part. Create ONLY ONE complete pale gray seal flipper for waving. Long curved teardrop/paddle anatomy, shoulder root at the lower left and rounded distal tip pointing upper right, one shallow finger crease at the tip. The shoulder root is a broad rounded oval extending 35% beyond its visible attachment and filled the SAME pale gray as the body. No dark outline across the proximal shoulder attachment face; the outer side and rounded distal tip have the thin navy outline. No body, face, other flippers, train or props. Entire unoccluded appendage, not a cropped hand.",
+    "reference": ["public/brand/landing-v3/hero-960.webp"],
+    "source": "design/landing-v5/generated/hero-near-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "b9c1a335ca3350b138fe35728da1a66ea747910c8ca5501749d5a00d2fcc03ba"
+  },
+  {
+    "scene": "hero",
+    "part": "far-flipper",
+    "prompt": "Generate a NEW single complete BENT resting seal flipper/forearm anatomical animation part on true transparent alpha, using image 1 for the exact pale lavender gray and navy outline style and image 2 for the baby seal reference. The full shoulder root is at the UPPER RIGHT around 80 percent x, 15 percent y; it extends generously upward to hide under the head/torso. From that root the forearm slopes down-left and bends into a flatter horizontal rounded hand/paddle pointing LEFT across the LOWER half of the canvas, as if the seal is resting its palm on a train window sill. Make a coherent bent appendage, NOT a closed oval or floating mitten: a clear continuous narrow forearm rising from a broad left-facing palm to a full proximal shoulder. Warm ivory underside, pale lavender upper side, smooth pastel shading, upper-left light. Match the thin DARK NAVY exposed outline of the reference head; no faint gray fuzzy edge. No navy closing line ACROSS the proximal shoulder attachment face. The full hidden shoulder is solid opaque paint with 35 percent extra overlap. Whole anatomy, no missing wedges, holes, cuts, feathering, glow or cast shadow. No head, torso, other flipper, train, props or text. One part filling 75 percent of a high resolution square with generous transparent margin.",
+    "reference": ["design/landing-v5/references/hero-far-flipper-initial.png", "public/brand/landing-v3/hero-960.webp"],
+    "source": "design/landing-v5/generated/hero-far-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "0f7c4e818a006cbdb51c2e53f109fbb4da54d6a7b31c42bd9f42070b60dd3bc5",
+    "revisionNote": "Regenerated complete part after independent visual review of the neckline and resting flipper."
+  },
+  {
+    "scene": "common",
+    "part": "eye-open",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE baby seal eye, isolated in the center on transparent alpha, from the original's glossy navy/black oval eyes. No surrounding face fur, cheeks, whiskers, nose or other eye. A clean complete eye sprite with a narrow ivory outer sclera/rim and thin navy outline. The oval is slightly tilted but upright overall. OPEN state: large deep navy pupil/iris with two glossy white highlights. No eyebrows or eyelashes.",
+    "reference": ["public/brand/landing-v3/hero-960.webp", "design/landing-v5/references/hero-head-initial.png"],
+    "source": "design/landing-v5/generated/common-eye-open.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "37af811215c8ccac9a1c317df84e3bc4ee858538256ddfc5db8b1915a4e64cd4"
+  },
+  {
+    "scene": "common",
+    "part": "eye-half",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE baby seal eye, isolated in the center on transparent alpha, from the original's glossy navy/black oval eyes. No surrounding face fur, cheeks, whiskers, nose or other eye. A clean complete eye sprite with a narrow ivory outer sclera/rim and thin navy outline. The oval is slightly tilted but upright overall. HALF-CLOSED state: a pale seal-gray upper eyelid covers the upper half of the complete oval eye; the lower half has the same navy iris and small white highlight. Only the oval eye/lid, no rectangular fur patch or background.",
+    "reference": ["public/brand/landing-v3/hero-960.webp", "design/landing-v5/references/hero-head-initial.png"],
+    "source": "design/landing-v5/generated/common-eye-half.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "2676abc76b9b2856f084bbe70ab54dba07bcbf090661d0e5be6f3ce9135e75b6"
+  },
+  {
+    "scene": "common",
+    "part": "eye-closed",
+    "prompt": "Use case: illustration-story. Create ONE SINGLE gently arched navy eyelid LINE on a genuinely transparent background for a cute baby seal blink. The provided open eye is STYLE REFERENCE ONLY. Do not draw an eyeball, egg, enclosing oval, cream shape, fur patch, eyelid skin surface, white border, pupil, iris, highlights or background. ONLY a clean slightly tapered dark navy crescent stroke, curving up in the center with rounded tapered ends. No glow, no shadow, no semitransparent cloud, no blur. Opaque navy ink, actual alpha zero outside the stroke. Center it with generous transparent margin, 1536x1536. This is the complete closed eyelid graphic, not a cutout from a face.",
+    "reference": ["design/landing-v5/generated/common-eye-open.png"],
+    "source": "design/landing-v5/generated/common-eye-closed.png",
+    "tool": "built-in image_gen",
+    "revision": "Removed unwanted oval/glow; selected replacement",
+    "sourceSha256": "e8dc01d0c1dbe5b954fd8df8671d942cf7363385f6a5b8e5b091590226bfd021"
+  },
+  {
+    "scene": "common",
+    "part": "mouth-open",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY the tiny complete nose-and-mouth feature for this seal: pink heart-shaped nose with white highlight, short navy philtrum and cute smiling open mouth with coral tongue. Transparent NEGATIVE SPACE around the navy smile lines, not a large fur-colored oval or cheek patch. No surrounding head/fur, no eyes, whiskers or cheeks. Complete crisp facial-feature sprite.",
+    "reference": ["public/brand/landing-v3/hero-960.webp"],
+    "source": "design/landing-v5/generated/common-mouth-open.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "3f89d9958300496d23b48a486d006fb8ec4b0e5fabe0062b5ad4121b3c13a78a"
+  },
+  {
+    "scene": "common",
+    "part": "mouth-smile",
+    "prompt": "Use case: illustration-story. The provided image is the exact mouth STYLE reference. Generate ONE separate closed-smile facial-feature sprite on actual transparent alpha: the SAME pink heart-shaped nose with a tiny white highlight and thin dark navy outline, the same short opaque navy vertical philtrum below, and a simple thin opaque navy W-shaped contented smile. NO open mouth or tongue. NO surrounding face fur, cream patch, head, eyes, cheeks or background. Crucially NO glow, NO blue haze, NO shadows, NO blur, NO translucent surrounding paint: every painted pixel belongs to the crisp nose or thin smile lines; alpha is zero everywhere else. Keep original line weight and palette. Centered with transparent margin, 1536x1536.",
+    "reference": ["design/landing-v5/generated/common-mouth-open.png"],
+    "source": "design/landing-v5/generated/common-mouth-smile.png",
+    "tool": "built-in image_gen",
+    "revision": "Removed unwanted oval/glow; selected replacement",
+    "sourceSha256": "f1eacd2977b351bd8b7cab6163ec6f041c9c756e0cd69476640034412dddec2c"
+  },
+  {
+    "scene": "hero",
+    "part": "background",
+    "prompt": "Use case: illustration-story. Asset type: one complete stationary scenery layer. The image is a STYLE/COMPOSITION REFERENCE; create clean new artwork, not an erasure patch. Create a NEW 3:2 background plate matching the reference's friendly coral-and-cream train, curved track, golden sun and pale clouds. KEEP the original composition/camera with the driver's window in the upper left-center. REMOVE the seal completely: the empty driver's cabin has coherent dark blue-gray upholstery and a fully reconstructed seat behind where the seal was. No face, no body parts, no waving limb, no floating ticket, no motion streaks. Retain the COMPLETE train, rail, sun and clouds, with true transparency outside the illustration. 1920x1280. Crisp painted edges, no white matte, no labels or text.",
+    "reference": ["public/brand/landing-v3/hero-960.webp"],
+    "source": "design/landing-v5/generated/hero-background.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "85c8c1a8a3f13797fca3ed286c2fd05ec4e57300917ecba8cf38b711ab428b7c"
+  },
+  {
+    "scene": "hero",
+    "part": "tail",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY the complete tail of this baby seal: one short tapering peduncle/root at UPPER RIGHT flowing continuously into TWO rounded lobes/flukes spreading at LOWER LEFT. Pale gray with a few small darker gray spots and ivory upper-left highlights. The rounded proximal root includes 40% extra solid overlap to slide deeply under the torso. No line across the attachment face. Whole complete tail, no torso, flippers, head or props.",
+    "reference": ["public/brand/landing-v3/hero-960.webp", "design/landing-v5/references/hero-body-initial.png"],
+    "source": "design/landing-v5/generated/hero-tail.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "a6044383befcf116a28789c887e4befe95a09e7717fd27b2aeaf84d2bc6e4ea3"
+  },
+  {
+    "scene": "common",
+    "part": "sparkle",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. ONE complete tiny four-point golden sparkle with a thin cream highlight, clean opaque shape, no surrounding glow cloud. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/hero-960.webp"],
+    "source": "design/landing-v5/generated/common-sparkle.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "deb31d5247b639da19e832f5cfa4bd9d71908d2855dc29ade73d953faaf585cf"
+  },
+  {
+    "scene": "pick",
+    "part": "body",
+    "prompt": "Edit target image1 ONLY. Preserve this COMPLETE isolated seal torso exactly: silhouette, proportions, orientation, cream neck/belly, lavender sides, spots and smooth upper-left pastel shading. RESTORE the continuous thin dark NAVY exterior outline around its lower belly, hindquarter and flanks. Leave ONLY ONE SHORT uninked tail insertion on the LEFT flank only, between55% and68% of torso height; that short surface has full solid lavender skin matching the tail root in image2. Every other exterior perimeter segment MUST have a clean dark navy outline, including both sides just above and below that insertion. Keep the hidden neck attachment opaque ivory. No cut, feathering, white rim, pale edge, hole or missing paint. No tail, head, limbs or props. One complete torso on transparent background,1254px square or larger.",
+    "reference": [
+      "design/landing-v5/references/pick-body-before-contour-review.png",
+      "design/landing-v5/references/pick-tail-before-contour-review.png"
+    ],
+    "source": "design/landing-v5/generated/pick-body.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "825a60bf2fb806f4eb0a9f552ba72d23d443364b1c213840c510fb143411ac41",
+    "revisionNote": "Regenerated contours after full-resolution independent frame and joint review; exposed outlines restored and concealed insertion narrowed."
+  },
+  {
+    "scene": "pick",
+    "part": "head",
+    "prompt": "Edit target image1 ONLY. Preserve exactly this complete isolated cartoon seal head: shape, orientation, tuft, forehead spots, blush, whiskers, pastel lavender/ivory paint and upper-left shading. Keep eye/nose/mouth areas blank opaque paint. Correct its OUTLINE, not its anatomy: Only the lowest CENTRAL20% of the head silhouette is an uninked ivory neck insertion. Restore the stroke around ALL remaining cheek and jaw edges, especially both lower corners. Match the existing thin clean dark NAVY exposed contour. Do not taper, fade or erase the exterior line anywhere else. No stepped cut, white fringe or fuzzy edge. Full solid opaque anatomy including the hidden neck, crisp alpha. No body, eyes, nose, mouth, other parts or text. Transparent background, high resolution1254px square or larger.",
+    "reference": [
+      "design/landing-v5/references/pick-head-before-contour-review.png",
+      "design/landing-v5/references/pick-body-before-contour-review.png"
+    ],
+    "source": "design/landing-v5/generated/pick-head.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "e4c53f03f06b8c6a19f6b33b9c83245648ae38403bc9c676e9e26c79d3fe4aa8",
+    "revisionNote": "Regenerated contours after full-resolution independent frame and joint review; exposed outlines restored and concealed insertion narrowed."
+  },
+  {
+    "scene": "pick",
+    "part": "near-flipper",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the COMPLETE near flipper in image 1, preserving the paddle's exact orientation and one-ended anatomy. Broad complete shoulder root is LOWER LEFT, rounded distal finger tip UPPER RIGHT. Fix the hidden root: the lower-left proximal 35 percent is uniform lavender #CECBDC, NO ivory patch, no dots, no closing outline, no bright rim and no crease across the shoulder. It extends generously under the torso. Keep thin navy outer ink on the exposed distal sides and rounded tip, and one subtle finger crease only at that upper-right TIP. Not a tail, not forked, not two-ended hands. No torso or props.",
+    "reference": [
+      "design/landing-v5/references/pick-near-flipper-previous.png",
+      "design/landing-v5/references/pick-body-previous.png",
+      "public/brand/landing-v3/pick-960.webp"
+    ],
+    "source": "design/landing-v5/generated/pick-near-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "a0788a047caa2ba575e46062b13b91197ccbf19c232c9541badd22c2043b3e4e",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "pick",
+    "part": "far-flipper",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE complete relaxed curved seal flipper. Broad rounded shoulder root at UPPER RIGHT, rounded distal tip at LOWER LEFT. Add 35% extra hidden shoulder overlap with the same pale gray paint, no dark line across attachment face. Thin navy outline around exposed sides and tip, one small finger crease. Whole unoccluded appendage, no body, head, other limbs, props or scenery.",
+    "reference": ["public/brand/landing-v3/pick-960.webp", "design/landing-v5/references/hero-body-initial.png"],
+    "source": "design/landing-v5/generated/pick-far-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "9bceb270fcf53943dad0d930f2eb3b18cf907bd5fe85c1994b8522f9d34fb658"
+  },
+  {
+    "scene": "pick",
+    "part": "tail",
+    "prompt": "Edit ONLY the complete isolated two-fluke seal tail in image1. Preserve its EXACT current whole shape, orientation and proportions. RESTORE the thin clean dark NAVY contour along BOTH LONG LATERAL SIDES of the stalk, continuously from the two distal fluke outlines right up to the end of the proximal root. Only the SHORT CROSSWISE CAP across the very upper-right end of the root remains UNINKED; both side contours must reach that cap, with no fading, white edge or break along the sides. Keep the entire root solid opaque matching pale lavender #CECBDC, consistent with the body in image2. Remove spots, highlights and ivory markings from the proximal HALF of the stalk so an overlying torso cannot cut through them. Keep highlights and ivory underside only on distal flukes, with no sharp patch boundary in the root. Full complete tail with two rounded flukes, no other parts. No holes, feathering, fuzzy alpha, glow, backdrop or cast shadow. Transparent background,1254px square or larger.",
+    "reference": [
+      "design/landing-v5/references/pick-tail-before-contour-review.png",
+      "design/landing-v5/references/pick-body-before-contour-review.png"
+    ],
+    "source": "design/landing-v5/generated/pick-tail.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "47f2e55827275071df9f4b453e14e5014a741259fb6afc4df452c9d0e3e2236c",
+    "revisionNote": "Regenerated contours after full-resolution independent frame and joint review; exposed outlines restored and concealed insertion narrowed."
+  },
+  {
+    "scene": "relax",
+    "part": "body",
+    "prompt": "Edit target image1 ONLY. Preserve this COMPLETE isolated seal torso exactly: silhouette, proportions, orientation, cream neck/belly, lavender sides, spots and smooth upper-left pastel shading. RESTORE the continuous thin dark NAVY exterior outline around its lower belly, hindquarter and flanks. Leave ONLY ONE SHORT uninked tail insertion on the far RIGHT end only, between35% and55% of torso height; that short surface has full solid lavender skin matching the tail root in image2. Every other exterior perimeter segment MUST have a clean dark navy outline, including both sides just above and below that insertion. Keep the hidden neck attachment opaque ivory. No cut, feathering, white rim, pale edge, hole or missing paint. No tail, head, limbs or props. One complete torso on transparent background,1254px square or larger.",
+    "reference": [
+      "design/landing-v5/references/relax-body-before-contour-review.png",
+      "design/landing-v5/references/relax-tail-before-contour-review.png"
+    ],
+    "source": "design/landing-v5/generated/relax-body.png",
+    "tool": "built-in image_gen",
+    "revision": "Torso-only replacement; no baked-in tail",
+    "revisionNote": "Regenerated contours after full-resolution independent frame and joint review; exposed outlines restored and concealed insertion narrowed.",
+    "sourceSha256": "12afc218e647fff73fbd0b4ea63561119d5eee1e91c2feaacbdcaabc180696f2"
+  },
+  {
+    "scene": "relax",
+    "part": "head",
+    "prompt": "Edit ONLY this complete isolated baby seal head. Preserve exactly its current proportions, tuft, spots, blush, whiskers, ivory face, lavender scalp, upper-left smooth shading and blank eye/nose/mouth areas. Correct the lower cheek outline: RESTORE the clean thin DARK NAVY exterior ink continuously around the LEFT cheek and the LOWER LEFT jaw, continuing beneath the chin across the left 65% of its bottom curve. This head reclines on its LEFT side with its body extending to the RIGHT, so only the LOWER RIGHT 30% of the chin/neck has an UNINKED warm ivory attachment surface that will overlap the body. No outline gap anywhere else. Keep that right neck attachment full opaque skin, crisp alpha, no feathering or white matte. Complete solid head including hidden neck overlap, no head holes. No body, limbs, face glyphs, sunglasses or props. One image, transparent background, high resolution square at least1254px.",
+    "reference": ["design/landing-v5/references/relax-head-before-grip-fix.png"],
+    "source": "design/landing-v5/generated/relax-head.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "0ee7446b5c0e8b8ef830fa9ae0a7bbd7aeadf030c8266369bfd35e2a0ad9751b",
+    "revisionNote": "Regenerated complete part after independent visual review of exposed cheek outline and paper grips."
+  },
+  {
+    "scene": "relax",
+    "part": "near-flipper",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY ONE COMPLETE near flipper, a long curved one-ended paddle. Broad smooth shoulder root at LOWER LEFT around 18 percent x,82 percent y, and ONE rounded paddle tip at UPPER RIGHT. There must be NO fork, NO pair of flukes, NO second tip, NO split fingers like a tail. A single subtle curved finger crease is near the one upper-right distal tip. Proximal lower-left 35 percent is complete uniform lavender #CECBDC, without outlines, spots or a bright edge across its shoulder attachment. Distal exposed sides have thin navy ink and an ivory underside. Whole hidden anatomy, no head/body/chair/props.",
+    "reference": [
+      "design/landing-v5/references/pick-near-flipper-previous.png",
+      "public/brand/landing-v3/relax-960.webp"
+    ],
+    "source": "design/landing-v5/generated/relax-near-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "f5a04ece364f105131f2ef12d992fa6afa5339f40514d74caf6aa43381cc7bdd",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "relax",
+    "part": "far-flipper",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE complete relaxed curved seal flipper. Broad rounded shoulder root at UPPER RIGHT, rounded distal tip at LOWER LEFT. Add 35% extra hidden shoulder overlap with the same pale gray paint, no dark line across attachment face. Thin navy outline around exposed sides and tip, one small finger crease. Whole unoccluded appendage, no body, head, other limbs, props or scenery.",
+    "reference": ["public/brand/landing-v3/relax-960.webp", "design/landing-v5/references/hero-body-initial.png"],
+    "source": "design/landing-v5/generated/relax-far-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "5ca0a48e98a31729064f721bc9259c44a148db7cda742da06ff16c002301546c"
+  },
+  {
+    "scene": "relax",
+    "part": "tail",
+    "prompt": "Edit ONLY the complete isolated tail in image1. Preserve exactly its whole right-facing shape, two flukes, opaque anatomy, crisp alpha and navy outlines. Correct the proximal stalk colour ONLY: the LEFT70% of image width must be uniform muted lavender RGB(195,191,229), hex #C3BFE5, matching the dark lavender flank in image2. In that left70%, the lavender reaches ALL THE WAY UP to the upper edge and down to the lower edge: no cream, no bright lavender rim, no highlight, no white matte, no lighter gradient at the body attachment. The present root is too light (roughly RGB220,210,236) and creates a visible seam against the darker torso. Keep the root paint close to #C3BFE5 throughout that region. Let the warm ivory INSIDE THE TWO DISTAL FLUKES resume only to the RIGHT of70% width, through a smooth curved colour transition near the fork. This is colour shading, not an alpha fade; all skin stays solid opaque. Do not move or reshape anything. No other part, scene, text or cast shadow. Transparent background, high resolution.",
+    "reference": [
+      "design/landing-v5/references/relax-tail-before-exact-root.png",
+      "design/landing-v5/generated/relax-body.png"
+    ],
+    "source": "design/landing-v5/generated/relax-tail.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "826fc65a8de5dd565039c4bddef2852d9e2a2ad818d55ec9e5c620190e352dd6",
+    "revisionNote": "Regenerated complete tail with a darker lavender proximal stalk matching the torso; final joint geometry and colour reviewed in rendered frames."
+  },
+  {
+    "scene": "watch",
+    "part": "body",
+    "prompt": "Edit target image1 ONLY. Preserve this COMPLETE isolated seal torso exactly: silhouette, proportions, orientation, cream neck/belly, lavender sides, spots and smooth upper-left pastel shading. RESTORE the continuous thin dark NAVY exterior outline around its lower belly, hindquarter and flanks. Leave ONLY ONE SHORT uninked tail insertion on the RIGHT flank only, between60% and72% of torso height; that short surface has full solid lavender skin matching the tail root in image2. Every other exterior perimeter segment MUST have a clean dark navy outline, including both sides just above and below that insertion. Keep the hidden neck attachment opaque ivory. No cut, feathering, white rim, pale edge, hole or missing paint. No tail, head, limbs or props. One complete torso on transparent background,1254px square or larger.",
+    "reference": [
+      "design/landing-v5/references/watch-body-before-contour-review.png",
+      "design/landing-v5/generated/watch-tail.png"
+    ],
+    "source": "design/landing-v5/generated/watch-body.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "34c39dd574a6b0e19d1dd4801567574360463aa8e08839d1211019047c0a93f3",
+    "revisionNote": "Regenerated contours after full-resolution independent frame and joint review; exposed outlines restored and concealed insertion narrowed."
+  },
+  {
+    "scene": "watch",
+    "part": "head",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw the COMPLETE head in image 1 in exactly the same orientation, proportions, tuft, forehead spots, blush and whiskers, with its normal opaque blank eye and nose/mouth areas (no eyes, eyelids, nose or mouth: those are separate glyphs). Correct the attachment: REPLACE the gray neck pedestal/tab with a broad short IVORY neck continuation that flows from the chin. Remove ALL dark jaw closure lines across the bottom central 65 percent and around that neck attachment; the ivory head and torso must merge without a collar or outlined oval. Keep navy exterior ink on the outer cheeks and forehead, tapering it out before the central lower neck interface. The whole lower head/neck is complete, solid, opaque, crisply edged ivory, not erased or feathered. No body, limbs, props or text.",
+    "reference": [
+      "design/landing-v5/references/watch-head-previous.png",
+      "design/landing-v5/generated/hero-head.png",
+      "public/brand/landing-v3/watch-960.webp"
+    ],
+    "source": "design/landing-v5/generated/watch-head.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "42bcec59947bf1c2a3e6722d4a70b1bb3717eeecdf2e78f5b3c2ca2722cb62d9",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "watch",
+    "part": "near-flipper",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE complete curved seal flipper for an articulated gesture. Shoulder root at LOWER LEFT, rounded distal tip at UPPER RIGHT. Broad rounded shoulder with 35% extra hidden overlap, smooth same-gray paint; no dark line across the shoulder attachment face. Thin navy outline only on exposed sides and tip, one small distal finger crease. The entire appendage including hidden shoulder must be present. No torso, head, other limbs, props or scenery.",
+    "reference": ["public/brand/landing-v3/watch-960.webp", "design/landing-v5/references/hero-body-initial.png"],
+    "source": "design/landing-v5/generated/watch-near-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "42aae16a94a0d32094efa3ae2eb781656b03885993f712d212b3a4923f7bb606"
+  },
+  {
+    "scene": "watch",
+    "part": "far-flipper",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE complete relaxed curved seal flipper. Broad rounded shoulder root at UPPER RIGHT, rounded distal tip at LOWER LEFT. Add 35% extra hidden shoulder overlap with the same pale gray paint, no dark line across attachment face. Thin navy outline around exposed sides and tip, one small finger crease. Whole unoccluded appendage, no body, head, other limbs, props or scenery.",
+    "reference": ["public/brand/landing-v3/watch-960.webp", "design/landing-v5/references/hero-body-initial.png"],
+    "source": "design/landing-v5/generated/watch-far-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "ef418ba5c19f13f84d550f5869f89e10af29b1ed1706e69d3e546dfcafce6967"
+  },
+  {
+    "scene": "watch",
+    "part": "tail",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY one COMPLETE seal tail with exactly TWO broad rounded flukes, like image 1. The broad complete proximal root stays at the UPPER RIGHT and the two flukes point toward the LOWER LEFT. Make the peduncle SHORTER AND BROADER, flowing into the flukes rather than a long thin handle or leg. The proximal upper-right 35 percent has uniform lavender #CECBDC with NO navy/gray closing contour anywhere across its attachment, NO spots or edge highlight in that root. The root must disappear seamlessly under/over matching torso skin, rather than being an outlined oval pasted onto it. Thin navy ink is only on the exposed distal sides and fluke tips. Preserve pale ivory underside on distal tail where the original has it. Full opaque unoccluded anatomy; no torso, other parts or props.",
+    "reference": [
+      "design/landing-v5/references/watch-tail-previous.png",
+      "design/landing-v5/references/watch-body-previous.png",
+      "public/brand/landing-v3/watch-960.webp"
+    ],
+    "source": "design/landing-v5/generated/watch-tail.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "2a519956fa95da3fb30479926305e80aa6a2e8774e979a4a787f946c1c13f05c",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "catch",
+    "part": "body",
+    "prompt": "Edit ONLY the complete isolated torso in image1, preserving exactly its shape, proportions, orientation, opaque cream belly/neck and lavender back. Image2 shows the assembled seal and the bad tail seam to fix, and image3 is its separate complete tail. WIDEN the uninked insertion on the lower-LEFT hindquarter: remove the dark outline along the LEFTMOST rounded torso perimeter from about45% to90% of torso height, including the long inward U-shaped closing line that currently crosses the tail root in image2. Replace that line with FULL opaque matching lavender root paint, not a pale edge, cut or hole. Keep the actual exposed top and bottom body outlines wherever they do not overlap the tail, tapering their ink smoothly into the concealed insertion. No white fringe or fuzzy alpha at the insertion. No added tail, flippers or head. Complete full torso with generous hidden overlap, transparent background, at least1254px square.",
+    "reference": [
+      "design/landing-v5/references/catch-body-before-assembly-review.png",
+      "design/landing-v5/references/catch-before-assembly-review.png",
+      "design/landing-v5/generated/catch-tail.png"
+    ],
+    "source": "design/landing-v5/generated/catch-body.png",
+    "tool": "built-in image_gen",
+    "revision": "Rounded torso replacement; prior generated attempt used only as supporting reference",
+    "sourceSha256": "b2a50a1081b7bf21429b0ca2a020baff3d7a0611f0307c3facbbc4d748b7c4e8",
+    "revisionNote": "Regenerated complete part after joint assembly preflight."
+  },
+  {
+    "scene": "catch",
+    "part": "head",
+    "prompt": "Edit ONLY this complete isolated cartoon seal head. Preserve its exact shape, pose, tuft, spots, blush, whiskers, lavender scalp, ivory face and smooth pastel shading. RESTORE a continuous clean DARK NAVY exterior outline around the ENTIRE silhouette, including the complete bottom chin and the currently open lower-left neck edge. No contour gap anywhere, and NO white/pale rim, feathering or fading at any edge. The entire head including hidden neck remains solid opaque paint on a clean transparent background. Blank normal opaque eye/nose/mouth areas as in the reference. No torso, limbs, eyes, nose, mouth or props. Same thin navy stroke weight as existing outer cheeks. One complete high resolution square image.",
+    "reference": ["design/landing-v5/references/catch-head-before-assembly-review.png"],
+    "source": "design/landing-v5/generated/catch-head.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "dee94ff92dfd1632cbb78dfb3b64c5536a103bbc36ae03c2fad11286026a0872",
+    "revisionNote": "Regenerated complete part after joint assembly preflight."
+  },
+  {
+    "scene": "catch",
+    "part": "near-flipper",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the COMPLETE near flipper in image 1, preserving the paddle's exact orientation and one-ended anatomy. Broad complete shoulder root is LOWER LEFT, rounded distal finger tip UPPER RIGHT. Fix the hidden root: the lower-left proximal 35 percent is uniform lavender #CECBDC, NO ivory patch, no dots, no closing outline, no bright rim and no crease across the shoulder. It extends generously under the torso. Keep thin navy outer ink on the exposed distal sides and rounded tip, and one subtle finger crease only at that upper-right TIP. Not a tail, not forked, not two-ended hands. No torso or props.",
+    "reference": [
+      "design/landing-v5/references/catch-near-flipper-previous.png",
+      "design/landing-v5/references/catch-body-previous.png",
+      "public/brand/landing-v3/catch-960.webp"
+    ],
+    "source": "design/landing-v5/generated/catch-near-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "c07a26f2d225acc66432689fcb5dee7ecacb9262c15fb60057b736e484a9c8c2",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "catch",
+    "part": "far-flipper",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE complete relaxed curved seal flipper. Broad rounded shoulder root at UPPER RIGHT, rounded distal tip at LOWER LEFT. Add 35% extra hidden shoulder overlap with the same pale gray paint, no dark line across attachment face. Thin navy outline around exposed sides and tip, one small finger crease. Whole unoccluded appendage, no body, head, other limbs, props or scenery.",
+    "reference": ["public/brand/landing-v3/catch-960.webp", "design/landing-v5/references/hero-body-initial.png"],
+    "source": "design/landing-v5/generated/catch-far-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "8e5a3eb0c1e025b86f0649a514daa6fcd9e34428c2f4b12abc5f88fd343354c0"
+  },
+  {
+    "scene": "catch",
+    "part": "tail",
+    "prompt": "Edit ONLY the complete isolated two-fluke seal tail in image1. Preserve its EXACT current whole shape, orientation and proportions. RESTORE the thin clean dark NAVY contour along BOTH LONG LATERAL SIDES of the stalk, continuously from the two distal fluke outlines right up to the end of the proximal root. Only the SHORT CROSSWISE CAP across the very upper-right end of the root remains UNINKED; both side contours must reach that cap, with no fading, white edge or break along the sides. Keep the entire root solid opaque matching pale lavender #CECBDC, consistent with the body in image2. Remove spots, highlights and ivory markings from the proximal HALF of the stalk so an overlying torso cannot cut through them. Keep highlights and ivory underside only on distal flukes, with no sharp patch boundary in the root. Full complete tail with two rounded flukes, no other parts. No holes, feathering, fuzzy alpha, glow, backdrop or cast shadow. Transparent background,1254px square or larger.",
+    "reference": [
+      "design/landing-v5/references/catch-tail-before-contour-review.png",
+      "design/landing-v5/references/catch-body-before-contour-review.png"
+    ],
+    "source": "design/landing-v5/generated/catch-tail.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "a71d11aea765c578ec3d20f240d72ad85bc5ac1632718a947f51cdf0c07e8124",
+    "revisionNote": "Regenerated contours after full-resolution independent frame and joint review; exposed outlines restored and concealed insertion narrowed."
+  },
+  {
+    "scene": "inbox",
+    "part": "body",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the complete torso in image 1. Preserve its exact outer silhouette, pose and proportions. Continue the warm ivory belly ALL THE WAY UP the front of the upper neck attachment to its top, like image 2. No gray neck collar or navy horizontal top closure. The outer left/right flank joint areas are consistent lavender #CECBDC, with no dark spots or shading seams in the attachment areas. Keep the ivory front neck #F8EBDE and smooth side shading elsewhere. Keep the complete plump torso only; no envelope, head or flippers. No head, face, flippers, tail, props, extra anatomy or text. Full hidden attachment paint, not holes.",
+    "reference": [
+      "design/landing-v5/references/inbox-body-previous.png",
+      "design/landing-v5/generated/hero-body.png",
+      "public/brand/landing-v3/inbox-960.webp"
+    ],
+    "source": "design/landing-v5/generated/inbox-body.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "3dd2256fa42ad467abb6ab68931b1e90605a393493f70ab9ef201b2c20fda708",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "inbox",
+    "part": "head",
+    "prompt": "Edit target image1 ONLY. Preserve exactly this complete isolated cartoon seal head: shape, orientation, tuft, forehead spots, blush, whiskers, pastel lavender/ivory paint and upper-left shading. Keep eye/nose/mouth areas blank opaque paint. Correct its OUTLINE, not its anatomy: RESTORE A CONTINUOUS NAVY OUTLINE around the ENTIRE head silhouette, including BOTH lower cheeks, stepped corners and the COMPLETE bottom chin/neck. No outline gap anywhere: the bottom neck is hidden behind a ticket in the final rig. Match the existing thin clean dark NAVY exposed contour. Do not taper, fade or erase the exterior line anywhere else. No stepped cut, white fringe or fuzzy edge. Full solid opaque anatomy including the hidden neck, crisp alpha. No body, eyes, nose, mouth, other parts or text. Transparent background, high resolution1254px square or larger.",
+    "reference": [
+      "design/landing-v5/references/inbox-head-before-contour-review.png",
+      "design/landing-v5/generated/inbox-body.png"
+    ],
+    "source": "design/landing-v5/generated/inbox-head.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "ffaf44bb0137514a3f742d484b40371cf85dae11869b03282c9860cd1d60dfa3",
+    "revisionNote": "Regenerated contours after full-resolution independent frame and joint review; exposed outlines restored and concealed insertion narrowed."
+  },
+  {
+    "scene": "inbox",
+    "part": "near-flipper",
+    "prompt": "A single isolated cartoon seal flipper on transparent background, matching the pastel lavender, ivory, navy outline and soft cel shading of this reference. Draw a bent hook shape, like an upside-down J : broad complete root at bottom left, narrow shaft rising along the left side, then a rounded bend at the top, and a short paddle curling toward the right and downward. Exactly one connected flipper, no forks, no other objects. The rounded fingertip ends in the upper right quadrant and has a short curved crease. Ivory palm, lavender outer side, solid opaque paint, clean hard alpha silhouette. Entire flipper fits inside the square with transparent margin. Finished friendly children's illustration, high resolution at least1254 square.",
+    "reference": ["design/landing-v5/references/inbox-near-flipper-before-grip-fix.png"],
+    "source": "design/landing-v5/generated/inbox-near-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "05f784cfe15e0d0d2674d6eb4a0332d37303e1f73c7a896ed0ad3e8b77960e46",
+    "revisionNote": "Regenerated complete part after independent visual review of exposed cheek outline and paper grips."
+  },
+  {
+    "scene": "inbox",
+    "part": "far-flipper",
+    "prompt": "A single isolated cartoon seal flipper on transparent background, matching the pastel lavender, ivory, navy outline and soft cel shading of this reference. Draw a bent hook shape, like an upside-down J mirrored horizontally: broad complete root at bottom right, narrow shaft rising along the right side, then a rounded bend at the top, and a short paddle curling toward the left and downward. Exactly one connected flipper, no forks, no other objects. The rounded fingertip ends in the upper left quadrant and has a short curved crease. Ivory palm, lavender outer side, solid opaque paint, clean hard alpha silhouette. Entire flipper fits inside the square with transparent margin. Finished friendly children's illustration, high resolution at least1254 square.",
+    "reference": ["design/landing-v5/references/inbox-far-flipper-before-grip-fix.png"],
+    "source": "design/landing-v5/generated/inbox-far-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "a061a929028a5eeba22464ee949a854e7a0681bc5db14e83e40313118f511212",
+    "revisionNote": "Regenerated complete part after independent visual review of exposed cheek outline and paper grips."
+  },
+  {
+    "scene": "inbox",
+    "part": "tail",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY the complete tail of this baby seal: one short tapering peduncle/root at UPPER RIGHT flowing continuously into TWO rounded lobes/flukes spreading at LOWER LEFT. Pale gray with a few small darker gray spots and ivory upper-left highlights. The rounded proximal root includes 40% extra solid overlap to slide deeply under the torso. No line across the attachment face. Whole complete tail, no torso, flippers, head or props.",
+    "reference": ["public/brand/landing-v3/inbox-960.webp", "design/landing-v5/references/hero-body-initial.png"],
+    "source": "design/landing-v5/generated/inbox-tail.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "45c5c77d8d8289761f565047f67bab6e359558105dfd09fd43c4984973d4b01a"
+  },
+  {
+    "scene": "why",
+    "part": "body",
+    "prompt": "Edit target image 1 ONLY: complete isolated baby seal torso animation layer. Preserve its exact silhouette, proportions, existing cream belly, lavender side, cream neck, all positions, smooth pastel shading and upper-left light. Correct the dark outline on the BOTTOM rounded baseline across the middle 85% of the torso width; leave only the leftmost and rightmost side outline, tapering it out well before the bottom centre: remove that navy/gray outline completely, replacing it with the adjacent solid warm ivory in the centre and pale lavender on either side skin paint, with an absolutely CRISP OPAQUE alpha edge. This is the broad tail attachment surface. It must have NO closing stroke, dark line, dotted arc, edge shadow, white matte or highlight. Image 2 shows the intended style of an uninked attachment surface. Keep every other exposed exterior navy stroke intact. Full COMPLETE opaque torso, no holes or missing anatomy. Do NOT add the tail, any limb, face or prop. Transparent background, high resolution square at least 1254px. This is a finished polished animation layer.",
+    "reference": [
+      "design/landing-v5/references/why-body-before-open-root.png",
+      "design/landing-v5/references/pick-body-before-contour-review.png"
+    ],
+    "source": "design/landing-v5/generated/why-body.png",
+    "tool": "built-in image_gen",
+    "revision": "Torso-only replacement; no baked-in tail",
+    "revisionNote": "Generated complete opaque torso with uninked tail insertion, after visual review.",
+    "sourceSha256": "2cdf15616a88ed2abe66a9d5ebe82b4c83b51036d15ebe9968ba76ff3c795bbc"
+  },
+  {
+    "scene": "why",
+    "part": "head",
+    "prompt": "Edit target image1 ONLY. Preserve exactly this complete isolated cartoon seal head: shape, orientation, tuft, forehead spots, blush, whiskers, pastel lavender/ivory paint and upper-left shading. Keep eye/nose/mouth areas blank opaque paint. Correct its OUTLINE, not its anatomy: Only a SHORT lower-LEFT neck insertion centered at40% of head width, about18% of total head width, remains uninked ivory. Restore the complete bottom-RIGHT cheek and jaw contour through to that left insertion. Match the existing thin clean dark NAVY exposed contour. Do not taper, fade or erase the exterior line anywhere else. No stepped cut, white fringe or fuzzy edge. Full solid opaque anatomy including the hidden neck, crisp alpha. No body, eyes, nose, mouth, other parts or text. Transparent background, high resolution1254px square or larger.",
+    "reference": [
+      "design/landing-v5/references/why-head-before-contour-review.png",
+      "design/landing-v5/generated/why-body.png"
+    ],
+    "source": "design/landing-v5/generated/why-head.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "d0f13645f40567a4606994613e5ba9e9fd487b4b7d14ba57d337ace4eb79385b",
+    "revisionNote": "Regenerated contours after full-resolution independent frame and joint review; exposed outlines restored and concealed insertion narrowed."
+  },
+  {
+    "scene": "why",
+    "part": "near-flipper",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the COMPLETE near flipper in image 1, preserving the paddle's exact orientation and one-ended anatomy. Broad complete shoulder root is LOWER LEFT, rounded distal finger tip UPPER RIGHT. Fix the hidden root: the lower-left proximal 35 percent is uniform lavender #CECBDC, NO ivory patch, no dots, no closing outline, no bright rim and no crease across the shoulder. It extends generously under the torso. Keep thin navy outer ink on the exposed distal sides and rounded tip, and one subtle finger crease only at that upper-right TIP. Not a tail, not forked, not two-ended hands. No torso or props.",
+    "reference": [
+      "design/landing-v5/references/why-near-flipper-previous.png",
+      "design/landing-v5/references/why-body-previous.png",
+      "public/brand/landing-v3/why-960.webp"
+    ],
+    "source": "design/landing-v5/generated/why-near-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "a1a3884cdf662efc9175d1ec9e339878e1808b6d1f4478eac178f715eab67877",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "why",
+    "part": "far-flipper",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE complete relaxed curved seal flipper. Broad rounded shoulder root at UPPER RIGHT, rounded distal tip at LOWER LEFT. Add 35% extra hidden shoulder overlap with the same pale gray paint, no dark line across attachment face. Thin navy outline around exposed sides and tip, one small finger crease. Whole unoccluded appendage, no body, head, other limbs, props or scenery.",
+    "reference": ["public/brand/landing-v3/why-960.webp", "design/landing-v5/references/hero-body-initial.png"],
+    "source": "design/landing-v5/generated/why-far-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "588011d82aa42ddf4cc91578c8ec8b95d2f07db85b2f292776ec2791a2880074"
+  },
+  {
+    "scene": "why",
+    "part": "tail",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY one complete compact FAN-SHAPED seal tail, with exactly two broad rounded flukes side by side and a SHORT BROAD root at the TOP CENTER (not top right). The tail is symmetric around a vertical axis and supports a standing baby seal. Root is at 50 percent x,15 percent y, and flows directly into the fork: no thin stalk, no leg, no little separate feet. The upper half root is warm IVORY #F8EBDE, fully opaque and without ANY closing outline, highlights or spots across its attachment. The root is wide enough to overlap a broad torso taper. Distal two flukes have pale lavender sides and ivory center, with thin navy exposed outer contour only. No body, head, limbs, rock or props.",
+    "reference": [
+      "design/landing-v5/references/why-tail-previous.png",
+      "design/landing-v5/references/why-body-previous.png",
+      "public/brand/landing-v3/why-960.webp"
+    ],
+    "source": "design/landing-v5/generated/why-tail.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "9c054a4bf3321390bcfed712e5452ea5930bccf6fcbd6361dece6f91e076844a",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "cta",
+    "part": "body",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Redraw ONLY the complete torso in image 1. Preserve its exact outer silhouette, pose and proportions. Continue the warm ivory belly ALL THE WAY UP the front of the upper neck attachment to its top, like image 2. No gray neck collar or navy horizontal top closure. The outer left/right flank joint areas are consistent lavender #CECBDC, with no dark spots or shading seams in the attachment areas. Keep the ivory front neck #F8EBDE and smooth side shading elsewhere. Keep the same complete diagonal torso, no case, head, tail or limbs. No head, face, flippers, tail, props, extra anatomy or text. Full hidden attachment paint, not holes.",
+    "reference": [
+      "design/landing-v5/references/cta-body-previous.png",
+      "design/landing-v5/generated/hero-body.png",
+      "public/brand/landing-v3/cta-960.webp"
+    ],
+    "source": "design/landing-v5/generated/cta-body.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "054616db851a20a7602e66fff2cc635d9bf88c62a37bf846bcb4f16da8401743",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "cta",
+    "part": "head",
+    "prompt": "Edit target image1 ONLY. Preserve exactly this complete isolated cartoon seal head: shape, orientation, tuft, forehead spots, blush, whiskers, pastel lavender/ivory paint and upper-left shading. Keep eye/nose/mouth areas blank opaque paint. Correct its OUTLINE, not its anatomy: Only the lowest CENTRAL20% of the head silhouette remains an uninked ivory neck insertion. Restore ALL exposed outer cheeks and jaw edges, especially the complete RIGHT lower cheek. Match the existing thin clean dark NAVY exposed contour. Do not taper, fade or erase the exterior line anywhere else. No stepped cut, white fringe or fuzzy edge. Full solid opaque anatomy including the hidden neck, crisp alpha. No body, eyes, nose, mouth, other parts or text. Transparent background, high resolution1254px square or larger.",
+    "reference": [
+      "design/landing-v5/references/cta-head-before-contour-review.png",
+      "design/landing-v5/generated/cta-body.png"
+    ],
+    "source": "design/landing-v5/generated/cta-head.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "f84983d624cc9f84d8251b40881979fee712b91b2790a1144468dc91fcc3aa95",
+    "revisionNote": "Regenerated contours after full-resolution independent frame and joint review; exposed outlines restored and concealed insertion narrowed."
+  },
+  {
+    "scene": "cta",
+    "part": "near-flipper",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE complete curved seal flipper for an articulated gesture. Shoulder root at LOWER LEFT, rounded distal tip at UPPER RIGHT. Broad rounded shoulder with 35% extra hidden overlap, smooth same-gray paint; no dark line across the shoulder attachment face. Thin navy outline only on exposed sides and tip, one small distal finger crease. The entire appendage including hidden shoulder must be present. No torso, head, other limbs, props or scenery.",
+    "reference": ["public/brand/landing-v3/cta-960.webp", "design/landing-v5/references/hero-body-initial.png"],
+    "source": "design/landing-v5/generated/cta-near-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "08b0302db50c1c95c3861b5413c2c3ff1a76c34e194698d12cc72adfc849987b"
+  },
+  {
+    "scene": "cta",
+    "part": "far-flipper",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY ONE COMPLETE long WAVING far flipper, a narrow gently curved single paddle. Broad shoulder root at LOWER LEFT around 18 percent x,82 percent y, long forearm rising UP AND RIGHT to a rounded single upper-right paddle tip. The long forearm must remain visible beside the head rather than looking like a short ear. No fork, no flukes. Proximal lower-left 35 percent is opaque lavender #CECBDC, no closing ink line/bright edge/spots on that hidden shoulder root. Thin navy ink only on exposed distal silhouette, one short finger crease at the upper tip. Full part, no head/body/scarf/case/props.",
+    "reference": ["design/landing-v5/generated/hero-near-flipper.png", "public/brand/landing-v3/cta-960.webp"],
+    "source": "design/landing-v5/generated/cta-far-flipper.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "8503d136855fe3eb58dcd9374acc4c5e571f818ea356bc0871e9c4022ff8cde9",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "cta",
+    "part": "tail",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY the complete tail of this baby seal: one short tapering peduncle/root at UPPER RIGHT flowing continuously into TWO rounded lobes/flukes spreading at LOWER LEFT. Pale gray with a few small darker gray spots and ivory upper-left highlights. The rounded proximal root includes 40% extra solid overlap to slide deeply under the torso. No line across the attachment face. Whole complete tail, no torso, flippers, head or props.",
+    "reference": ["public/brand/landing-v3/cta-960.webp", "design/landing-v5/references/hero-body-initial.png"],
+    "source": "design/landing-v5/generated/cta-tail.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "5bd9584f7e6a31677d9a60d77a902513efcc3916bda2ca02bba7a112c30cdd5c"
+  },
+  {
+    "scene": "pick",
+    "part": "background",
+    "prompt": "Use case: illustration-story. Asset type: one complete stationary scenery layer. The image is a STYLE/COMPOSITION REFERENCE; create clean new artwork, not an erasure patch. Create a NEW 3:2 station background plate matching the original mint Victorian station, arched roof, cream platform, green bench, warm lamps, hills and flowers. REMOVE the seal and REMOVE the approaching train and phone completely; reconstruct all platform, walls and empty railway behind them. No animal, no character shadow, no phone, no train, no motion marks. True transparency outside the illustration's original rounded perimeter. 1920x1280. Crisp painted edges, no white matte, no labels or text.",
+    "reference": ["public/brand/landing-v3/pick-960.webp"],
+    "source": "design/landing-v5/generated/pick-background.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "e550fd88bc5301b48a931e79bba5fbb68bf87501b905f3130200dbff0eb77dde"
+  },
+  {
+    "scene": "relax",
+    "part": "background",
+    "prompt": "Use case: illustration-story. Asset type: one complete stationary scenery layer. The image is a STYLE/COMPOSITION REFERENCE; create clean new artwork, not an erasure patch. Create a NEW 3:2 background plate of the original sunny beach: coral striped wooden deckchair, golden parasol, small mint table with lemonade, pale sand, sparse plants, peach sun and clouds. REMOVE the entire seal and REMOVE sunglasses: reconstruct the COMPLETE striped chair fabric and supports where the seal lay. No animal, no body parts, no glasses, no face. Keep exact calm palette, thin outline and original camera. True transparent outside the illustration. 1920x1280. Crisp painted edges, no white matte, no labels or text.",
+    "reference": ["public/brand/landing-v3/relax-960.webp"],
+    "source": "design/landing-v5/generated/relax-background.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "992bf817952153c6d5d09e04f4c0a45193d5c808039ab5f42e6b0a20862e7785"
+  },
+  {
+    "scene": "watch",
+    "part": "background",
+    "prompt": "Use case: illustration-story. Asset type: one complete stationary scenery layer. The image is a STYLE/COMPOSITION REFERENCE; create clean new artwork, not an erasure patch. Create a NEW 3:2 background plate matching the night coastal watchtower, moon/stars, green hills, lighthouse, mint wooden gazebo and warm lantern. REMOVE the seal, binoculars, scarf and any search beam completely. Reconstruct the full gazebo floor and cabin behind them. Keep complete foreground railing, supports and ladder and original camera. No animal or ghost silhouette, no binoculars, scarf or floating effects. True transparency outside the rounded illustration. 1920x1280. Crisp painted edges, no white matte, no labels or text.",
+    "reference": ["public/brand/landing-v3/watch-960.webp"],
+    "source": "design/landing-v5/generated/watch-background.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "dc0a2b2c2a0e72c79ec09cdfc0cad8c638796fb34d045908008c8a007681f070"
+  },
+  {
+    "scene": "catch",
+    "part": "background",
+    "prompt": "Edit ONLY this empty scenery plate for a cartoon baby-seal animation. Preserve its exact 1536x1024 landscape composition, pale mint and coral swoosh along the bottom, navy line weight and soft pastel wash, with fully transparent unused canvas. REMOVE ALL FOUR detached mint/navy splash droplets above the swoosh, both the two LEFT droplets and two RIGHT droplets. Their entire shapes and their shadows disappear into clean transparent background. Also remove the two thin floating navy motion-streak lines above the swoosh. Retain only the complete broad mint/coral ground swoosh itself with its continuous lower outline. This empty plate must have no detached marks near moving seal anatomy. Do not add seal, flippers, tail, ticket, props, stars, words or new shapes. No animal anatomy is present in this plate. Keep the swoosh's existing shape, colours and placement unchanged; no rectangular patches, matte, new outlines or ghost droplets. True transparent alpha, high resolution.",
+    "reference": ["design/landing-v5/references/catch-background-before-clearance.png"],
+    "source": "design/landing-v5/generated/catch-background.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "13dc8dc6fd6711ac1079463ef2d0edfb091fbba724b06d0d611de6cda8b55b60",
+    "revisionNote": "Regenerated complete empty swoosh plate without detached splash marks or motion lines crowding the swept tail silhouette."
+  },
+  {
+    "scene": "inbox",
+    "part": "background",
+    "prompt": "Use case: illustration-story. Asset type: one complete stationary scenery layer. The image is a STYLE/COMPOSITION REFERENCE; create clean new artwork, not an erasure patch. Create ONE NEW 3:2 empty pink celebration background plate matching the reference's softly textured coral-pink round disk, occupying most of the artboard. REMOVE the entire seal, envelope, ticket, medal, ribbons, confetti and yellow excitement marks; reconstruct uninterrupted soft pink texture. No objects or ghost shapes at all, just the empty pink circular backdrop with transparent exterior. Keep original camera/palette and gentle watercolor material. 1920x1280. Crisp painted edges, no white matte, no labels or text.",
+    "reference": ["public/brand/landing-v3/inbox-960.webp"],
+    "source": "design/landing-v5/generated/inbox-background.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "2c5ae592c4f99f114b74fbda50b0310314f5477a00499092bacf1e10abcc8cac"
+  },
+  {
+    "scene": "why",
+    "part": "background",
+    "prompt": "Use case: illustration-story. Asset type: one complete stationary scenery layer. The image is a STYLE/COMPOSITION REFERENCE; create clean new artwork, not an erasure patch. Create ONE NEW 3:2 mint reassurance background plate matching the reference's irregular pale mint watercolor swash, lavender standing rock, small leafy plants and pebbles. REMOVE the seal, shield, floating tickets, orbit lines and glints completely; reconstruct continuous mint background and rock surface underneath. No characters, no shield, tickets or effects. Keep composition/camera and original soft texture. Transparent exterior. 1920x1280. Crisp painted edges, no white matte, no labels or text.",
+    "reference": ["public/brand/landing-v3/why-960.webp"],
+    "source": "design/landing-v5/generated/why-background.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "193a49a250b0f4d84db014db9c12727a2dc4cf8e047d043150bf703b66b58bf4"
+  },
+  {
+    "scene": "cta",
+    "part": "background",
+    "prompt": "Use case: illustration-story. Asset type: one complete stationary scenery layer. The image is a STYLE/COMPOSITION REFERENCE; create clean new artwork, not an erasure patch. Create ONE NEW 3:2 seaside sunset background plate matching the original warm coral sunset, low golden sun reflected over the sea, distant islands, cream terrace, rope fence, flowers and greenery. REMOVE the seal, scarf, luggage, suitcase, luggage trolley, heart tag and motion marks entirely. Reconstruct the complete terrace and seaside view behind them. No character, body parts, suitcase or cart. Keep original palette and camera. Transparent outside the rounded illustration. 1920x1280. Crisp painted edges, no white matte, no labels or text.",
+    "reference": ["public/brand/landing-v3/cta-960.webp"],
+    "source": "design/landing-v5/generated/cta-background.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "f71d299a384bc1ba923a985dbbda72df5032a1502c1985316caf1f92f6500bba"
+  },
+  {
+    "scene": "pick",
+    "part": "phone",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. The reference's coral pink rounded smartphone, seen from the back in three-quarter view leaning a little right. Complete top, bottom and sides; a small dark camera lens near the top. Transparent background. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/pick-960.webp"],
+    "source": "design/landing-v5/generated/pick-phone.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "2a5e686c2cd1770fd352bbf908f4a05e073f730a56653df6224be232861ecac1"
+  },
+  {
+    "scene": "pick",
+    "part": "train",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. The reference's complete small coral-and-cream passenger train in three-quarter view, engine on LEFT facing toward the viewer and passenger carriages receding RIGHT, wheels included. No track, platform, trees, seal or scenery. Keep an entire tidy train on transparent alpha. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/pick-960.webp"],
+    "source": "design/landing-v5/generated/pick-train.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "33b7be6409be051e7e27b5b84d2bc1f09232e3f7fda99d2f6f3276418e11844d"
+  },
+  {
+    "scene": "relax",
+    "part": "sunglasses",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Generate ONE COMPLETE pair of glossy navy sunglasses in a FRONT VIEW AS WORN on the baby seal. Two large rounded lenses and a short bridge, matching the reference. Both complete temples extend STRAIGHT BACK in perspective and are naturally hidden behind their own lenses from this frontal camera view: do NOT draw a hook lying on the forehead, a big raised loop above a lens, or arms sticking across the face. Keep a short neat side hinge at each outer edge. The lower edges are level with each other, no long drooping left lens; bridge sits above the nose with ample muzzle clearance. Crisp navy outer ink, no gray fur, face or other props.",
+    "reference": [
+      "design/landing-v5/references/relax-sunglasses-previous.png",
+      "public/brand/landing-v3/relax-960.webp"
+    ],
+    "source": "design/landing-v5/generated/relax-sunglasses.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "d36df1ae8a4a52eff52dd6b03f9d3d82d6beb498abcd87dd3a769023aa2fe67d",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "watch",
+    "part": "binoculars",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. The reference's complete dark navy and mint binoculars: large round objective lenses on LEFT, two barrels tapering to eyepieces on RIGHT, full bridge and every hidden section included. No seal, flippers or face. Transparent outside the complete optical instrument. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/watch-960.webp"],
+    "source": "design/landing-v5/generated/watch-binoculars.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "0ccecbc089d1de7176e07c9ac0dab5542d4bb573f4f93dc95ec866a8aceab6f6"
+  },
+  {
+    "scene": "watch",
+    "part": "beam",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. A restrained transparent golden searchlight cone for the binoculars: apex at RIGHT center, broad very softly lit oval face at LEFT, pale warm cream light. This is an intentionally translucent light effect, not a character edge. Isolated cone only, no binoculars or scenery. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/watch-960.webp"],
+    "source": "design/landing-v5/generated/watch-beam.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "92cf9a1a8c9acd04660ee3c67e32d97c93acf0d3a80f6f0b6b1a21f00cc2de42"
+  },
+  {
+    "scene": "watch",
+    "part": "scarf",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY the FRONT PASS of a soft CORAL knitted scarf with subtle stitch texture, tails blowing RIGHT. This is a separately generated complete foreground cloth piece for a wrapping rig, not a closed collar ring. Draw a shallow CURVED SOLID FABRIC BAND across the front of the neck with the knot/fold and complete streaming tails. The band is thick enough to cover the throat seam. NO hollow ellipse, NO open oval hole, NO rear rim across the throat, NO donut/ring. Its upper edge is a shallow curve fitted under the seal's chin, lower edge sags gently. Natural folded cloth shading. No neck, seal, props or text.",
+    "reference": ["design/landing-v5/references/watch-scarf-previous.png", "public/brand/landing-v3/watch-960.webp"],
+    "source": "design/landing-v5/generated/watch-scarf.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "27042efb375634073126e3a8970a8c9500f323d5b162cc708c9ec26c33b0aec8",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "catch",
+    "part": "ticket",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. A complete pale ivory train ticket with coral border, notched short sides, small navy train pictogram and two simple decorative lines; no readable lettering. Slightly tilted upward right, isolated on transparent alpha. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/catch-960.webp"],
+    "source": "design/landing-v5/generated/catch-ticket.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "e8f6b8b5a65fe560945af56c4c576b857b298534ea1b2e06877c26bae7785e18"
+  },
+  {
+    "scene": "inbox",
+    "part": "envelope-back",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. The COMPLETE back layer of a large open coral envelope: a wide open pocket/back rectangle with softly rounded bottom corners and dark coral interior, front-facing in the original view. No front triangular fold, no flap, no seal, no ticket, no medal. Entire back/pocket silhouette on transparent alpha. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/inbox-960.webp"],
+    "source": "design/landing-v5/generated/inbox-envelope-back.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "d410b3e2d1e8f19debf48c305eca3b710a7d76f9edc6965b05c98fbbdd2cf0a5"
+  },
+  {
+    "scene": "inbox",
+    "part": "envelope-flap",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. The COMPLETE large triangular coral envelope flap, front-facing with the horizontal hinge/base at BOTTOM and rounded apex pointing UP. Solid coral front with subtle highlight/inner fold; entire triangle intact with no seal or ticket. Separate hinged animation part on transparent alpha. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/inbox-960.webp"],
+    "source": "design/landing-v5/generated/inbox-envelope-flap.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "c93eea5a490537e1a59b49dd9f8e9391a18034fe96718deaf862bd09aa33ae78"
+  },
+  {
+    "scene": "inbox",
+    "part": "envelope-front",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. The COMPLETE front face of the original coral envelope: wide trapezoidal pocket front with diagonal fold seams meeting near center, and the attached gold heart medal plus two short mint ribbon tails centered near the top edge. Full front panel, no seal/head/flippers, no letter or ticket, no back layer or upper flap. Transparent alpha. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/inbox-960.webp"],
+    "source": "design/landing-v5/generated/inbox-envelope-front.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "9c8b709c494a9a8578fa1532d6a8946acf224cc17d204b3e81d0aa70208271f8"
+  },
+  {
+    "scene": "inbox",
+    "part": "ticket",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. The COMPLETE large ivory ticket from the reference with thin gold border and a simple navy train pictogram with rail underneath, notched sides. Flat front view with no readable letters. No seal, envelope, hands or medal. Transparent outside ticket. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/inbox-960.webp"],
+    "source": "design/landing-v5/generated/inbox-ticket.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "59dc1a481d2dbd536411d4a8b8736325f3dea471da3427c5c41fd172c67bddc0"
+  },
+  {
+    "scene": "why",
+    "part": "shield",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. The COMPLETE mint shield from the reference, including full rounded top corners and tapered bottom, pale cream highlight and navy check mark. Front three-quarter view. No flipper, seal, tickets, orbit or background. Entire shield on transparent alpha. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/why-960.webp"],
+    "source": "design/landing-v5/generated/why-shield.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "3a66bea8c90abf7ec5ab667ccbd6b43b452888431a9854d9ce1c0f9ec841c5dd"
+  },
+  {
+    "scene": "why",
+    "part": "ticket",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. ONE COMPLETE small ivory ticket with gold border and clipped/notched short sides, a couple of short navy decorative strokes, no readable text. No seal, shield or orbit. Transparent alpha. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/why-960.webp"],
+    "source": "design/landing-v5/generated/why-ticket.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "664a6932edd7920e3059ef5f8d6d4c7c81a988971db0bc22089e52d0967343be"
+  },
+  {
+    "scene": "cta",
+    "part": "scarf",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY the FRONT PASS of a warm GOLD scarf with ivory stripes, a small knot at the left and two broad tails blowing LEFT. This is a separately generated complete foreground cloth piece for a wrapping rig, not a closed collar ring. Draw a shallow CURVED SOLID FABRIC BAND across the front of the neck with the knot/fold and complete streaming tails. The band is thick enough to cover the throat seam. NO hollow ellipse, NO open oval hole, NO rear rim across the throat, NO donut/ring. Its upper edge is a shallow curve fitted under the seal's chin, lower edge sags gently. Natural folded cloth shading. No neck, seal, props or text.",
+    "reference": ["design/landing-v5/references/cta-scarf-previous.png", "public/brand/landing-v3/cta-960.webp"],
+    "source": "design/landing-v5/generated/cta-scarf.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "a5e6ab4b9931640c9daf554d298bb3103e3a0b20ba15f87c10e71f532795ef5e",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "cta",
+    "part": "suitcase",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. The COMPLETE coral vintage suitcase OPEN on its cream luggage trolley with all four navy wheels, mint heart luggage tag, cream corner protectors and extended left handle, matching the reference camera. Empty cream-striped interior and open raised lid: NO seal, no scarf, no body parts. Include all edges and handles, no scenery, isolated transparent alpha. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/cta-960.webp"],
+    "source": "design/landing-v5/generated/cta-suitcase.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "a60fbc34130ab066c832083f82ed5f9a9d9047cac8545bcc1f6e010fc5b6b9a1"
+  },
+  {
+    "scene": "cta",
+    "part": "heart",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. ONE complete small coral-pink heart with a thin navy outline and tiny warm highlight, matching the illustration. No luggage tag, no background, no text. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/cta-960.webp"],
+    "source": "design/landing-v5/generated/cta-heart.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "665a94a96bcad0087ed4928356ee85ac03e7ec5b95ecec9e214128820931ce10"
+  },
+  {
+    "scene": "inbox",
+    "part": "confetti-mint",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. ONE small mint curled paper ribbon with crisp navy-free painted edges, complete isolated paper shape. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/inbox-960.webp"],
+    "source": "design/landing-v5/generated/inbox-confetti-mint.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "402a826f3d58021461998de69c67557633b820e2affaa29d6413e30d21723544"
+  },
+  {
+    "scene": "inbox",
+    "part": "confetti-gold",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. ONE small golden curved paper strip with crisp navy-free painted edges, complete isolated paper shape. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/inbox-960.webp"],
+    "source": "design/landing-v5/generated/inbox-confetti-gold.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "dfd0d1b4174b3629f23691f3d64466604bf0fcce5255755528eb090348480560"
+  },
+  {
+    "scene": "inbox",
+    "part": "confetti-coral",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. ONE small coral diamond-shaped paper piece with crisp navy-free painted edges, complete isolated paper shape. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/inbox-960.webp"],
+    "source": "design/landing-v5/generated/inbox-confetti-coral.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "39df89f6f23c1f5c71d8747e2f32adbba58139358ff1e9c0f2bd4b23083665ae"
+  },
+  {
+    "scene": "hero",
+    "part": "rail-streak",
+    "prompt": "Use case: illustration-story. Asset type: ONE separately riggable raster layer. Reference image 1 is the original scene for style and pose, not an image to cut. Reference image 2 (when supplied) is a generated part for the exact pale gray/ivory palette, smooth shading, upper-left light and thin navy outlines. Generate NEW complete artwork, not a clipped piece of the poster. 1536x1536 canvas for character parts, part filling 75% with generous transparent margin. True transparent alpha, solid opaque interiors, crisp edges. No white matte, no cast shadow, no blur, no feathered masks, no text or labels. No holes, no missing areas where another part used to overlap. Create ONLY ONE COMPLETE isolated prop, with its entire shape present even where it will be held or hidden. ONE thin short warm golden rail-motion streak with rounded ends, opaque center, crisp smooth perimeter; a simple complete horizontal dash, not a glow cloud. No seal, no hands, no character, no scenery, no text or labels.",
+    "reference": ["public/brand/landing-v3/hero-960.webp"],
+    "source": "design/landing-v5/generated/hero-rail-streak.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "1f8bb850948b75bc6f496e36926246323a8d53ad6eddfcddbbb7b2ad06eac12c"
+  },
+  {
+    "scene": "watch",
+    "part": "scarf-back",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY the REAR PASS of a soft CORAL knitted scarf with subtle stitch texture, tails blowing RIGHT, without any tails or front knot. A single shallow upward curved rear fabric arc with two short side ends, like the BACK HALF of a collar seen behind a neck. The center is empty true alpha because a separately painted opaque seal neck will cover it. NOT a closed ellipse or donut; the lower front half is absent because it is a DIFFERENT separate cloth piece. Whole complete rear cloth arc with solid paint and clean navy exposed silhouette. No neck, seal, props or text.",
+    "reference": ["design/landing-v5/references/watch-scarf-previous.png", "public/brand/landing-v3/watch-960.webp"],
+    "source": "design/landing-v5/generated/watch-scarf-back.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "02ce5811d79cdda9cf00c13ee7bd464db0bb84148ac364abf583546e068191b7",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  },
+  {
+    "scene": "cta",
+    "part": "scarf-back",
+    "prompt": "Use case: illustration-story. A SINGLE complete animation layer on TRUE TRANSPARENT ALPHA, high resolution square at least 1254px, with generous empty margin. Match the reference baby seal's smooth pastel shading, upper-left light and thin dark navy exposed outline. Solid opaque paint inside anatomy; clean crisp silhouette. NO feathered alpha, fuzzy white edge, glow, matte, cast shadow, missing wedges, holes, collage or cut patches. The attachment surface must have no closing ink contour; its complete hidden paint overlaps its neighbour. Joint skin colours: pale lavender #CECBDC and warm ivory #F8EBDE. Flat consistent paint at the concealed joint; smooth shading elsewhere. Original poster is style reference only. Create ONLY the REAR PASS of a warm GOLD scarf with ivory stripes, a small knot at the left and two broad tails blowing LEFT, without any tails or front knot. A single shallow upward curved rear fabric arc with two short side ends, like the BACK HALF of a collar seen behind a neck. The center is empty true alpha because a separately painted opaque seal neck will cover it. NOT a closed ellipse or donut; the lower front half is absent because it is a DIFFERENT separate cloth piece. Whole complete rear cloth arc with solid paint and clean navy exposed silhouette. No neck, seal, props or text.",
+    "reference": ["design/landing-v5/references/cta-scarf-previous.png", "public/brand/landing-v3/cta-960.webp"],
+    "source": "design/landing-v5/generated/cta-scarf-back.png",
+    "tool": "built-in image_gen",
+    "sourceSha256": "596d4ffac0997940dc28f86865727f13828dc5cf7ce26e488c9a01bcfa1398f4",
+    "revisionNote": "Selected replacement after independent visual review: complete overlapping skin without attachment contours; cloth rendered in separate depth passes."
+  }
+]
