@@ -452,7 +452,7 @@ export async function FaqSection() {
           <Faq
             id="faq-change"
             q={t('bb.q4.question')}
-            lead={t('bb.q4.lead')}
+            lead={t('bb.q4.lead', { hours: TERMINATE_HOURS })}
             detail={
               <DetailList items={[1, 2, 3, 4, 5].map(n => t(`bb.q4.detail.d${n}`, { hours: TERMINATE_HOURS }))} />
             }
@@ -474,7 +474,7 @@ export async function FaqSection() {
             id="faq-data"
             q={t('bb.q7.question')}
             lead={t('bb.q7.lead')}
-            detail={<DetailList items={[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => t(`bb.q7.detail.d${n}`))} />}
+            detail={<DetailList items={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => t(`bb.q7.detail.d${n}`))} />}
           >
             <DataTiles />
           </Faq>

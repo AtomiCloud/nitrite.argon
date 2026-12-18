@@ -191,7 +191,7 @@ export const PRIVACY: Section[] = [
 function policy(cardOnly: boolean): Section[] {
   const c = (k: string) => (cardOnly ? `${k}CardOnly` : k);
   return [
-    sec('ticket-refunds', 'ticketRefundsHeading', { t: 'ul', ks: [c('ticketRefundsItem1'), 'ticketRefundsItem2'] }),
+    sec('ticket-refunds', 'ticketRefundsHeading', { t: 'ul', ks: [c('ticketRefundsItem1'), c('ticketRefundsItem2')] }),
     sec('cancellations', 'cancellationsHeading', p('cancellationsBody')),
     cardOnly
       ? sec(

@@ -1,7 +1,7 @@
 import { PriorityBadge } from '@/features/trips/trip-bits';
 import { FaqTable } from './faq-table';
 import { FaqStatus } from './status-chip';
-import { GLOSSARY_STATUSES, WORD_KEYS } from './status-model';
+import { GLOSSARY_STATUSES, TERMINATE_HOURS, WORD_KEYS } from './status-model';
 import { faqT } from './ui';
 
 /**
@@ -20,7 +20,7 @@ export async function Glossary() {
         rows={GLOSSARY_STATUSES.map(s => ({
           key: s,
           head: <FaqStatus status={s} />,
-          cells: [t(`bb.glossary.status.${s}`)],
+          cells: [t(`bb.glossary.status.${s}`, { hours: TERMINATE_HOURS })],
         }))}
       />
       <FaqTable
@@ -33,12 +33,14 @@ export async function Glossary() {
             k === 'priority' ? (
               <span className="flex flex-wrap items-center gap-2">
                 {t(`bb.glossary.words.${k}.term`)}
-                <PriorityBadge className="text-sm" />
+                <span data-status-chip className="inline-flex">
+                  <PriorityBadge className="text-sm" />
+                </span>
               </span>
             ) : (
               t(`bb.glossary.words.${k}.term`)
             ),
-          cells: [t(`bb.glossary.words.${k}.line`)],
+          cells: [t(`bb.glossary.words.${k}.line`, { hours: TERMINATE_HOURS })],
         }))}
       />
     </div>

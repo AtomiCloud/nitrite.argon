@@ -915,7 +915,7 @@
         },
         "q4": {
           "question": "Bolehkah saya menukar pesanan saya selepas pengesahan pesanan?",
-          "lead": "Batal semasa Belum Selesai. Selepas dibeli, boleh tamatkan.",
+          "lead": "Batal jika Belum Selesai. Tamatkan hingga {hours} jam sebelum berlepas.",
           "table": {
             "caption": "Apa yang boleh anda buat, mengikut status",
             "corner": "Status",
@@ -935,7 +935,7 @@
         },
         "q5": {
           "question": "Adakah pemulangan wang dibenarkan?",
-          "lead": "Belum dibeli: tiada bayaran. Ditamatkan: dipulangkan tolak yuran.",
+          "lead": "Belum dibeli: tiada caj. Ditamatkan: pulangan tolak yuran kami.",
           "table": {
             "caption": "Apa berlaku pada wang anda, mengikut status",
             "corner": "Status",
@@ -944,7 +944,7 @@
           "rows": {
             "Pending": {
               "label": "Tidak dicaj",
-              "line": "Batalkan dan anda tidak membayar apa-apa."
+              "line": "Batalkan dan tiada apa-apa diambil."
             },
             "Buying": {
               "label": "Dicaj apabila dibeli",
@@ -952,23 +952,28 @@
             },
             "Completed": {
               "label": "Dibayar",
-              "line": "Tamatkan untuk pemulangan separa (lihat Ditamatkan)."
+              "line": "Tamatkan untuk pemulangan separa.",
+              "line2": "Sehingga {hours} jam sebelum berlepas."
             },
             "Cancelled": {
               "label": "Tidak dicaj",
-              "line": "Sebarang tahanan pada kad anda dilepaskan."
+              "line": "Tiada apa-apa diambil daripada kad anda.",
+              "line2": "Sebarang tahanan pada kad anda dilepaskan."
             },
             "Terminated": {
               "label": "Pemulangan separa",
-              "line": "Tolak yuran kami (kini 50% harga tiket, maksimum SGD 5) dan caj pembatalan KTMB."
+              "line": "Dipulangkan ke kad anda selepas KTMB mengesahkan pembatalan.",
+              "line2": "Tolak yuran kami (kini 50% harga tiket, maksimum SGD 5)."
             },
             "Refunded": {
-              "label": "Pemulangan penuh",
-              "line": "Kami tidak dapat membeli tiket anda."
+              "label": "Tidak dicaj",
+              "line": "Kami tidak dapat membeli tiket anda.",
+              "line2": "Sebarang tahanan pada kad anda dilepaskan."
             },
             "Duplicate": {
-              "label": "Pemulangan penuh",
-              "line": "Anda sudah mempunyai tiket untuk perjalanan ini."
+              "label": "Tidak dicaj",
+              "line": "Anda sudah ada tiket, atau konflik KTMB tidak dapat diselesaikan.",
+              "line2": "Sebarang tahanan pada kad anda dilepaskan."
             },
             "RequireManualIntervention": {
               "label": "Wang anda selamat",
@@ -976,14 +981,14 @@
             }
           },
           "detail": {
-            "d1": "Belum diamankan: pemulangan penuh, termasuk yuran keutamaan.",
-            "d2": "Kad hanya dicaj apabila kami mengamankan tiket.",
-            "d3": "Ditamatkan: dipulangkan tolak yuran kami (kini 50% harga tiket, maksimum SGD 5).",
-            "d4": "Caj pembatalan KTMB juga ditolak.",
+            "d1": "Belum dibeli: tiada bayaran dicaj, termasuk yuran keutamaan. Sebarang tahanan pada kad anda dilepaskan.",
+            "d2": "Kad hanya dicaj apabila kami berjaya membeli tiket.",
+            "d3": "Ditamatkan: wang dipulangkan ke kad anda selepas KTMB mengesahkan pembatalan.",
+            "d4": "Kami menolak yuran penamatan kami (kini 50% harga tiket, maksimum SGD 5).",
             "d5": "Yuran keutamaan tidak dipulangkan: ia sudah digunakan.",
-            "d6": "Wang dipulangkan ke kad yang anda gunakan, mengikut garis masa Airwallex. Bank anda menentukan kelajuannya.",
+            "d6": "Pemulangan mengikut garis masa Airwallex. Bank anda menentukan kelajuannya.",
             "d7": "Jika kad tidak boleh menerima pemulangan, kami pulangkan melalui PayNow dan hubungi anda.",
-            "d8": "Jika laman KTMB tergendala lama dan kami tidak dapat menempah, anda mendapat pemulangan penuh."
+            "d8": "Jika laman KTMB tergendala lama dan kami tidak dapat menempah, anda tidak dicaj, atau dipulangkan sepenuhnya."
           }
         },
         "q6": {
@@ -1003,11 +1008,11 @@
           "privacyCta": "Baca dasar privasi kami",
           "ktmbCta": "Dasar privasi KTMB",
           "tile1": "Pangkalan data dan sandaran disulitkan semasa rehat (Singapura).",
-          "tile2": "Dikongsi hanya dengan perkhidmatan yang menempah dan membayar untuk anda. Tidak dijual.",
-          "tile3": "Kakitangan melihat anda melalui nama pengguna. Butiran anda dipaparkan bertopeng.",
+          "tile2": "Dikongsi hanya untuk tempahan dan bayaran, kecuali jika undang-undang menghendaki. Tidak dijual.",
+          "tile3": "Kakitangan melihat butiran separa tersembunyi secara lalai. Setiap akses direkodkan.",
           "tile4": "Tolak pemasaran: tiada data dikumpul untuknya, hanya yang perlu untuk tempahan.",
-          "tile5": "Padam akaun: semua maklumat anda dipadamkan serta-merta daripada pangkalan data kami.",
-          "maskedLabel": "Contoh butiran bertopeng",
+          "tile5": "Padam akaun: maklumat anda dipadamkan selepas pembayaran diselesaikan.",
+          "maskedLabel": "Contoh butiran separa tersembunyi",
           "table": {
             "caption": "Siapa mendapat data anda, apa dan mengapa",
             "corner": "Siapa",
@@ -1043,14 +1048,15 @@
           },
           "detail": {
             "d1": "Disulitkan semasa rehat: pangkalan data dan sandaran (volum disulitkan AWS dan S3, Singapura).",
-            "d2": "Kami hanya berkongsi data dengan pihak dalam jadual. Kami tidak menjualnya.",
+            "d2": "Kami hanya berkongsi data dengan pihak dalam jadual, kecuali jika undang-undang menghendaki. Kami tidak menjualnya.",
             "d3": "Cloudflare hanya untuk DNS. Google hanya mendapat data jika anda log masuk dengan Google.",
-            "d4": "Tiada maklumat yang boleh mengenal pasti diakses kakitangan secara lalai.",
-            "d5": "Kami merujuk anda melalui nama pengguna, dan butiran peribadi dipaparkan bertopeng (cth. LIM M** L***, E76****1B).",
-            "d6": "Kakitangan hanya boleh melihat butiran penuh apabila anda meminta bantuan dan memberikan nama pengguna.",
-            "d7": "Jika anda tolak pemasaran, kami tidak mengumpul apa-apa untuknya.",
-            "d8": "Kami hanya mengumpul apa yang perlu untuk menempah tiket.",
-            "d9": "Jika anda memadam akaun, semua maklumat anda dipadamkan serta-merta daripada pangkalan data kami."
+            "d4": "Kakitangan melihat butiran separa tersembunyi secara lalai (cth. LIM M** L***, E76****1B).",
+            "d5": "Butiran penuh dibuka hanya apabila anda meminta bantuan kami. Kami semak nama pengguna anda.",
+            "d6": "Kakitangan juga boleh membukanya untuk melengkapkan tempahan atau pembayaran anda.",
+            "d7": "Setiap akses direkodkan.",
+            "d8": "Jika anda tolak pemasaran, kami tidak mengumpul apa-apa untuknya.",
+            "d9": "Kami hanya mengumpul apa yang perlu untuk menempah tiket.",
+            "d10": "Jika anda memadam akaun, maklumat anda dipadamkan daripada pangkalan data kami selepas pembayaran diselesaikan."
           }
         },
         "q8": {
@@ -1074,12 +1080,12 @@
           "status": {
             "Pending": "Menunggu dalam giliran untuk tempat duduk KTMB. Belum ada bayaran dicaj.",
             "Buying": "Kami menjumpai tempat duduk dan sedang membeli tiket anda.",
-            "Completed": "Kami telah membeli tiket anda. Ia diamankan.",
+            "Completed": "Tiket anda sudah dibeli dan disahkan.",
             "Cancelled": "Dibatalkan sebelum kami membeli tiket. Tiada bayaran dicaj.",
-            "Terminated": "Anda melepaskan tiket yang dibeli. Dipulangkan tolak yuran.",
-            "Refunded": "Kami tidak dapat membeli tiket anda (masalah sistem), jadi kami pulangkan wang anda sepenuhnya.",
-            "Duplicate": "Anda sudah ada tiket untuk perjalanan ini. Kami batalkan tempahan ini dan pulangkan wang penuh.",
-            "Recovering": "KTMB berkata pasport ini sudah ada tiket. Kami cuba semula seketika, kemudian menyemak secara manual.",
+            "Terminated": "Anda melepaskan tiket yang dibeli, hingga {hours} jam sebelum berlepas. Dipulangkan tolak yuran kami.",
+            "Refunded": "Kami tidak dapat membeli tiket anda (masalah sistem). Tiada bayaran dicaj.",
+            "Duplicate": "Kami menutup tempahan ini: anda sudah ada tiket untuk perjalanan ini, atau konflik KTMB tidak dapat diselesaikan.",
+            "Recovering": "KTMB melaporkan konflik pasport. Kami mungkin cuba semula. Tempahan mungkin ditutup atau disemak.",
             "RequireManualIntervention": "Kami menghentikannya untuk semakan pasukan. Wang anda selamat. Kami akan e-mel anda."
           },
           "words": {
@@ -1101,11 +1107,11 @@
             },
             "release": {
               "term": "Pelepasan KTMB",
-              "line": "KTMB menjual semula satu tempat duduk, contohnya selepas pemulangan wang. Kami menempahnya sebaik ia dibuka."
+              "line": "KTMB menjual tempat: kumpulan baharu atau yang dikembalikan. Kami tempah bila ada yang sepadan dengan pesanan anda."
             },
             "secured": {
-              "term": "Diamankan",
-              "line": "Kami telah membeli tiket untuk anda di KTMB. Ia dipaparkan sebagai Selesai."
+              "term": "Sudah dibeli",
+              "line": "Kami telah membeli tiket anda di KTMB. Ia dipaparkan sebagai Selesai."
             },
             "cancel": {
               "term": "Batal",
@@ -1113,7 +1119,7 @@
             },
             "terminate": {
               "term": "Tamatkan",
-              "line": "Lepaskan tiket Selesai sebelum berlepas. Yuran dikenakan."
+              "line": "Lepaskan tiket Selesai hingga {hours} jam sebelum berlepas. Yuran dikenakan."
             }
           }
         }
@@ -1181,7 +1187,7 @@
             "trafficTrain": "Dielakkan",
             "trafficOther": "Mungkin",
             "customsRow": "Kastam",
-            "customsTrain": "Pemeriksaan khas, hanya untuk penumpang kereta api",
+            "customsTrain": "Pemeriksaan khas (penumpang sahaja)",
             "customsOther": "Kemungkinan kelewatan 4 jam"
           },
           "quick": "Tempat duduk terhad dan pemeriksaan kastam khas memastikan ia pantas.",
@@ -1246,9 +1252,9 @@
       "feesPriorityHeading": "Rangsangan keutamaan (pilihan)",
       "feesPriorityBody": "Anda boleh membeli rangsangan keutamaan secara pilihan untuk menggerakkan tempahan anda ke hadapan barisan pembelian slot masanya. Yuran rangsangan standard pada masa ini ialah SGD 10.00, tetapi yuran dan ketersediaannya ditadbir oleh polisi keutamaan kami dan mungkin berbeza — termasuk mengikut berapa lama sebelum slot masa berlepas, mengikut akaun anda, atau sebagai peratusan daripada harga tiket — dan rangsangan mungkin terhad kepada bilangan slot tetap bagi setiap slot masa. Jika tempahan anda dibatalkan atau dibayar balik sebelum tiket diperoleh, sebarang yuran rangsangan yang anda bayar dipulangkan sepenuhnya; setelah tiket diperoleh, rangsangan telah digunakan dan yurannya tidak akan dikembalikan.",
       "feesCancellationHeading": "Pembatalan dan pembelian gagal",
-      "feesCancellationBody": "Jika anda membatalkan tempahan sebelum tiket diperoleh, atau kami tidak dapat memperoleh tiket untuk anda, jumlah penuh — termasuk sebarang yuran rangsangan keutamaan — akan dipulangkan ke dompet __BRAND__ anda.",
+      "feesCancellationBody": "Jika anda membatalkan tempahan semasa ia Belum Selesai, atau kami tidak dapat memperoleh tiket untuk anda, jumlah penuh — termasuk sebarang yuran rangsangan keutamaan — akan dipulangkan ke dompet __BRAND__ anda.",
       "feesTerminationHeading": "Yuran penamatan",
-      "feesTerminationBody": "Jika anda melepaskan tiket yang telah diperoleh sebelum berlepas, kami akan membayar balik harga tiket ditolak yuran penamatan — pada masa ini 50% daripada harga tiket, dihadkan pada SGD 5.00. Sebarang yuran rangsangan keutamaan tidak dikembalikan pada peringkat ini kerana rangsangan telah pun digunakan.",
+      "feesTerminationBody": "Jika anda melepaskan tiket yang telah diperoleh (Selesai) sekurang-kurangnya 2 jam sebelum berlepas, kami akan membayar balik harga tiket ditolak yuran penamatan — pada masa ini 50% daripada harga tiket, dihadkan pada SGD 5.00. Sebarang yuran rangsangan keutamaan tidak dikembalikan pada peringkat ini kerana rangsangan telah pun digunakan.",
       "feesWithdrawalHeading": "Pengeluaran",
       "feesWithdrawalBody1": "Anda boleh mengeluarkan baki dompet __BRAND__ anda pada bila-bila masa. Yuran pemprosesan — pada masa ini 4% daripada jumlah yang diminta — akan ditolak, dan jumlah bersih dibayar kepada anda.",
       "feesWithdrawalBody2": "Pengeluaran dibayar dengan membuat bayaran balik ke pembayaran kad bank yang membiayai dompet anda. Hanya apabila bayaran balik kad tidak dapat menampung jumlah yang diminta — contohnya apabila pembayaran asal terlalu lama untuk dibayar balik (kira-kira 180 hari) atau telah dibayar balik sepenuhnya — barulah kami membayar jumlah tersebut ke nombor PayNow anda. Bayaran balik kad mengikut garis masa bayaran balik Airwallex; kelajuan kredit muncul pada kad anda bergantung pada bank pengeluar anda.",
@@ -1285,8 +1291,8 @@
       "deliveryHeading": "Dasar Penghantaran, Bayaran Balik & Pertukaran",
       "deliveryIntro": "Anda menerima terma berikut untuk penghantaran, bayaran balik dan pertukaran tiket:",
       "deliveryItem1": "Bayaran balik penuh akan diberikan untuk tiket yang tidak berjaya diperoleh oleh sistem __BRAND__ di laman web KTMB.",
-      "deliveryItem2": "Tiket yang telah berjaya diperoleh di laman web KTMB tidak layak untuk bayaran balik atau pertukaran percuma. Tempahan sedemikian boleh ditamatkan, tertakluk kepada fi penamatan yang dikonfigurasi pada masa itu dan dipaparkan sebelum pengesahan; baki akan dikembalikan sebagai kredit ke dompet __BRAND__ anda.",
-      "deliveryItem3": "Pembatalan boleh dimulakan setelah tiket ditempah dan adalah percuma selagi tiket belum diperoleh. Selepas sistem __BRAND__ berjaya memperoleh tiket di laman web KTMB, pembatalan tidak lagi tersedia — hanya penamatan, yang dikenakan fi penamatan yang dikonfigurasi seperti dinyatakan di atas.",
+      "deliveryItem2": "Tiket yang telah berjaya diperoleh di laman web KTMB tidak layak untuk bayaran balik atau pertukaran percuma. Tempahan sedemikian boleh ditamatkan, sehingga 2 jam sebelum berlepas, tertakluk kepada fi penamatan yang dikonfigurasi pada masa itu dan dipaparkan sebelum pengesahan; baki akan dikembalikan sebagai kredit ke dompet __BRAND__ anda.",
+      "deliveryItem3": "Pembatalan adalah percuma dan hanya tersedia semasa tempahan Belum Selesai. Apabila sistem kami sedang membeli tiket (status Membeli), tempahan tidak lagi boleh dibatalkan. Selepas sistem __BRAND__ berjaya memperoleh tiket di laman web KTMB (status Selesai), hanya penamatan tersedia, sehingga 2 jam sebelum berlepas, yang dikenakan fi penamatan seperti dinyatakan di atas.",
       "deliveryItem4": "Setelah tiket dipesan dan perkhidmatan tempahan kami digunakan, sistem kami akan secara aktif cuba memperoleh tiket anda.",
       "deliveryItem5": "Usaha tempahan akan diteruskan sehingga 30 minit sebelum waktu berlepas yang dijadualkan dalam arah kereta api yang dipilih.",
       "deliveryItem6": "Jika berjaya, anda akan dimaklumkan dengan segera tentang butiran tempahan anda yang disahkan.",
@@ -1314,14 +1320,14 @@
       "interestsItem7": "Mengeskalasikan sebarang pelanggaran dasar ini kepada pihak berkuasa yang berkaitan, tanpa notis.",
       "deliveryItem8": "Pengeluaran daripada dompet __BRAND__ anda dikenakan yuran pemprosesan 4% yang ditolak daripada jumlah pengeluaran; deposit adalah percuma. Yuran ini diperkenalkan untuk mencegah penyalahgunaan sistem dompet, dan kadarnya boleh disemak semula dengan notis.",
       "limitationsBody2CardOnly": "Kami berusaha memenuhi semua pesanan. Walau bagaimanapun, dalam senario di mana kami tidak dapat memenuhi pesanan disebabkan laman KTMB tidak berfungsi, dalam penyelenggaraan atau tidak dapat diakses untuk tempoh yang lama, bayaran balik penuh akan diberikan ke kad yang anda gunakan untuk membayar. Walau bagaimanapun, kami tidak menerima liabiliti selain daripada menyediakan bayaran balik penuh untuk tiket yang terjejas.",
-      "feesCancellationBodyCardOnly": "Jika anda membatalkan tempahan sebelum kami membeli tiket anda, atau kami tidak dapat membeli tiket untuk anda, tiada apa-apa dikenakan: pegangan pada kad anda dilepaskan, termasuk bagi sebarang yuran rangsangan keutamaan.",
+      "feesCancellationBodyCardOnly": "Jika anda membatalkan tempahan semasa ia Belum Selesai (sebelum kami mula membeli tiket anda), atau kami tidak dapat membeli tiket untuk anda, tiada apa-apa dikenakan: pegangan pada kad anda dilepaskan, termasuk bagi sebarang yuran rangsangan keutamaan.",
       "feesWithdrawalHeadingCardOnly": "Bayaran balik ke kad anda",
-      "feesWithdrawalBody1CardOnly": "Setiap bayaran balik di bawah terma ini dikembalikan ke kad asal yang anda gunakan untuk membayar. Satu-satunya potongan ialah fi penamatan kami dan caj pembatalan KTMB, dan hanya apabila anda menamatkan tempahan selepas kami membeli tiket anda. Kami tidak mengenakan sebarang yuran pemprosesan, dan kami tidak menyimpan dana untuk anda.",
+      "feesWithdrawalBody1CardOnly": "Setiap bayaran balik di bawah terma ini dikembalikan ke kad asal yang anda gunakan untuk membayar. Satu-satunya potongan ialah fi penamatan kami, dan hanya apabila anda menamatkan selepas kami membeli tiket anda. Kami tidak mengenakan sebarang yuran pemprosesan, dan kami tidak menyimpan dana tersimpan untuk anda.",
       "feesWithdrawalBody2CardOnly": "Bayaran balik kad mengikut garis masa bayaran balik Airwallex; kelajuan bayaran balik muncul pada kad anda bergantung pada bank pengeluar anda.",
-      "deliveryItem2CardOnly": "Tiket yang telah berjaya diperoleh di laman web KTMB tidak layak untuk bayaran balik atau pertukaran percuma. Tempahan sedemikian boleh ditamatkan, tertakluk kepada fi penamatan kami dan caj pembatalan KTMB seperti yang dipaparkan sebelum pengesahan; baki akan dibayar balik ke kad asal yang anda gunakan untuk membayar.",
+      "deliveryItem2CardOnly": "Tiket yang telah berjaya diperoleh di laman web KTMB tidak layak untuk bayaran balik atau pertukaran percuma. Tempahan sedemikian boleh ditamatkan, sehingga 2 jam sebelum berlepas, tertakluk kepada fi penamatan kami (kini 50% daripada jumlah tiket, dihadkan pada SGD 5.00) seperti yang dipaparkan sebelum pengesahan; baki akan dibayar balik ke kad asal yang anda gunakan untuk membayar, selepas KTMB mengesahkan pembatalan.",
       "deliveryItem7CardOnly": "Jika tidak berjaya, tiada apa-apa dikenakan: pegangan pada kad anda dilepaskan.",
       "fairUseItem2CardOnly": "Menggunakan __BRAND__ untuk membayar apa-apa yang bukan tiket kereta api atau sebagai mekanisme untuk memindahkan atau mengalihkan dana.",
-      "feesTerminationBodyCardOnly": "Jika anda melepaskan tiket yang telah kami beli sebelum berlepas, kami akan membayar balik jumlah yang anda bayar ditolak dua potongan: fi penamatan kami — pada masa ini 50% daripada harga tiket, dihadkan pada SGD 5.00 — dan caj pembatalan yang dikenakan oleh KTMB. Sebarang yuran rangsangan keutamaan tidak dikembalikan pada peringkat ini kerana rangsangan telah pun digunakan.",
+      "feesTerminationBodyCardOnly": "Jika anda melepaskan tiket yang telah kami beli, sekurang-kurangnya 2 jam sebelum berlepas, kami akan membayar balik jumlah yang anda bayar ditolak fi penamatan kami — pada masa ini 50% daripada harga tiket, dihadkan pada SGD 5.00 — ke kad asal, selepas KTMB mengesahkan pembatalan. Sebarang yuran rangsangan keutamaan tidak dikembalikan pada peringkat ini kerana rangsangan telah pun digunakan.",
       "feesRefundFallbackCardOnly": "Jika kad tidak dapat menerima bayaran balik — contohnya kerana pembayaran kad itu telah melebihi kira-kira 180 hari, atau kad itu telah ditutup — kami akan membayar balik kepada anda melalui PayNow dan menghubungi anda untuk butiran.",
       "fairUseConsequence3CardOnly": "Menolak atau membatalkan tempahan dan menahan sebarang bayaran balik yang terhutang kepada anda sehingga pelanggaran diselesaikan."
     },
@@ -1368,7 +1374,7 @@
       "accuracyItem": "Kami secara amnya bergantung pada data peribadi yang diberikan oleh anda (atau wakil sah anda). Bagi memastikan data peribadi anda terkini, lengkap dan tepat, sila maklumkan kami jika terdapat perubahan kepada data peribadi anda dengan memaklumkan Pegawai Perlindungan Data kami secara bertulis atau melalui e-mel di butiran hubungan yang disediakan di bawah.",
       "retentionHeading": "PENYIMPANAN DATA PERIBADI",
       "retentionItem1": "Kami mungkin menyimpan data peribadi anda selagi ia perlu untuk memenuhi tujuan ia dikumpul, atau sebagaimana dikehendaki atau dibenarkan oleh undang-undang yang terpakai.",
-      "retentionItem2": "Kami akan berhenti menyimpan data peribadi anda, atau mengeluarkan cara data tersebut boleh dikaitkan dengan anda, sebaik sahaja munasabah untuk menganggap bahawa penyimpanan tersebut tidak lagi memenuhi tujuan data peribadi itu dikumpul, dan tidak lagi diperlukan untuk tujuan undang-undang atau perniagaan.",
+      "retentionItem2": "Kami akan berhenti menyimpan data peribadi anda, atau mengeluarkan cara data tersebut boleh dikaitkan dengan anda, sebaik sahaja munasabah untuk menganggap bahawa penyimpanan tersebut tidak lagi memenuhi tujuan data peribadi itu dikumpul, dan tidak lagi diperlukan untuk tujuan undang-undang atau perniagaan. Jika anda memadam akaun, maklumat anda dipadamkan daripada pangkalan data kami selepas sebarang pembayaran diselesaikan.",
       "transfersHeading": "PEMINDAHAN DATA PERIBADI DI LUAR SINGAPURA",
       "transfersItem": "Data kami disimpan di Singapura. Satu-satunya pemindahan rutin ke luar negara adalah kepada KTMB (Malaysia), yang menerima nama penumpang dan butiran pasport anda supaya kami dapat membeli tiket anda; dengan membuat tempahan, anda meminta kami berbuat demikian. Selain itu, kami tidak memindahkan data peribadi anda ke luar Singapura tanpa persetujuan anda, dan kami akan mengambil langkah untuk memastikan data peribadi anda terus menerima standard perlindungan yang sekurang-kurangnya setanding dengan yang disediakan di bawah PDPA.",
       "dpoHeading": "PEGAWAI PERLINDUNGAN DATA",
@@ -1384,7 +1390,7 @@
       "effectiveDate": "Tarikh berkuat kuasa: 14/12/2026",
       "lastUpdated": "Kemas kini terakhir: 14/12/2026",
       "sharingHeading": "DENGAN SIAPA KAMI BERKONGSI DATA ANDA",
-      "sharingIntro": "Kami berkongsi data peribadi hanya dengan pihak di bawah, dan hanya untuk sebab yang diberikan:",
+      "sharingIntro": "Kami berkongsi data peribadi hanya dengan pihak di bawah, dan hanya untuk sebab yang diberikan, kecuali jika undang-undang menghendaki:",
       "sharingItem1": "KTMB: nama penumpang dan butiran pasport anda, supaya kami dapat membeli tiket anda.",
       "sharingItem2": "Airwallex: butiran pembayaran anda, supaya kami dapat menerima bayaran dan membuat pemulangan wang.",
       "sharingItem3": "Amazon Web Services (AWS): pengehosan. Pangkalan data dan sandaran kami disimpan di AWS, di wilayah Singapura.",
@@ -1393,15 +1399,15 @@
       "sharingNotSold": "Kami tidak menjual data peribadi anda. Kami juga mungkin mendedahkannya jika dikehendaki oleh undang-undang.",
       "safeguardHeading": "PENYULITAN DAN AKSES KAKITANGAN",
       "encryptionBody": "Pangkalan data kami dan sandarannya disulitkan semasa rehat (volum disulitkan AWS dan S3, wilayah Singapura).",
-      "staffBody": "Tiada maklumat yang boleh mengenal pasti diakses oleh kakitangan kami secara lalai: kami merujuk anda melalui nama pengguna, dan butiran peribadi dipaparkan bertopeng (contohnya LIM M** L***, E76****1B). Kakitangan hanya boleh melihat butiran penuh apabila anda meminta bantuan kami dan memberikan nama pengguna anda."
+      "staffBody": "Kakitangan melihat butiran separa tersembunyi secara lalai. Butiran penuh dibuka hanya apabila anda meminta bantuan kami (kami semak nama pengguna anda), atau apabila kakitangan memerlukannya untuk melengkapkan tempahan atau pembayaran anda. Setiap akses direkodkan."
     },
     "policy": {
       "heading": "Dasar Penghantaran, Pembatalan & Bayaran Balik",
       "ticketRefundsHeading": "Bayaran Balik Tiket",
       "ticketRefundsItem1": "Jika sistem kami tidak berjaya memperoleh tiket anda di KTMB, anda layak mendapat bayaran balik penuh, yang akan diberikan dalam bentuk kredit dalam dompet __BRAND__ anda. Anda kemudiannya boleh mengeluarkan kredit ini dengan menggunakan sistem pengeluaran dalam __BRAND__.",
-      "ticketRefundsItem2": "Tiket yang telah diperoleh oleh sistem kami di KTMB tidak layak untuk bayaran balik atau pertukaran.",
+      "ticketRefundsItem2": "Tiket yang telah diperoleh oleh sistem kami di KTMB tidak layak untuk bayaran balik atau pertukaran percuma. Tiket Selesai boleh ditamatkan sekurang-kurangnya 2 jam sebelum berlepas, dengan jumlah yang anda bayar ditolak fi penamatan (kini 50% daripada jumlah tiket, dihadkan pada SGD 5.00); sebarang yuran rangsangan keutamaan tidak dikembalikan.",
       "cancellationsHeading": "Pembatalan",
-      "cancellationsBody": "Anda boleh meminta pembatalan pada bila-bila masa, tetapi sila maklum bahawa jika sistem kami telah berjaya memperoleh tiket anda di KTMB, tiada bayaran balik akan diberikan untuk tiket yang dibatalkan.",
+      "cancellationsBody": "Anda boleh membatalkan tempahan, tanpa bayaran, hanya semasa ia Belum Selesai. Tempahan yang sedang Membeli tidak boleh dibatalkan. Tiket Selesai juga tidak boleh dibatalkan: anda boleh menamatkannya, sekurang-kurangnya 2 jam sebelum berlepas, seperti diterangkan di atas.",
       "walletWithdrawalHeading": "Pengeluaran Dompet",
       "walletWithdrawalBody1": "Pengeluaran dibayar dengan membuat bayaran balik ke pembayaran kad bank yang membiayai dompet anda. Hanya apabila bayaran balik kad tidak dapat menampung jumlah yang diminta — contohnya apabila pembayaran asal terlalu lama untuk dibayar balik — barulah kami membayar melalui PayNow.",
       "walletWithdrawalBody2": "Anda boleh mengeluarkan baki dompet anda dengan menyerahkan permintaan pengeluaran di laman __BRAND__. Setelah diluluskan, bayaran balik kad mengikut garis masa bayaran balik Airwallex — kelajuan kredit muncul pada kad anda bergantung pada bank pengeluar anda. Yuran pemprosesan (pada masa ini 4% daripada jumlah yang diminta) akan ditolak dan jumlah bersih dibayar kepada anda. Untuk sebarang konflik, soalan atau kebimbangan, sila hubungi kami melalui WhatsApp, Telegram, atau e-mel.",
@@ -1418,7 +1424,8 @@
       "cardRefundsBody2CardOnly": "Untuk sebarang konflik, soalan atau kebimbangan, sila hubungi kami melalui WhatsApp, Telegram, atau e-mel.",
       "bookingProcessStep1CardOnly": "Simpan kad bank ke akaun __BRAND__ anda melalui gerbang pembayaran kami.",
       "bookingProcessStep6CardOnly": "Jika tidak berjaya, anda akan dimaklumkan dan jumlah penuh yang dicaj untuk tiket akan dibayar balik ke kad yang anda gunakan untuk membayar.",
-      "cardRefundsLinkCardOnly": "Terma Penggunaan"
+      "cardRefundsLinkCardOnly": "Terma Penggunaan",
+      "ticketRefundsItem2CardOnly": "Tiket yang telah diperoleh oleh sistem kami di KTMB tidak layak untuk bayaran balik atau pertukaran percuma. Tiket Selesai boleh ditamatkan sekurang-kurangnya 2 jam sebelum berlepas, dengan jumlah yang anda bayar ditolak fi penamatan kami (kini 50% daripada jumlah tiket, dihadkan pada SGD 5.00), dibayar balik ke kad asal yang anda gunakan selepas KTMB mengesahkan pembatalan; sebarang yuran rangsangan keutamaan tidak dikembalikan."
     }
   },
   "passengers": {

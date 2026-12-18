@@ -147,11 +147,23 @@ describe('legal/privacy: who we share data with', () => {
     },
   );
 
-  it.each(Object.keys(catalogs))('%s: the staff-access rule keeps the masked examples', locale => {
+  it('the staff-access rule is the approved wording, and says every access is logged', () => {
+    // Arrange
+    const staff = privacy('en').staffBody;
+    // Act + Assert
+    expect(staff).toBe(
+      'Staff see masked details by default. Full details open only when you ask us for help (we check your username), or when staff need them to complete your booking or a payout. Every access is logged.',
+    );
+  });
+
+  it.each([
+    ['ms', 'nama pengguna', 'direkodkan'],
+    ['zh', '用户名', '记录'],
+  ])('%s: the staff-access rule mentions the username check and the access log', (locale, username, logged) => {
     // Arrange
     const staff = privacy(locale).staffBody;
     // Act + Assert
-    expect(staff).toContain('LIM M** L***');
-    expect(staff).toContain('E76****1B');
+    expect(staff).toContain(username);
+    expect(staff).toContain(logged);
   });
 });

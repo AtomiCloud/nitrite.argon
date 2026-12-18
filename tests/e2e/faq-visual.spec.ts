@@ -136,7 +136,7 @@ test.describe('FAQ: one-line answers and visuals', () => {
     await change.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
     // assert: cancel while Pending, terminate once bought (the old "cancel any time" claim is gone)
     await expect(change.getByTestId('faq-lead')).toHaveText(
-      'Cancel while it is Pending. Once we buy it, you can terminate.',
+      'Cancel while Pending. Terminate up to 2 hours before departure.',
     );
     await expect(change.getByText('Cancel: only while the booking is Pending.')).toBeVisible();
     await expect(change.getByText('Terminate: Completed tickets only, until 2 hours before departure.')).toBeVisible();
@@ -153,7 +153,7 @@ test.describe('FAQ: one-line answers and visuals', () => {
       '/policy',
     );
     await expect(refunds.getByTestId('faq-lead')).toHaveText(
-      'Not bought yet: nothing is charged. Terminated: refunded minus fees.',
+      'Not bought yet: nothing is charged. Terminated: refunded minus our fee.',
     );
   });
 
@@ -183,7 +183,9 @@ test.describe('FAQ: one-line answers and visuals', () => {
       .getByRole('row')
       .filter({ has: page.getByRole('rowheader', { name: 'Terminated', exact: true }) });
     await expect(terminated).toContainText('Part refund');
-    await expect(terminated).toContainText('KTMB’s cancellation charge');
+    await expect(terminated).toContainText('Returned to your card once KTMB confirms the cancellation');
+    await expect(terminated).toContainText('Minus our fee');
+    await expect(terminated).not.toContainText('cancellation charge');
   });
 
   test('on a phone the tables stack into small cards, and the column label is read once', async ({ page }) => {
@@ -313,11 +315,11 @@ test.describe('FAQ: one-line answers and visuals', () => {
     await expect(tiles).toHaveCount(5);
     await expect(tiles.nth(0)).toContainText('Database and backups are encrypted at rest');
     await expect(tiles.nth(1)).toContainText('Never sold');
-    await expect(tiles.nth(2)).toContainText('Staff see you by username');
+    await expect(tiles.nth(2)).toContainText('Staff see masked details by default');
     await expect(tiles.nth(2).getByTestId('masked-samples')).toContainText('LIM M** L***');
     await expect(tiles.nth(2).getByTestId('masked-samples')).toContainText('E76****1B');
     await expect(tiles.nth(3)).toContainText('nothing is collected for it, only what booking needs');
-    await expect(tiles.nth(4)).toContainText('deleted instantly from our database');
+    await expect(tiles.nth(4)).toContainText('once payments are settled');
     await expect(table.getByRole('rowheader')).toHaveText(['KTMB', 'Airwallex', 'AWS', 'Google', 'Cloudflare']);
     await expect(table.getByRole('row').filter({ hasText: 'KTMB' })).toContainText(
       'Passenger name and passport details',
@@ -327,10 +329,10 @@ test.describe('FAQ: one-line answers and visuals', () => {
     await expect(q.getByText('No data is shared with external parties')).toHaveCount(0);
     // the staff-access wording and the rest are one tap away
     await q.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
-    await expect(q.getByText('No identifiable information is accessed by staff by default.')).toBeVisible();
-    await expect(
-      q.getByText('Staff can see full details only when you ask us for help and give your username.'),
-    ).toBeVisible();
+    await expect(q.getByText('Staff see masked details by default (e.g. LIM M** L***, E76****1B).')).toBeVisible();
+    await expect(q.getByText('Full details open only when you ask us for help. We check your username.')).toBeVisible();
+    await expect(q.getByText('Staff can also open them to complete your booking or a payout.')).toBeVisible();
+    await expect(q.getByText('Every access is logged.', { exact: true })).toBeVisible();
     await expect(q.getByText('If you refuse marketing, we collect nothing for it.')).toBeVisible();
     await expect(q.getByRole('link', { name: 'Read our privacy policy' })).toHaveAttribute('href', '/privacy');
     await expect(q.getByRole('link', { name: /KTMB's privacy policy/ })).toHaveAttribute('target', '_blank');
@@ -508,11 +510,11 @@ test.describe('FAQ: languages', () => {
   const cases = [
     {
       locale: 'ms' as const,
-      cancelLead: 'Batal semasa Belum Selesai.',
+      cancelLead: 'Batal jika Belum Selesai.',
       table: 'Apa yang boleh anda buat, mengikut status',
       more: 'Butiran lanjut',
       clock: /PG|PTG/,
-      scope: 'Kongsi hanya untuk tempahan dan bayaran',
+      scope: 'Dikongsi hanya untuk tempahan dan bayaran',
     },
     {
       locale: 'zh' as const,
@@ -520,7 +522,7 @@ test.describe('FAQ: languages', () => {
       table: '各状态下您可以做什么',
       more: '更多详情',
       clock: /上午|下午/,
-      scope: '只为订票和付款分享资料',
+      scope: '只分享给替您订票和付款的服务',
     },
   ];
 

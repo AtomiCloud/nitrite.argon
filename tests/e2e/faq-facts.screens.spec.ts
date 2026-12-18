@@ -143,6 +143,8 @@ if (phase === 'after') {
           for (const id of ['faq-refunds', 'faq-glossary']) {
             const q = page.locator(`#${id}`);
             await q.locator(':scope > summary').click();
+            // the dark shots show the More detail fold open too (opened with real clicks)
+            for (const more of await q.locator('details').all()) await more.locator(':scope > summary').click();
             await page.mouse.move(0, 0);
             await page.waitForTimeout(300);
             await shotEl(page, q, `${OUT}/${id.replace('faq-', '')}-after-dark-${size.name}.png`);

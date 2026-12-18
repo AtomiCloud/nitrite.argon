@@ -915,7 +915,7 @@
         },
         "q4": {
           "question": "Can I change my order after order confirmation?",
-          "lead": "Cancel while it is Pending. Once we buy it, you can terminate.",
+          "lead": "Cancel while Pending. Terminate up to {hours} hours before departure.",
           "table": {
             "caption": "What you can do, by status",
             "corner": "Status",
@@ -935,7 +935,7 @@
         },
         "q5": {
           "question": "Are refunds allowed?",
-          "lead": "Not bought yet: nothing is charged. Terminated: refunded minus fees.",
+          "lead": "Not bought yet: nothing is charged. Terminated: refunded minus our fee.",
           "table": {
             "caption": "What happens to your money, by status",
             "corner": "Status",
@@ -944,7 +944,7 @@
           "rows": {
             "Pending": {
               "label": "Not charged",
-              "line": "Cancel and you pay nothing."
+              "line": "Cancel and nothing is taken."
             },
             "Buying": {
               "label": "Charged when bought",
@@ -952,23 +952,28 @@
             },
             "Completed": {
               "label": "Paid",
-              "line": "Terminate for a part refund (see Terminated)."
+              "line": "Terminate for a part refund.",
+              "line2": "Up to {hours} hours before departure."
             },
             "Cancelled": {
               "label": "Not charged",
-              "line": "Any hold on your card is released."
+              "line": "Nothing was taken from your card.",
+              "line2": "Any hold on your card is released."
             },
             "Terminated": {
               "label": "Part refund",
-              "line": "Minus our fee (currently 50% of the ticket, max SGD 5) and KTMB’s cancellation charge."
+              "line": "Returned to your card once KTMB confirms the cancellation.",
+              "line2": "Minus our fee (currently 50% of the ticket, max SGD 5)."
             },
             "Refunded": {
-              "label": "Full refund",
-              "line": "We could not buy your ticket."
+              "label": "Not charged",
+              "line": "We could not buy your ticket.",
+              "line2": "Any hold on your card is released."
             },
             "Duplicate": {
-              "label": "Full refund",
-              "line": "You already had a ticket for this trip."
+              "label": "Not charged",
+              "line": "You already had a ticket, or a KTMB conflict could not be resolved.",
+              "line2": "Any hold on your card is released."
             },
             "RequireManualIntervention": {
               "label": "Money is safe",
@@ -976,14 +981,14 @@
             }
           },
           "detail": {
-            "d1": "Not secured yet: a full refund, priority fee included.",
+            "d1": "Not secured yet: nothing is charged, priority fee included. Any hold on your card is released.",
             "d2": "Cards are charged only when we secure the ticket.",
-            "d3": "Terminated: refunded minus our fee (currently 50% of the ticket, max SGD 5).",
-            "d4": "KTMB’s cancellation charge is also deducted.",
+            "d3": "Terminated: money comes back to your card once KTMB confirms the cancellation.",
+            "d4": "We keep our termination fee (currently 50% of the ticket, max SGD 5).",
             "d5": "The priority fee is not refunded: it was already used.",
-            "d6": "Refunds go back to the card you paid with, on Airwallex’s timeline. Your bank decides how fast it shows.",
+            "d6": "Refunds follow Airwallex’s timeline. Your bank decides how fast it shows.",
             "d7": "If the card cannot take a refund (for example the payment is over 180 days old), we refund by PayNow and contact you.",
-            "d8": "If KTMB’s site is down for long and we cannot book, you get a full refund."
+            "d8": "If KTMB’s site is down for long and we cannot book, you are not charged, or you are refunded in full."
           }
         },
         "q6": {
@@ -1003,10 +1008,10 @@
           "privacyCta": "Read our privacy policy",
           "ktmbCta": "KTMB's privacy policy",
           "tile1": "Database and backups are encrypted at rest (Singapore).",
-          "tile2": "Shared only with the services that book and pay for you. Never sold.",
-          "tile3": "Staff see you by username. Your details show masked.",
+          "tile2": "Shared only with the services that book and pay for you, unless the law requires. Never sold.",
+          "tile3": "Staff see masked details by default. Every access is logged.",
           "tile4": "Say no to marketing: nothing is collected for it, only what booking needs.",
-          "tile5": "Delete your account: all your information is deleted instantly from our database.",
+          "tile5": "Delete your account: your information is deleted from our database once payments are settled.",
           "maskedLabel": "Example of masked details",
           "table": {
             "caption": "Who gets your data, what and why",
@@ -1043,14 +1048,15 @@
           },
           "detail": {
             "d1": "Encrypted at rest: the database and its backups (AWS encrypted volumes and S3, Singapore region).",
-            "d2": "We share data only with the parties in the table. We never sell it.",
+            "d2": "We share data only with the parties in the table, except where the law requires. We never sell it.",
             "d3": "Cloudflare is DNS only. Google gets data only if you sign in with Google.",
-            "d4": "No identifiable information is accessed by staff by default.",
-            "d5": "We reference you by username, and personal details show masked (e.g. LIM M** L***, E76****1B).",
-            "d6": "Staff can see full details only when you ask us for help and give your username.",
-            "d7": "If you refuse marketing, we collect nothing for it.",
-            "d8": "We collect only what booking tickets needs.",
-            "d9": "If you delete your account, all your information is deleted from our database right away."
+            "d4": "Staff see masked details by default (e.g. LIM M** L***, E76****1B).",
+            "d5": "Full details open only when you ask us for help. We check your username.",
+            "d6": "Staff can also open them to complete your booking or a payout.",
+            "d7": "Every access is logged.",
+            "d8": "If you refuse marketing, we collect nothing for it.",
+            "d9": "We collect only what booking tickets needs.",
+            "d10": "If you delete your account, your information is deleted from our database once payments are settled."
           }
         },
         "q8": {
@@ -1076,10 +1082,10 @@
             "Buying": "We found a seat and are buying your ticket now.",
             "Completed": "We bought your ticket. It is secured.",
             "Cancelled": "Cancelled before we bought a ticket. Nothing was charged.",
-            "Terminated": "You gave up a bought ticket. Refunded minus fees.",
-            "Refunded": "We could not buy your ticket (a system issue), so we refunded you in full.",
-            "Duplicate": "You already had a ticket for this trip, so we cancelled this booking and refunded it in full.",
-            "Recovering": "KTMB said this passport already has a ticket. We retry for a while, then check it by hand.",
+            "Terminated": "You gave up a bought ticket, up to {hours} hours before departure. Refunded minus our fee.",
+            "Refunded": "We could not buy your ticket (a system issue). Nothing is charged.",
+            "Duplicate": "We closed this booking: you already had a ticket for this trip, or a KTMB conflict could not be resolved.",
+            "Recovering": "KTMB reported a conflict with this passport. We may retry. The booking may be closed or sent for review.",
             "RequireManualIntervention": "We hit a snag and paused it for a check by our team. Your money is safe. We will email you."
           },
           "words": {
@@ -1101,7 +1107,7 @@
             },
             "release": {
               "term": "KTMB release",
-              "line": "KTMB puts a seat back on sale, for example after a refund. We book it the moment it opens."
+              "line": "KTMB puts seats on sale: new batches, or seats returned after a refund. We book when a seat matches your order."
             },
             "secured": {
               "term": "Secured",
@@ -1113,7 +1119,7 @@
             },
             "terminate": {
               "term": "Terminate",
-              "line": "Give up a Completed ticket before departure. A fee applies."
+              "line": "Give up a Completed ticket up to {hours} hours before departure. A fee applies."
             }
           }
         }
@@ -1246,9 +1252,9 @@
       "feesPriorityHeading": "Priority boost (optional)",
       "feesPriorityBody": "You may optionally purchase a priority boost to move a booking to the front of its timeslot's purchase queue. The standard boost fee is currently SGD 10.00, but the fee and availability are governed by our priority policies and may vary — including by how far away the timeslot's departure is, by your account, or as a percentage of the ticket amount — and boosts may be limited to a fixed number of slots per timeslot. If your booking is cancelled or refunded before a ticket is secured, any boost fee you paid is returned in full; once a ticket is secured the boost has been consumed and its fee is not refundable.",
       "feesCancellationHeading": "Cancellations and failed purchases",
-      "feesCancellationBody": "If you cancel a booking before a ticket is secured, or we are unable to secure a ticket for you, the full amount — including any priority boost fee — is returned to your __BRAND__ wallet.",
+      "feesCancellationBody": "If you cancel a booking while it is Pending, or we are unable to secure a ticket for you, the full amount — including any priority boost fee — is returned to your __BRAND__ wallet.",
       "feesTerminationHeading": "Termination fee",
-      "feesTerminationBody": "If you give up a secured ticket before departure, we refund the ticket amount minus a termination fee — currently 50% of the ticket amount, capped at SGD 5.00. Any priority boost fee is not refunded at this stage, as the boost has already been consumed.",
+      "feesTerminationBody": "If you give up a secured (Completed) ticket at least 2 hours before departure, we refund the ticket amount minus a termination fee — currently 50% of the ticket amount, capped at SGD 5.00. Any priority boost fee is not refunded at this stage, as the boost has already been consumed.",
       "feesWithdrawalHeading": "Withdrawals",
       "feesWithdrawalBody1": "You may withdraw your __BRAND__ wallet balance at any time. A processing fee — currently 4% of the requested amount — is deducted, and the net amount is paid out to you.",
       "feesWithdrawalBody2": "Withdrawals are paid out by refunding the bank card payments that funded your wallet. Only when a card refund cannot cover the requested amount — for example when the funding payment is too old to refund (about 180 days) or has already been fully refunded — will we pay the amount to your PayNow number instead. Card refunds follow Airwallex's refund timeline; how quickly the credit appears on your card depends on your issuing bank.",
@@ -1285,8 +1291,8 @@
       "deliveryHeading": "Delivery, Refunds & Exchange Policy",
       "deliveryIntro": "You accept the following terms for delivery, refund and exchange of tickets:",
       "deliveryItem1": "Full refunds will be provided for tickets that have not been successfully secured by the __BRAND__ system on the KTMB website.",
-      "deliveryItem2": "Tickets that have been secured on KTMB's website successfully are not eligible for free refunds or exchanges. Such bookings may be terminated instead, subject to the termination fee configured at that time and shown before confirmation; the remaining amount is refunded as credit to your __BRAND__ wallet.",
-      "deliveryItem3": "Cancellations can be initiated once a ticket is booked and are free of charge while the ticket has not yet been secured. After the __BRAND__ system successfully secures the ticket on the KTMB website, cancellation is no longer available — only termination, which carries the configured termination fee described above.",
+      "deliveryItem2": "Tickets that have been secured on KTMB's website successfully are not eligible for free refunds or exchanges. Such bookings may be terminated instead, until 2 hours before departure, subject to the termination fee configured at that time and shown before confirmation; the remaining amount is refunded as credit to your __BRAND__ wallet.",
+      "deliveryItem3": "Cancellations are free of charge and available only while the booking is Pending. Once our system is buying the ticket (status Buying) the booking can no longer be cancelled. After the __BRAND__ system successfully secures the ticket on the KTMB website (status Completed), only termination is available, until 2 hours before departure, which carries the termination fee described above.",
       "deliveryItem4": "Once a ticket is ordered and our booking service is engaged, our system will actively attempt to secure your ticket.",
       "deliveryItem5": "Booking efforts will continue up until 30 minutes before the scheduled departure time in the chosen train direction.",
       "deliveryItem6": "If successful, you will be promptly notified of your confirmed booking details.",
@@ -1314,14 +1320,14 @@
       "interestsItem7": "Escalate any violation of this policy to the relevant authorities, without notice.",
       "deliveryItem8": "Withdrawals from your __BRAND__ wallet incur a 4% processing fee, deducted from the withdrawn amount; deposits are free. This fee was introduced to prevent abuse of the wallet system, and the rate may be revised with notice.",
       "limitationsBody2CardOnly": "We strive to fulfill all orders. However, in the scenario where we are unable to meet orders due to the KTMB site being down, under maintenance or inaccessible for an extended period of time, full refunds will be provided to the card you paid with. However, we do not accept liabilities outside of providing a full refund for affected tickets.",
-      "feesCancellationBodyCardOnly": "If you cancel a booking before we have bought your ticket, or we are unable to buy a ticket for you, nothing is charged: the hold on your card is released, including for any priority boost fee.",
+      "feesCancellationBodyCardOnly": "If you cancel a booking while it is Pending (before we start buying your ticket), or we are unable to buy a ticket for you, nothing is charged: the hold on your card is released, including for any priority boost fee.",
       "feesWithdrawalHeadingCardOnly": "Refunds to your card",
-      "feesWithdrawalBody1CardOnly": "Every refund under these terms goes back to the original card you paid with. The only deductions are our termination fee and KTMB's cancellation charge, and only when you terminate after we have bought your ticket. We charge no processing fee of any kind, and we do not hold stored funds for you.",
+      "feesWithdrawalBody1CardOnly": "Every refund under these terms goes back to the original card you paid with. The only deduction is our termination fee, and only when you terminate after we have bought your ticket. We charge no processing fee of any kind, and we do not hold stored funds for you.",
       "feesWithdrawalBody2CardOnly": "Card refunds follow Airwallex's refund timeline; how quickly a refund appears on your card depends on your issuing bank.",
-      "deliveryItem2CardOnly": "Tickets that have been secured on KTMB's website successfully are not eligible for free refunds or exchanges. Such bookings may be terminated instead, subject to our termination fee and KTMB's cancellation charge as shown before confirmation; the remaining amount is refunded to the original card you paid with.",
+      "deliveryItem2CardOnly": "Tickets that have been secured on KTMB's website successfully are not eligible for free refunds or exchanges. Such bookings may be terminated instead, until 2 hours before departure, subject to our termination fee (currently 50% of the ticket amount, capped at SGD 5.00) as shown before confirmation; the remaining amount is refunded to the original card you paid with, once KTMB confirms the cancellation.",
       "deliveryItem7CardOnly": "If unsuccessful, nothing is charged: the hold on your card is released.",
       "fairUseItem2CardOnly": "Using __BRAND__ to pay for anything that is not a train ticket, or as a mechanism to transfer or move funds.",
-      "feesTerminationBodyCardOnly": "If you give up a ticket we have already bought, before departure, we refund the amount you paid minus two deductions: our termination fee — currently 50% of the ticket amount, capped at SGD 5.00 — and the cancellation charge KTMB applies. Any priority boost fee is not refunded at this stage, as the boost has already been consumed.",
+      "feesTerminationBodyCardOnly": "If you give up a ticket we have already bought, at least 2 hours before departure, we refund the amount you paid minus our termination fee — currently 50% of the ticket amount, capped at SGD 5.00 — to the original card, once KTMB confirms the cancellation. Any priority boost fee is not refunded at this stage, as the boost has already been consumed.",
       "feesRefundFallbackCardOnly": "If the card cannot receive a refund — for example because the card payment is more than about 180 days old, or the card is closed — we refund you by PayNow instead and contact you for the details.",
       "fairUseConsequence3CardOnly": "Declining or cancelling bookings, and withholding any refunds owed to you, until the violation is resolved."
     },
@@ -1368,7 +1374,7 @@
       "accuracyItem": "We generally rely on personal data provided by you (or your authorised representative). In order to ensure that your personal data is current, complete and accurate, please update us if there are changes to your personal data by informing our Data Protection Officer in writing or via email at the contact details provided below.",
       "retentionHeading": "RETENTION OF PERSONAL DATA",
       "retentionItem1": "We may retain your personal data for as long as it is necessary to fulfil the purpose for which it was collected, or as required or permitted by applicable laws.",
-      "retentionItem2": "We will cease to retain your personal data, or remove the means by which the data can be associated with you, as soon as it is reasonable to assume that such retention no longer serves the purpose for which the personal data was collected, and is no longer necessary for legal or business purposes.",
+      "retentionItem2": "We will cease to retain your personal data, or remove the means by which the data can be associated with you, as soon as it is reasonable to assume that such retention no longer serves the purpose for which the personal data was collected, and is no longer necessary for legal or business purposes. If you delete your account, your information is deleted from our database once any payments are settled.",
       "transfersHeading": "TRANSFERS OF PERSONAL DATA OUTSIDE OF SINGAPORE",
       "transfersItem": "Our data is stored in Singapore. The one routine transfer abroad is to KTMB (Malaysia), which receives your passenger name and passport details so that we can buy your ticket; by placing a booking you ask us to do this. Otherwise we do not transfer your personal data outside of Singapore without your consent, and we will take steps to ensure that your personal data continues to receive a standard of protection that is at least comparable to that provided under the PDPA.",
       "dpoHeading": "DATA PROTECTION OFFICER",
@@ -1384,7 +1390,7 @@
       "effectiveDate": "Effective date: 14/12/2026",
       "lastUpdated": "Last updated: 14/12/2026",
       "sharingHeading": "WHO WE SHARE YOUR DATA WITH",
-      "sharingIntro": "We share personal data only with the parties below, and only for the reason given:",
+      "sharingIntro": "We share personal data only with the parties below, and only for the reason given, except where the law requires:",
       "sharingItem1": "KTMB: your passenger name and passport details, so that we can buy your ticket.",
       "sharingItem2": "Airwallex: your payment details, so that we can take payments and refunds.",
       "sharingItem3": "Amazon Web Services (AWS): hosting. Our database and backups are stored on AWS, in the Singapore region.",
@@ -1393,15 +1399,15 @@
       "sharingNotSold": "We do not sell your personal data. We may also disclose it where the law requires.",
       "safeguardHeading": "ENCRYPTION AND STAFF ACCESS",
       "encryptionBody": "Our database and its backups are encrypted at rest (AWS encrypted volumes and S3, Singapore region).",
-      "staffBody": "No identifiable information is accessed by our staff by default: we reference you by username, and personal details are shown masked (for example LIM M** L***, E76****1B). Staff can see full details only when you ask us for help and give us your username."
+      "staffBody": "Staff see masked details by default. Full details open only when you ask us for help (we check your username), or when staff need them to complete your booking or a payout. Every access is logged."
     },
     "policy": {
       "heading": "Delivery, Cancellation & Refund Policy",
       "ticketRefundsHeading": "Ticket Refunds",
       "ticketRefundsItem1": "If our system has not successfully secured your ticket on KTMB, you will be eligible for a full refund, which will be provided in the form of credits in your __BRAND__ wallet. You can then withdraw these credits by using the withdrawal system in __BRAND__.",
-      "ticketRefundsItem2": "Tickets that have been secured by our system on KTMB are not eligible for refunds or exchanges.",
+      "ticketRefundsItem2": "Tickets that have been secured by our system on KTMB are not eligible for free refunds or exchanges. A Completed ticket can be terminated at least 2 hours before departure, for the amount you paid minus the termination fee (currently 50% of the ticket amount, capped at SGD 5.00); any priority boost fee is not refunded.",
       "cancellationsHeading": "Cancellations",
-      "cancellationsBody": "You can request a cancellation at any time, but please be aware that if our system has already successfully secured your ticket on KTMB, no refunds will be provided for the cancelled tickets.",
+      "cancellationsBody": "You can cancel a booking, free of charge, only while it is Pending. A booking that is Buying cannot be cancelled. A Completed ticket cannot be cancelled either: you can terminate it instead, at least 2 hours before departure, as described above.",
       "walletWithdrawalHeading": "Wallet Withdrawal",
       "walletWithdrawalBody1": "Withdrawals are paid out by refunding the bank card payments that funded your wallet. Only when a card refund cannot cover the requested amount — for example when the funding payment is too old to refund — do we pay via PayNow instead.",
       "walletWithdrawalBody2": "You can withdraw your wallet balance by submitting a withdrawal request in __BRAND__ site. Once approved, card refunds follow Airwallex's refund timeline — how quickly the credit appears on your card depends on your issuing bank. A processing fee (currently 4% of the requested amount) is deducted and the net amount is paid out. For any conflict, questions or concerns, please contact us via WhatsApp, Telegram, or email.",
@@ -1418,7 +1424,8 @@
       "cardRefundsBody2CardOnly": "For any conflict, questions or concerns, please contact us via WhatsApp, Telegram, or email.",
       "bookingProcessStep1CardOnly": "Save a bank card to your __BRAND__ account via our payment gateway.",
       "bookingProcessStep6CardOnly": "If unsuccessful, you will be notified and the full amount charged for the ticket will be refunded to the card you paid with.",
-      "cardRefundsLinkCardOnly": "Terms of Use"
+      "cardRefundsLinkCardOnly": "Terms of Use",
+      "ticketRefundsItem2CardOnly": "Tickets that have been secured by our system on KTMB are not eligible for free refunds or exchanges. A Completed ticket can be terminated at least 2 hours before departure, for the amount you paid minus our termination fee (currently 50% of the ticket amount, capped at SGD 5.00), refunded to the original card you paid with once KTMB confirms the cancellation; any priority boost fee is not refunded."
     }
   },
   "passengers": {

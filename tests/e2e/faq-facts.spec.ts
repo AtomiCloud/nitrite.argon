@@ -57,7 +57,7 @@ test.describe('FAQ facts: glossary', () => {
         const row = table
           .getByRole('row')
           .filter({ has: page.getByRole('rowheader', { name: c.status.booking[s], exact: true }) });
-        await expect(row).toContainText(g.status[s]);
+        await expect(row).toContainText(g.status[s].replace('{hours}', '2'));
       }
       await expect(table.locator('th[scope=col]')).toHaveCount(2);
       await expect(table.locator('th[scope=row]')).toHaveCount(ALL.length);
@@ -72,7 +72,7 @@ test.describe('FAQ facts: glossary', () => {
     // act
     const tones = await table.getByRole('rowheader').evaluateAll(els =>
       els.map(el => {
-        const chip = el.querySelector('span');
+        const chip = el.querySelector('[data-status-chip] > span');
         return [
           el.textContent?.trim(),
           chip?.className.match(/bg-(success|warning|danger|info)-soft|bg-secondary/)?.[0],
@@ -110,7 +110,9 @@ test.describe('FAQ facts: glossary', () => {
       'Terminate',
     ]);
     await expect(table.getByRole('row').filter({ hasText: 'Pre-order' })).toContainText('KTMB has not released yet');
-    await expect(table.getByRole('row').filter({ hasText: 'KTMB release' })).toContainText('puts a seat back on sale');
+    await expect(table.getByRole('row').filter({ hasText: 'KTMB release' })).toContainText(
+      'new batches, or seats returned after a refund',
+    );
   });
 
   test('on a phone the rows stack into cards and the tables fit', async ({ page }) => {
@@ -178,23 +180,34 @@ test.describe('FAQ facts: change and refund answers use the real statuses', () =
         const row = table.getByRole('row').filter({ has: page.getByText(c.status.booking[s], { exact: true }) });
         await expect(row).toContainText(q5.rows[s].label);
         await expect(row).toContainText(q5.rows[s].line);
+        if (q5.rows[s].line2) await expect(row).toContainText(q5.rows[s].line2.replace('{hours}', '2'));
       }
     });
   }
 
-  test('Terminated has the fee and the KTMB charge; a Cancelled booking has nothing to refund', async ({ page }) => {
+  test('Terminated has our fee only; a Cancelled or Refunded booking only has a released hold, no refund wording', async ({
+    page,
+  }) => {
     // arrange
     await page.goto('/');
     const q = await openQuestion(page, 'faq-refunds');
     // act
-    const terminated = q.getByRole('row').filter({ has: page.getByText('Terminated', { exact: true }) });
-    const cancelled = q.getByRole('row').filter({ has: page.getByText('Cancelled', { exact: true }) });
-    // assert
-    await expect(terminated).toContainText('50% of the ticket, max SGD 5');
-    await expect(cancelled).toContainText('Not charged');
+    const row = (name: string) =>
+      q.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+    // assert: money returned and a released hold are different lines
+    await expect(row('Terminated')).toContainText('50% of the ticket, max SGD 5');
+    await expect(row('Terminated')).toContainText('Returned to your card once KTMB confirms the cancellation');
+    await expect(row('Completed')).toContainText('Up to 2 hours before departure');
+    for (const status of ['Cancelled', 'Refunded', 'Duplicate']) {
+      await expect(row(status)).toContainText('Not charged');
+      await expect(row(status)).toContainText('Any hold on your card is released.');
+      await expect(row(status).getByRole('cell')).not.toContainText(/refund/i);
+    }
     await q.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
+    await expect(q.getByText('We keep our termination fee', { exact: false })).toBeVisible();
     await expect(q.getByText('The priority fee is not refunded', { exact: false })).toBeVisible();
     await expect(q.getByText('refund by PayNow', { exact: false })).toBeVisible();
+    expect(await q.innerText()).not.toMatch(/cancellation charge/i);
   });
 });
 
@@ -226,20 +239,19 @@ test.describe('FAQ facts: privacy', () => {
     });
   }
 
-  test('the staff-access wording is there in short lines, with the owner’s words', async ({ page }) => {
+  test('the staff-access wording is the approved one, in short lines', async ({ page }) => {
     // arrange
     await page.goto('/');
     const q = await openQuestion(page, 'faq-data');
     // act
     await q.locator('details').filter({ hasText: 'More detail' }).locator('summary').click();
-    // assert: three short lines carrying the owner’s sentence
-    await expect(q.getByText('No identifiable information is accessed by staff by default.')).toBeVisible();
-    await expect(
-      q.getByText('We reference you by username, and personal details show masked (e.g. LIM M** L***, E76****1B).'),
-    ).toBeVisible();
-    await expect(
-      q.getByText('Staff can see full details only when you ask us for help and give your username.'),
-    ).toBeVisible();
+    // assert
+    await expect(q.getByText('Staff see masked details by default (e.g. LIM M** L***, E76****1B).')).toBeVisible();
+    await expect(q.getByText('Full details open only when you ask us for help. We check your username.')).toBeVisible();
+    await expect(q.getByText('Staff can also open them to complete your booking or a payout.')).toBeVisible();
+    await expect(q.getByText('Every access is logged.', { exact: true })).toBeVisible();
+    await expect(q.getByText('except where the law requires', { exact: false })).toBeVisible();
+    await expect(q.getByText('once payments are settled', { exact: false }).first()).toBeVisible();
     await expect(
       q.getByText('Encrypted at rest: the database and its backups (AWS encrypted volumes and S3, Singapore region).'),
     ).toBeVisible();
@@ -263,8 +275,12 @@ test.describe('FAQ facts: privacy', () => {
     await expect(article.getByText('We do not sell your personal data.', { exact: false })).toBeVisible();
     await expect(article.getByRole('heading', { name: 'ENCRYPTION AND STAFF ACCESS' })).toBeVisible();
     await expect(
-      article.getByText('Staff can see full details only when you ask us for help', { exact: false }),
+      article.getByText(
+        'Staff see masked details by default. Full details open only when you ask us for help (we check your username), or when staff need them to complete your booking or a payout. Every access is logged.',
+      ),
     ).toBeVisible();
+    await expect(article.getByText('except where the law requires', { exact: false })).toBeVisible();
+    await expect(article.getByText('once any payments are settled', { exact: false })).toBeVisible();
     await expect(article.getByText('encrypted at rest', { exact: false }).first()).toBeVisible();
   });
 });
@@ -337,5 +353,51 @@ test.describe('FAQ facts: desktop', () => {
     await expect(table.getByRole('columnheader')).toHaveText(['Status', 'What it means']);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     await expect(faq(page).locator('#faq-glossary')).toBeVisible();
+  });
+});
+
+test.describe('FAQ facts: the policy the FAQ links to says the same rule', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  for (const locale of ['en', 'ms', 'zh'] as const) {
+    test(`${locale}: the FAQ link opens a policy with Pending-only cancel, Completed-only terminate 2 hours before, fee only`, async ({
+      page,
+      baseURL,
+    }) => {
+      // arrange
+      await setLocale(page, baseURL, locale);
+      await page.goto('/');
+      const c = catalogs[locale];
+      const q = await openQuestion(page, 'faq-change');
+      // act
+      await q.locator('a[href="/policy"]').click();
+      await page.waitForURL('**/policy');
+      const article = page.locator('article');
+      // assert: the shared cancellation clause, the Pending-only wording and the 2-hour cutoff
+      await expect(article.getByText(c.legal.policy.cancellationsBody)).toBeVisible();
+      const text = await article.innerText();
+      expect(text).toContain('2');
+      expect(text).not.toMatch(/at any time|bila-bila masa|随时/);
+      expect(text).not.toMatch(/cancellation charge|caj pembatalan|取消费/i);
+      // the Terms say the same, termination fee only
+      await page.goto('/terms');
+      await expect(page.locator('article').getByText(c.legal.terms.deliveryItem3.split('__BRAND__')[0])).toBeVisible();
+      expect(await page.locator('article').innerText()).not.toMatch(/cancellation charge|caj pembatalan|取消费/i);
+    });
+  }
+
+  test('en: the policy says cancel only while Pending, Buying cannot be cancelled, terminate until 2 hours before', async ({
+    page,
+  }) => {
+    // arrange
+    await page.goto('/policy');
+    // act
+    const article = page.locator('article');
+    // assert
+    await expect(article.getByText('only while it is Pending', { exact: false })).toBeVisible();
+    await expect(article.getByText('A booking that is Buying cannot be cancelled.', { exact: false })).toBeVisible();
+    await expect(article.getByText('at least 2 hours before departure', { exact: false }).first()).toBeVisible();
+    await expect(article.getByText('50% of the ticket amount, capped at SGD 5.00', { exact: false })).toBeVisible();
+    await expect(article.getByText('any priority boost fee is not refunded', { exact: false })).toBeVisible();
   });
 });

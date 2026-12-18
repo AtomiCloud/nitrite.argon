@@ -122,7 +122,49 @@ describe('the money table', () => {
     for (const { status } of MONEY_ROWS) {
       const row = (rows as Record<string, { label: string; line: string }>)[status];
       expect(row.label.length).toBeGreaterThan(2);
-      expect(row.line.length).toBeGreaterThan(8);
+      expect(row.line.length).toBeGreaterThan(5);
     }
   });
+});
+
+describe('what the money table says', () => {
+  it.each(names)('%s: rows that promise a second line have one, and no row says a hold is a refund', name => {
+    // arrange
+    const rows = catalogs[name].landing.faq.bb.q5.rows as Record<
+      string,
+      { label: string; line: string; line2?: string }
+    >;
+    // act + assert
+    for (const { status, second } of MONEY_ROWS) {
+      expect(Boolean(rows[status].line2), `${name} ${status}`).toBe(second);
+    }
+    // a released hold (Cancelled, Refunded, Duplicate) is "not charged", never "refund" wording in the pill
+    for (const s of ['Cancelled', 'Refunded', 'Duplicate'] as const) {
+      expect(rows[s].label).toBe(rows.Pending.label);
+    }
+  });
+
+  it.each(names)('%s: the 2-hour cutoff is in the lead, the Completed row and the Terminate word', name => {
+    // arrange
+    const bb = catalogs[name].landing.faq.bb;
+    // act + assert
+    expect(bb.q4.lead).toContain('{hours}');
+    expect((bb.q5.rows.Completed as { line2: string }).line2).toContain('{hours}');
+    expect(bb.glossary.words.terminate.line).toContain('{hours}');
+    expect(bb.glossary.status.Terminated).toContain('{hours}');
+  });
+
+  it.each(names)(
+    '%s: no KTMB cancellation charge anywhere in the FAQ or the policy and terms (owner: termination fee only)',
+    name => {
+      // arrange
+      const text = JSON.stringify([
+        catalogs[name].landing.faq,
+        catalogs[name].legal.policy,
+        catalogs[name].legal.terms,
+      ]);
+      // act + assert
+      expect(text).not.toMatch(/cancellation charge|caj pembatalan|取消费/i);
+    },
+  );
 });

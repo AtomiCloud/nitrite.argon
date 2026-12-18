@@ -68,7 +68,7 @@ export function Chip({
   return (
     <span
       className={cn(
-        'border-ink/70 inline-flex min-h-7 items-center gap-1.5 rounded-full border-2 px-2.5 text-sm font-bold',
+        'border-ink/70 inline-flex min-h-8 items-center gap-1.5 rounded-full border-2 px-2.5 text-base font-bold',
         CHIP[tone],
         className,
       )}

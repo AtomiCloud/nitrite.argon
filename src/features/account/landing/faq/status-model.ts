@@ -49,15 +49,20 @@ export function actionRows(): ActionRow[] {
 }
 
 /** The money table: one row per status that has a money fact in the product or in zinc's customer emails. */
-export const MONEY_ROWS: readonly { status: BookingStatus; tone: 'success' | 'warning' | 'info' }[] = [
-  { status: 'Pending', tone: 'success' },
-  { status: 'Buying', tone: 'info' },
-  { status: 'Completed', tone: 'success' },
-  { status: 'Cancelled', tone: 'success' },
-  { status: 'Terminated', tone: 'warning' },
-  { status: 'Refunded', tone: 'success' },
-  { status: 'Duplicate', tone: 'success' },
-  { status: 'RequireManualIntervention', tone: 'info' },
+export const MONEY_ROWS: readonly {
+  status: BookingStatus;
+  tone: 'success' | 'warning' | 'info';
+  /** a second short line: a released hold is one fact, money returned another, so they never share a sentence */
+  second: boolean;
+}[] = [
+  { status: 'Pending', tone: 'success', second: false },
+  { status: 'Buying', tone: 'info', second: false },
+  { status: 'Completed', tone: 'success', second: true },
+  { status: 'Cancelled', tone: 'success', second: true },
+  { status: 'Terminated', tone: 'warning', second: true },
+  { status: 'Refunded', tone: 'success', second: true },
+  { status: 'Duplicate', tone: 'success', second: true },
+  { status: 'RequireManualIntervention', tone: 'info', second: false },
 ];
 
 export const isRealStatus = (s: string): s is BookingStatus => (BOOKING_STATUSES as readonly string[]).includes(s);
