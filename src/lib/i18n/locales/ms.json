@@ -856,7 +856,7 @@
             "then": "Pelanggan 2 boleh pilih slot masa yang sama atau yang lain."
           },
           "queueScope": "Bagi setiap slot masa pada hari dan arah yang anda pilih.",
-          "safeKeep": "Kami hanya menyimpan apa yang anda berikan secara sukarela untuk memenuhi pesanan anda.",
+          "safeKeep": "Kami hanya simpan apa yang perlu untuk perkhidmatan dan pesanan anda.",
           "safeMarketing": "Maklumat pemasaran: hanya dengan kebenaran anda.",
           "convenience1": "Kami semak KTMB untuk anda, sepanjang hari.",
           "convenience2": "Kami menempah tiket sebaik sahaja ada.",
@@ -942,11 +942,11 @@
           "lead": "Kami tidak menjual data anda. Lihat siapa menerimanya di bawah.",
           "privacyCta": "Baca dasar privasi kami",
           "ktmbCta": "Dasar privasi KTMB",
-          "tile1": "Disulitkan semasa rehat: pangkalan data dan sandaran (volum disulitkan AWS dan S3, Singapura).",
+          "tile1": "Disulitkan ketika disimpan: pangkalan data dan sandaran (volum disulitkan AWS dan S3, Singapura).",
           "tile2": "Dikongsi hanya dengan pihak di sini, atas sebab tertera, kecuali dikehendaki undang-undang. Tidak dijual.",
           "tile3": "Kakitangan melihat butiran separa tersembunyi secara lalai. Setiap akses direkodkan.",
-          "tile4": "Tolak pemasaran: tiada data dikumpul untuknya, hanya yang perlu untuk tempahan.",
-          "tile5": "Padam akaun: maklumat anda dipadamkan daripada pangkalan data kami selepas pembayaran diselesaikan.",
+          "tile4": "Tolak pemasaran: tiada data tambahan dikumpul untuknya, hanya yang perlu untuk perkhidmatan.",
+          "tile5": "Padam akaun: kami memadam butiran peribadi anda, termasuk akaun log masuk anda.",
           "maskedLabel": "Contoh butiran separa tersembunyi",
           "staffAsk": "Butiran penuh dibuka hanya apabila anda meminta bantuan kami. Kami semak nama pengguna anda.",
           "staffWork": "Kakitangan juga boleh membukanya untuk melengkapkan tempahan atau bayaran kepada anda.",
@@ -955,28 +955,43 @@
             "parties": {
               "ktmb": {
                 "name": "KTMB",
-                "what": "Nama penumpang dan butiran pasport",
+                "what": "Nama penuh, jantina, nombor pasport dan tarikh luput setiap penumpang",
                 "why": "Untuk membeli tiket anda"
               },
               "airwallex": {
                 "name": "Airwallex",
-                "what": "Butiran pembayaran",
-                "why": "Untuk menerima bayaran"
+                "what": "Butiran kad (ditaip di laman mereka); PayNow untuk bayaran keluar",
+                "why": "Untuk bayaran, pemulangan dan bayaran keluar"
               },
               "aws": {
                 "name": "AWS",
                 "what": "Pengehosan. Data tersulit kami berada di Singapura",
                 "why": "Untuk menjalankan perkhidmatan"
               },
+              "googleFonts": {
+                "name": "Google Fonts",
+                "what": "Alamat IP dan jenis pelayar, di halaman log masuk",
+                "why": "Untuk memaparkan fon halaman log masuk"
+              },
               "google": {
                 "name": "Google",
-                "what": "Log masuk anda, hanya jika anda memilih Google",
+                "what": "Log masuk anda, hanya jika anda memilih log masuk Google",
                 "why": "Untuk log masuk anda"
               },
               "cloudflare": {
                 "name": "Cloudflare",
                 "what": "DNS sahaja: alamat web kami",
                 "why": "Untuk membawa anda ke laman kami"
+              },
+              "lark": {
+                "name": "Lark",
+                "what": "E-mel yang anda hantar kepada kami",
+                "why": "Untuk membaca dan membalasnya"
+              },
+              "partners": {
+                "name": "Rakan kongsi",
+                "what": "Hanya yang kami beritahu semasa anda sertai (cth. Cleon)",
+                "why": "Untuk peraduan, promosi atau tawaran yang anda pilih untuk sertai"
               }
             }
           },
@@ -1140,7 +1155,7 @@
       "privacyBodyLink": "di sini",
       "registrationHeading": "Pendaftaran di Laman Web dan Perkhidmatan Tempahan",
       "registrationBody1": "Maklumat yang dikumpul daripada pengguna kami mungkin digunakan untuk pelbagai sebab.",
-      "registrationBody2": "Kami komited untuk melindungi privasi anda. Kami berkongsi maklumat anda hanya dengan pihak yang disenaraikan dalam Dasar Privasi kami, dan hanya supaya kami dapat menempah tiket anda, menerima bayaran, menghoskan perkhidmatan dan, jika anda memilihnya, melog masuk anda dengan Google; kami tidak menjualnya. Selain itu, kami tidak mendedahkan maklumat khusus tentang pengguna kami kepada mana-mana pihak ketiga melainkan dikehendaki oleh undang-undang atau mana-mana agensi kerajaan. Sekiranya anda menyertai peraduan atau program promosi lain di laman kami yang ditaja atau dianjurkan oleh pihak ketiga atau membeli barangan dan perkhidmatan yang ditawarkan oleh pihak ketiga atau menawarkan barangan dan perkhidmatan kepada pihak ketiga di laman kami, maklumat anda mungkin didedahkan kepada dan digunakan oleh pihak ketiga tersebut.",
+      "registrationBody2": "Kami komited untuk melindungi privasi anda. Kami berkongsi maklumat anda hanya dengan pihak yang disenaraikan dalam Dasar Privasi kami, dan hanya supaya kami dapat menempah tiket anda, menerima bayaran, menjalankan perkhidmatan dan, jika anda memilihnya, membolehkan anda log masuk dengan Google atau menjalankan peraduan, promosi atau tawaran yang anda sertai; kami tidak menjualnya. Selain itu, kami tidak mendedahkan maklumat khusus tentang pengguna kami kepada mana-mana pihak ketiga melainkan dikehendaki oleh undang-undang atau mana-mana agensi kerajaan. Kami mungkin menganjurkan peraduan, promosi atau tawaran bersama rakan kongsi (contohnya Cleon). Sebelum anda menyertainya, kami akan memberitahu anda rakan kongsi mana yang menjalankannya dan maklumat apa yang mereka terima, dan kami berkongsinya hanya jika anda memilih untuk menyertainya.",
       "accuracyHeading": "Ketepatan Maklumat",
       "accuracyBody1": "Anda menjamin dan berjanji bahawa semua perisytiharan kesihatan yang diserahkan oleh anda adalah perisytiharan yang lengkap dan benar tentang diri anda dan semua orang yang anda belikan tiket.",
       "accuracyBody2": "Sila ambil perhatian bahawa jika anda tidak menyerahkan perisytiharan yang lengkap dan tepat untuk semua pemegang tiket, anda mungkin tidak dapat membeli tiket atau menaiki kereta api. __BRAND__ tidak akan bertanggungjawab atas maklumat tidak tepat yang dimasukkan oleh anda.",
@@ -1242,7 +1257,7 @@
       "definitionsIntro": "Sebagaimana digunakan dalam Notis ini:",
       "definitionCustomer": "\"pelanggan\" bermaksud individu yang (a) telah menghubungi kami melalui sebarang cara untuk mengetahui lebih lanjut tentang sebarang barangan atau perkhidmatan yang kami sediakan, atau (b) mungkin, atau telah, memeterai kontrak dengan kami untuk pembekalan sebarang barangan atau perkhidmatan oleh kami; dan",
       "definitionPersonalData": "\"data peribadi\" bermaksud data, sama ada benar atau tidak, tentang pelanggan yang boleh dikenal pasti: (a) daripada data tersebut; atau (b) daripada data tersebut dan maklumat lain yang kami ada atau berkemungkinan ada akses kepadanya.",
-      "examplesItem": "Bergantung pada sifat interaksi anda dengan kami, beberapa contoh data peribadi yang mungkin kami kumpul daripada anda termasuk nama anda dan maklumat pengenalan seperti nama penuh anda, nombor pasport, tarikh luput pasport, maklumat hubungan seperti alamat e-mel anda, nombor telefon bimbit, kewarganegaraan, jantina, tarikh lahir, status perkahwinan, foto dan maklumat audio-visual lain serta maklumat kewangan seperti nombor kad kredit, nombor kad debit atau maklumat akaun bank.",
+      "examplesItem": "Bergantung pada sifat interaksi anda dengan kami, data peribadi yang mungkin kami kumpul daripada anda ialah: nama penuh, jantina, nombor pasport dan tarikh luput pasport setiap penumpang; nama pengguna anda; jenama kad anda dan 4 digit terakhir kad anda; nombor telefon bimbit PayNow anda (hanya jika anda menerima pembayaran keluar); alamat IP dan data pelayar anda; dan pilihan pemasaran anda.",
       "otherTermsItem": "Istilah lain yang digunakan dalam Notis ini hendaklah mempunyai maksud yang diberikan kepadanya dalam PDPA (di mana konteks membenarkan).",
       "collectionHeading": "PENGUMPULAN, PENGGUNAAN DAN PENDEDAHAN DATA PERIBADI",
       "collectionConsentItem": "Kami secara amnya tidak mengumpul data peribadi anda melainkan (a) ia diberikan kepada kami secara sukarela oleh anda secara langsung atau melalui pihak ketiga yang telah diberi kuasa dengan sewajarnya oleh anda untuk mendedahkan data peribadi anda kepada kami (“wakil sah anda”) selepas (i) anda (atau wakil sah anda) telah dimaklumkan tentang tujuan data dikumpul, dan (ii) anda (atau wakil sah anda) telah memberikan persetujuan bertulis untuk pengumpulan dan penggunaan data peribadi anda bagi tujuan tersebut, atau (b) pengumpulan dan penggunaan data peribadi tanpa persetujuan dibenarkan atau dikehendaki oleh PDPA atau undang-undang lain. Kami akan mendapatkan persetujuan anda sebelum mengumpul sebarang data peribadi tambahan dan sebelum menggunakan data peribadi anda untuk tujuan yang belum dimaklumkan kepada anda (kecuali di mana dibenarkan atau diberi kuasa oleh undang-undang).",
@@ -1255,12 +1270,12 @@
       "purposeF": "(f) menghantar pemasaran kepada anda tentang produk lain daripada DurianCloud dan rangkaiannya, hanya jika anda memilih untuk menyertainya (kotak pemasaran pilihan semasa anda mencipta akaun, atau suis Pemasaran dalam Profil anda); ini berasingan daripada e-mel tempahan dan tiket anda;",
       "purposeG": "(g) mematuhi sebarang undang-undang, peraturan, kod amalan, garis panduan, atau peraturan yang terpakai, atau untuk membantu dalam penguatkuasaan undang-undang dan penyiasatan yang dijalankan oleh mana-mana pihak berkuasa kerajaan dan/atau kawal selia;",
       "purposeH": "(h) sebarang tujuan lain yang anda telah berikan maklumat tersebut;",
-      "purposeI": "(i) menghantar kepada mana-mana pihak ketiga tidak bersekutu termasuk pembekal perkhidmatan dan ejen pihak ketiga kami, dan pihak berkuasa kerajaan dan/atau kawal selia yang berkaitan, sama ada di Singapura atau di luar negara, untuk tujuan yang disebutkan di atas; dan",
+      "purposeI": "(i) menghantar kepada pihak yang disenaraikan di bawah \"Siapa yang menerima data anda\" di bawah, hanya atas sebab yang dinyatakan di situ, dan kepada pihak berkuasa kerajaan dan/atau kawal selia yang berkaitan apabila dikehendaki oleh undang-undang, sama ada di Singapura atau di luar negara, untuk tujuan yang disebutkan di atas; dan",
       "purposeJ": "(j) sebarang tujuan perniagaan sampingan lain yang berkaitan atau berhubung dengan perkara di atas.",
       "disclosureIntro": "Kami mungkin mendedahkan data peribadi anda:",
       "disclosureA": "(a) di mana pendedahan tersebut diperlukan untuk melaksanakan kewajipan dalam perjalanan atau berhubung dengan penyediaan barangan atau perkhidmatan yang diminta oleh anda; atau",
-      "disclosureB": "(b) kepada pembekal perkhidmatan, ejen dan organisasi lain pihak ketiga yang telah kami libatkan untuk melaksanakan mana-mana fungsi yang disenaraikan dalam fasal 5 di atas untuk kami.",
-      "purposesContinueItem": "Tujuan yang disenaraikan dalam fasal di atas mungkin terus terpakai walaupun dalam situasi di mana hubungan anda dengan kami (sebagai contoh, menurut kontrak) telah ditamatkan atau diubah dengan apa-apa cara, untuk tempoh yang munasabah selepas itu (termasuk, di mana berkenaan, tempoh untuk membolehkan kami menguatkuasakan hak kami di bawah mana-mana kontrak dengan anda).",
+      "disclosureB": "(b) kepada pembekal perkhidmatan yang disenaraikan di bawah \"Siapa yang menerima data anda\" di bawah, yang telah kami libatkan untuk melaksanakan mana-mana fungsi yang disenaraikan dalam fasal 5 di atas untuk kami, hanya atas sebab yang dinyatakan di situ.",
+      "purposesContinueItem": "Tujuan yang disenaraikan dalam fasal di atas mungkin terus terpakai walaupun dalam situasi di mana hubungan anda dengan kami (sebagai contoh, menurut kontrak) telah ditamatkan atau diubah dengan apa-apa cara, untuk tempoh yang munasabah selepas itu (termasuk, di mana berkenaan, tempoh untuk membolehkan kami menguatkuasakan hak kami di bawah mana-mana kontrak dengan anda), tertakluk kepada bahagian \"Penyimpanan data peribadi\" di bawah.",
       "withdrawingHeading": "MENARIK BALIK PERSETUJUAN ANDA",
       "withdrawingItem1": "Persetujuan yang anda berikan untuk pengumpulan, penggunaan dan pendedahan data peribadi anda akan kekal sah sehingga ia ditarik balik oleh anda. Anda boleh menarik balik persetujuan anda untuk pemasaran tentang produk lain daripada DurianCloud dan rangkaiannya pada bila-bila masa dengan mematikan suis Pemasaran dalam Profil anda. Bagi mana-mana atau semua tujuan lain yang disenaraikan di atas, anda boleh menarik balik persetujuan dan meminta kami berhenti menggunakan dan/atau mendedahkan data peribadi anda dengan menyerahkan permintaan anda secara bertulis atau melalui e-mel kepada Pegawai Perlindungan Data kami di butiran hubungan yang disediakan di bawah, yang juga boleh anda gunakan untuk pemasaran.",
       "withdrawingItem2": "Apabila menerima permintaan bertulis anda untuk menarik balik persetujuan anda, kami mungkin memerlukan masa yang munasabah (bergantung pada kerumitan permintaan dan kesannya terhadap hubungan kami dengan anda) untuk permintaan anda diproses dan untuk kami memaklumkan anda tentang akibat kami bersetuju dengannya, termasuk sebarang akibat undang-undang yang mungkin menjejaskan hak dan liabiliti anda kepada kami. Secara amnya, kami akan berusaha memproses permintaan anda dalam tempoh sepuluh (10) hari perniagaan selepas menerimanya.",
@@ -1271,15 +1286,15 @@
       "accessItem2": "Sila ambil perhatian bahawa bayaran yang munasabah mungkin dikenakan untuk permintaan akses. Jika ya, kami akan memaklumkan anda tentang bayaran sebelum memproses permintaan anda.",
       "accessItem3": "Kami akan memberi respons kepada permintaan anda secepat mungkin yang munasabah. Sekiranya kami tidak dapat memberi respons kepada permintaan anda dalam tempoh tiga puluh (30) hari selepas menerima permintaan anda, kami akan memaklumkan anda secara bertulis dalam tempoh tiga puluh (30) hari tentang masa kami akan dapat memberi respons kepada permintaan anda. Jika kami tidak dapat menyediakan anda sebarang data peribadi atau membuat pembetulan yang diminta oleh anda, kami secara amnya akan memaklumkan anda tentang sebab-sebab kami tidak dapat berbuat demikian (kecuali di mana kami tidak dikehendaki berbuat demikian di bawah PDPA).",
       "protectionHeading": "PERLINDUNGAN DATA PERIBADI",
-      "protectionItem1": "Untuk melindungi data peribadi anda daripada akses, pengumpulan, penggunaan, pendedahan, penyalinan, pengubahsuaian, pelupusan tanpa kebenaran atau risiko serupa, kami telah memperkenalkan langkah pentadbiran, fizikal dan teknikal yang sesuai seperti perlindungan antivirus terkini, penyulitan dan penggunaan penapis privasi untuk menjamin semua penyimpanan dan penghantaran data peribadi oleh kami, dan mendedahkan data peribadi sama ada secara dalaman dan kepada pembekal perkhidmatan dan ejen pihak ketiga yang dibenarkan hanya atas dasar perlu tahu.",
+      "protectionItem1": "Untuk melindungi data peribadi anda daripada akses, pengumpulan, penggunaan, pendedahan, penyalinan, pengubahsuaian, pelupusan tanpa kebenaran atau risiko serupa, kami telah memperkenalkan langkah pentadbiran, fizikal dan teknikal yang sesuai: kami menyulitkan data yang disimpan, kakitangan melihat butiran yang disamarkan secara lalai, dan setiap akses kakitangan kepada butiran penuh direkodkan. Kami mendedahkan data peribadi, sama ada secara dalaman atau kepada pembekal perkhidmatan dan ejen pihak ketiga yang dibenarkan, hanya atas dasar perlu tahu.",
       "protectionItem2": "Walau bagaimanapun, anda harus sedar bahawa tiada kaedah penghantaran melalui Internet atau kaedah penyimpanan elektronik yang benar-benar selamat. Walaupun keselamatan tidak dapat dijamin, kami berusaha melindungi keselamatan maklumat anda dan sentiasa mengkaji semula dan meningkatkan langkah keselamatan maklumat kami.",
       "accuracyHeading": "KETEPATAN DATA PERIBADI",
       "accuracyItem": "Kami secara amnya bergantung pada data peribadi yang diberikan oleh anda (atau wakil sah anda). Bagi memastikan data peribadi anda terkini, lengkap dan tepat, sila maklumkan kami jika terdapat perubahan kepada data peribadi anda dengan memaklumkan Pegawai Perlindungan Data kami secara bertulis atau melalui e-mel di butiran hubungan yang disediakan di bawah.",
       "retentionHeading": "PENYIMPANAN DATA PERIBADI",
       "retentionItem1": "Kami mungkin menyimpan data peribadi anda selagi ia perlu untuk memenuhi tujuan ia dikumpul, atau sebagaimana dikehendaki atau dibenarkan oleh undang-undang yang terpakai.",
-      "retentionItem2": "Kami akan berhenti menyimpan data peribadi anda, atau mengeluarkan cara data tersebut boleh dikaitkan dengan anda, sebaik sahaja munasabah untuk menganggap bahawa penyimpanan tersebut tidak lagi memenuhi tujuan data peribadi itu dikumpul, dan tidak lagi diperlukan untuk tujuan undang-undang atau perniagaan. Jika anda memadam akaun, maklumat anda dipadamkan daripada pangkalan data kami selepas sebarang pembayaran diselesaikan.",
+      "retentionItem2": "Kami akan berhenti menyimpan data peribadi anda, atau mengeluarkan cara data tersebut boleh dikaitkan dengan anda, sebaik sahaja munasabah untuk menganggap bahawa penyimpanan tersebut tidak lagi memenuhi tujuan data peribadi itu dikumpul, dan tidak lagi diperlukan untuk tujuan undang-undang atau perniagaan. Apabila anda memadam akaun anda, kami memadam butiran peribadi anda, termasuk akaun log masuk anda. Kami menyimpan rekod pembayaran dan transaksi (jumlah dan tarikh, tanpa nama atau pasport anda) selama 5 tahun, seperti yang dikehendaki oleh undang-undang Singapura. Salinan sandaran dipadam dalam tempoh 30 hari.",
       "transfersHeading": "PEMINDAHAN DATA PERIBADI DI LUAR SINGAPURA",
-      "transfersItem": "Data kami disimpan di Singapura. Satu-satunya pemindahan rutin ke luar negara adalah kepada KTMB (Malaysia), yang menerima nama penumpang dan butiran pasport anda supaya kami dapat membeli tiket anda; dengan membuat tempahan, anda meminta kami berbuat demikian. Selain itu, kami tidak memindahkan data peribadi anda ke luar Singapura tanpa persetujuan anda, dan kami akan mengambil langkah untuk memastikan data peribadi anda terus menerima standard perlindungan yang sekurang-kurangnya setanding dengan yang disediakan di bawah PDPA.",
+      "transfersItem": "Pangkalan data dan sandaran kami disimpan di Singapura (AWS). Sesetengah pembekal mengendalikan data anda di luar Singapura, hanya untuk menjalankan perkhidmatan: Airwallex (pembayaran kad; ia mungkin menyimpan data di Singapura, Belanda, Jepun, Malaysia, Mexico, UAE dan Amerika Syarikat), Google (fon di halaman log masuk; alamat IP dan jenis pelayar anda) dan Lark (e-mel yang anda hantar kepada kami). KTMB, sebuah syarikat Malaysia, menerima nama penuh, jantina, nombor pasport dan tarikh luput pasport setiap penumpang supaya kami dapat membeli tiket.",
       "dpoHeading": "PEGAWAI PERLINDUNGAN DATA",
       "dpoItem": "Anda boleh menghubungi Pegawai Perlindungan Data kami jika anda mempunyai sebarang pertanyaan atau maklum balas tentang dasar dan prosedur perlindungan data peribadi kami, atau jika anda ingin membuat sebarang permintaan, dengan cara berikut:",
       "dpoTitle": "Pegawai Perlindungan Data",
@@ -1290,18 +1305,21 @@
       "effectHeading": "KESAN NOTIS DAN PERUBAHAN KEPADA NOTIS",
       "effectItem1": "Notis ini terpakai bersama-sama dengan sebarang notis lain, klausa kontrak dan klausa persetujuan yang terpakai berhubung dengan pengumpulan, penggunaan dan pendedahan data peribadi anda oleh kami.",
       "effectItem2": "Kami mungkin menyemak semula Notis ini dari semasa ke semasa tanpa sebarang notis terlebih dahulu. Anda boleh menentukan sama ada sebarang semakan sedemikian telah berlaku dengan merujuk kepada tarikh Notis ini terakhir dikemas kini. Penggunaan berterusan perkhidmatan kami oleh anda merupakan pengakuan dan penerimaan anda terhadap perubahan tersebut.",
-      "effectiveDate": "Tarikh berkuat kuasa: 14/12/2026",
-      "lastUpdated": "Kemas kini terakhir: 14/12/2026",
+      "effectiveDate": "Tarikh berkuat kuasa: 18/12/2026",
+      "lastUpdated": "Kemas kini terakhir: 18/12/2026",
       "sharingHeading": "DENGAN SIAPA KAMI BERKONGSI DATA ANDA",
       "sharingIntro": "Kami berkongsi data peribadi hanya dengan pihak di bawah, dan hanya untuk sebab yang diberikan, kecuali jika undang-undang menghendaki:",
-      "sharingItem1": "KTMB: nama penumpang dan butiran pasport anda, supaya kami dapat membeli tiket anda.",
-      "sharingItem2": "Airwallex: butiran pembayaran anda, supaya kami dapat menerima bayaran dan membuat pemulangan wang.",
+      "sharingItem1": "KTMB (sebuah syarikat Malaysia): nama penuh, jantina, nombor pasport dan tarikh luput pasport setiap penumpang, supaya kami dapat membeli tiket.",
+      "sharingItem2": "Airwallex: butiran kad anda, yang anda taip di halaman Airwallex sendiri (kami hanya menyimpan jenama kad dan 4 digit terakhir), dan nombor telefon bimbit PayNow anda jika anda menerima pembayaran keluar, supaya kami dapat menerima bayaran, membuat pemulangan wang dan pembayaran keluar. Airwallex mungkin menyimpan data ini di luar Singapura.",
       "sharingItem3": "Amazon Web Services (AWS): pengehosan. Pangkalan data dan sandaran kami disimpan di AWS, di wilayah Singapura.",
-      "sharingItem4": "Google: hanya jika anda memilih untuk log masuk dengan Google, untuk melog masuk anda.",
-      "sharingItem5": "Cloudflare: DNS sahaja, untuk membawa pelawat ke laman web kami.",
+      "sharingItem4": "Google Fonts: alamat IP dan jenis pelayar anda apabila halaman log masuk dimuatkan, untuk memaparkan fonnya.",
+      "sharingItem5": "Log masuk Google: hanya jika anda memilih untuk log masuk dengan Google, untuk membolehkan anda log masuk.",
+      "sharingItem6": "Cloudflare: DNS sahaja, untuk membawa pelawat ke laman web kami.",
+      "sharingItem7": "Lark (pembekal e-mel kami): e-mel yang anda hantar kepada kami, supaya kami dapat membaca dan membalasnya.",
+      "sharingItem8": "Rakan kongsi yang menjalankan peraduan, promosi atau tawaran yang anda pilih untuk sertai: hanya maklumat yang kami beritahu anda semasa anda menyertainya.",
       "sharingNotSold": "Kami tidak menjual data peribadi anda. Kami juga mungkin mendedahkannya jika dikehendaki oleh undang-undang.",
       "safeguardHeading": "PENYULITAN DAN AKSES KAKITANGAN",
-      "encryptionBody": "Pangkalan data kami dan sandarannya disulitkan semasa rehat (volum disulitkan AWS dan S3, wilayah Singapura).",
+      "encryptionBody": "Pangkalan data kami dan sandarannya disulitkan ketika disimpan (volum disulitkan AWS dan S3, wilayah Singapura).",
       "staffBody": "Kakitangan melihat butiran separa tersembunyi secara lalai. Butiran penuh dibuka hanya apabila anda meminta bantuan kami (kami semak nama pengguna anda), atau apabila kakitangan memerlukannya untuk melengkapkan tempahan atau bayaran kepada anda. Setiap akses direkodkan."
     },
     "policy": {

@@ -92,7 +92,7 @@ const PINNED = {
     canTerminate: 'You can terminate until {hours} hours before departure.',
     neither: 'You cannot cancel or terminate',
     purpose: 'for the reason shown',
-    database: 'deleted from our database once payments are settled',
+    database: 'we delete your personal details, including your sign-in account',
     paynow: 'over 180 days old), we refund by PayNow',
     trainOnly: 'train passengers only',
   },
@@ -101,7 +101,7 @@ const PINNED = {
     canTerminate: 'Anda boleh tamatkan sehingga {hours} jam sebelum berlepas.',
     neither: 'Anda tidak boleh batalkan atau tamatkan',
     purpose: 'atas sebab tertera',
-    database: 'dipadamkan daripada pangkalan data kami selepas pembayaran diselesaikan',
+    database: 'kami memadam butiran peribadi anda, termasuk akaun log masuk anda',
     paynow: 'lebih 180 hari), kami pulangkan melalui PayNow',
     trainOnly: 'hanya penumpang kereta api',
   },
@@ -110,7 +110,7 @@ const PINNED = {
     canTerminate: '最迟在发车前 {hours} 小时可以终止。',
     neither: '不能取消或终止',
     purpose: '且仅限所述目的',
-    database: '待付款结清后，您的信息会从我们的数据库删除',
+    database: '我们会删除您的个人资料，包括您的登录账户',
     paynow: '超过约 180 天），我们会改用 PayNow 退款',
     trainOnly: '仅限火车乘客',
   },
@@ -168,11 +168,28 @@ describe('FAQ leads keep the scope of the original answers', () => {
     // act
     const parties = q7.who.parties;
     const claims = [q7.lead, q7.tile1, q7.tile2, q7.tile3, q7.tile4, q7.tile5, q7.staffAsk, q7.staffWork].join(' ');
-    // assert: KTMB, Airwallex, AWS, Google and Cloudflare are all named, and the old false claim is gone
-    expect(Object.values(parties).map(p => p.name)).toEqual(['KTMB', 'Airwallex', 'AWS', 'Google', 'Cloudflare']);
-    // the who-gets-what list carries the limits: Google only for Google sign-in, Cloudflare DNS only
+    // assert: every party in the privacy policy is named, in its order, and the old false claim is gone
+    expect(Object.values(parties).map(p => p.name)).toEqual([
+      'KTMB',
+      'Airwallex',
+      'AWS',
+      'Google Fonts',
+      'Google',
+      'Cloudflare',
+      'Lark',
+      { en: 'Partners', ms: 'Rakan kongsi', zh: '合作伙伴' }[name],
+    ]);
+    // the who-gets-what list carries the limits: Google only for Google sign-in, Cloudflare DNS only,
+    // partners only for what you join (Cleon is the example), KTMB also gets gender, Airwallex payouts too
     expect(parties.google.what).toContain('Google');
     expect(parties.cloudflare.what).toContain('DNS');
+    expect(parties.partners.what).toContain('Cleon');
+    expect(parties.ktmb.what).toMatch(/gender|jantina|性别/);
+    expect(parties.airwallex.what).toContain('PayNow');
+    expect(parties.googleFonts.what).toContain('IP');
+    expect(claims).not.toMatch(
+      /once payments are settled|selepas pembayaran diselesaikan|付款结清后|consensually|secara sukarela|自愿提供/,
+    );
     expect(claims).not.toMatch(/No data is shared|Tiada data dikongsi|不与(任何)?外部方共享/);
   });
 

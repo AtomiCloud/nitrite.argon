@@ -856,7 +856,7 @@
             "then": "Customer 2 can then pick the same timeslot or another."
           },
           "queueScope": "For each timeslot of the day and direction you choose.",
-          "safeKeep": "We keep only what you consensually give us to fulfil your booking orders.",
+          "safeKeep": "We keep only what we need to run the service and fulfil your booking orders.",
           "safeMarketing": "Marketing information: only with your consent.",
           "convenience1": "We check KTMB for you, all day.",
           "convenience2": "We book a ticket the moment one is available.",
@@ -945,8 +945,8 @@
           "tile1": "Encrypted at rest: the database and its backups (AWS encrypted volumes and S3, Singapore region).",
           "tile2": "Shared only with the parties listed here, for the reason shown, unless the law requires. Never sold.",
           "tile3": "Staff see masked details by default. Every access is logged.",
-          "tile4": "Say no to marketing: nothing is collected for it, only what booking needs.",
-          "tile5": "Delete your account: your information is deleted from our database once payments are settled.",
+          "tile4": "Say no to marketing: nothing extra is collected for it, only what the service needs.",
+          "tile5": "Delete your account: we delete your personal details, including your sign-in account.",
           "maskedLabel": "Example of masked details",
           "staffAsk": "Full details open only when you ask us for help. We check your username.",
           "staffWork": "Staff can also open them to complete your booking or a payout.",
@@ -955,28 +955,43 @@
             "parties": {
               "ktmb": {
                 "name": "KTMB",
-                "what": "Passenger name and passport details",
+                "what": "Each passenger's full name, gender, passport number and expiry",
                 "why": "To buy your ticket"
               },
               "airwallex": {
                 "name": "Airwallex",
-                "what": "Payment details",
-                "why": "To take payments"
+                "what": "Card details (typed on their page); PayNow mobile for payouts",
+                "why": "To take payments, refunds and payouts"
               },
               "aws": {
                 "name": "AWS",
                 "what": "Hosting. Our encrypted data sits in Singapore",
                 "why": "To run the service"
               },
+              "googleFonts": {
+                "name": "Google Fonts",
+                "what": "IP address and browser type, on the sign-in page",
+                "why": "To show the sign-in page's fonts"
+              },
               "google": {
                 "name": "Google",
-                "what": "Your sign-in, only if you choose Google",
+                "what": "Your sign-in, only if you choose Google sign-in",
                 "why": "To log you in"
               },
               "cloudflare": {
                 "name": "Cloudflare",
                 "what": "DNS only: our web address",
                 "why": "To send you to our site"
+              },
+              "lark": {
+                "name": "Lark",
+                "what": "Emails you send us",
+                "why": "To read and answer them"
+              },
+              "partners": {
+                "name": "Partners",
+                "what": "Only what we told you when you joined (e.g. Cleon)",
+                "why": "For a contest, promotion or offer you choose to join"
               }
             }
           },
@@ -1140,7 +1155,7 @@
       "privacyBodyLink": "here",
       "registrationHeading": "Registration on Website and Booking Service",
       "registrationBody1": "Information collected from our users may be used for various reasons.",
-      "registrationBody2": "We are committed to safeguarding your privacy. We share your information only with the parties listed in our Privacy Policy, and only so that we can book your tickets, take payment, host the service and, if you choose it, sign you in with Google; we do not sell it. We do not otherwise disclose specific information about our users to any third parties unless so required by law or any government agencies. In the event that you participate in contests or other promotional programs on our site sponsored or organized by third parties or purchase goods and services offered by third parties or offer goods and services to third parties on our sites, your information may be disclosed to and used by such third parties.",
+      "registrationBody2": "We are committed to safeguarding your privacy. We share your information only with the parties listed in our Privacy Policy, and only so that we can book your tickets, take payment, run the service and, if you choose it, sign you in with Google or run a contest, promotion or offer you join; we do not sell it. We do not otherwise disclose specific information about our users to any third parties unless so required by law or any government agencies. We may run contests, promotions or offers with partners (for example Cleon). Before you join one, we will tell you which partner runs it and what information they receive, and we share it only if you choose to join.",
       "accuracyHeading": "Accuracy of Information",
       "accuracyBody1": "You warrant and undertake that all health declarations submitted by you are the complete and true declarations of yourself and all the people for whom you are purchasing tickets.",
       "accuracyBody2": "Please note that if you do not submit full and accurate declarations for all ticket holders, you may not be able to purchase tickets to or board the train. __BRAND__ will not be liable for inaccurate information inputted by you.",
@@ -1242,7 +1257,7 @@
       "definitionsIntro": "As used in this Notice:",
       "definitionCustomer": "\"customer\" means an individual who (a) has contacted us through any means to find out more about any goods or services we provide, or (b) may, or has, entered into a contract with us for the supply of any goods or services by us; and",
       "definitionPersonalData": "\"personal data\" means data, whether true or not, about a customer who can be identified: (a) from that data; or (b) from that data and other information to which we have or are likely to have access.",
-      "examplesItem": "Depending on the nature of your interaction with us, some examples of personal data which we may collect from you include your name and identification information such as your full name, passport number, passport expiry date, contact information such as your email address, mobile number, nationality, gender, date of birth, marital status, photographs and other audio-visual information and financial information such as credit card numbers, debit card numbers or bank account information.",
+      "examplesItem": "Depending on the nature of your interaction with us, the personal data which we may collect from you is: the full name, gender, passport number and passport expiry date of each passenger; your username; your card brand and the last 4 digits of your card; your PayNow mobile number (only if you take a payout); your IP address and browser data; and your marketing choice.",
       "otherTermsItem": "Other terms used in this Notice shall have the meanings given to them in the PDPA (where the context so permits).",
       "collectionHeading": "COLLECTION, USE AND DISCLOSURE OF PERSONAL DATA",
       "collectionConsentItem": "We generally do not collect your personal data unless (a) it is provided to us voluntarily by you directly or via a third party who has been duly authorised by you to disclose your personal data to us (your “authorised representative”) after (i) you (or your authorised representative) have been notified of the purposes for which the data is collected, and (ii) you (or your authorised representative) have provided written consent to the collection and usage of your personal data for those purposes, or (b) collection and use of personal data without consent is permitted or required by the PDPA or other laws. We shall seek your consent before collecting any additional personal data and before using your personal data for a purpose which has not been notified to you (except where permitted or authorised by law).",
@@ -1255,12 +1270,12 @@
       "purposeF": "(f) sending you marketing about other products by DurianCloud and its network, only if you opt in (the optional marketing box when you create your account, or the Marketing switch in your Profile); this is separate from your booking and ticket emails;",
       "purposeG": "(g) complying with any applicable laws, regulations, codes of practice, guidelines, or rules, or to assist in law enforcement and investigations conducted by any governmental and/or regulatory authority;",
       "purposeH": "(h) any other purposes for which you have provided the information;",
-      "purposeI": "(i) transmitting to any unaffiliated third parties including our third party service providers and agents, and relevant governmental and/or regulatory authorities, whether in Singapore or abroad, for the aforementioned purposes; and",
+      "purposeI": "(i) transmitting to the parties listed under \"Who we share your data with\" below, only for the reason given there, and to relevant governmental and/or regulatory authorities where the law requires, whether in Singapore or abroad, for the aforementioned purposes; and",
       "purposeJ": "(j) any other incidental business purposes related to or in connection with the above.",
       "disclosureIntro": "We may disclose your personal data:",
       "disclosureA": "(a) where such disclosure is required for performing obligations in the course of or in connection with our provision of the goods or services requested by you; or",
-      "disclosureB": "(b) to third party service providers, agents and other organisations we have engaged to perform any of the functions listed in clause 5 above for us.",
-      "purposesContinueItem": "The purposes listed in the above clauses may continue to apply even in situations where your relationship with us (for example, pursuant to a contract) has been terminated or altered in any way, for a reasonable period thereafter (including, where applicable, a period to enable us to enforce our rights under any contract with you).",
+      "disclosureB": "(b) to the service providers listed under \"Who we share your data with\" below, which we have engaged to perform any of the functions listed in clause 5 above for us, only for the reason given there.",
+      "purposesContinueItem": "The purposes listed in the above clauses may continue to apply even in situations where your relationship with us (for example, pursuant to a contract) has been terminated or altered in any way, for a reasonable period thereafter (including, where applicable, a period to enable us to enforce our rights under any contract with you), subject to the \"Retention of personal data\" section below.",
       "withdrawingHeading": "WITHDRAWING YOUR CONSENT",
       "withdrawingItem1": "The consent that you provide for the collection, use and disclosure of your personal data will remain valid until such time it is being withdrawn by you. You may withdraw your consent to marketing about other products by DurianCloud and its network at any time by turning off the Marketing switch in your Profile. For any or all of the other purposes listed above, you may withdraw consent and request us to stop using and/or disclosing your personal data by submitting your request in writing or via email to our Data Protection Officer at the contact details provided below, which you may also use for marketing.",
       "withdrawingItem2": "Upon receipt of your written request to withdraw your consent, we may require reasonable time (depending on the complexity of the request and its impact on our relationship with you) for your request to be processed and for us to notify you of the consequences of us acceding to the same, including any legal consequences which may affect your rights and liabilities to us. In general, we shall seek to process your request within ten (10) business days of receiving it.",
@@ -1271,15 +1286,15 @@
       "accessItem2": "Please note that a reasonable fee may be charged for an access request. If so, we will inform you of the fee before processing your request.",
       "accessItem3": "We will respond to your request as soon as reasonably possible. Should we not be able to respond to your request within thirty (30) days after receiving your request, we will inform you in writing within thirty (30) days of the time by which we will be able to respond to your request. If we are unable to provide you with any personal data or to make a correction requested by you, we shall generally inform you of the reasons why we are unable to do so (except where we are not required to do so under the PDPA).",
       "protectionHeading": "PROTECTION OF PERSONAL DATA",
-      "protectionItem1": "To safeguard your personal data from unauthorised access, collection, use, disclosure, copying, modification, disposal or similar risks, we have introduced appropriate administrative, physical and technical measures such as up-to-date antivirus protection, encryption and the use of privacy filters to secure all storage and transmission of personal data by us, and disclosing personal data both internally and to our authorised third party service providers and agents only on a need-to-know basis.",
+      "protectionItem1": "To safeguard your personal data from unauthorised access, collection, use, disclosure, copying, modification, disposal or similar risks, we have introduced appropriate administrative, physical and technical measures: we encrypt stored data (at rest), staff see masked details by default, and every staff access to full details is logged. We disclose personal data, both internally and to our authorised third party service providers and agents, only on a need-to-know basis.",
       "protectionItem2": "You should be aware, however, that no method of transmission over the Internet or method of electronic storage is completely secure. While security cannot be guaranteed, we strive to protect the security of your information and are constantly reviewing and enhancing our information security measures.",
       "accuracyHeading": "ACCURACY OF PERSONAL DATA",
       "accuracyItem": "We generally rely on personal data provided by you (or your authorised representative). In order to ensure that your personal data is current, complete and accurate, please update us if there are changes to your personal data by informing our Data Protection Officer in writing or via email at the contact details provided below.",
       "retentionHeading": "RETENTION OF PERSONAL DATA",
       "retentionItem1": "We may retain your personal data for as long as it is necessary to fulfil the purpose for which it was collected, or as required or permitted by applicable laws.",
-      "retentionItem2": "We will cease to retain your personal data, or remove the means by which the data can be associated with you, as soon as it is reasonable to assume that such retention no longer serves the purpose for which the personal data was collected, and is no longer necessary for legal or business purposes. If you delete your account, your information is deleted from our database once any payments are settled.",
+      "retentionItem2": "We will cease to retain your personal data, or remove the means by which the data can be associated with you, as soon as it is reasonable to assume that such retention no longer serves the purpose for which the personal data was collected, and is no longer necessary for legal or business purposes. When you delete your account, we delete your personal details, including your sign-in account. We keep payment and transaction records (amounts and dates, without your name or passport) for 5 years, as Singapore law requires. Backups are cleared within 30 days.",
       "transfersHeading": "TRANSFERS OF PERSONAL DATA OUTSIDE OF SINGAPORE",
-      "transfersItem": "Our data is stored in Singapore. The one routine transfer abroad is to KTMB (Malaysia), which receives your passenger name and passport details so that we can buy your ticket; by placing a booking you ask us to do this. Otherwise we do not transfer your personal data outside of Singapore without your consent, and we will take steps to ensure that your personal data continues to receive a standard of protection that is at least comparable to that provided under the PDPA.",
+      "transfersItem": "Our database and backups are stored in Singapore (AWS). Some providers handle your data outside Singapore, only to run the service: Airwallex (card payments; it may store data in Singapore, the Netherlands, Japan, Malaysia, Mexico, the UAE and the US), Google (fonts on the sign-in page; your IP address and browser type) and Lark (emails you send us). KTMB, a Malaysian company, receives each passenger's full name, gender, passport number and passport expiry so that we can buy the ticket.",
       "dpoHeading": "DATA PROTECTION OFFICER",
       "dpoItem": "You may contact our Data Protection Officer if you have any enquiries or feedback on our personal data protection policies and procedures, or if you wish to make any request, in the following manner:",
       "dpoTitle": "Data Protection Officer",
@@ -1290,15 +1305,18 @@
       "effectHeading": "EFFECT OF NOTICE AND CHANGES TO NOTICE",
       "effectItem1": "This Notice applies in conjunction with any other notices, contractual clauses and consent clauses that apply in relation to the collection, use and disclosure of your personal data by us.",
       "effectItem2": "We may revise this Notice from time to time without any prior notice. You may determine if any such revision has taken place by referring to the date on which this Notice was last updated. Your continued use of our services constitutes your acknowledgement and acceptance of such changes.",
-      "effectiveDate": "Effective date: 14/12/2026",
-      "lastUpdated": "Last updated: 14/12/2026",
+      "effectiveDate": "Effective date: 18/12/2026",
+      "lastUpdated": "Last updated: 18/12/2026",
       "sharingHeading": "WHO WE SHARE YOUR DATA WITH",
       "sharingIntro": "We share personal data only with the parties below, and only for the reason given, except where the law requires:",
-      "sharingItem1": "KTMB: your passenger name and passport details, so that we can buy your ticket.",
-      "sharingItem2": "Airwallex: your payment details, so that we can take payments and refunds.",
+      "sharingItem1": "KTMB (a Malaysian company): each passenger's full name, gender, passport number and passport expiry date, so that we can buy the ticket.",
+      "sharingItem2": "Airwallex: your card details, which you type on Airwallex's own page (we keep only the card brand and last 4 digits), and your PayNow mobile number if you take a payout, so that we can take payments, refunds and payouts. Airwallex may store this outside Singapore.",
       "sharingItem3": "Amazon Web Services (AWS): hosting. Our database and backups are stored on AWS, in the Singapore region.",
-      "sharingItem4": "Google: only if you choose to sign in with Google, to sign you in.",
-      "sharingItem5": "Cloudflare: DNS only, to direct visitors to our website.",
+      "sharingItem4": "Google Fonts: your IP address and browser type when the sign-in page loads, to show its fonts.",
+      "sharingItem5": "Google sign-in: only if you choose to sign in with Google, to sign you in.",
+      "sharingItem6": "Cloudflare: DNS only, to direct visitors to our website.",
+      "sharingItem7": "Lark (our email provider): emails you send us, so that we can read and answer them.",
+      "sharingItem8": "Partners running a contest, promotion or offer you choose to join: only what we told you when you joined.",
       "sharingNotSold": "We do not sell your personal data. We may also disclose it where the law requires.",
       "safeguardHeading": "ENCRYPTION AND STAFF ACCESS",
       "encryptionBody": "Our database and its backups are encrypted at rest (AWS encrypted volumes and S3, Singapore region).",

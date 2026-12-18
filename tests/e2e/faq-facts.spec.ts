@@ -217,7 +217,16 @@ test.describe('FAQ facts: privacy', () => {
       await expect(q.getByTestId('faq-lead')).toHaveText(q7.lead);
       await expect(promises.getByRole('listitem')).toHaveCount(5);
       await expect(q.getByTestId('data-who').getByRole('heading')).toHaveText(q7.who.title);
-      await expect(parties.locator('dt')).toHaveText(['KTMB', 'Airwallex', 'AWS', 'Google', 'Cloudflare']);
+      await expect(parties.locator('dt')).toHaveText([
+        'KTMB',
+        'Airwallex',
+        'AWS',
+        'Google Fonts',
+        'Google',
+        'Cloudflare',
+        'Lark',
+        q7.who.parties.partners.name,
+      ]);
       for (const [i, p] of (Object.values(q7.who.parties) as { name: string; what: string; why: string }[]).entries()) {
         await expect(parties.nth(i).locator('dd')).toHaveText([p.what, p.why]);
       }
@@ -238,7 +247,8 @@ test.describe('FAQ facts: privacy', () => {
     await expect(q.getByText('Full details open only when you ask us for help. We check your username.')).toBeVisible();
     await expect(q.getByText('Staff can also open them to complete your booking or a payout.')).toBeVisible();
     await expect(q.getByText('unless the law requires', { exact: false })).toBeVisible();
-    await expect(q.getByText('once payments are settled', { exact: false }).first()).toBeVisible();
+    await expect(q.getByText('including your sign-in account', { exact: false }).first()).toBeVisible();
+    await expect(q.getByText('once payments are settled', { exact: false })).toHaveCount(0);
     await expect(
       q.getByText('Encrypted at rest: the database and its backups (AWS encrypted volumes and S3, Singapore region).'),
     ).toBeVisible();
@@ -254,10 +264,13 @@ test.describe('FAQ facts: privacy', () => {
     // assert
     await expect(article.getByRole('heading', { name: 'WHO WE SHARE YOUR DATA WITH' })).toBeVisible();
     for (const line of [
-      'KTMB: your passenger name and passport details',
-      'Airwallex: your payment details',
-      'Google: only if you choose to sign in with Google',
+      "KTMB (a Malaysian company): each passenger's full name, gender, passport number and passport expiry date",
+      "Airwallex: your card details, which you type on Airwallex's own page",
+      'Google Fonts: your IP address and browser type when the sign-in page loads',
+      'Google sign-in: only if you choose to sign in with Google',
       'Cloudflare: DNS only',
+      'Lark (our email provider): emails you send us',
+      'Partners running a contest, promotion or offer you choose to join',
     ]) {
       await expect(article.getByText(line, { exact: false })).toBeVisible();
     }
@@ -269,7 +282,17 @@ test.describe('FAQ facts: privacy', () => {
       ),
     ).toBeVisible();
     await expect(article.getByText('except where the law requires', { exact: false })).toBeVisible();
-    await expect(article.getByText('once any payments are settled', { exact: false })).toBeVisible();
+    await expect(
+      article.getByText(
+        'When you delete your account, we delete your personal details, including your sign-in account.',
+        {
+          exact: false,
+        },
+      ),
+    ).toBeVisible();
+    await expect(article.getByText('Backups are cleared within 30 days.', { exact: false })).toBeVisible();
+    await expect(article.getByText('once any payments are settled', { exact: false })).toHaveCount(0);
+    await expect(article.getByText(/antivirus|privacy filters/)).toHaveCount(0);
     await expect(article.getByText('encrypted at rest', { exact: false }).first()).toBeVisible();
   });
 });

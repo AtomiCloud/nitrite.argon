@@ -207,7 +207,7 @@ test.describe('FAQ: one-line answers and simple visuals', () => {
     // the PDPA lines keep the booking purpose and the consent condition, each on its own short line
     await expect(q.getByText('We follow PDPA.')).toBeVisible();
     await expect(
-      q.getByText('We keep only what you consensually give us to fulfil your booking orders.'),
+      q.getByText('We keep only what we need to run the service and fulfil your booking orders.'),
     ).toBeVisible();
     await expect(q.getByText('Marketing information: only with your consent.')).toBeVisible();
     await expect(q.getByText('For each timeslot of the day and direction you choose.')).toBeVisible();
@@ -424,13 +424,30 @@ test.describe('FAQ: one-line answers and simple visuals', () => {
       'Full details open only when you ask us for help. We check your username.',
     );
     await expect(promises.nth(2)).toContainText('Staff can also open them to complete your booking or a payout.');
-    await expect(promises.nth(3)).toContainText('nothing is collected for it, only what booking needs');
-    await expect(promises.nth(4)).toContainText('once payments are settled');
+    await expect(promises.nth(3)).toContainText('nothing extra is collected for it, only what the service needs');
+    await expect(promises.nth(4)).toContainText('we delete your personal details, including your sign-in account');
     await expect(who.getByRole('heading', { level: 4 })).toHaveText('Who gets your data, what and why');
-    await expect(who.locator('dt')).toHaveText(['KTMB', 'Airwallex', 'AWS', 'Google', 'Cloudflare']);
+    await expect(who.locator('dt')).toHaveText([
+      'KTMB',
+      'Airwallex',
+      'AWS',
+      'Google Fonts',
+      'Google',
+      'Cloudflare',
+      'Lark',
+      'Partners',
+    ]);
     await expect(who.getByTestId('term-row').filter({ hasText: 'KTMB' })).toContainText(
-      'Passenger name and passport details',
+      "Each passenger's full name, gender, passport number and expiry",
     );
+    await expect(who.getByTestId('term-row').filter({ hasText: 'Airwallex' })).toContainText(
+      'Card details (typed on their page); PayNow mobile for payouts',
+    );
+    await expect(who.getByTestId('term-row').filter({ hasText: 'Google Fonts' })).toContainText(
+      'IP address and browser type',
+    );
+    await expect(who.getByTestId('term-row').filter({ hasText: 'Lark' })).toContainText('Emails you send us');
+    await expect(who.getByTestId('term-row').filter({ hasText: 'Partners' })).toContainText('Cleon');
     await expect(who.getByTestId('term-row').filter({ hasText: 'Cloudflare' })).toContainText('DNS only');
     await expect(q.getByText('No data is shared with external parties')).toHaveCount(0);
     await expect(q.getByRole('link', { name: 'Read our privacy policy' })).toHaveAttribute('href', '/privacy');
