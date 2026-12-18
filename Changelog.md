@@ -1,3 +1,10 @@
+## [1.19.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.19.0...v1.19.1) (2026-12-18)
+
+
+### 🐛 Bug Fixes 🐛
+
+* **legal:** make the privacy policy and terms match what we really do ([#73](https://github.com/AtomiCloud/nitrite.argon/issues/73)) ([fde04db](https://github.com/AtomiCloud/nitrite.argon/commit/fde04db0d83ae4ef97d9b89adec6e676b7d945bb))
+
 ## [1.19.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.18.1...v1.19.0) (2026-12-18)
 
 
