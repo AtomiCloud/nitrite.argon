@@ -33,7 +33,7 @@
       "scene": "hero",
       "device": "desktop",
       "viewport": [1280, 900],
-      "renderSize": [832, 555],
+      "renderSize": [1120, 747],
       "scale": 2,
       "probe": false,
       "pass": true,
@@ -44,13 +44,13 @@
         "fringePixels": 0,
         "jointMissingPixels": 0,
         "enclosedJointGapPixels": 0,
-        "jointSamples": 71638
+        "jointSamples": 130634
       },
       "boundary": {
         "posterAt0": {
-          "rmse": 2.6566113341766147,
-          "maximumChannelDelta": 78.38039215686277,
-          "channelsOver8": 36099
+          "rmse": 2.826496496163275,
+          "maximumChannelDelta": 95,
+          "channelsOver8": 76870
         },
         "frame0To60": {
           "rmse": 0,
@@ -58,7 +58,7 @@
           "channelsOver8": 0
         },
         "loop60To300": {
-          "rmse": 0.008981626351592005,
+          "rmse": 0.012560810202955694,
           "maximumChannelDelta": 2,
           "channelsOver8": 0
         },
@@ -67,12 +67,12 @@
           "maximumChannelDelta": 0,
           "channelsOver8": 0
         },
-        "loopFrame300Sha256": "2497d3a716d9a03cf398e095c608e62c6ca53086f70952440c6321f0ebadaabd",
-        "loopNext60Sha256": "2497d3a716d9a03cf398e095c608e62c6ca53086f70952440c6321f0ebadaabd",
+        "loopFrame300Sha256": "436d0acaf74a7617af88501388df59890be84ae0f54d04de69ece75fcda21591",
+        "loopNext60Sha256": "436d0acaf74a7617af88501388df59890be84ae0f54d04de69ece75fcda21591",
         "posterAt300": {
-          "rmse": 2.656698659331895,
-          "maximumChannelDelta": 78.38039215686277,
-          "channelsOver8": 36099
+          "rmse": 2.8268755789771807,
+          "maximumChannelDelta": 95,
+          "channelsOver8": 76880
         }
       },
       "crops": [
@@ -163,7 +163,7 @@
       "scene": "hero",
       "device": "phone",
       "viewport": [390, 844],
-      "renderSize": [416, 277],
+      "renderSize": [672, 448],
       "scale": 2,
       "probe": false,
       "pass": true,
@@ -174,13 +174,13 @@
         "fringePixels": 0,
         "jointMissingPixels": 0,
         "enclosedJointGapPixels": 0,
-        "jointSamples": 17759
+        "jointSamples": 46956
       },
       "boundary": {
         "posterAt0": {
-          "rmse": 3.0657190360852957,
-          "maximumChannelDelta": 70,
-          "channelsOver8": 10427
+          "rmse": 3.3228416592279295,
+          "maximumChannelDelta": 58.53725490196078,
+          "channelsOver8": 46452
         },
         "frame0To60": {
           "rmse": 0,
@@ -188,7 +188,7 @@
           "channelsOver8": 0
         },
         "loop60To300": {
-          "rmse": 0.0062491321252475,
+          "rmse": 0.008499746769937398,
           "maximumChannelDelta": 1,
           "channelsOver8": 0
         },
@@ -197,12 +197,12 @@
           "maximumChannelDelta": 0,
           "channelsOver8": 0
         },
-        "loopFrame300Sha256": "b9b479ab17eb9c58dbbbea428595b14b2c28dce8d48760419ad3a659dca4b433",
-        "loopNext60Sha256": "b9b479ab17eb9c58dbbbea428595b14b2c28dce8d48760419ad3a659dca4b433",
+        "loopFrame300Sha256": "1dec43ad5f48c987e5cea40fd27b255fec1ad8d93da215b67e6c08f5439f5f4c",
+        "loopNext60Sha256": "1dec43ad5f48c987e5cea40fd27b255fec1ad8d93da215b67e6c08f5439f5f4c",
         "posterAt300": {
-          "rmse": 3.0657423893092504,
-          "maximumChannelDelta": 70,
-          "channelsOver8": 10427
+          "rmse": 3.322853529916431,
+          "maximumChannelDelta": 58.53725490196078,
+          "channelsOver8": 46452
         }
       },
       "crops": [

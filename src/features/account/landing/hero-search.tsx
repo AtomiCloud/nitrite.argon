@@ -46,7 +46,7 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
     >
       {/* route half of the ticket: From | swap | To in three columns, so the 48px swap owns its own column and a
           long name wraps inside its column instead of sliding under the button (320px, either direction) */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 p-3 sm:gap-x-3 sm:p-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 p-3 sm:gap-x-3 sm:p-4 max-sm:[@media(max-height:700px)]:p-2">
         <div className="py-1.5 pr-1 pl-2 sm:px-3">
           <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('from')}</div>
           <div
@@ -85,7 +85,7 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
       </div>
 
       {/* date + action half */}
-      <div className="grid gap-3 p-3 sm:grid-cols-[1fr_auto] sm:p-4">
+      <div className="grid gap-3 p-3 sm:grid-cols-[1fr_auto] sm:p-4 max-sm:[@media(max-height:700px)]:p-2">
         <div className="flex flex-col gap-1.5 px-1">
           <Label
             id={`${dateId}-label`}

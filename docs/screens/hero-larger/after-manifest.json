@@ -1,0 +1,86 @@
+{
+  "label": "Larger Hero with complete generated artwork and stable font-swap layout",
+  "sourceSha256": {
+    "src/app/page.tsx": "7a615db1d5578cda36e0feb5bae9cebd529dbdbdb551a8194c7e9f03d856c8eb",
+    "src/app/globals.css": "28ae2db56e2d20dc461e093d31ccfd09cc75954a015d2122f94881be24b3a0f7",
+    "src/features/account/landing/hero-search.tsx": "996289cfaa939b2eb3d5e8191df0458c41537c7be050f6a7068986faff4ad98e",
+    "src/features/account/landing/landing-sections.tsx": "c2a0dce492f27d4830c32f996848f415804ffc93e59f911976e1e2b3b3f34352",
+    "src/features/account/landing/landing-scenes/landing-scene.tsx": "d3a2aa1766792fc6e5384dd411745990190535d5e2e8f58c8c9600f7acbf8f84",
+    "scripts/brand/build-generated-landing.mjs": "ddae377ce2298cd42feb7f24c721a9c9a2da4d8c32827dddfbafc8afcd3c1f98",
+    "tests/e2e/hero-larger.screens.spec.ts": "5d32e6a5c0f4fc7c3219c841611e91b74caccd0789d1cc80af561475d708c0cd",
+    "package.json": "3a921cfa73f68b67e9d367e4b9a3f090f9fcf06ec1d86cfffa9d40591fdf8b9f"
+  },
+  "animationSha256": "bbaa0591b6531d5a8dede1ad9394951738daeccf74ce69fb5a58615b15e602a4",
+  "assetsSha256": {
+    "background.webp": "8359cb34ef99dd0bd4b534a52b98d1f0ec338efb39e4db9926840214015aaf9b",
+    "tail.webp": "be234e2da44a2de17b302becf29a13cf70459952279c8b9756553afa680784d4",
+    "near-flipper.webp": "a2894dcafcf248b18d71b1e4253b76e595cd0dc93080d84c189befe515a03098",
+    "body.webp": "686115bfae810bfc6fd0bea16e74d3d79307658f2cac5e43d117d7532a820b35",
+    "foreground.webp": "bee8b110c8ce7b10801e17838c358863f1b1b156754af915dd8f4e4e37ef437a",
+    "far-flipper.webp": "0462f8df91d29550a506c87600642f46776dd144cedc3d0061386e6e58dda301",
+    "head.webp": "85dbf20abcf523ecfec54687a4f5d36c585f492399c36b4639bd63c5ae1b47d8",
+    "eye-left.webp": "aebdeb0cebb85f1dded848d221fadd7e16e60cf411ddabc8042c84cdabc90914",
+    "eye-left-half.webp": "ef77ab29f30eee3fd93822aeacf1e8ae7aaf9e6ad1efcdacd5a2176a71482911",
+    "eye-left-eyelid.webp": "de0932bc3511051d94dd68d66925fd9aa6d82447995523d6213aa7154d49bf8d",
+    "eye-right.webp": "afb49bdef56be4c64ddb207796960197775ecb7a6715aab8fa05394323a05730",
+    "eye-right-half.webp": "af14db485a82257109d66417c17ee581d6475975834721ea62feb9eb8958114c",
+    "eye-right-eyelid.webp": "67397984334c7f5c939a46ff3f8bf7a684242d629f621c58940d670003b9a34e",
+    "mouth.webp": "d982a9a5a349a55e78232752f22ddb647d6968b4047e4f9db3ab121d3b70e6b5",
+    "rail-streak.webp": "282e16442a90cae5e36540760b9009f49874802476f546117599f3ea5140febc",
+    "sparkle.webp": "775c81720d8e12c549fef93b5f514b20c3af30675cd661d9560c4fbe1c2102ca"
+  },
+  "posters": {
+    "poster-480.webp": {
+      "bytes": 33790,
+      "sha256": "84d448c75c9d4982c72b9309f29ee8391699a56cea319bd46bcf77a89370309a"
+    },
+    "poster-672.webp": {
+      "bytes": 40586,
+      "sha256": "4d05bcb61a21962aca5db5762352da4de388a038450d643ceeb2a10778a3980d"
+    },
+    "poster-960.webp": {
+      "bytes": 85656,
+      "sha256": "b26f87e5354bff0bcc471ec350f630a5546c6c454aa511b394906056c105cbf9"
+    },
+    "poster-1008.webp": {
+      "bytes": 46546,
+      "sha256": "ea26f71f64c8510496ae7c565a5c1c33c885a280b1b38c78ced57880d0e86756"
+    },
+    "poster-1200.webp": {
+      "bytes": 105724,
+      "sha256": "326f8c629e92688ed89777d3c67e3065ca16c42b4c407e0c8049dde269e9bff0"
+    }
+  },
+  "shots": [
+    {
+      "file": "after-desktop.png",
+      "viewport": [1440, 1000],
+      "sealBox": [752, 275, 600, 400],
+      "screenshotSha256": "dee8f7446f389d952e6a49af9fd7279ced7e4d1173d917d7195f58a50c974cbe"
+    },
+    {
+      "file": "after-phone.png",
+      "viewport": [390, 844],
+      "sealBox": [27, 74, 336, 224],
+      "screenshotSha256": "08317cc6156ee20e7a31c20e2937be4036326d4af17bca2740e6b1f6ec931e24"
+    },
+    {
+      "file": "after-phone-inset34.png",
+      "viewport": [390, 844],
+      "sealBox": [51, 73, 288, 192],
+      "screenshotSha256": "8098cb8555c942b6d397af9c31dd58dafc87aae7ed353a954a2aed49215cd813"
+    },
+    {
+      "file": "after-phone-360x740-ms.png",
+      "viewport": [360, 740],
+      "sealBox": [88.5, 73, 183, 122],
+      "screenshotSha256": "40220b2fb2e6834c00e3abfd1201ae3028b2682d46d26f3daca89018a56d6137"
+    },
+    {
+      "file": "after-phone-320x640-swapped.png",
+      "viewport": [320, 640],
+      "sealBox": [70, 73, 180, 120],
+      "screenshotSha256": "fcd005360f3b8e43dcdd5b26ee79528bfe52b8e03a542b58b03a5ffc712ed299"
+    }
+  ]
+}

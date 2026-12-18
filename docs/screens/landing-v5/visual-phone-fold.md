@@ -1,5 +1,13 @@
-# Phone fold visual review
+# Final phone fold visual review
 
-**PASS at 390 × 844.** In `docs/screens/landing-v5/fold-phone.png`, the full booking card fits above the fixed bottom navigation at the top of the page. From (Woodlands CIQ), To (JB Sentral), the date field, and the full Secure My Tickets button are visible and legible. The button is visually distinct from the navigation, with a visible strip of page background below the card shadow. The train illustration, route line, headline, and supporting copy remain clearly spaced above the card.
+**PASS at 390 × 844.** I inspected the native full screenshot `docs/screens/landing-v5/fold-phone.png` in the final Hero integration worktree. The enlarged train scene, headline, and supporting text fit above the booking card. Both From (Woodlands CIQ) and To (JB Sentral) are legible with the swap control between them. The date picker and complete Secure My Tickets button, including its lower edge, are visible without scrolling or clipping. The card shadow ends above the fixed bottom navigation, with page background visible between them.
 
-`docs/screens/landing-v5/fold-phone-before.png` shows the fixed navigation covering the button label and the bottom of the card. The current measurement in `design/landing-v5/display-sizes.json` places the card at y=475.89 with a height of 295.50 CSS px. Including the 8 px shadow allowance, the card ends at y=779.39, 4.61 px above the 60 px navigation bar, which begins at y=784.
+Screenshot SHA-256: `abc28d62dd0a850b364d34652ed90bb40a07e2c8bc3d53041b7fe86e26850b5a`.
+
+Measured CSS boxes from `design/landing-v5/display-sizes.json`:
+
+- Viewport: 390 × 844.
+- Hero art: 336 × 224.
+- Booking card: x=16, y=534, width=358, height=235.
+- Bottom navigation: x=0, y=782, width=390, height=62.
+- Card bottom: y=769. The 8 px shadow allowance ends at y=777, leaving 5 px clearance before navigation.

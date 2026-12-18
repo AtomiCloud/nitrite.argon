@@ -105,6 +105,22 @@ for (const { width, height, inset, minSeal, reachOnly = [] } of phones as {
   }
 }
 
+test('phone 320x640: the complete ticket stays above navigation in both route directions', async ({ page }) => {
+  await settle(page, 320, 640);
+  const swap = page.locator('[data-testid="hero-search"] button[aria-label]').first();
+  for (const reversed of [false, true]) {
+    if (reversed) await swap.click();
+    const navigation = await rect(page, TAB_BAR);
+    const ticket = await rect(page, '[data-testid="hero-search"]');
+    expect(ticket.y + ticket.height + 8, reversed ? 'reversed route' : 'default route').toBeLessThanOrEqual(
+      navigation.y,
+    );
+    expect(await hitsSubmit(page, 'top')).toBe(true);
+    expect(await hitsSubmit(page, 'bottom')).toBe(true);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  }
+});
+
 for (const width of [320, 360, 390]) {
   test(`phone ${width}px: station names stay inside the ticket and clear of the swap button, both directions`, async ({
     page,
@@ -233,7 +249,7 @@ for (const [width, height] of [
     await expect(image).toHaveAttribute('width', '960');
     await expect(image).toHaveAttribute('height', '640');
     await expect(image).toHaveAttribute('sizes', /\S/);
-    await expect(image).toHaveAttribute('srcset', /480w, .*672w, .*1008w/);
+    await expect(image).toHaveAttribute('srcset', /480w, .*672w, .*1008w, .*1200w/);
     await expect(image).toHaveJSProperty('complete', true);
     expect((await art.boundingBox())!).toEqual(before);
     expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThanOrEqual(0.1);
@@ -244,7 +260,7 @@ for (const [dpr, poster, bytes] of [
   [3, /poster-1008\.webp$/, 55_000],
   [2, /poster-672\.webp$/, 45_000],
 ] as const) {
-  test(`DPR ${dpr} phone: the hero fetches a light poster (${poster.source.replace(/\\/g, '')}, not the 76KB 960w)`, async ({
+  test(`DPR ${dpr} phone: the hero fetches a light poster (${poster.source.replace(/\\/g, '')})`, async ({
     browser,
     baseURL,
   }) => {
@@ -268,6 +284,33 @@ for (const [dpr, poster, bytes] of [
     await context.close();
   });
 }
+
+test('DPR 2 desktop: the larger Hero fetches its 1200w poster within the 150KB budget', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    deviceScaleFactor: 2,
+    reducedMotion: 'reduce',
+    baseURL,
+  });
+  try {
+    const page = await context.newPage();
+    let posterBytes = 0;
+    page.on('response', async response => {
+      if (/landing-lottie\/hero\/poster-1200\.webp$/.test(response.url())) posterBytes = (await response.body()).length;
+    });
+    await page.goto('/');
+    const image = page.locator(`${SEAL} img`).first();
+    await expect(image).toHaveJSProperty('complete', true);
+    expect(await image.evaluate((element: HTMLImageElement) => element.currentSrc)).toMatch(/poster-1200\.webp$/);
+    await expect.poll(() => posterBytes).toBeGreaterThan(0);
+    expect(posterBytes).toBeLessThanOrEqual(150_000);
+  } finally {
+    await context.close();
+  }
+});
 
 test('short phones: sizes follow the height-capped seal (320x640 declares 192px, not 288px)', async ({ page }) => {
   await settle(page, 320, 640);

@@ -133,12 +133,18 @@ describe('generated-layer evidence integrity', () => {
     const root = join(process.cwd(), 'docs/screens/landing-v5');
     const aggregate = JSON.parse(readFileSync(join(root, 'check-report.json'), 'utf8'));
     expect(aggregate.pass).toBe(true);
+    expect(aggregate.displayBinding).toBe(true);
     expect(aggregate.probe).toBe(false);
     expect(aggregate.scenes).toHaveLength(16);
     for (const scene of scenes)
       for (const device of ['desktop', 'phone']) {
         const report = JSON.parse(readFileSync(join(root, `${scene}-${device}-frames.json`), 'utf8'));
         const directory = join(process.cwd(), 'public/brand/landing-lottie', scene);
+        const measured = JSON.parse(readFileSync('design/landing-v5/display-sizes.json', 'utf8'))[device].scenes[scene];
+        expect(report.renderSize, `${scene}/${device}: checked at twice the current display size`).toEqual([
+          measured.width,
+          measured.height,
+        ]);
         expect(report.pass, `${scene}/${device}`).toBe(true);
         expect(report.probe).toBe(false);
         expect(report.rows.map((row: { frame: number }) => row.frame)).toEqual(

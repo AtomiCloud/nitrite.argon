@@ -26,6 +26,7 @@
           "width": 1536,
           "height": 1024
         },
+        "resampleKernel": "lanczos3",
         "width": 960,
         "height": 640,
         "sourcePinholes": {
@@ -38,7 +39,7 @@
           "pixels": 0
         },
         "edges": null,
-        "minimumSourceDensityAt2x": 1.8461538461538458
+        "minimumSourceDensityAt2x": 1.3714285714285712
       },
       "encoding": {
         "quality": 72
@@ -69,6 +70,7 @@
           "width": 988,
           "height": 959
         },
+        "resampleKernel": "lanczos3",
         "width": 120,
         "height": 105,
         "sourcePinholes": {
@@ -84,7 +86,7 @@
           "partialBefore": 6031,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 9.5
+        "minimumSourceDensityAt2x": 7.057142857142857
       },
       "encoding": {
         "quality": 100
@@ -118,6 +120,7 @@
           "width": 983,
           "height": 909
         },
+        "resampleKernel": "lanczos3",
         "width": 110,
         "height": 170,
         "sourcePinholes": {
@@ -133,7 +136,7 @@
           "partialBefore": 8742,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 6.169683257918551
+        "minimumSourceDensityAt2x": 4.583193277310924
       },
       "encoding": {
         "quality": 100
@@ -164,6 +167,7 @@
           "width": 808,
           "height": 1022
         },
+        "resampleKernel": "lanczos3",
         "width": 230,
         "height": 265,
         "sourcePinholes": {
@@ -179,7 +183,7 @@
           "partialBefore": 44064,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 4.053511705685619
+        "minimumSourceDensityAt2x": 3.011180124223602
       },
       "encoding": {
         "quality": 100
@@ -234,6 +238,7 @@
           "width": 1111,
           "height": 893
         },
+        "resampleKernel": "lanczos3",
         "width": 100,
         "height": 90,
         "sourcePinholes": {
@@ -249,7 +254,7 @@
           "partialBefore": 3954,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 11.448717948717949
+        "minimumSourceDensityAt2x": 8.504761904761905
       },
       "encoding": {
         "nearLossless": true,
@@ -281,6 +286,7 @@
           "width": 1014,
           "height": 1040
         },
+        "resampleKernel": "lanczos3",
         "width": 215,
         "height": 195,
         "sourcePinholes": {
@@ -296,7 +302,7 @@
           "partialBefore": 31067,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 5.441860465116279
+        "minimumSourceDensityAt2x": 4.042524916943521
       },
       "encoding": {
         "nearLossless": true,
@@ -328,6 +334,7 @@
           "width": 684,
           "height": 814
         },
+        "resampleKernel": "lanczos3",
         "width": 45,
         "height": 55,
         "sourcePinholes": {
@@ -343,7 +350,7 @@
           "partialBefore": 1951,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 17.076923076923077
+        "minimumSourceDensityAt2x": 12.685714285714285
       },
       "encoding": {
         "lossless": true
@@ -374,6 +381,7 @@
           "width": 588,
           "height": 709
         },
+        "resampleKernel": "lanczos3",
         "width": 45,
         "height": 55,
         "sourcePinholes": {
@@ -389,7 +397,7 @@
           "partialBefore": 1941,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 14.874125874125873
+        "minimumSourceDensityAt2x": 11.049350649350648
       },
       "encoding": {
         "lossless": true
@@ -420,6 +428,7 @@
           "width": 631,
           "height": 119
         },
+        "resampleKernel": "lanczos3",
         "width": 45,
         "height": 9,
         "sourcePinholes": {
@@ -435,7 +444,7 @@
           "partialBefore": 188,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 15.256410256410255
+        "minimumSourceDensityAt2x": 11.333333333333334
       },
       "encoding": {
         "lossless": true
@@ -466,6 +475,7 @@
           "width": 684,
           "height": 814
         },
+        "resampleKernel": "lanczos3",
         "width": 41,
         "height": 51,
         "sourcePinholes": {
@@ -481,7 +491,7 @@
           "partialBefore": 1653,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 18.41628959276018
+        "minimumSourceDensityAt2x": 13.68067226890756
       },
       "encoding": {
         "lossless": true
@@ -512,6 +522,7 @@
           "width": 588,
           "height": 709
         },
+        "resampleKernel": "lanczos3",
         "width": 41,
         "height": 51,
         "sourcePinholes": {
@@ -527,7 +538,7 @@
           "partialBefore": 1651,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 16.040723981900452
+        "minimumSourceDensityAt2x": 11.91596638655462
       },
       "encoding": {
         "lossless": true
@@ -558,6 +569,7 @@
           "width": 631,
           "height": 119
         },
+        "resampleKernel": "lanczos3",
         "width": 41,
         "height": 8,
         "sourcePinholes": {
@@ -573,7 +585,7 @@
           "partialBefore": 157,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 17.163461538461537
+        "minimumSourceDensityAt2x": 12.75
       },
       "encoding": {
         "lossless": true
@@ -604,6 +616,7 @@
           "width": 628,
           "height": 513
         },
+        "resampleKernel": "lanczos3",
         "width": 60,
         "height": 49,
         "sourcePinholes": {
@@ -619,7 +632,7 @@
           "partialBefore": 1338,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 12.076923076923077
+        "minimumSourceDensityAt2x": 8.971428571428572
       },
       "encoding": {
         "lossless": true
@@ -653,6 +666,7 @@
           "width": 820,
           "height": 85
         },
+        "resampleKernel": "lanczos3",
         "width": 70,
         "height": 3,
         "sourcePinholes": {
@@ -668,7 +682,7 @@
           "partialBefore": 144,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 13.516483516483515
+        "minimumSourceDensityAt2x": 10.040816326530612
       },
       "encoding": {
         "nearLossless": true,
@@ -700,6 +714,7 @@
           "width": 632,
           "height": 677
         },
+        "resampleKernel": "lanczos3",
         "width": 25,
         "height": 25,
         "sourcePinholes": {
@@ -715,7 +730,7 @@
           "partialBefore": 260,
           "partialAfter": 0
         },
-        "minimumSourceDensityAt2x": 29.16923076923077
+        "minimumSourceDensityAt2x": 21.66857142857143
       },
       "encoding": {
         "nearLossless": true,
@@ -765,5 +780,6 @@
       "a": "far-flipper",
       "b": "background"
     }
-  ]
+  ],
+  "inspectionPoints": []
 }

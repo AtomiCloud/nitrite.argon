@@ -104,7 +104,9 @@ try {
       }, data);
       const directoryFrames = `${framesRoot}/${scene}/${device}`;
       await mkdir(directoryFrames, { recursive: true });
-      const poster = await sharp(`${directory}/poster-${width > 960 ? 1088 : 960}.webp`)
+      const posterWidths = scene === 'hero' ? [480, 672, 1008, 1200] : [480, 960, 1088];
+      const posterWidth = posterWidths.find(candidate => candidate >= width) ?? posterWidths.at(-1);
+      const poster = await sharp(`${directory}/poster-${posterWidth}.webp`)
         .resize(width, height)
         .ensureAlpha()
         .raw()

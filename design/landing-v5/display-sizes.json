@@ -3,10 +3,10 @@
     "viewport": [1280, 900],
     "scenes": {
       "hero": {
-        "cssWidth": 416,
-        "cssHeight": 277.328125,
-        "width": 832,
-        "height": 555
+        "cssWidth": 560,
+        "cssHeight": 373.328125,
+        "width": 1120,
+        "height": 747
       },
       "pick": {
         "cssWidth": 544,
@@ -56,10 +56,10 @@
     "viewport": [390, 844],
     "scenes": {
       "hero": {
-        "cssWidth": 208,
-        "cssHeight": 138.65625,
-        "width": 416,
-        "height": 277
+        "cssWidth": 336,
+        "cssHeight": 224,
+        "width": 672,
+        "height": 448
       },
       "pick": {
         "cssWidth": 352,
@@ -106,15 +106,15 @@
     },
     "bottomNavigation": {
       "x": 0,
-      "y": 784,
+      "y": 782,
       "width": 390,
-      "height": 60
+      "height": 62
     },
     "bookingBox": {
       "x": 16,
-      "y": 475.890625,
+      "y": 534,
       "width": 358,
-      "height": 295.5
+      "height": 235
     }
   }
 }
