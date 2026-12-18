@@ -304,16 +304,18 @@ test('station font fallback cannot move the ticket or its submit button', async 
     submit: await rect(page, '[data-testid="hero-search"] button[type="submit"]'),
   });
   const loaded = await layout();
+  // Monospace faces differ across runners. Eleven glyphs fit "Woodlands" but
+  // not "Woodlands CIQ", so the fallback must use the reserved second line.
   const fallbackStyle = await page.addStyleTag({
     content:
-      '[data-testid="hero-from"], [data-testid="hero-to"] { font-family: monospace !important; letter-spacing: 0.08em; }',
+      '[data-testid="hero-from"], [data-testid="hero-to"] { font-family: monospace !important; letter-spacing: normal; max-inline-size: 11ch; }',
   });
   const wrappedLines = await page.getByTestId('hero-from').evaluate(element => {
     const range = document.createRange();
     range.selectNodeContents(element);
-    return range.getClientRects().length;
+    return new Set([...range.getClientRects()].map(rect => rect.top)).size;
   });
-  expect(wrappedLines).toBeGreaterThan(1);
+  expect(wrappedLines).toBe(2);
   const fallback = await layout();
   expect(Math.abs(fallback.ticket.height - loaded.ticket.height)).toBeLessThanOrEqual(0.5);
   expect(Math.abs(fallback.ticket.y - loaded.ticket.y)).toBeLessThanOrEqual(0.5);
