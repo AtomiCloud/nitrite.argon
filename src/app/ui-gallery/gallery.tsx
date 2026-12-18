@@ -4,6 +4,7 @@ import { CalendarDate } from '@internationalized/date';
 import { Bold, Plus, Trash2 } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import { StatusBadge, type Tone } from '@/components/data/status-badge';
 import { Badge } from '@/components/ui/badge';
@@ -212,8 +213,20 @@ function DemoPlaceholder({ testId }: { testId: string }) {
  * loading fallback: shows the page-loader debounce and its minimum (src/lib/route-hold.ts). With `nestedMs` the
  * content first arrives with its own nested placeholder (a Suspense fallback of the same navigation) for that long.
  */
-function PlaceholderDemo({ ms, nestedMs, testId }: { ms: number; nestedMs?: number; testId: string }) {
+function PlaceholderDemo({
+  ms,
+  nestedMs,
+  overlayMs,
+  testId,
+}: {
+  ms: number;
+  nestedMs?: number;
+  /** the loaded content opens a full-screen layer of its own (a portal into <body>, like the card-saving screen) */
+  overlayMs?: number;
+  testId: string;
+}) {
   const [phase, setPhase] = React.useState<'idle' | 'loading' | 'nested' | 'done'>('idle');
+  const [overlay, setOverlay] = React.useState(false);
   return (
     <div className="flex flex-col gap-3">
       <Button
@@ -226,11 +239,26 @@ function PlaceholderDemo({ ms, nestedMs, testId }: { ms: number; nestedMs?: numb
           const done = ms + (nestedMs ?? 0);
           if (nestedMs) window.setTimeout(() => setPhase('nested'), ms);
           window.setTimeout(() => setPhase('done'), done);
+          if (overlayMs) {
+            window.setTimeout(() => setOverlay(true), done);
+            window.setTimeout(() => setOverlay(false), done + overlayMs);
+          }
           window.setTimeout(() => setPhase('idle'), done + 2500); // tidy up the demo's fixed bar
         }}
       >
-        Load a section ({(ms + (nestedMs ?? 0)) / 1000}s{nestedMs ? ', nested' : ''})
+        Load a section ({(ms + (nestedMs ?? 0)) / 1000}s{nestedMs ? ', nested' : ''}
+        {overlayMs ? ', opens a full-screen layer' : ''})
       </Button>
+      {overlay &&
+        createPortal(
+          <div
+            className="bg-background fixed inset-0 z-[100] flex items-center justify-center text-lg font-bold"
+            data-testid={`${testId}-overlay`}
+          >
+            Saving your card…
+          </div>,
+          document.body,
+        )}
       {phase === 'loading' ? (
         <DemoPlaceholder key="placeholder" testId={`${testId}-placeholder`} />
       ) : phase === 'nested' ? (
@@ -392,6 +420,7 @@ export function Gallery() {
         </div>
         <PlaceholderDemo ms={450} testId="g-placeholder" />
         <PlaceholderDemo ms={450} nestedMs={1000} testId="g-placeholder-nested" />
+        <PlaceholderDemo ms={450} overlayMs={150} testId="g-placeholder-overlay" />
       </Section>
 
       <Section id="g-states" title={c.states}>

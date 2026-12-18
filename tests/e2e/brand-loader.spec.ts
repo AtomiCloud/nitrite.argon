@@ -520,7 +520,7 @@ test.describe('page placeholder minimum (in place, never a blink)', () => {
     await page.waitForTimeout(500); // hydrated
   });
 
-  test('once shown it stays at least ~400ms even when the content arrives right after; the content (and its fixed bar) waits unseen; focus comes back', async ({
+  test('once shown it stays at least ~400ms even when the content arrives right after; the content (and its fixed bar) waits unseen', async ({
     page,
   }) => {
     // Arrange: the section loads for 0.45s behind a page placeholder, then React swaps it for the content (as it does
@@ -540,29 +540,40 @@ test.describe('page placeholder minimum (in place, never a blink)', () => {
     expect(f.filter(x => x.on && (x.content || x.bar)).map(x => Math.round(x.t))).toEqual([]);
     expect(f[f.length - 1]!.content).toBe(true);
     expect(f[f.length - 1]!.bar).toBe(true);
-    // nothing left behind: no hold, focus back where the user left it
+    // nothing left behind: no hold, focus where the user left it
     await expect(page.locator('[data-route-hold-layer][data-holding]')).toHaveCount(0);
     await expect(page.locator('#route-hold-style')).toHaveText('');
     await expect(page.getByTestId('g-placeholder')).toBeFocused();
     await expect(page.locator('[data-route-hold-layer] *')).toHaveCount(0);
   });
 
-  test('while held, the hidden page cannot be tapped or tabbed into', async ({ page }) => {
+  test('while held, nothing unseen can be used: a tap presses nothing and shows the page; focus moving in shows it', async ({
+    page,
+  }) => {
     // Arrange
-    const watching = pressAndWatch(page, 'g-placeholder');
+    let watching = pressAndWatch(page, 'g-placeholder');
     await whenHeld(page);
-    // Act: a real tap where the (unseen) loaded action sits, and a real Tab
+    // Act 1: a real tap where the (unseen) loaded action sits
     const action = (await page.getByTestId('g-placeholder-action').boundingBox())!;
     await page.mouse.click(action.x + action.width / 2, action.y + action.height / 2);
-    await page.keyboard.press('Tab');
+    const afterTap = await page.evaluate(() => ({
+      held: !!document.querySelector('[data-route-hold-layer][data-holding]'),
+      clicks: (window as unknown as { __demoClicks?: number }).__demoClicks ?? 0,
+    }));
+    await watching;
+    // Assert 1: the tap pressed nothing, and it ended the hold (the page is shown)
+    expect(afterTap).toEqual({ held: false, clicks: 0 });
+
+    // Arrange 2: again, then the page's own focus call (as a page that focuses a field on arrival does)
+    await page.waitForTimeout(2600); // the demo tidies up
+    watching = pressAndWatch(page, 'g-placeholder');
+    await whenHeld(page);
+    // Act 2
+    await page.getByTestId('g-placeholder-action').focus();
     const f = await watching;
-    // Assert: the tap did nothing, focus never went into the hidden page, and once released the action works
-    const held = f.filter(x => x.held);
-    expect(held.length, 'was held').toBeGreaterThan(0);
-    expect(held.filter(x => x.focusInMain).map(x => x.active)).toEqual([]);
-    expect(f[f.length - 1]!.clicks).toBe(0);
-    await page.getByTestId('g-placeholder-action').click();
-    expect(await page.evaluate(() => (window as unknown as { __demoClicks?: number }).__demoClicks)).toBe(1);
+    // Assert 2: focus is where the page put it, and never on an unseen control
+    await expect(page.getByTestId('g-placeholder-action')).toBeFocused();
+    expect(f.filter(x => x.held && x.focusInMain && x.active === 'g-placeholder-action')).toEqual([]);
   });
 
   test('a nested placeholder of the same load takes over at once: one wait, no gap, no second delay', async ({
@@ -594,6 +605,52 @@ test.describe('page placeholder minimum (in place, never a blink)', () => {
     await watching.catch(() => undefined); // the page may navigate away under the sampler
     // Assert
     expect(heldAfter).toBe(false);
+  });
+
+  test('a #hash jump (Skip to content) is not a navigation: the hold stays', async ({ page }) => {
+    // Arrange
+    const watching = pressAndWatch(page, 'g-placeholder');
+    await whenHeld(page);
+    // Act: the real skip link (shown on focus), pressed with the keyboard
+    await page.locator('a[href="#main"]').focus();
+    await page.keyboard.press('Enter');
+    const heldAfter = await page.evaluate(() => !!document.querySelector('[data-route-hold-layer][data-holding]'));
+    const f = await watching;
+    // Assert: still held, and the placeholder still had its full minimum
+    expect(heldAfter).toBe(true);
+    const on = f.filter(x => x.on);
+    expect(on[on.length - 1]!.t - on[0]!.t).toBeGreaterThanOrEqual(360);
+  });
+
+  test('the arrived page opening a full-screen layer ends the hold: the old skeleton never comes back', async ({
+    page,
+  }) => {
+    // Act: the section arrives at 0.45s and opens a full-screen "saving" layer for 0.15s (inside the old minimum)
+    const f = await page.evaluate(async () => {
+      const out: { t: number; overlay: boolean; held: boolean; on: boolean }[] = [];
+      const t0 = performance.now();
+      document.querySelector<HTMLElement>('[data-testid="g-placeholder-overlay"]')!.click();
+      await new Promise<void>(done => {
+        const tick = () => {
+          const t = performance.now() - t0;
+          const ticket = document.querySelector('[data-testid="loading-seal-ticket"]');
+          out.push({
+            t,
+            overlay: !!document.querySelector('[data-testid="g-placeholder-overlay-overlay"]'),
+            held: !!document.querySelector('[data-route-hold-layer][data-holding]'),
+            on: !!ticket && Number(getComputedStyle(ticket.parentElement!.parentElement!).opacity) > 0.05,
+          });
+          if (t < 1200) requestAnimationFrame(tick);
+          else done();
+        };
+        requestAnimationFrame(tick);
+      });
+      return out;
+    });
+    // Assert: the layer showed; from then on no hold and no old placeholder
+    const shown = f.find(x => x.overlay);
+    expect(shown, 'the layer showed').toBeDefined();
+    expect(f.filter(x => x.t >= shown!.t && (x.held || x.on)).map(x => Math.round(x.t))).toEqual([]);
   });
 
   test('the hold is installed before hydration (a hard load with no JS still gets it)', async ({ browser }, info) => {
