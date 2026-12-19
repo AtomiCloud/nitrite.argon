@@ -5,7 +5,10 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import { DIRECTIONS, isDirection, type Direction } from './query';
 
-/** What a segment says, and the full route that describes it to assistive technology, per direction. */
+/**
+ * What a segment says, and the full route that describes it to assistive technology, per direction. Keys of
+ * `schedules`: BunnyBooker's own, reused rather than copied into another namespace.
+ */
 const LABEL = { WToJ: 'woodlandsToJb', JToW: 'jbToWoodlands' } as const;
 const ROUTE = { WToJ: 'woodlandsToJbSentral', JToW: 'jbSentralToWoodlands' } as const;
 
@@ -40,7 +43,7 @@ export function DirectionPicker({
   /** Layout only (width); the look never varies. */
   className?: string;
 }) {
-  const t = useTranslations('flow');
+  const t = useTranslations('schedules');
   return (
     <ToggleGroup
       type="single"

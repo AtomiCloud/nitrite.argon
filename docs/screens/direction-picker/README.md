@@ -64,8 +64,9 @@ Owner, word for word: _"also the <==> button, please use how bunny booker does i
 ## Reproduce
 
 ```sh
-# before: main's code, with only this branch's spec copied in (the "before" phase needs no new code)
-git switch main
+# before: main's code, with only this branch's spec copied in (the "before" phase needs no new code).
+# Detached, because `main` itself may be checked out in another worktree.
+git switch --detach 81eebc3a
 git show feat/direction-segmented:tests/e2e/direction-picker.screens.spec.ts > tests/e2e/direction-picker.screens.spec.ts
 SHOT_PHASE=before pnpm exec playwright test --project=screens tests/e2e/direction-picker.screens.spec.ts
 rm tests/e2e/direction-picker.screens.spec.ts

@@ -102,19 +102,17 @@ describe('DirectionPicker', () => {
     // Arrange
     const locales = ['en', 'ms', 'zh'] as const;
     // Act
-    const keys = locales.map(locale => Object.keys(publicMessages(messagesFor(locale)).flow));
-    // Assert
-    for (const list of keys) {
-      for (const key of [
-        'direction',
+    const payloads = locales.map(locale => publicMessages(messagesFor(locale)));
+    // Assert: BunnyBooker's four route keys from `schedules`, nothing else of that page, and the group's name
+    for (const payload of payloads) {
+      expect(Object.keys(payload.schedules).sort()).toEqual([
+        'jbSentralToWoodlands',
+        'jbToWoodlands',
         'woodlandsToJb',
         'woodlandsToJbSentral',
-        'jbToWoodlands',
-        'jbSentralToWoodlands',
-      ]) {
-        expect(list, key).toContain(key);
-      }
-      expect(list).not.toContain('swap');
+      ]);
+      expect(Object.keys(payload.flow)).toContain('direction');
+      expect(Object.keys(payload.flow)).not.toContain('swap');
     }
   });
 });

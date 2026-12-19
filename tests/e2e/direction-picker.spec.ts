@@ -52,6 +52,10 @@ const inside = (locator: Locator) => locator.evaluate(el => el.contains(document
 
 const date = sgtDate(3);
 const departures = (page: Page) => page.getByRole('list', { name: 'Choose a departure' });
+/** The count line above the departures: "Loading…" while a new list loads, then how many departures there are. */
+const countLine = (page: Page) => page.locator('h2 ~ p[aria-live="polite"]');
+const loading = (page: Page) => countLine(page).filter({ hasText: 'Loading…' });
+const count = (page: Page) => countLine(page).filter({ hasText: /departures/ });
 /** The last day of the date strip: the control right before the departures list. */
 const lastDay = (page: Page) => page.getByRole('radiogroup', { name: 'Travel date' }).getByRole('radio').last();
 /** The page has finished answering the last choice (Purchase Tickets loads a new list; the hero keeps its state). */
@@ -233,16 +237,20 @@ test.describe('direction on Purchase Tickets', () => {
       await expect(toWoodlands(page)).toBeChecked();
       await expect(departures(page)).toHaveAttribute('aria-busy', 'true');
       await expect(buy(page)).toHaveAttribute('href', /direction=WToJ&time=/);
+      // Assert: the old rows are hidden from assistive technology, so the count line says the list is loading
+      await expect(loading(page)).toBeVisible();
       // Assert: the keyboard cannot buy from the old list either: Tab skips it
       await lastDay(page).focus();
       await page.keyboard.press('Tab');
       expect(await inside(departures(page))).toBe(false);
       // Act: the new page lands
       release();
-      // Assert: links follow the route that is on screen
+      // Assert: links follow the route that is on screen, and the count line speaks again
       await expect(page).toHaveURL(/direction=JToW/);
       await expect(departures(page)).not.toHaveAttribute('aria-busy', 'true');
       await expect(buy(page)).toHaveAttribute('href', /direction=JToW&time=/);
+      await expect(loading(page)).toHaveCount(0);
+      await expect(count(page)).toBeVisible();
       // Assert: the new list takes the keyboard again
       await lastDay(page).focus();
       await page.keyboard.press('Tab');
