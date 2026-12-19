@@ -12,6 +12,15 @@ function iconOnly(children: React.ReactNode): boolean {
   );
 }
 
+/**
+ * Whether a control's busy state is on screen: from the press, and once shown at least ~400ms (src/lib/loading.ts), so
+ * a quick save reads as a calm beat, never a blink. The control stays busy (`aria-busy`, not pressable) for exactly
+ * as long, so it never says "Saving…" while a second press could start another save.
+ */
+export function useBusyShown(busy: boolean): boolean {
+  return useLoaderGate(busy, 0);
+}
+
 /** One of the two stacked states of a loading-capable button. */
 const LAYER = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-[inherit]';
 
@@ -19,24 +28,35 @@ const LAYER = 'col-start-1 row-start-1 inline-flex items-center justify-center g
  * The idle and busy content of a loading-capable control ("Shimmer", the owner's pick): on the press the label slides
  * up and out, the action's "…ing" words (`loadingLabel`, e.g. "Signing in…") slide in, and a soft light passes across
  * the button until it is done. Both states share one grid cell, so the button is as wide as the wider of the two and
- * never moves its neighbours. Shown on the press, and once shown it stays at least ~400ms (src/lib/loading.ts), so a
- * quick save reads as a calm confirmation, never a blink. With reduced motion the words just swap and nothing moves.
+ * never moves its neighbours. `shown` comes from `useBusyShown` in the control, which also keeps the control busy.
+ * With reduced motion the words just swap and nothing moves. The words of the work being done stay up until they hide,
+ * even if the caller's label moves on when the work ends (no "Requesting…" turning into "Loading…" in its last beat).
  * An icon-only button keeps its icon and gets the light alone (its aria-label and aria-busy say the rest).
  * Used by `Button` and by links drawn as buttons that leave the page (`PendingLink`: sign-in, the landing CTA).
  */
 export function BusyLayers({
   busy,
+  shown,
   loadingLabel,
   children,
 }: {
+  /** the work is running now */
   busy: boolean;
+  /** the busy state is on screen (`useBusyShown`) */
+  shown: boolean;
   /** What is happening, as "…ing" words ("Saving…"); a plain "Working…" when not given. */
   loadingLabel?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const t = useTranslations('busy');
-  // instant on the press; the gate keeps it up for its minimum once shown
-  const shown = useLoaderGate(busy, 0);
+  // the words of the work that ran, kept for the rest of the minimum once it is done
+  const [held, setHeld] = React.useState<React.ReactNode>(loadingLabel);
+  const [heldKey, setHeldKey] = React.useState(labelKey(loadingLabel));
+  if (busy && labelKey(loadingLabel) !== heldKey) {
+    setHeld(loadingLabel);
+    setHeldKey(labelKey(loadingLabel));
+  }
+  const words = (busy ? loadingLabel : held) ?? t('working');
   if (iconOnly(children))
     return (
       <>
@@ -66,9 +86,16 @@ export function BusyLayers({
           inert={!shown}
           className={cn(LAYER, !shown && 'invisible')}
         >
-          {loadingLabel ?? t('working')}
+          {words}
         </span>
       </span>
     </>
   );
+}
+
+/** A stable key for a label (labels are strings in practice; an element is keyed by its text-free identity). */
+function labelKey(label: React.ReactNode): string {
+  if (label == null || typeof label === 'boolean') return '';
+  if (typeof label === 'string' || typeof label === 'number') return `s:${label}`;
+  return 'node';
 }

@@ -2749,7 +2749,7 @@
   "busy": {
     "working": "Sedang diproses…",
     "saving": "Menyimpan…",
-    "signingIn": "Sedang log masuk…",
+    "signingIn": "Log masuk…",
     "signingUp": "Sedang mendaftar…",
     "loggingOut": "Sedang log keluar…",
     "paying": "Sedang membayar…",
@@ -2786,10 +2786,11 @@
     "untagging": "Sedang nyah-tag…",
     "upgrading": "Sedang menaik taraf…",
     "terminating": "Sedang menamatkan…",
-    "retiring": "Sedang bersarakan…",
+    "retiring": "Sedang menyahaktifkan…",
     "requesting": "Sedang memohon…",
     "requeueing": "Sedang beratur semula…",
     "wiping": "Sedang memadam…",
-    "computing": "Sedang mengira…"
+    "computing": "Sedang mengira…",
+    "reconciling": "Sedang menyelaraskan…"
   }
 }

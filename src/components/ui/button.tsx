@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { Slot } from 'radix-ui';
-import { BusyLayers } from './busy-layers';
+import { BusyLayers, useBusyShown } from './busy-layers';
 
 /*
  * Chunky buttons with a solid "3D" bottom edge that presses in (Duolingo ref).
@@ -98,20 +98,22 @@ function Button({
   const Comp = asChild ? Slot.Root : 'button';
   const capable = loading !== undefined && !asChild;
   const busy = Boolean(loading) && !asChild;
+  // busy for as long as its busy words are up (at least ~400ms once shown), not only while the work runs
+  const shown = useBusyShown(busy);
 
   return (
     <Comp
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      data-loading={busy ? 'true' : undefined}
-      aria-busy={busy ? true : undefined}
-      disabled={disabled || (busy && busyDisables)}
+      data-loading={shown ? 'true' : undefined}
+      aria-busy={shown ? true : undefined}
+      disabled={disabled || (shown && busyDisables)}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     >
       {capable ? (
-        <BusyLayers busy={busy} loadingLabel={loadingLabel}>
+        <BusyLayers busy={busy} shown={shown} loadingLabel={loadingLabel}>
           {children}
         </BusyLayers>
       ) : (

@@ -18,6 +18,17 @@ import { completeManualI18nPrefix, isCardRefund, rmiActions, withdrawalNet } fro
 import { useMoney } from './ui';
 
 type Action = WithdrawalAction;
+
+/** The busy words for each action (busy.* catalog), so the confirm button says what it is doing. */
+const BUSY_WORDS = {
+  approve: 'approving',
+  cancel: 'cancelling',
+  reject: 'rejecting',
+  completeManual: 'completing',
+  reconcile: 'reconciling',
+  forceComplete: 'completing',
+  requeue: 'requeueing',
+} as const satisfies Record<Action, string>;
 export function WithdrawalActions({
   withdrawal: w,
   admin,
@@ -317,7 +328,7 @@ export function WithdrawalActions({
                 className="h-12 w-full"
                 variant={action === 'requeue' ? 'destructive' : 'default'}
                 loading={busy}
-                loadingLabel={action === 'requeue' ? tb('requeueing') : tb('confirming')}
+                loadingLabel={tb(BUSY_WORDS[action ?? 'approve'])}
                 disabled={action === 'completeManual' && (net === null || !file)}
               >
                 {action === 'requeue' ? t('withdrawals.rmi.requeue.confirm') : t('actions.confirm')}

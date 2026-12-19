@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { BusyLayers } from '@/components/ui/busy-layers';
+import { BusyLayers, useBusyShown } from '@/components/ui/busy-layers';
 import { LEAVING_GUARD_MS } from '@/lib/loading';
 import { cn } from '@/lib/utils';
 
@@ -103,12 +103,13 @@ export function PendingLink({
 }) {
   const [phase, markLeaving] = useLeaving();
   const busy = phase !== 'idle';
+  const shown = useBusyShown(busy);
   return (
     <a
       href={href}
       className={cn('relative', className)}
-      data-loading={busy ? 'true' : undefined}
-      aria-busy={busy || undefined}
+      data-loading={shown ? 'true' : undefined}
+      aria-busy={shown || undefined}
       aria-disabled={phase === 'leaving' || undefined}
       onClick={e => {
         const sameTab = isSameTabClick(e) && (!rest.target || rest.target === '_self');
@@ -121,7 +122,7 @@ export function PendingLink({
       }}
       {...rest}
     >
-      <BusyLayers busy={busy} loadingLabel={loadingLabel}>
+      <BusyLayers busy={busy} shown={shown} loadingLabel={loadingLabel}>
         {children}
       </BusyLayers>
     </a>

@@ -291,6 +291,29 @@ test.describe('signed out (zinc no longer accepts the session, so the header off
     expect(hops).toHaveLength(1);
   });
 
+  // a 390px phone (at 320px the signed-out header already overflows on main, with or without this button)
+  for (const locale of ['en', 'ms', 'zh'] as const)
+    for (const width of [390])
+      test(`header (${locale}, ${width}px): Sign in, whose width fits its busy words, still fits the phone header`, async ({
+        page,
+        baseURL,
+      }) => {
+        // Arrange
+        await page.context().addCookies([{ name: 'locale', value: locale, url: baseURL! }]);
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto('/terms');
+        const signIn = page.getByTestId('header-sign-in');
+        await expect(signIn).toBeVisible();
+        // Assert: no sideways scroll, and the whole button is on screen
+        const fit = await signIn.evaluate(el => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, vw: innerWidth, scroll: document.documentElement.scrollWidth };
+        });
+        expect(fit.scroll).toBeLessThanOrEqual(fit.vw);
+        expect(fit.left).toBeGreaterThanOrEqual(0);
+        expect(fit.right).toBeLessThanOrEqual(fit.vw);
+      });
+
   test('header: a new-tab click on Sign in leaves this tab alone', async ({ page, isMobile }) => {
     test.skip(isMobile, 'no modifier keys on a phone');
     // Arrange
@@ -472,6 +495,17 @@ test.describe('busy button timing (on the press; once shown at least ~400ms, so 
       return out;
     }, testId);
   }
+  /** busy (aria-busy, not pressable) in exactly the frames its words are up: never "Saving…" on a pressable button */
+  const expectBusyWhileShown = (f: { t: number; busy: boolean; shown: boolean }[]) => {
+    expect(
+      f.filter(x => x.shown && !x.busy).map(x => Math.round(x.t)),
+      'words up on a button that is no longer busy',
+    ).toEqual([]);
+    expect(
+      f.filter(x => !x.shown && x.busy).map(x => Math.round(x.t)),
+      'busy with no words up',
+    ).toEqual([]);
+  };
   /** when the busy words were on screen: one unbroken stretch (a flicker or a gap fails), or null if never */
   const shownSpan = (f: { t: number; shown: boolean }[]) => {
     const on = f.filter(x => x.shown);
@@ -500,6 +534,7 @@ test.describe('busy button timing (on the press; once shown at least ~400ms, so 
     const span = shownSpan(f)!;
     expect(span.last).toBeGreaterThanOrEqual(360);
     expect(span.last).toBeLessThan(800); // and then it goes: not stuck
+    expectBusyWhileShown(f);
   });
 
   test('a save of 0.38s shows its words on the press and keeps them at least ~400ms', async ({ page }) => {
@@ -508,6 +543,7 @@ test.describe('busy button timing (on the press; once shown at least ~400ms, so 
     const span = shownSpan(f)!;
     expect(span.last).toBeGreaterThanOrEqual(370);
     expect(span.last).toBeLessThan(900); // and then it goes: not stuck
+    expectBusyWhileShown(f);
   });
 
   test('a slow save (1.5s) shows its words from the press until it is done', async ({ page }) => {
@@ -516,6 +552,7 @@ test.describe('busy button timing (on the press; once shown at least ~400ms, so 
     const span = shownSpan(f)!;
     expect(span.last).toBeGreaterThanOrEqual(1450);
     expect(span.last).toBeLessThan(1800); // gone once done: not stuck
+    expectBusyWhileShown(f);
   });
 });
 

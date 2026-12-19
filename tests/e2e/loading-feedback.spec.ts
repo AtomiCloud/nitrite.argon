@@ -448,7 +448,8 @@ test.describe('filters and reloads', () => {
     await page.goto('/partners/invoices');
     await page.waitForLoadState('networkidle').catch(() => undefined);
     await page.waitForTimeout(500);
-    const reload = page.getByRole('button', { name: /reload/i }).first();
+    // while busy its name is its busy words ("Refreshing…"), so match both
+    const reload = page.getByRole('button', { name: /reload|refreshing/i }).first();
     const requests: string[] = [];
     page.on('request', r => {
       if (/\/Invoice/.test(r.url())) requests.push(r.url());

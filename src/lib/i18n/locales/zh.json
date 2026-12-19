@@ -2749,7 +2749,7 @@
   "busy": {
     "working": "处理中…",
     "saving": "正在保存…",
-    "signingIn": "正在登录…",
+    "signingIn": "登录中…",
     "signingUp": "正在注册…",
     "loggingOut": "正在退出…",
     "paying": "正在付款…",
@@ -2790,6 +2790,7 @@
     "requesting": "正在申请…",
     "requeueing": "正在重新排队…",
     "wiping": "正在清除…",
-    "computing": "正在计算…"
+    "computing": "正在计算…",
+    "reconciling": "正在对账…"
   }
 }

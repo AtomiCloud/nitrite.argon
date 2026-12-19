@@ -2790,6 +2790,7 @@
     "requesting": "Requesting…",
     "requeueing": "Requeueing…",
     "wiping": "Wiping…",
-    "computing": "Computing…"
+    "computing": "Computing…",
+    "reconciling": "Reconciling…"
   }
 }

@@ -300,7 +300,7 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
             <Button
               className="h-12 w-full"
               loading={busy || loading}
-              loadingLabel={busy ? tb('requesting') : tb('loading')}
+              loadingLabel={review ? tb('requesting') : tb('loading')}
               disabled={!allowed || !valid.success}
             >
               {review ? t('withdrawals.create.submit') : t('money.review')}
