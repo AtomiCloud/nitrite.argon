@@ -22,11 +22,15 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
   const requests = [];
   // the stored submit-lines answers: per user + key, the body they were made for
   const keyed = new Map();
+  // only the bookings a submit-lines call made count as "already booked" here, so other specs' purchases (the same
+  // passengers and trains) cannot change what the cart specs see
+  const made = new Set();
 
   const reset = (b = {}) => {
     // the bookings an earlier test made through submit-lines are forgotten (a passenger is not "already booked" by them)
     for (const s of submissions)
       for (const id of s.bookingIds) {
+        made.delete(id);
         const at = bookings.findIndex(x => x.id === id);
         if (at >= 0) bookings.splice(at, 1);
       }
@@ -81,6 +85,7 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
       if (
         bookings.some(
           b =>
+            made.has(b.id) &&
             b.userId === userId &&
             ['Pending', 'Buying', 'Completed'].includes(b.status) &&
             sameTrain(b, l) &&
@@ -200,6 +205,7 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
             priority: l.priority === true,
           };
           bookings.push(booking);
+          made.add(booking.id);
           hooks.purchased(booking);
           return booking.id;
         });
