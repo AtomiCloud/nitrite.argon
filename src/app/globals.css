@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import './palettes.css';
 @import './motion.css';
+@import './fallback-fonts.css';
 
 @custom-variant dark (&:is(.dark *));
 

@@ -48,7 +48,9 @@ real radio for many small files. Local runs are HTTP/1.1 (6 connections per host
    with the JS; a 1 KB late-discovered chunk React needs to hydrate (the error boundary) then waits ~13 s behind them.
    The hero motion layers (226 KB) follow. This is art, see [Art budgets](#art-budgets).
 8. **Font swap shifted the page**: the brand fonts came from plain `@font-face` CSS with a system fallback of a
-   different size, so the swap moved text; GitHub's runner measured CLS 0.14 on landing and FAQ.
+   different size, found only once the CSS had loaded; they arrived ~1.2 s after first paint and the swap moved
+   text (GitHub's runner: CLS 0.13 on landing and FAQ). Now preloaded (61 KB), they arrive with the CSS, before text
+   is drawn: first paint ~0.15 s later, no shift.
 9. The Logto hosted sign-in page (staging) is 625 KB / 396 KB JS and takes 6 s (Slow 4G) to 18 s (Slow 3G) to paint.
    Not our code; we now preconnect to it.
 
@@ -58,7 +60,7 @@ real radio for many small files. Local runs are HTTP/1.1 (6 connections per host
 | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Browser gets only the message namespaces its components use (customers vs staff)                                                              | `src/i18n/client-messages.ts`, guard test walks the import graph     |
 | Calendar grid in its own chunk, fetched on idle after `load` or when a picker is touched                                                      | `src/components/ui/date-picker.tsx`, `date-panel.tsx`                |
-| Geist Mono not preloaded; Figtree/Bricolage via `next/font` with size-matched fallbacks (no swap shift)                                       | `src/app/fonts.ts`                                                   |
+| Geist Mono not preloaded; Figtree/Bricolage preloaded through `next/font` (in before first paint), with metric-matched fallback faces         | `src/app/fonts.ts`, `fallback-fonts.css`                             |
 | Browser-side validation on `zod/mini`                                                                                                         | `problem.ts`, purchase/money/register schemas                        |
 | `Cache-Control` for `/brand/*` (1 h fresh, 30 d stale-while-revalidate) and icons (1 d)                                                       | `next.config.ts`                                                     |
 | Loader seal: `sizes` matches the drawn width, no high fetch priority; Facts and booking seals sized right (booking's is its LCP, so priority) | `loading-seal.tsx`, `landing-sections.tsx`                           |
