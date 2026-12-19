@@ -6,6 +6,12 @@
  *
  * Test hooks:
  *  - GET  /__mock/cart        what the cart did: { submissions, replays, quotes, requests }
+ * Several times for one trip (zinc plan docs/plans/multi-slot-booking.md 4.1): a line may carry `alternativeTimes` and
+ * `together`. Gated by Payment/features `multiSlot` / `partyTogether` / `maxSlotsPerLine`; the problems are zinc's codes
+ * (multi_slot_unavailable, party_unavailable, slots_price_differs, party_mismatch, payment_method_unavailable,
+ * priority_unavailable, duplicate_line, already_booked). A submitted several-times booking carries `slotOptions`, and a
+ * party shares a `partyId`.
+ *
  *  - POST /__mock/cart/reset  { bump?: n, loseAnswer?: bool, maxLines?: n }  back to the defaults
  *      bump: add n to every ticket price (moves the price under an open confirmation)
  *      loseAnswer: the NEXT submit books, then answers 503 (the answer is lost; a re-send with the same key replays)
@@ -68,7 +74,12 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
     return true;
   };
 
-  const sameTrain = (a, b) => a.date === b.date && a.time === b.time && a.direction === b.direction;
+  // every time a request or a stored booking asked for (its own first)
+  const timesOf = l => [l.time, ...(l.alternativeTimes ?? l.slotOptions?.slice(1) ?? [])];
+  const overlap = (a, b) =>
+    a.date === b.date && a.direction === b.direction && timesOf(a).some(t => timesOf(b).includes(t));
+  const multi = l => (l.alternativeTimes?.length ?? 0) > 0;
+  const setKey = l => [l.date, l.direction, ...[...timesOf(l)].sort()].join('|');
 
   function evaluate(userId, lines) {
     const out = lines.map((l, i) => {
@@ -77,15 +88,34 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
       if (!timings.includes(l.time)) problems.push('not_running');
       // the mock timetable never runs the 22:30 JToW departure (Schedule mock: jToWExcluded)
       if (l.direction === 'JToW' && l.time === '22:30:00') problems.push('not_running');
-      if (lines.filter(x => sameTrain(x, l) && x.passenger.passportNumber === l.passenger.passportNumber).length > 1)
+      if (lines.filter(x => overlap(x, l) && x.passenger.passportNumber === l.passenger.passportNumber).length > 1)
         problems.push('duplicate_line');
+      // ---- several times for one trip
+      const features = hooks.features?.() ?? {};
+      if (multi(l)) {
+        if (!features.multiSlot) problems.push('multi_slot_unavailable');
+        else {
+          if (timesOf(l).length > (features.maxSlotsPerLine ?? 3)) problems.push('multi_slot_unavailable');
+          if (new Set(timesOf(l)).size !== timesOf(l).length) problems.push('duplicate_line');
+          for (const t of l.alternativeTimes) {
+            if (!(TIMINGS[l.direction] ?? []).includes(t)) problems.push('not_running');
+            else if (price(l.date, l.direction, t).final !== price(l.date, l.direction, l.time).final)
+              problems.push('slots_price_differs');
+          }
+          if (l.priority) problems.push('priority_unavailable');
+        }
+      }
+      if (l.together === true) {
+        if (!features.partyTogether) problems.push('party_unavailable');
+        else if (lines.some(x => x.together === true && setKey(x) !== setKey(l))) problems.push('party_mismatch');
+      }
       if (
         bookings.some(
           b =>
             made.has(b.id) &&
             b.userId === userId &&
             ['Pending', 'Buying', 'Completed'].includes(b.status) &&
-            sameTrain(b, l) &&
+            overlap(b, l) &&
             b.passenger?.passportNumber === l.passenger.passportNumber,
         )
       )
@@ -141,7 +171,18 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
         if (!gate(res)) return;
         const b = await body(req);
         const key = req.headers['idempotency-key'] ?? '';
-        requests.push({ key, lines: b?.lines?.length ?? 0, expectedTotal: b?.expectedTotal });
+        requests.push({
+          key,
+          lines: b?.lines?.length ?? 0,
+          expectedTotal: b?.expectedTotal,
+          // what each line asked for, to check the several-times fields (absent on an ordinary line)
+          shape: (b?.lines ?? []).map(l => ({
+            time: l.time,
+            alternativeTimes: l.alternativeTimes,
+            together: l.together,
+            priority: l.priority,
+          })),
+        });
         if (key.length < 1 || key.length > 128)
           return submissionProblem(
             res,
@@ -189,8 +230,17 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
             'The total for these separate bookings has changed',
             quote.lines,
           );
+        // a party: the passengers of one submit with together:true on the same date, direction and times
+        const parties = new Map();
         const ids = b.lines.map(l => {
+          let partyId;
+          if (l.together === true) {
+            if (!parties.has(setKey(l))) parties.set(setKey(l), crypto.randomUUID());
+            partyId = parties.get(setKey(l));
+          }
           const booking = {
+            ...(multi(l) ? { slotOptions: timesOf(l) } : {}),
+            ...(partyId ? { partyId } : {}),
             id: crypto.randomUUID(),
             userId,
             status: 'Pending',

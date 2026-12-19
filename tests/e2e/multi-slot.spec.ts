@@ -1,0 +1,421 @@
+import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import { test } from './coverage';
+import { ADMIN_RUN, sgtDate } from './helpers';
+import { ZINC_URL } from './ports';
+
+/**
+ * Several times for ONE trip (zinc plan docs/plans/multi-slot-booking.md, section 8), on top of the cart: "Other times
+ * that work for you" (a bottom sheet on a phone, a dialog on a desktop), the one-ticket summary, "Keep us on the same
+ * train" for 2+ passengers, the new line problems, and the bookings list/detail ("Watching ..." / "Bought ...", the
+ * admin "8:30 am (+2)" and filters). Mock zinc: tests/mock-zinc/cart.mjs + trips.mjs (+ the flags in cards.mjs).
+ * Screenshots: docs/screens/multi-slot/ (phone + desktop). Admin parts: AUTH_MOCK_ROLES=admin.
+ */
+const CARD_ONLY = { walletTopUp: false, walletWithdrawal: false, walletPurchase: false };
+const CART_ON = { ...CARD_ONLY, multiTripSubmit: true, maxLinesPerSubmit: 5 };
+const MULTI_ON = { ...CART_ON, multiSlot: true, partyTogether: true, maxSlotsPerLine: 3 };
+
+type CartLog = {
+  submissions: { bookingIds: string[] }[];
+  quotes: number;
+  requests: {
+    shape: { time: string; alternativeTimes?: string[]; together?: boolean; priority?: boolean }[];
+  }[];
+};
+
+async function reset(request: APIRequestContext, features: object = MULTI_ON) {
+  await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: { features } });
+  await request.post(`${ZINC_URL}/__mock/cart/reset`, { data: {} });
+  await request.post(`${ZINC_URL}/__mock/purchase/reset`, { data: {} });
+  await request.post(`${ZINC_URL}/__mock/trips/multislot`, { data: { on: false } });
+}
+const log = async (page: Page) => (await (await page.request.get(`${ZINC_URL}/__mock/cart`)).json()) as CartLog;
+
+const day = sgtDate(3);
+const trip = (time: string) => `/bookings/purchase?date=${day}&direction=WToJ&time=${time}&userId=mock-user-0001`;
+const NOON = '12:00:00'; // S$12.00; 10:45, 14:00 and 08:30 cost the same, 09:30 (early bird) and 18:00 (peak) do not
+const bid = (n: number) => `b0000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+test.beforeEach(async ({ page, request }, info) => {
+  await reset(request);
+  await page.setViewportSize(
+    info.project.name === 'mobile' ? { width: 390, height: 844 } : { width: 1440, height: 1000 },
+  );
+});
+test.afterAll(async ({ request }) => reset(request, CARD_ONLY));
+
+async function shot(page: Page, info: TestInfo, name: string, fullPage = true) {
+  await mkdir('docs/screens/multi-slot', { recursive: true });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  await page.screenshot({
+    path: `docs/screens/multi-slot/${name}-${info.project.name === 'mobile' ? 'phone' : 'desktop'}.png`,
+    fullPage,
+    animations: 'disabled',
+  });
+}
+
+async function noOverflow(page: Page) {
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  expect(wide).toBe(false);
+}
+
+/** Open the "other times" sheet and wait for its chips. */
+async function openSheet(page: Page, scope = page.locator('body')) {
+  await scope.getByTestId('other-times-open').first().click();
+  await expect(page.getByTestId('time-sheet')).toBeVisible();
+  await expect(page.getByTestId('time-chips')).toBeVisible();
+}
+const chip = (page: Page, time: string) => page.locator(`[data-testid=time-chip][data-time="${time}"]`);
+
+/** Seed the cart in the browser, as the checkout would have left it. */
+async function seedCart(page: Page, lines: object[]) {
+  await page.goto('/cart');
+  await page.evaluate(l => localStorage.setItem('cart:v1:mock-user-0001', JSON.stringify(l)), lines);
+  await page.reload();
+}
+const pax = (name: string, passport: string, gender = 'M') => ({
+  fullName: name,
+  gender,
+  passportNumber: passport,
+  passportExpiry: '14-08-2031',
+});
+const line = (id: string, who: ReturnType<typeof pax>, extra: object = {}) => ({
+  id,
+  date: day,
+  time: NOON,
+  direction: 'WToJ',
+  passenger: who,
+  priority: false,
+  canBoost: true,
+  ...extra,
+});
+const TAN = pax('TAN AH KOW', 'K1234567A');
+const LIM = pax('LIM MEI LING', 'E7654321B', 'F');
+
+test('with several times off, nothing about them shows (the before picture)', async ({ page, request }, info) => {
+  await reset(request, CART_ON);
+  await page.goto(trip(NOON));
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await expect(page.getByTestId('cart-offer')).toBeVisible();
+  await expect(page.getByTestId('other-times')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText(/other times that work/i);
+  await shot(page, info, 'before-checkout');
+  await seedCart(page, [line('a', TAN)]);
+  await expect(page.getByTestId('cart-line')).toHaveCount(1);
+  await expect(page.getByTestId('cart-other-times')).toHaveCount(0);
+  await shot(page, info, 'before-cart');
+});
+
+test('pick other times in the sheet: chips for the same day, a different price is disabled, at most 2 more', async ({
+  page,
+}, info) => {
+  await page.goto(trip(NOON));
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await expect(page.getByTestId('other-times')).toContainText('Other times that work for you');
+  await shot(page, info, 'after-checkout');
+  await openSheet(page);
+
+  // the trip's own time is not a chip; a different price is disabled and says so; priced like the trip is pickable
+  await expect(chip(page, NOON)).toHaveCount(0);
+  await expect(chip(page, '09:30:00')).toBeDisabled();
+  await expect(chip(page, '09:30:00')).toContainText('Different price');
+  await expect(chip(page, '18:00:00')).toBeDisabled();
+  await expect(chip(page, '10:45:00')).toBeEnabled();
+  await expect(chip(page, '10:45:00')).toContainText('$12.00');
+  await expect(page.getByTestId('time-sheet-count')).toContainText('You can pick 2 more times');
+  await shot(page, info, 'sheet', false);
+
+  await chip(page, '10:45:00').click();
+  await chip(page, '14:00:00').click();
+  await expect(chip(page, '10:45:00')).toHaveAttribute('aria-checked', 'true');
+  // the limit: 3 times in all, so every other time is off now
+  await expect(chip(page, '16:15:00')).toBeDisabled();
+  await expect(page.getByTestId('time-sheet-count')).toContainText('That is the most: 3 times in all');
+  await shot(page, info, 'sheet-full', false);
+  // give one back and the others open up again
+  await chip(page, '14:00:00').click();
+  await expect(chip(page, '16:15:00')).toBeEnabled();
+  await chip(page, '14:00:00').click();
+  await page.getByTestId('time-sheet-done').click();
+
+  await expect(page.getByTestId('slots-summary')).toHaveText(
+    '10:45 am · 12:00 pm · 2:00 pm — we buy the first one that frees up. You get one ticket.',
+  );
+  await expect(page.getByTestId('other-times-open')).toHaveText('Change times');
+  await noOverflow(page);
+  await shot(page, info, 'after-checkout-picked');
+});
+
+test('closing the sheet without Done changes nothing', async ({ page }) => {
+  await page.goto(trip(NOON));
+  await openSheet(page);
+  await chip(page, '10:45:00').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('time-sheet')).toHaveCount(0);
+  await expect(page.getByTestId('slots-summary')).toHaveCount(0);
+});
+
+test('book one trip with three times: the boost is off, card only, one line with the other times', async ({
+  page,
+}, info) => {
+  await page.goto(trip(NOON));
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await openSheet(page);
+  await chip(page, '10:45:00').click();
+  await chip(page, '14:00:00').click();
+  await page.getByTestId('time-sheet-done').click();
+  // a boost and several times do not go together
+  await expect(page.getByTestId('slots-no-boost')).toBeVisible();
+
+  await page.getByTestId('review').filter({ visible: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByTestId('cart-confirm-lines')).toContainText('10:45 am · 12:00 pm · 2:00 pm');
+  await expect(dialog.getByTestId('slots-summary')).toContainText('You get one ticket');
+  await expect(dialog.getByTestId('cart-confirm-total')).toHaveText(/12\.00/);
+  await shot(page, info, 'confirm');
+  await dialog.getByTestId('cart-pay').click();
+
+  await expect(page).toHaveURL(/\/cart\/success\?ids=/);
+  const l = await log(page);
+  expect(l.submissions).toHaveLength(1);
+  expect(l.submissions[0]?.bookingIds).toHaveLength(1);
+  expect(l.requests[0]?.shape).toEqual([{ time: NOON, alternativeTimes: ['10:45:00', '14:00:00'], priority: false }]);
+});
+
+test('in the cart: other times per line, a group switch (pre-ticked) for 2+ passengers, together is sent', async ({
+  page,
+}, info) => {
+  await seedCart(page, [line('a', TAN), line('b', LIM)]);
+  await expect(page.getByTestId('party-switch')).toHaveCount(0);
+  // each trip picks the same other times
+  for (const n of [0, 1]) {
+    await page.getByTestId('cart-other-times').nth(n).getByTestId('other-times-open').click();
+    await chip(page, '10:45:00').click();
+    await chip(page, '14:00:00').click();
+    await page.getByTestId('time-sheet-done').click();
+    await expect(page.getByTestId('time-sheet')).toHaveCount(0);
+  }
+  await expect(page.getByTestId('slots-summary')).toHaveCount(2);
+  // two passengers, the same times: the switch is there and already on, with the plain limit text
+  const party = page.getByTestId('party-switch');
+  await expect(party).toBeVisible();
+  await expect(party).toContainText('Keep us on the same train');
+  await expect(party).toContainText('TAN AH KOW, LIM MEI LING');
+  await expect(page.getByTestId('party-switch-input')).toBeChecked();
+  await expect(page.getByTestId('party-limit')).toHaveText(
+    'Everyone goes on the same train. If not everyone gets a seat, the ones without a seat are refunded.',
+  );
+  // a boost is not offered on a several-times trip
+  await expect(page.getByTestId('cart-boost')).toHaveCount(0);
+  await expect(page.getByTestId('cart-total')).toHaveText(/24\.00/);
+  await noOverflow(page);
+  await shot(page, info, 'cart');
+
+  await page.getByTestId('cart-review').filter({ visible: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByTestId('cart-confirm-lines').getByRole('listitem')).toHaveCount(2);
+  await dialog.getByTestId('cart-pay').click();
+  await expect(page).toHaveURL(/\/cart\/success\?ids=/);
+  const l = await log(page);
+  expect(l.requests[0]?.shape).toEqual([
+    { time: NOON, alternativeTimes: ['10:45:00', '14:00:00'], together: true, priority: false },
+    { time: NOON, alternativeTimes: ['10:45:00', '14:00:00'], together: true, priority: false },
+  ]);
+});
+
+test('switching the group off sends independent bookings (no together)', async ({ page }) => {
+  const same = { alternativeTimes: ['10:45:00', '14:00:00'] };
+  await seedCart(page, [line('a', TAN, same), line('b', LIM, same)]);
+  await expect(page.getByTestId('party-switch-input')).toBeChecked();
+  await page.getByTestId('party-switch-input').click();
+  await expect(page.getByTestId('party-switch-input')).not.toBeChecked();
+  await expect(page.getByTestId('party-limit')).toContainText('may end up on different trains');
+  await page.getByTestId('cart-review').filter({ visible: true }).click();
+  await page.getByRole('dialog').getByTestId('cart-pay').click();
+  await expect(page).toHaveURL(/\/cart\/success\?ids=/);
+  const l = await log(page);
+  expect(l.requests[0]?.shape.map(s => s.together)).toEqual([undefined, undefined]);
+});
+
+test('no group switch when the passengers are on different times, or zinc has the party off', async ({
+  page,
+  request,
+}) => {
+  await seedCart(page, [
+    line('a', TAN, { alternativeTimes: ['10:45:00'] }),
+    line('b', LIM, { alternativeTimes: ['14:00:00'] }),
+  ]);
+  await expect(page.getByTestId('party-switch')).toHaveCount(0);
+  const same = { alternativeTimes: ['10:45:00'] };
+  await reset(request, { ...MULTI_ON, partyTogether: false });
+  await seedCart(page, [line('a', TAN, same), line('b', LIM, same)]);
+  await expect(page.getByTestId('cart-other-times')).toHaveCount(2);
+  await expect(page.getByTestId('party-switch')).toHaveCount(0);
+});
+
+test('a time that stops costing the same is explained on its line, and zinc has the last word', async ({ page }) => {
+  // 09:30 has an early-bird price: zinc's slots_price_differs
+  await seedCart(page, [line('a', TAN, { alternativeTimes: ['09:30:00'] })]);
+  await expect(page.getByTestId('cart-line-problem')).toHaveText(
+    'These times cost different prices. Keep only times with the same price.',
+  );
+  await expect(page.getByTestId('cart-fix-first')).toBeVisible();
+  await expect(page.getByTestId('cart-review').filter({ visible: true })).toBeDisabled();
+});
+
+test('with several times switched off, a trip that still lists them says so and lets them go', async ({
+  page,
+  request,
+}, info) => {
+  await reset(request, CART_ON);
+  await seedCart(page, [line('a', TAN, { alternativeTimes: ['10:45:00'] })]);
+  await expect(page.getByTestId('cart-line-problem')).toHaveText(
+    'Several times for one trip are not available now. Keep just one time.',
+  );
+  await expect(page.getByTestId('cart-other-times')).toHaveCount(0);
+  await shot(page, info, 'cart-off-with-extras');
+  await page.getByTestId('cart-drop-extras').click();
+  await expect(page.getByTestId('cart-line-problem')).toHaveCount(0);
+  await expect(page.getByTestId('cart-other-times-off')).toHaveCount(0);
+});
+
+test('the sheet shows a clear error and can try again', async ({ page }) => {
+  await page.goto(trip(NOON));
+  let fail = true;
+  await page.route('**/api/zinc/**/Cost/summary/batch**', route => {
+    if (fail) return route.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
+    return route.continue();
+  });
+  await page.getByTestId('other-times-open').click();
+  await expect(page.getByTestId('time-sheet-error')).toBeVisible();
+  fail = false;
+  await page.getByTestId('time-sheet-error').getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByTestId('time-chips')).toBeVisible();
+});
+
+test.describe('bookings', () => {
+  test.beforeEach(async ({ request }) => {
+    await request.post(`${ZINC_URL}/__mock/trips/multislot`, { data: { on: true } });
+  });
+  test.afterEach(async ({ request }) => {
+    await request.post(`${ZINC_URL}/__mock/trips/multislot`, { data: { on: false } });
+  });
+
+  test('a waiting booking says what it watches, with the place at each time', async ({ page }, info) => {
+    test.skip(ADMIN_RUN, 'customer view');
+    await page.goto('/bookings');
+    const card = page.locator(`[data-testid=booking-card][data-booking-id="${bid(40)}"]`);
+    await expect(card.getByTestId('slots-watching')).toHaveText('Watching 8:30 am · 10:45 am · 12:00 pm');
+    await expect(card.getByTestId('queue-slot')).toHaveCount(3);
+    await expect(card.getByTestId('queue-slot').first()).toContainText('Place 4 of 9');
+    await expect(card.getByTestId('queue-slot').nth(1)).toContainText('Next in line');
+    // an ordinary booking is untouched
+    const plain = page.locator(`[data-testid=booking-card][data-booking-id="${bid(1)}"]`);
+    await expect(plain.getByTestId('slots-watching')).toHaveCount(0);
+    await expect(plain.getByTestId('queue-slot')).toHaveCount(0);
+    await noOverflow(page);
+    await shot(page, info, 'bookings');
+
+    await page.goto(`/bookings/${bid(40)}`);
+    await expect(page.getByTestId('slots-watching')).toBeVisible();
+    await expect(page.getByTestId('queue-slots')).toBeVisible();
+    await noOverflow(page);
+    await shot(page, info, 'booking-detail-waiting');
+  });
+
+  test('once bought it says which time, the others are greyed as no longer watched', async ({ page }, info) => {
+    test.skip(ADMIN_RUN, 'customer view');
+    await page.goto(`/bookings/${bid(41)}`);
+    const bought = page.getByTestId('slots-bought');
+    await expect(bought).toContainText('Bought 10:45 am');
+    await expect(bought.locator('[data-testid=slot-time][data-bought=true]')).toHaveText('10:45 am');
+    await expect(bought.locator('[data-testid=slot-time][data-bought=false]')).toHaveCount(2);
+    await expect(bought).toContainText('no longer watched');
+    await noOverflow(page);
+    await shot(page, info, 'booking-detail-bought');
+  });
+
+  test('admin: "8:30 am (+2)" in the table, all the times, the attempt, pay and party on the detail, two filters', async ({
+    page,
+  }, info) => {
+    test.skip(!ADMIN_RUN, 'admin view (AUTH_MOCK_ROLES=admin)');
+    await page.goto('/bookings?multiSlot=true');
+    const row = page.locator(`[data-testid=booking-card][data-booking-id="${bid(42)}"]`);
+    await expect(row.getByTestId('admin-times')).toContainText('8:30 am (+2)');
+    await expect(row.getByTestId('admin-times')).toHaveAttribute('title', /8:30 am · 10:45 am · 12:00 pm/);
+    await expect(page.getByTestId('booking-card')).toHaveCount(4);
+    await shot(page, info, 'admin-list');
+
+    await page.goto(`/bookings/${bid(43)}`);
+    const card = page.getByTestId('admin-slots');
+    await expect(card.getByTestId('admin-slots-requested')).toHaveText('8:30 am · 10:45 am · 12:00 pm');
+    await expect(card.getByTestId('admin-slots-accepted')).toContainText('10:45 am');
+    await expect(card.getByTestId('admin-slots-accepted')).toContainText('Pinned');
+    await expect(card.getByTestId('admin-slots-attempt')).toHaveText('10:45 am');
+    await expect(card.getByTestId('admin-slots-pay')).not.toHaveText('Not started');
+    await expect(card.getByTestId('admin-slots-party')).toBeVisible();
+    await expect(card.getByTestId('admin-slots-fence')).toBeVisible();
+    await shot(page, info, 'admin-detail');
+
+    // the party link lists the party's two bookings
+    await card.getByTestId('admin-slots-party').getByRole('link').click();
+    await expect(page).toHaveURL(/partyId=/);
+    await expect(page.getByTestId('booking-card')).toHaveCount(2);
+  });
+
+  test('admin: a pay-started booking in manual intervention can only be completed or refunded anyway, never re-opened', async ({
+    page,
+    request,
+  }, info) => {
+    test.skip(!ADMIN_RUN, 'admin view (AUTH_MOCK_ROLES=admin)');
+    test.skip(info.project.name !== 'desktop', 'changes mock data: desktop project only');
+    await page.goto(`/bookings/${bid(43)}`);
+    const actions = page.getByTestId('booking-actions');
+    await expect(actions.getByRole('button', { name: 'Complete booking' })).toBeVisible();
+    await expect(actions.getByRole('button', { name: 'Move back to queue' })).toHaveCount(0);
+    await expect(actions.getByRole('button', { name: /Cancel \(Refund\)/ })).toHaveCount(0);
+    await actions.getByTestId('refund-anyway').click();
+    const dialog = page.getByTestId('refund-anyway-dialog');
+    await expect(dialog.getByTestId('refund-anyway-ack')).toHaveText(
+      'A KTMB ticket for 10:45 am may still exist; we keep this passenger blocked from other times until 12:00 pm.',
+    );
+    await shot(page, info, 'admin-refund-anyway', false);
+    await dialog.getByTestId('refund-anyway-confirm').click();
+    await expect(page.getByTestId('status-on')).toBeVisible();
+    const sent = (await (await request.get(`${ZINC_URL}/__mock/trips/cancels`)).json()) as { acceptLoss: boolean }[];
+    expect(sent.at(-1)?.acceptLoss).toBe(true);
+    await request.post(`${ZINC_URL}/__mock/trips/booking/${bid(43)}`, {
+      data: { status: 'RequireManualIntervention', completedAt: null },
+    });
+  });
+
+  test('admin: the several-times filter is a button and the party id a field', async ({ page }) => {
+    test.skip(!ADMIN_RUN, 'admin view (AUTH_MOCK_ROLES=admin)');
+    await page.goto('/bookings');
+    const toggle = page.getByTestId('filters-toggle');
+    if (await toggle.isVisible()) await toggle.click();
+    await page.getByTestId('filter-multi-slot').click();
+    await expect(page).toHaveURL(/multiSlot=true/);
+    await expect(page.getByTestId('filter-multi-slot')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('booking-card')).toHaveCount(4);
+  });
+});
+
+for (const [lang, title, done] of [
+  ['ms', 'Waktu lain yang sesuai untuk anda', 'Siap'],
+  ['zh', '其他合适的时间', '完成'],
+] as const) {
+  test(`the sheet and the summary speak ${lang}`, async ({ page, context }, info) => {
+    await context.addCookies([{ name: 'locale', value: lang, domain: 'localhost', path: '/' }]);
+    await page.goto(trip(NOON));
+    await expect(page.getByTestId('other-times')).toContainText(title);
+    await openSheet(page);
+    await chip(page, '10:45:00').click();
+    await shot(page, info, `sheet-${lang}`, false);
+    await page.getByRole('button', { name: done }).click();
+    await expect(page.getByTestId('slots-summary')).toBeVisible();
+    await expect(page.locator('body')).not.toContainText(/MISSING_MESSAGE/);
+    await noOverflow(page);
+  });
+}
