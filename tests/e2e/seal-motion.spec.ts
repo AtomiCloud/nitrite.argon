@@ -232,6 +232,12 @@ test.describe('motion on', () => {
       const seal = page.locator(c.seal).first();
       await seal.scrollIntoViewIfNeeded();
       await expect(seal).toHaveAttribute('data-live', '');
+      // count only what happens while it moves: a web font swapping in during load reflows the whole page (the
+      // fallback font differs per machine), which is the page's CLS (scripts/perf budgets), not the seal's motion
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        (window as unknown as { __shifts: string[] }).__shifts = [];
+      });
       const before = await seal.boundingBox();
 
       // act: let it move (entrance, settle, loops)

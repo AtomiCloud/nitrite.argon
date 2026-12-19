@@ -79,10 +79,12 @@ test.describe('shared date picker: travel date (BunnyBooker behaviour)', () => {
     test.skip(isMobile, 'keyboard path is a desktop behaviour');
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
-    await trigger(page).focus();
-    // Act
-    await page.keyboard.press('Enter');
-    await expect(popover(page)).toBeVisible();
+    // Act: Enter on the focused field (retried: a key pressed before the page has hydrated does nothing)
+    await expect(async () => {
+      await trigger(page).focus();
+      await page.keyboard.press('Enter');
+      await expect(popover(page)).toBeVisible({ timeout: 1000 });
+    }).toPass();
     // the grid is its own chunk: wait until it is there and holds focus
     await expect(popover(page).locator('[role=grid] button:focus')).toHaveCount(1);
     await page.keyboard.press('ArrowRight');

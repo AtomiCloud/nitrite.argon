@@ -3,9 +3,12 @@
  * 150 KB of JSON per locale) to NextIntlClientProvider, so every first page load carried it inline. Server components
  * read their messages on the server and never need them in the browser; only components that run in the browser do.
  *
- * Customers get the namespaces their browser components use; staff (admin / owner) get the staff pages' ones too.
+ * Signed-out visitors get publicMessages() (messages.ts: only the public pages' controls); customers get the
+ * namespaces their browser components use; staff (admin / owner) get the staff pages' ones too.
  * client-messages.test.ts walks the import graph and fails when a browser component uses a namespace missing here.
  */
+
+import { publicMessages, type Messages } from './messages';
 
 /** `useTranslations('…')` namespaces of browser components on pages anyone can open. */
 export const CUSTOMER_NAMESPACES = [
@@ -107,6 +110,12 @@ export function pickMessages(messages: Tree, paths: readonly string[]): Tree {
   return out;
 }
 
-export function clientMessages(messages: Tree, staff: boolean): Tree {
-  return pickMessages(messages, staff ? [...CUSTOMER_NAMESPACES, ...STAFF_NAMESPACES] : CUSTOMER_NAMESPACES);
+export type Audience = 'visitor' | 'customer' | 'staff';
+
+export function clientMessages(messages: Tree, audience: Audience): Tree {
+  if (audience === 'visitor') return publicMessages(messages as Messages);
+  return pickMessages(
+    messages,
+    audience === 'staff' ? [...CUSTOMER_NAMESPACES, ...STAFF_NAMESPACES] : CUSTOMER_NAMESPACES,
+  );
 }

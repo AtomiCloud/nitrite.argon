@@ -11,7 +11,6 @@ import { Analytics } from '@/components/shell/analytics';
 import { NavProgress } from '@/components/shell/nav-progress';
 import { RouteLoaderHold } from '@/components/shell/route-loader-hold';
 import { brand } from '@/lib/brand';
-import { publicMessages, type Messages } from '@/i18n/messages';
 import { getViewer } from '@/lib/auth/viewer';
 import { paymentFeatures } from '@/features/cards/gateway';
 import { navModel } from '@/components/shell/nav-model';
@@ -72,9 +71,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-dvh font-sans">
         <NavProgress />
         <NextIntlClientProvider
-          messages={
-            viewer.status === 'anonymous' ? publicMessages(messages as Messages) : clientMessages(messages, staff)
-          }
+          messages={clientMessages(messages, viewer.status === 'anonymous' ? 'visitor' : staff ? 'staff' : 'customer')}
         >
           <Providers signedIn={viewer.status !== 'anonymous'}>
             <a

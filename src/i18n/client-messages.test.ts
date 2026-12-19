@@ -87,8 +87,9 @@ describe('client messages', () => {
     const messages = messagesFor('en') as Record<string, unknown>;
 
     // Act
-    const customer = clientMessages(messages, false);
-    const staff = clientMessages(messages, true);
+    const customer = clientMessages(messages, 'customer');
+    const staff = clientMessages(messages, 'staff');
+    const visitor = clientMessages(messages, 'visitor');
 
     // Assert
     expect(JSON.stringify(customer).length).toBeLessThan(JSON.stringify(messages).length * 0.5);
@@ -96,6 +97,9 @@ describe('client messages', () => {
     expect(customer).not.toHaveProperty('invoices');
     expect(staff).toHaveProperty('invoices');
     expect(staff).not.toHaveProperty('legal');
+    // signed-out visitors: the public controls only (publicMessages)
+    expect(JSON.stringify(visitor).length).toBeLessThan(JSON.stringify(customer).length);
+    expect(visitor).not.toHaveProperty('trips');
   });
 });
 
