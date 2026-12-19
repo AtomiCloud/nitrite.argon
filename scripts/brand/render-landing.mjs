@@ -40,19 +40,24 @@ async function socialCards(still) {
 }
 
 async function posters(name, still) {
-  if (name === 'hero') await socialCards(still);
+  // The checked-in hero and cards predate the compressed animation layers.
+  // Only replace those masters when deliberately exporting a new hero.
+  if (name === 'hero') {
+    if (!process.argv.includes('--include-hero')) return;
+    await socialCards(still);
+  }
   const widths = name === 'hero' ? [480, 600, 672, 960, 1008, 1200] : [480, 960, 1088];
   await mkdir(join(root, name), { recursive: true });
   // AVIF keeps a smooth alpha channel without spending most of the
   // poster budget on the fade. Encode from the same transparent first frame.
   const quality = {
-    pick: [35, 31, 31],
-    relax: [39, 34, 33],
-    watch: [40, 34, 34],
-    catch: [37, 33, 33],
-    inbox: [34, 28, 28],
-    why: [39, 34, 34],
-    cta: [37, 31, 31],
+    pick: [39, 33, 34],
+    relax: [43, 38, 37],
+    watch: [41, 36, 38],
+    catch: [39, 36, 36],
+    inbox: [36, 31, 33],
+    why: [41, 36, 37],
+    cta: [39, 34, 34],
   };
   for (const [index, width] of widths.entries()) {
     const image = sharp(still).resize(width);
@@ -69,7 +74,7 @@ async function posters(name, still) {
         join(root, name, 'poster-v2-' + width + '.avif'),
         quality[name][index],
         [12000, 25000, 30000][index],
-        -4,
+        'poster',
       );
     }
   }
@@ -178,7 +183,7 @@ try {
     assert(still.equals(await render(150)), name + ' loop did not close');
 
     if (!process.argv.includes('--proof-only')) await posters(name, still);
-    if (!process.argv.includes('--proof-only')) {
+    if (!process.argv.includes('--proof-only') && (name !== 'hero' || process.argv.includes('--include-hero'))) {
       for (const width of [480, 960]) {
         const img = sharp(still).resize(width);
         await img

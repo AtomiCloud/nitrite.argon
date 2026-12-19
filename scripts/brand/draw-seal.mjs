@@ -147,12 +147,18 @@ const scenery = {
   phone: 80,
   pier: 54,
   shield: 78,
-  sky: 39,
+  sky: 46,
   ticket: 66,
 };
 for (const [name, quality] of Object.entries({ ...action, ...scenery })) {
   const image = sharp(source + (name in action ? '' : 'layers/') + name + '.webp');
-  await encodeArt(image, out + '/landing/layers/' + name + '-v2.avif', quality, 40_000);
+  await encodeArt(
+    image,
+    out + '/landing/layers/' + name + '-v2.avif',
+    quality,
+    40_000,
+    name === 'sky' ? 'sky' : undefined,
+  );
 }
 
 // Isolate the face along the painted jaw. Sharpen the face at tiny sizes.

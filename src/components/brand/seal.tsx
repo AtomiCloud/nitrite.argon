@@ -184,8 +184,8 @@ function useSealMotion(ref: React.RefObject<HTMLDivElement | null>, mood: SealMo
     let allowed = false;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     let inView = false;
-    let startedOffscreen = false;
-    let seen = false;
+    let observed = false;
+    let shown = false;
     let live = false;
     let blinkTimer: ReturnType<typeof setTimeout> | undefined;
     let stopLooking: (() => void) | undefined;
@@ -226,17 +226,17 @@ function useSealMotion(ref: React.RefObject<HTMLDivElement | null>, mood: SealMo
 
     const unwatch = watchInView(root, isIn => {
       // a seal that starts off screen gets an entrance when it scrolls in; one already painted does not pop
-      if (!seen) {
-        startedOffscreen = !isIn;
-        root.toggleAttribute('data-enter', allowed && startedOffscreen);
-      }
-      seen = true;
+      if (!observed && !isIn && allowed) root.setAttribute('data-enter', '');
+      observed = true;
+      shown ||= isIn;
       inView = isIn;
       update();
     });
     const unwatchMotion = watchArtMotion(value => {
       allowed = value;
-      root.toggleAttribute('data-enter', allowed && startedOffscreen);
+      // Never fade a visible seal back to zero if idle arrives late or the network recovers.
+      if (!allowed) root.removeAttribute('data-enter');
+      else if (observed && !shown) root.setAttribute('data-enter', '');
       if (!allowed) root.removeAttribute('data-hover');
       update();
     });
