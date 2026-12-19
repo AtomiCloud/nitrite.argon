@@ -573,6 +573,41 @@ test("a second checkout tab never overwrites the first tab's unresolved attempt"
   expect(l.requests.map(r => r.key)).toEqual([first, first]);
 });
 
+test('a damaged unresolved record is never a dead end: say so, clear it, and book', async ({ page }) => {
+  test.skip(ADMIN_RUN, 'customer view');
+  const slot = 'purchase-attempt:cart:mock-user-0001';
+  await fillMulti(page, 'DAMAGED REC', 'P7770007H');
+  await page.evaluate(k => localStorage.setItem(k, '{not json'), slot);
+  await page.getByTestId('review').filter({ visible: true }).click();
+  // nothing can be recovered from it and nothing may start: the dialog says so and offers the way out
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByTestId('cart-unconfirmed')).toBeVisible();
+  await expect(dialog.getByTestId('cart-pay')).toBeDisabled();
+  await expect(dialog.getByTestId('cart-retry')).toHaveCount(0);
+  expect((await log(page)).requests).toHaveLength(0);
+  await dialog.getByTestId('cart-unconfirmed-reset').click();
+  expect(await page.evaluate(k => localStorage.getItem(k), slot)).toBeNull();
+  // a fresh review books normally
+  await page.getByTestId('review').filter({ visible: true }).click();
+  await page.getByRole('dialog').getByTestId('cart-pay').click();
+  await expect(page).toHaveURL(/\/cart\/success\?ids=/);
+  expect((await log(page)).submissions).toHaveLength(1);
+});
+
+test('a record damaged after the dialog opened shows the way out on Book, and sends nothing', async ({ page }) => {
+  test.skip(ADMIN_RUN, 'customer view');
+  const slot = 'purchase-attempt:cart:mock-user-0001';
+  await fillMulti(page, 'LATE DAMAGE', 'P8880008J');
+  await page.getByTestId('review').filter({ visible: true }).click();
+  await expect(page.getByTestId('cart-pay')).toBeEnabled();
+  await page.evaluate(k => localStorage.setItem(k, '{not json'), slot);
+  await page.getByTestId('cart-pay').click();
+  await expect(page.getByTestId('cart-unconfirmed')).toBeVisible();
+  await expect(page.getByTestId('cart-unconfirmed-reset')).toBeVisible();
+  expect((await log(page)).requests).toHaveLength(0);
+  expect(await page.evaluate(k => localStorage.getItem(k), slot)).toBe('{not json');
+});
+
 test('a confirmation opened before several times were switched off cannot be paid', async ({ page, request }) => {
   const same = { alternativeTimes: ['10:45:00'] };
   await seedCart(page, [line('a', TAN, same)]);

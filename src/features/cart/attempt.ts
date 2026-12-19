@@ -107,8 +107,10 @@ export type Claim =
   | { kind: 'unstorable' };
 
 /**
- * Claim the per-user slot for a FRESH attempt: only if it is empty, as one step across every tab (the Web Locks API
- * makes the read and the write one critical section; without it the check is still made right before the write).
+ * Claim the per-user slot for a FRESH attempt: only if it is empty. With the Web Locks API the read and the write are
+ * one critical section across every tab. Without it (an old browser) the emptiness is re-checked right before the
+ * write, but that is NOT atomic across tabs: two tabs clicking in the same instant could both claim. zinc's own
+ * already_booked guard is the backstop there (the second submit is refused, nothing is booked twice).
  * An occupied slot belongs to an attempt whose outcome nobody saw, so a second submit under a new key must not start
  * and must not touch it.
  */
@@ -128,9 +130,9 @@ export async function claimUnresolved(
   return locks.request(`cart-attempt:${userId}`, claim);
 }
 
-/** Remove the record; false when it is STILL there afterwards (storage that would not let go), so no one trusts a stale one silently. */
 /**
- * `onlyKey`: clear the record only if it is still THAT attempt's. Another tab may have replaced it since; that newer
+ * Remove the record; false when it is STILL there afterwards (storage that would not let go), so no one trusts a stale
+ * one silently. `onlyKey`: clear the record only if it is still THAT attempt's. Another tab may have replaced it since; that newer
  * attempt is not ours to clear (it stays, and so does the protection it gives).
  */
 export function clearUnresolved(userId: string, s: Store | null = browserStore(), onlyKey?: string): boolean {

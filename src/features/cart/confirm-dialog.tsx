@@ -24,7 +24,14 @@ import type { PendingAttempt } from '@/features/purchase/attempt';
 import { SlotsSummary, TimesList } from '@/features/multislot/other-times';
 import { isMultiTime } from '@/features/multislot/times';
 import { cartApi, type CartPort } from './api';
-import { claimUnresolved, clearUnresolved, decodeConfirmed, readUnresolved, type ConfirmedCart } from './attempt';
+import {
+  claimUnresolved,
+  clearUnresolved,
+  decodeConfirmed,
+  readUnresolved,
+  readUnresolvedRaw,
+  type ConfirmedCart,
+} from './attempt';
 import type { CartLine, CartMethod } from './model';
 import { lineDate } from './line-view';
 import { submitCart } from './submit';
@@ -94,8 +101,12 @@ export function CartConfirmDialog({
   const pending =
     confirming != null && typeof window !== 'undefined' ? (readUnresolved(userId)?.attempt ?? null) : null;
   // a stored body that cannot be read back cannot be re-sent exactly: the customer has to look and start over
-  const conflict = keyConflict || (pending != null && decodeConfirmed(pending.quote) == null);
-  const blocked = unconfirmed || (pending != null && !submitting && !done);
+  // a slot holding text nobody can read still occupies it: no attempt can be recovered from it and none may start, so
+  // the customer is told and can clear it ("I checked, start over") by the raw key
+  const damaged =
+    confirming != null && typeof window !== 'undefined' && pending == null && readUnresolvedRaw(userId) !== '';
+  const conflict = keyConflict || damaged || (pending != null && decodeConfirmed(pending.quote) == null);
+  const blocked = unconfirmed || damaged || (pending != null && !submitting && !done);
 
   // the outcome is known (booked, or definitely refused): nothing of the attempt may linger in this dialog
   function settled(key?: string) {
@@ -142,8 +153,15 @@ export function CartConfirmDialog({
       if (claim.kind === 'occupied') {
         setSubmitting(false);
         inFlight.current = false;
-        toast.warning(t('attemptChanged'));
         attemptRef.current = null;
+        if (readUnresolved(userId) == null) {
+          // occupied by something unreadable: show the way out instead of a notice that changes nothing
+          console.warn('cart: the unresolved-attempt slot holds an unreadable record; offering to clear it');
+          setUnconfirmed(true);
+          setKeyConflict(true);
+        } else {
+          toast.warning(t('attemptChanged'));
+        }
         setEpoch(n => n + 1);
         return;
       }
