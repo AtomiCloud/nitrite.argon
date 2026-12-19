@@ -431,8 +431,9 @@ export function Checkout({
       onClick={review}
       data-testid="review"
       disabled={method == null}
-      loading={quoting}
-      loadingLabel={tBusy('loading')}
+      // loading-capable only while several times are priced: the ordinary review button is unchanged
+      loading={multi ? quoting : undefined}
+      loadingLabel={multi ? tBusy('loading') : undefined}
     >
       {byCard ? tf('reviewBook') : tf('review')}
     </Button>

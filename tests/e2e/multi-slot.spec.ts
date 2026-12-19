@@ -45,7 +45,8 @@ test.beforeEach(async ({ page, request }, info) => {
     info.project.name === 'mobile' ? { width: 390, height: 844 } : { width: 1440, height: 1000 },
   );
 });
-test.afterAll(async ({ request }) => reset(request, CARD_ONLY));
+// back to the mock's own defaults (wallet on): the specs after this one expect them
+test.afterAll(async ({ request }) => reset(request, {}));
 
 async function shot(page: Page, info: TestInfo, name: string, fullPage = true) {
   await mkdir('docs/screens/multi-slot', { recursive: true });
