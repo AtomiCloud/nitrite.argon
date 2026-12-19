@@ -78,3 +78,38 @@ describe('navModel payment flags', () => {
     expect(hrefs(adminNav.account)).toContain('/transactions');
   });
 });
+
+describe('navModel cart', () => {
+  const cardCart = { card: true, cardBookings: true, multiTripSubmit: true, maxLinesPerSubmit: 10 };
+
+  it('has no cart link while zinc has several trips in one payment off', () => {
+    // Arrange
+    const features = withFlags({ card: true, cardBookings: true });
+    // Act
+    const nav = navModel(viewer, features);
+    // Assert
+    expect(hrefs(nav.primary)).toEqual(['/schedules', '/bookings']);
+  });
+
+  it('shows the cart (with whose cart the badge counts) once it is on', () => {
+    // Arrange
+    const features = withFlags(cardCart);
+    // Act
+    const nav = navModel(viewer, features);
+    // Assert
+    expect(hrefs(nav.primary)).toEqual(['/schedules', '/bookings', '/cart']);
+    expect(nav.primary.find(l => l.id === 'cart')).toMatchObject({ icon: 'cart', cartUserId: 'u-1' });
+  });
+
+  it('has no cart for a signed-in user who has not registered yet', () => {
+    // Arrange
+    const pending = {
+      status: 'unregistered',
+      session: { name: 'a', email: 'a@example.com' },
+    } as unknown as ViewerState;
+    // Act
+    const nav = navModel(pending, withFlags(cardCart));
+    // Assert
+    expect(hrefs(nav.primary)).toEqual(['/schedules']);
+  });
+});

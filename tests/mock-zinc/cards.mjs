@@ -97,6 +97,8 @@ export function makeRoutes({ json, problem, body, hooks }) {
         return { ok: false, status: 409, title: 'No active card', detail: 'Add a card before booking by card' };
       return { ok: true };
     };
+    // the cart mock reads the same flags the features route serves
+    hooks.features = () => features;
     hooks.purchased = booking => {
       if (booking.paymentMethod === 'card')
         purchases.push({ id: booking.id, paymentMethod: 'card', date: booking.date });

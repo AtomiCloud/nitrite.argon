@@ -10,6 +10,12 @@ export interface PaymentFeatures {
   walletTopUp: boolean;
   walletWithdrawal: boolean;
   walletPurchase: boolean;
+  /** several trips in ONE payment (the cart): zinc accepts quote-lines / submit-lines */
+  multiTripSubmit: boolean;
+  /** the most trips one payment may carry (0 while the cart is off) */
+  maxLinesPerSubmit: number;
+  /** PayNow orders: pay a booking (or a whole cart) with one QR */
+  payNowBookings: boolean;
 }
 
 /** Everything off: the safe answer when zinc cannot say. */
@@ -19,6 +25,9 @@ export const NO_FEATURES: PaymentFeatures = {
   walletTopUp: false,
   walletWithdrawal: false,
   walletPurchase: false,
+  multiTripSubmit: false,
+  maxLinesPerSubmit: 0,
+  payNowBookings: false,
 };
 
 export type CardStatus = 'Pending' | 'Active' | 'Invalid' | 'Removed' | 'Unknown';

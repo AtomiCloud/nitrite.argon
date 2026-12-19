@@ -1,0 +1,96 @@
+{
+  "cart": {
+    "title": "Your cart",
+    "trips": "{count, plural, one {# trip} other {# trips}}",
+    "empty": {
+      "title": "Your cart is empty",
+      "body": "Pick a train, then tap “Add to cart”. Add as many trips as you like and pay for them all at once.",
+      "cta": "Find a trip"
+    },
+    "add": {
+      "button": "Add to cart",
+      "hint": "Going on more than one trip? Add this one to your cart and pay for them all at once.",
+      "short": "Add to cart",
+      "title": "Added to your cart",
+      "body": "{count, plural, one {# trip is} other {# trips are}} in your cart. Add more, or pay for them all at once.",
+      "viewCart": "View cart",
+      "another": "Add another trip",
+      "duplicate": "This passenger is already in your cart for that train.",
+      "full": "Your cart is full ({max} trips at most). Pay for these first."
+    },
+    "line": {
+      "remove": "Remove",
+      "removeLabel": "Remove the trip on {when}",
+      "edit": "Edit passenger",
+      "boost": "Priority boost",
+      "boostFree": "Free",
+      "ticket": "Ticket",
+      "passenger": "Passenger"
+    },
+    "edit": {
+      "title": "Edit passenger",
+      "save": "Save passenger",
+      "cancel": "Cancel"
+    },
+    "summary": {
+      "title": "Price summary",
+      "total": "Total",
+      "totalIfSecured": "Total if every seat is secured",
+      "updating": "Updating prices…",
+      "retry": "Try again",
+      "quoteFailed": "We could not update the prices.",
+      "changed": "Prices changed. Check the new total, then pay again."
+    },
+    "problems": {
+      "past_cutoff": "Too late to book this train.",
+      "not_running": "This train does not run on that day.",
+      "duplicate_line": "The same passenger is in the cart twice for this train.",
+      "already_booked": "This passenger is already booked on this train.",
+      "card_expires_before_trip": "Your card expires before this trip.",
+      "priority_unavailable": "The priority boost is not available now.",
+      "priority_full": "The priority slots for this train are full.",
+      "price_changed": "The price changed.",
+      "other": "This trip cannot be booked."
+    },
+    "pay": {
+      "title": "How do you want to pay?",
+      "card": "Card",
+      "paynow": "PayNow",
+      "paynowDetail": "One QR for the whole cart",
+      "cardNone": "No card yet",
+      "off": "Booking several trips at once is switched off right now.",
+      "fixFirst": "Fix the trips marked in red first, or remove them.",
+      "review": "Review & book",
+      "paynowSoon": "PayNow for the cart is on its way."
+    },
+    "confirm": {
+      "title": "Confirm your trips",
+      "book": "Book {count, plural, one {# trip} other {# trips}}",
+      "cardNotice": "Your card is charged once, for the seats we secure. Nothing is charged now.",
+      "cardTotal": "Charged only if every seat is secured",
+      "stale": "Your card or the cart changed. Close this and check again.",
+      "priceChanged": "The total changed. Please check it and book again.",
+      "problems": "Some trips cannot be booked now. Nothing was booked.",
+      "cardRequired": "Save an active card first, then book.",
+      "unavailable": "Booking several trips at once is switched off right now.",
+      "failed": "We could not book these trips."
+    },
+    "unconfirmed": {
+      "title": "We are not sure these trips were booked",
+      "body": "The connection dropped before we heard back. Check My bookings first. If they are not there, try again: this will never book twice.",
+      "conflictBody": "This payment was already started with different trips. Check My bookings first, then start again.",
+      "link": "Open My bookings",
+      "retry": "Try again",
+      "reset": "I checked, start over"
+    },
+    "success": {
+      "title": "Trips booked!",
+      "message": "{count, plural, one {# trip is} other {# trips are}} in the queue. We charge your card once, for the seats we secure.",
+      "listTitle": "Your trips",
+      "unverifiedTitle": "We could not confirm these bookings",
+      "unverifiedBody": "Open My bookings to see them.",
+      "viewBookings": "View my bookings",
+      "another": "Book more trips"
+    }
+  }
+}

@@ -6,7 +6,8 @@ import { anyEntry, consumerNamespaces, customerEntry, scanClientUse, visitorEntr
 const covered = (ns: string, list: readonly string[]) => list.some(p => ns === p || ns.startsWith(`${p}.`));
 const LOCALES = ['en', 'zh', 'ms'] as const;
 /** In the visitor pages' import graph but only rendered for a signed-in viewer (providers.tsx: signedIn ? … : null). */
-const SIGNED_IN_ONLY = ['adminOps.pii.banner'];
+// cart: the count on the cart link, which only a registered viewer's nav carries
+const SIGNED_IN_ONLY = ['adminOps.pii.banner', 'cart'];
 
 describe('client messages', () => {
   it('cover every namespace a browser component on a customer page uses', () => {

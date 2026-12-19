@@ -1,0 +1,96 @@
+{
+  "cart": {
+    "title": "购物车",
+    "trips": "{count, plural, other {# 个行程}}",
+    "empty": {
+      "title": "购物车是空的",
+      "body": "选好班次后点“加入购物车”。想加几趟都可以，最后一次付清。",
+      "cta": "查找行程"
+    },
+    "add": {
+      "button": "加入购物车",
+      "hint": "要订不止一个行程？先把这个加入购物车，最后一次付清。",
+      "short": "加入购物车",
+      "title": "已加入购物车",
+      "body": "购物车里有 {count, plural, other {# 个行程}}。可以继续添加，也可以一次付清。",
+      "viewCart": "查看购物车",
+      "another": "再加一趟",
+      "duplicate": "该乘客在这个班次已经在购物车里了。",
+      "full": "购物车已满（最多 {max} 个行程）。请先付这些。"
+    },
+    "line": {
+      "remove": "移除",
+      "removeLabel": "移除 {when} 的行程",
+      "edit": "编辑乘客",
+      "boost": "优先加速",
+      "boostFree": "免费",
+      "ticket": "车票",
+      "passenger": "乘客"
+    },
+    "edit": {
+      "title": "编辑乘客",
+      "save": "保存乘客",
+      "cancel": "取消"
+    },
+    "summary": {
+      "title": "价格明细",
+      "total": "合计",
+      "totalIfSecured": "全部抢到座位时的合计",
+      "updating": "正在更新价格…",
+      "retry": "重试",
+      "quoteFailed": "无法更新价格。",
+      "changed": "价格有变动。请核对新的合计后再付款。"
+    },
+    "problems": {
+      "past_cutoff": "已过该班次的预订截止时间。",
+      "not_running": "该班次当天不开行。",
+      "duplicate_line": "同一乘客在购物车里重复预订了这个班次。",
+      "already_booked": "该乘客已预订这个班次。",
+      "card_expires_before_trip": "您的银行卡在此行程前就会过期。",
+      "priority_unavailable": "现在无法使用优先加速。",
+      "priority_full": "这个班次的优先名额已满。",
+      "price_changed": "价格有变动。",
+      "other": "这个行程无法预订。"
+    },
+    "pay": {
+      "title": "您想如何付款？",
+      "card": "银行卡",
+      "paynow": "PayNow",
+      "paynowDetail": "整个购物车一个二维码",
+      "cardNone": "还没有银行卡",
+      "off": "目前暂不支持一次预订多个行程。",
+      "fixFirst": "请先处理标红的行程，或将其移除。",
+      "review": "核对并预订",
+      "paynowSoon": "购物车的 PayNow 付款即将上线。"
+    },
+    "confirm": {
+      "title": "确认您的行程",
+      "book": "预订 {count, plural, other {# 个行程}}",
+      "cardNotice": "您的银行卡只会扣款一次，只按抢到的座位计算。现在不扣款。",
+      "cardTotal": "只有抢到全部座位才会扣款",
+      "stale": "您的银行卡或购物车已变化。请关闭后重新检查。",
+      "priceChanged": "合计已变动。请核对后重新预订。",
+      "problems": "部分行程现在无法预订。没有预订任何行程。",
+      "cardRequired": "请先保存一张可用的银行卡，再预订。",
+      "unavailable": "目前暂不支持一次预订多个行程。",
+      "failed": "无法预订这些行程。"
+    },
+    "unconfirmed": {
+      "title": "我们不确定这些行程是否已预订",
+      "body": "连接在我们收到回复前断开了。请先查看“我的预订”。如果那里没有，再试一次：不会重复预订。",
+      "conflictBody": "这次付款之前已用不同的行程开始过。请先查看“我的预订”，然后重新开始。",
+      "link": "打开我的预订",
+      "retry": "重试",
+      "reset": "我已查看，重新开始"
+    },
+    "success": {
+      "title": "行程已预订！",
+      "message": "{count, plural, other {# 个行程}}已进入队列。我们只会对抢到的座位向您的银行卡扣款一次。",
+      "listTitle": "您的行程",
+      "unverifiedTitle": "我们无法确认这些预订",
+      "unverifiedBody": "请打开“我的预订”查看。",
+      "viewBookings": "查看我的预订",
+      "another": "预订更多行程"
+    }
+  }
+}

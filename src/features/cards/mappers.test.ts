@@ -21,7 +21,30 @@ describe('toPaymentFeatures', () => {
       walletTopUp: false,
       walletWithdrawal: true,
       walletPurchase: false,
+      multiTripSubmit: false,
+      maxLinesPerSubmit: 0,
+      payNowBookings: false,
     });
+  });
+
+  it('reads the multi-trip and PayNow flags (the cart), the limit only while the cart is on', () => {
+    // Arrange
+    const on = {
+      cardEnabled: true,
+      cardBookings: true,
+      multiTripSubmit: true,
+      maxLinesPerSubmit: 6,
+      payNowBookings: true,
+    };
+    const off = { cardEnabled: true, cardBookings: true, multiTripSubmit: false, maxLinesPerSubmit: 6 };
+    // Act
+    const a = toPaymentFeatures(on);
+    const b = toPaymentFeatures(off);
+    const c = toPaymentFeatures({ multiTripSubmit: true, maxLinesPerSubmit: 99 });
+    // Assert
+    expect(a).toMatchObject({ multiTripSubmit: true, maxLinesPerSubmit: 6, payNowBookings: true });
+    expect(b).toMatchObject({ multiTripSubmit: false, maxLinesPerSubmit: 0, payNowBookings: false });
+    expect(c.maxLinesPerSubmit).toBe(10);
   });
 
   it('treats a missing flag as off (an older zinc without cardBookings)', () => {

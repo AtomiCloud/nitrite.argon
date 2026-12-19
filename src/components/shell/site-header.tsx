@@ -10,6 +10,7 @@ import { PendingLink } from './pending-link';
 import { NavIcon } from './nav-icon';
 import type { NavModel } from './nav-model';
 import { NavLinkItem } from './nav-link-item';
+import { CartBadge } from '@/features/cart/cart-badge';
 import { PreferencesMenu } from './preferences-menu';
 
 /** Sticky top bar. Desktop: primary links + balance + account menu. Mobile: logo + balance + menu. */
@@ -34,9 +35,17 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
         {nav.registered ? (
           <nav aria-label={t('primaryNav')} className="ml-4 hidden items-center gap-1 md:flex">
             {nav.primary.map(l => (
-              <NavLinkItem key={l.href} href={l.href} match={l.match} exclude={l.exclude} variant="top">
+              <NavLinkItem
+                key={l.href}
+                href={l.href}
+                match={l.match}
+                exclude={l.exclude}
+                variant="top"
+                className="relative"
+              >
                 <NavIcon name={l.icon} className="size-4" />
                 {label(l.label)}
+                {l.id === 'cart' && l.cartUserId ? <CartBadge userId={l.cartUserId} /> : null}
               </NavLinkItem>
             ))}
           </nav>

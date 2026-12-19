@@ -1,0 +1,96 @@
+{
+  "cart": {
+    "title": "Troli anda",
+    "trips": "{count, plural, other {# perjalanan}}",
+    "empty": {
+      "title": "Troli anda kosong",
+      "body": "Pilih tren, kemudian ketik “Tambah ke troli”. Tambah seberapa banyak perjalanan yang anda mahu dan bayar semuanya sekali gus.",
+      "cta": "Cari perjalanan"
+    },
+    "add": {
+      "button": "Tambah ke troli",
+      "hint": "Ada lebih daripada satu perjalanan? Tambah yang ini ke troli dan bayar semuanya sekali gus.",
+      "short": "Tambah ke troli",
+      "title": "Ditambah ke troli anda",
+      "body": "{count, plural, other {# perjalanan}} dalam troli anda. Tambah lagi, atau bayar semuanya sekali gus.",
+      "viewCart": "Lihat troli",
+      "another": "Tambah perjalanan lain",
+      "duplicate": "Penumpang ini sudah ada dalam troli anda untuk tren itu.",
+      "full": "Troli anda penuh (paling banyak {max} perjalanan). Bayar yang ini dahulu."
+    },
+    "line": {
+      "remove": "Buang",
+      "removeLabel": "Buang perjalanan pada {when}",
+      "edit": "Edit penumpang",
+      "boost": "Dorongan keutamaan",
+      "boostFree": "Percuma",
+      "ticket": "Tiket",
+      "passenger": "Penumpang"
+    },
+    "edit": {
+      "title": "Edit penumpang",
+      "save": "Simpan penumpang",
+      "cancel": "Batal"
+    },
+    "summary": {
+      "title": "Ringkasan harga",
+      "total": "Jumlah",
+      "totalIfSecured": "Jumlah jika setiap tempat duduk berjaya diperoleh",
+      "updating": "Mengemas kini harga…",
+      "retry": "Cuba lagi",
+      "quoteFailed": "Kami tidak dapat mengemas kini harga.",
+      "changed": "Harga berubah. Semak jumlah baharu, kemudian bayar semula."
+    },
+    "problems": {
+      "past_cutoff": "Sudah terlambat untuk menempah tren ini.",
+      "not_running": "Tren ini tidak beroperasi pada hari itu.",
+      "duplicate_line": "Penumpang yang sama ada dua kali dalam troli untuk tren ini.",
+      "already_booked": "Penumpang ini sudah ditempah pada tren ini.",
+      "card_expires_before_trip": "Kad anda tamat tempoh sebelum perjalanan ini.",
+      "priority_unavailable": "Dorongan keutamaan tidak tersedia sekarang.",
+      "priority_full": "Slot keutamaan untuk tren ini sudah penuh.",
+      "price_changed": "Harga berubah.",
+      "other": "Perjalanan ini tidak dapat ditempah."
+    },
+    "pay": {
+      "title": "Bagaimana anda mahu membayar?",
+      "card": "Kad",
+      "paynow": "PayNow",
+      "paynowDetail": "Satu kod QR untuk seluruh troli",
+      "cardNone": "Belum ada kad",
+      "off": "Menempah beberapa perjalanan sekali gus dimatikan buat masa ini.",
+      "fixFirst": "Betulkan perjalanan yang ditanda merah dahulu, atau buangnya.",
+      "review": "Semak & tempah",
+      "paynowSoon": "PayNow untuk troli akan datang."
+    },
+    "confirm": {
+      "title": "Sahkan perjalanan anda",
+      "book": "Tempah {count, plural, other {# perjalanan}}",
+      "cardNotice": "Kad anda dicaj sekali sahaja, untuk tempat duduk yang kami peroleh. Tiada caj sekarang.",
+      "cardTotal": "Dicaj hanya jika setiap tempat duduk berjaya diperoleh",
+      "stale": "Kad atau troli anda berubah. Tutup ini dan semak semula.",
+      "priceChanged": "Jumlah berubah. Sila semak dan tempah semula.",
+      "problems": "Beberapa perjalanan tidak dapat ditempah sekarang. Tiada apa yang ditempah.",
+      "cardRequired": "Simpan kad aktif dahulu, kemudian tempah.",
+      "unavailable": "Menempah beberapa perjalanan sekali gus dimatikan buat masa ini.",
+      "failed": "Kami tidak dapat menempah perjalanan ini."
+    },
+    "unconfirmed": {
+      "title": "Kami tidak pasti perjalanan ini telah ditempah",
+      "body": "Sambungan terputus sebelum kami menerima jawapan. Semak Tempahan saya dahulu. Jika tiada di situ, cuba lagi: ini tidak akan menempah dua kali.",
+      "conflictBody": "Pembayaran ini sudah dimulakan dengan perjalanan yang berbeza. Semak Tempahan saya dahulu, kemudian mulakan semula.",
+      "link": "Buka Tempahan saya",
+      "retry": "Cuba lagi",
+      "reset": "Saya sudah semak, mulakan semula"
+    },
+    "success": {
+      "title": "Perjalanan ditempah!",
+      "message": "{count, plural, other {# perjalanan}} dalam giliran. Kami mengecaj kad anda sekali sahaja, untuk tempat duduk yang kami peroleh.",
+      "listTitle": "Perjalanan anda",
+      "unverifiedTitle": "Kami tidak dapat mengesahkan tempahan ini",
+      "unverifiedBody": "Buka Tempahan saya untuk melihatnya.",
+      "viewBookings": "Lihat tempahan saya",
+      "another": "Tempah lebih banyak perjalanan"
+    }
+  }
+}

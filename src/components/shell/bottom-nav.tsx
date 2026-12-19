@@ -6,6 +6,7 @@ import { AccountSheet } from './account-menu';
 import { NavIcon } from './nav-icon';
 import { isActive, tabBarVisible } from './nav-active';
 import { NavLinkItem } from './nav-link-item';
+import { CartBadge } from '@/features/cart/cart-badge';
 import type { NavModel } from './nav-model';
 
 /** Mobile tab bar (thumb reach): Book · Trips · Wallet · Account. Hidden from md up. */
@@ -23,9 +24,19 @@ export function BottomNav({ nav }: { nav: NavModel }) {
     >
       <div className="mx-auto flex h-full max-w-md items-stretch px-2 pt-1">
         {nav.primary.map(l => (
-          <NavLinkItem key={l.href} href={l.href} match={l.match} exclude={l.exclude} variant="tab">
+          <NavLinkItem
+            key={l.href}
+            href={l.href}
+            match={l.match}
+            exclude={l.exclude}
+            variant="tab"
+            className="relative"
+          >
             <NavIcon name={l.icon} className="size-5" filled={isActive(pathname, l.href, l.match, l.exclude)} />
             {l.label.ns === 'shell' ? t(l.label.key) : ta(l.label.key)}
+            {l.id === 'cart' && l.cartUserId ? (
+              <CartBadge userId={l.cartUserId} className="top-0 right-auto left-1/2 ml-2" />
+            ) : null}
           </NavLinkItem>
         ))}
         <AccountSheet

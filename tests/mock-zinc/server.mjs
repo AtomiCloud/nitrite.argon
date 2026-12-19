@@ -377,7 +377,7 @@ for (const file of readdirSync(here)
   const mod = await import(pathToFileURL(join(here, file)).href);
   const extra =
     typeof mod.makeRoutes === 'function'
-      ? mod.makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
+      ? mod.makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks, price, bookings, passengers, TIMINGS })
       : mod.routes;
   if (Array.isArray(extra)) {
     routes.unshift(...extra);

@@ -15,5 +15,5 @@ export function isActive(pathname: string, href: string, match: string[] = [], e
  * total bar; two fixed bars would crowd the thumb zone). The header's phone menu button covers the rest.
  */
 export function tabBarVisible(registered: boolean, pathname: string): boolean {
-  return registered && !within(pathname, '/bookings/purchase');
+  return registered && !within(pathname, '/bookings/purchase') && !within(pathname, '/cart');
 }
