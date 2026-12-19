@@ -1,3 +1,15 @@
+## [1.20.2](https://github.com/AtomiCloud/nitrite.argon/compare/v1.20.1...v1.20.2) (2026-12-19)
+
+
+### 🐛 Bug Fixes 🐛
+
+* page hold never blocks a tap; screenshots wait for it ([#76](https://github.com/AtomiCloud/nitrite.argon/issues/76)) ([b3624bd](https://github.com/AtomiCloud/nitrite.argon/commit/b3624bd03354a4f3302c260801a8da26945a3134))
+
+
+### 🚀 Performance Improvement 🚀
+
+* **art:** keep the painted seal fast on slow connections ([#80](https://github.com/AtomiCloud/nitrite.argon/issues/80)) ([25fdc7b](https://github.com/AtomiCloud/nitrite.argon/commit/25fdc7bb0cc2f6565fa3271d15282893038caf65))
+
 ## [1.20.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.20.0...v1.20.1) (2026-12-19)
 
 
