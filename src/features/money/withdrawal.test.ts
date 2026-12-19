@@ -1,6 +1,7 @@
 import { messages } from './test-messages';
 import { describe, it, expect } from 'vitest';
-import { ZodError } from 'zod';
+// the schemas are zod/mini; $ZodError is the shared base class of classic and mini errors
+import { $ZodError as ZodError } from 'zod/v4/core';
 import {
   DEFAULT_WITHDRAWAL_SETTINGS,
   cardRefundTitleI18nKey,

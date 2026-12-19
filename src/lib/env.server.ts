@@ -87,12 +87,21 @@ export function zincApiUrl(): string {
 }
 
 /**
+ * A production bundle built ONLY for the local/CI performance gate (`PERF_BUILD=1 next build`, see next.config.ts
+ * and scripts/perf). next.config inlines the value at build time, so the Docker image (built without it) carries the
+ * literal `''` and nothing set at runtime can turn it on.
+ */
+export function perfBuild(): boolean {
+  return process.env.ARGON_PERF_BUILD === '1';
+}
+
+/**
  * Local dev/test only: a fake signed-in viewer so pages render against the
  * mock zinc server without a Logto instance. `NODE_ENV` is inlined at build
- * time, so a production bundle can never enable it.
+ * time, so a production bundle can never enable it, except a perf-gate build (perfBuild above).
  */
 export function authMockEnabled(): boolean {
-  return process.env.NODE_ENV !== 'production' && process.env.AUTH_MOCK === '1';
+  return (process.env.NODE_ENV !== 'production' || perfBuild()) && process.env.AUTH_MOCK === '1';
 }
 
 /**
@@ -110,7 +119,8 @@ export function parseAirwallexEnv(
   if (v === '') return 'demo';
   if (v === 'demo' || v === 'prod') return v;
   if (v === 'fake') {
-    if (nodeEnv === 'production') throw new Error('AIRWALLEX_ENV=fake is not allowed in a production build.');
+    if (nodeEnv === 'production' && !perfBuild())
+      throw new Error('AIRWALLEX_ENV=fake is not allowed in a production build.');
     return 'fake';
   }
   throw new Error(`Invalid AIRWALLEX_ENV "${value}". Use demo, prod or fake.`);

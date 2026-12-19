@@ -1,4 +1,6 @@
-import { z } from 'zod';
+// zod/mini: the withdrawal form validates in the browser; the mini build tree-shakes to the checks used here.
+// (z.number() never accepts Infinity in zod 4, so the old `.finite()` call was a no-op and is gone.)
+import { z } from 'zod/mini';
 import type { Translate } from './schema';
 import { roundToEvenCents } from '@/lib/api/rounding';
 import type {
@@ -102,23 +104,23 @@ export function makeCreateWithdrawalSchema(
 
   const amount = z.coerce
     .number({ error: t('amountFinite') })
-    .gt(0, t('amountGreaterThanZero'))
-    .max(opts.usable, t('amountExceedsBalance'))
-    .finite(t('amountFinite'));
+    .check(z.gt(0, t('amountGreaterThanZero')), z.lte(opts.usable, t('amountExceedsBalance')));
 
   if (opts.method === 'CardRefund') {
     const pool = opts.pool;
     // pool bound applied at the object level (path: amount) so the field
     // itself stays a plain number schema in both branches
-    return z.object({ amount }).refine(v => pool == null || v.amount <= pool, {
-      message: t('amountExceedsPool'),
-      path: ['amount'],
-    });
+    return z.object({ amount }).check(
+      z.refine(v => pool == null || v.amount <= pool, {
+        message: t('amountExceedsPool'),
+        path: ['amount'],
+      }),
+    );
   }
 
   return z.object({
     amount,
-    payNowNumber: z.string().regex(/^\d{8}$/, t('invalidPayNow')),
+    payNowNumber: z.string().check(z.regex(/^\d{8}$/, t('invalidPayNow'))),
   });
 }
 

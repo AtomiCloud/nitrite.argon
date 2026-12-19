@@ -1,4 +1,5 @@
-import { z } from 'zod';
+// zod/mini: this module runs in the browser too, and the mini build tree-shakes to the few checks used here
+import { z } from 'zod/mini';
 import type { HttpResponse } from '@/lib/api/core/http-client';
 import { DECLARED_PROBLEMS } from './problem-ids';
 
@@ -12,12 +13,12 @@ import { DECLARED_PROBLEMS } from './problem-ids';
  * arrive already translated.
  */
 const problemSchema = z.looseObject({
-  type: z.string().min(1),
+  type: z.string().check(z.minLength(1)),
   title: z.string(),
-  detail: z.string().nullish(),
-  status: z.number().int().min(100).max(599),
-  traceId: z.string().nullish(),
-  data: z.unknown().optional(),
+  detail: z.nullish(z.string()),
+  status: z.int().check(z.gte(100), z.lte(599)),
+  traceId: z.nullish(z.string()),
+  data: z.optional(z.unknown()),
 });
 
 interface Problem {

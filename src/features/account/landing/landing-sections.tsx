@@ -221,7 +221,7 @@ export async function Facts() {
         <Mascot
           mood="idle"
           className="absolute -top-[3.9rem] right-4 w-20 md:-top-[6.2rem] md:right-12 md:w-32"
-          sizes="128px"
+          sizes="(min-width: 768px) 128px, 80px"
         />
         <h2 id="facts-title" className="text-center text-2xl font-extrabold md:text-3xl">
           {t('heading')}
