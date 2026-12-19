@@ -220,7 +220,7 @@ The [motion tests](../tests/e2e/seal-motion.spec.ts) sample the blink between ke
 | `page-enter`                  | page headers, hero copy                               | navigation       | 0.4s fade-up                                        |
 | `wiggle-hover`                | logo mark                                             | hover            | small wiggle                                        |
 | Buttons                       | all solid buttons                                     | hover / press    | lift 1px, press 3px into their bottom edge          |
-| Chips, swap button            | date chips, swap                                      | hover / select   | lift, rotate 180° on swap, selected chip tilts      |
+| Chips                         | date chips                                            | hover / select   | lift, selected chip tilts                           |
 
 **Landing scenes** share the painter in `src/features/account/landing/landing-scenes/`. The eight scenes start from a responsive AVIF. A visible scene plays its five-second loop after the poster decodes. The seal moves as one complete drawing. The road, rail and bridge supports stay fixed while the water and train move. Scenes pause outside the viewport and in hidden tabs. Reduced motion keeps the poster. See the [scene proofs and loop strips](screens/painted-everywhere/README.md).
 

@@ -84,8 +84,8 @@ Paths: OLD = `/home/kirin/Workspace/atomi/nitroso/argon`, NEW = `/home/kirin/Wor
 - [x] Public, SSR, no own loader; unregistered signed-in → /register — new: `app/page.tsx:52-53`
 - [~] zinc error for a signed-in user: old bounced to /register; new renders landing as signed-out (CTA → /sign-in) — CHANGED per plan §5.2, `app/page.tsx:54`
 - [x] CTA branches on session: signed-in → `/schedules`, anon → sign-in — new: `app/page.tsx:63` (anon now goes `/sign-in?returnTo=/schedules`, improvement)
-- [~] Hero CTA is now a route/date search form (swap + date, past date snaps to today) → `/schedules?date&direction` — CHANGED (redesign), `features/account/landing/hero-search.tsx:31-39`
-- [x] Fathom `Main Page CTA` — new: `hero-search.tsx:33`, `cta-link.tsx:7` (no-op unless Fathom configured, plan §5.8)
+- [~] Hero CTA is now a route/date search form (two-route direction toggle + date, past date snaps to today) → `/schedules?date&direction` — CHANGED (redesign), `features/account/landing/hero-search.tsx:30-38`, `features/schedules/direction-picker.tsx`
+- [x] Fathom `Main Page CTA` — new: `hero-search.tsx:43`, `cta-link.tsx:7` (no-op unless Fathom configured, plan §5.8)
 - [~] "How it works": old 5 panels, new 3 steps — CHANGED (redesign), `landing-sections.tsx:107-111`
 - [~] "Why choose us": moneyBack / 99% success / 24-7 cards OFF until owner confirms — CHANGED (rebrand, owner TODO), `features/account/landing/claims.ts:15-29`, `landing-sections.tsx:146-155`
 - [~] Reviews (7 BunnyBooker Carousell reviews, 4.8 rating, marquee) — CHANGED: list empty → section renders nothing, `claims.ts:28`, `landing-sections.tsx:180`

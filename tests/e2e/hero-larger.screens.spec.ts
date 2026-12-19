@@ -1,4 +1,5 @@
 import { test } from './coverage';
+import { pickRadio } from './helpers';
 import { mkdir } from 'node:fs/promises';
 
 /**
@@ -31,7 +32,8 @@ for (const shot of shots) {
       });
     }
     await page.goto('/');
-    if ('swap' in shot) await page.getByRole('button', { name: /swap/i }).click();
+    // the other route: the hero used to have a swap button; since the direction toggle it is the second segment
+    if ('swap' in shot) await pickRadio(page.getByTestId('direction-picker').getByRole('radio').nth(1));
     await page.evaluate(() => document.fonts.ready);
     await page
       .locator('[data-scene="hero"]:visible img')

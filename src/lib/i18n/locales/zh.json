@@ -2682,11 +2682,14 @@
     "footerTagline": "兀兰与新山中央车站之间的 KTMB Shuttle Tebrau 车票，开售即为您抢购。"
   },
   "flow": {
-    "from": "出发",
     "to": "到达",
-    "swap": "切换方向",
     "pickDate": "选择其他日期",
     "dateStrip": "出行日期",
+    "direction": "出行方向",
+    "woodlandsToJb": "兀兰前往新山",
+    "woodlandsToJbSentral": "兀兰前往新山中央车站",
+    "jbToWoodlands": "新山前往兀兰",
+    "jbSentralToWoodlands": "新山中央车站前往兀兰",
     "today": "今天",
     "tomorrow": "明天",
     "chooseDeparture": "选择班次",

@@ -1,5 +1,5 @@
 'use client';
-import { ArrowLeftRight, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useId, useMemo, useState, useTransition } from 'react';
@@ -7,17 +7,20 @@ import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Label } from '@/components/ui/label';
 import { track } from '@/lib/analytics';
-import { brand } from '@/lib/brand';
 import { startNavProgress } from '@/lib/loading';
 import { parseIsoDay } from '@/lib/time/date-picker';
 import { singaporeToday, toZincDate } from '@/lib/time/singapore';
 import { signInAgain } from '../sign-in-again';
 import { schedulesHref, type Direction } from '@/features/schedules/query';
+import { DirectionPicker } from '@/features/schedules/direction-picker';
+
+/** The small caps name above each field of the ticket. */
+const FIELD_LABEL = 'text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase';
 
 /**
- * Landing hero search (Mobbin refs: OpenTable / TravelPerk hero search): route
- * with swap + date → /schedules. Signed-out visitors go through sign-in first
- * and land on the same search afterwards.
+ * Landing hero search (Mobbin refs: OpenTable / TravelPerk hero search): direction
+ * + date → /schedules. Signed-out visitors go through sign-in first and land on
+ * the same search afterwards.
  */
 export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn: boolean }) {
   const t = useTranslations('flow');
@@ -31,9 +34,8 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
   const [direction, setDirection] = useState<Direction>('WToJ');
   const today = useMemo(() => parseIsoDay(todayIso) ?? singaporeToday(), [todayIso]);
   const [date, setDate] = useState(today);
+  const directionId = useId();
   const dateId = useId();
-  const from = direction === 'WToJ' ? brand.stations.woodlands : brand.stations.jb;
-  const to = direction === 'WToJ' ? brand.stations.jb : brand.stations.woodlands;
 
   function go(e: React.FormEvent) {
     e.preventDefault();
@@ -55,37 +57,14 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
       className="bg-card text-card-foreground border-ink shadow-pop-lg relative flex flex-col rounded-[1.5rem] border-2"
       data-testid="hero-search"
     >
-      {/* Route names reserve two phone lines so wider fallback fonts cannot change the ticket height. The 48px
-          swap owns its own column, and long names wrap inside their column in either direction. */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 p-3 sm:gap-x-3 sm:p-4 max-sm:[@media(max-height:760px)]:p-2">
-        <div className="py-1.5 pr-1 pl-2 sm:px-3">
-          <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('from')}</div>
-          <div
-            className="font-display text-[0.9375rem] font-extrabold break-words max-sm:min-h-[3em] min-[375px]:text-base sm:text-2xl"
-            data-testid="hero-from"
-          >
-            {from}
-          </div>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="bg-sun text-sun-foreground border-ink size-12 shrink-0 rounded-full shadow-[0_2px_0_0_var(--shadow-ink)] transition-transform hover:rotate-180"
-          aria-label={t('swap')}
-          onClick={() => setDirection(d => (d === 'WToJ' ? 'JToW' : 'WToJ'))}
-        >
-          <ArrowLeftRight />
-        </Button>
-        <div className="py-1.5 pr-2 pl-1 sm:px-3">
-          <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('to')}</div>
-          <div
-            className="font-display text-[0.9375rem] font-extrabold break-words max-sm:min-h-[3em] min-[375px]:text-base sm:text-2xl"
-            data-testid="hero-to"
-          >
-            {to}
-          </div>
-        </div>
+      {/* Which way you travel: both routes are written out and the chosen one is raised (BunnyBooker's pattern), so
+          there is no swap button to decode. The track has a fixed height, so a fallback font that wraps a label
+          cannot change the ticket's height or move its button. */}
+      <div className="flex flex-col gap-1.5 p-3 pb-4 sm:p-4 max-sm:[@media(max-height:760px)]:p-2">
+        <span id={`${directionId}-label`} className={FIELD_LABEL}>
+          {t('direction')}
+        </span>
+        <DirectionPicker value={direction} onChange={setDirection} labelId={`${directionId}-label`} />
       </div>
 
       {/* perforation: dashed tear line with notches on both edges */}
@@ -98,11 +77,7 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
       {/* date + action half */}
       <div className="grid gap-3 p-3 sm:grid-cols-[1fr_auto] sm:p-4 max-sm:[@media(max-height:760px)]:p-2">
         <div className="flex flex-col gap-1.5 px-1">
-          <Label
-            id={`${dateId}-label`}
-            htmlFor={dateId}
-            className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase"
-          >
+          <Label id={`${dateId}-label`} htmlFor={dateId} className={FIELD_LABEL}>
             {tf('date')}
           </Label>
           <DatePicker

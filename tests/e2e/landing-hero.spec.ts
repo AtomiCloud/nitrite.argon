@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './coverage';
+import { pickRadio } from './helpers';
 
 /**
  * The hero seal got bigger (BEFORE: 416px wide on desktop, 208px on a phone). Geometry only, no pixel baselines.
@@ -130,11 +131,14 @@ for (const { width, height, inset, minSeal } of phones) {
   }
 }
 
+/** The route choices of the hero search's direction toggle (BunnyBooker's two-route toggle). */
+const ROUTE_RADIOS = '[data-testid="direction-picker"] [role="radio"]';
+
 test('phone 320x640: the complete ticket stays above navigation in both route directions', async ({ page }) => {
   await settle(page, 320, 640);
-  const swap = page.locator('[data-testid="hero-search"] button[aria-label]').first();
+  const other = page.locator(ROUTE_RADIOS).nth(1);
   for (const reversed of [false, true]) {
-    if (reversed) await swap.click();
+    if (reversed) await pickRadio(other);
     const navigation = await rect(page, TAB_BAR);
     const ticket = await rect(page, '[data-testid="hero-search"]');
     expect(ticket.y + ticket.height + 8, reversed ? 'reversed route' : 'default route').toBeLessThanOrEqual(
@@ -147,29 +151,33 @@ test('phone 320x640: the complete ticket stays above navigation in both route di
 });
 
 for (const width of [320, 360, 390]) {
-  test(`phone ${width}px: station names stay inside the ticket and clear of the swap button, both directions`, async ({
+  test(`phone ${width}px: both route labels sit inside the ticket, one line each, both directions`, async ({
     page,
   }) => {
     await settle(page, width, 844);
     const box = await rect(page, '[data-testid="hero-search"]');
-    const swap = page.locator('[data-testid="hero-search"] button[aria-label]').first();
+    const radios = page.locator(ROUTE_RADIOS);
     for (const swapped of [false, true]) {
-      if (swapped) await swap.click();
-      const button = (await swap.boundingBox())!;
-      expect(button.width).toBeGreaterThanOrEqual(48);
-      for (const id of ['hero-from', 'hero-to']) {
+      if (swapped) await pickRadio(radios.nth(1));
+      const texts: Rect[] = [];
+      for (const radio of await radios.all()) {
         // the text itself (a Range), not its box: the box could be wider than the words
-        const text = await page.getByTestId(id).evaluate(el => {
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          const r = range.getBoundingClientRect();
-          return { x: r.x, y: r.y, width: r.width, height: r.height };
-        });
-        const label = `${id} ${swapped ? 'swapped' : 'default'} at ${width}px`;
-        expect(overlaps(text, button), label).toBe(false);
+        texts.push(
+          await radio.evaluate(el => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const r = range.getBoundingClientRect();
+            return { x: r.x, y: r.y, width: r.width, height: r.height };
+          }),
+        );
+      }
+      const label = `${swapped ? 'swapped' : 'default'} at ${width}px`;
+      for (const text of texts) {
         expect(text.x, label).toBeGreaterThanOrEqual(box.x + 4); // inside the ticket's left border
         expect(text.x + text.width, label).toBeLessThanOrEqual(box.x + box.width - 4); // and its right border
       }
+      // the two routes never run into each other
+      expect(overlaps(texts[0], texts[1]), label).toBe(false);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     }
   });
@@ -339,53 +347,62 @@ test('short phones: sizes follow the height-capped seal (320x640 declares 192px,
   expect((await rect(page, SEAL)).width).toBeLessThanOrEqual(192);
 });
 
-fontTest('station font fallback cannot move the ticket or its submit button', async ({ page, delayedFonts }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await delayedFonts.waitUntilHeld();
-  await delayedFonts.load();
-  const layout = async () => ({
-    ticket: await rect(page, '[data-testid="hero-search"]'),
-    submit: await rect(page, '[data-testid="hero-search"] button[type="submit"]'),
-  });
-  const loaded = await layout();
-  // Preserve the eleven-glyph width: "Woodlands" fits but "Woodlands CIQ" must use two lines.
-  const fallbackStyle = await page.addStyleTag({
-    // Use a bundled face with identical metrics on every runner, rather than the OS's generic monospace face.
-    content:
-      '[data-testid="hero-from"], [data-testid="hero-to"] { font-family: var(--font-geist-mono), monospace !important; letter-spacing: normal; max-inline-size: 11ch; }',
-  });
-  const loadedFaces = await page.getByTestId('hero-from').evaluate(async element => {
-    const style = getComputedStyle(element);
-    const faces = await document.fonts.load(
-      `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
-      element.textContent!,
-    );
-    return faces.length;
-  });
-  expect(loadedFaces).toBeGreaterThan(0);
-  await afterFontLayout(page);
-  await expect
-    .poll(() =>
-      page.getByTestId('hero-from').evaluate(element => {
-        const range = document.createRange();
-        range.selectNodeContents(element);
-        return new Set([...range.getClientRects()].map(rect => rect.top)).size;
-      }),
-    )
-    .toBe(2);
-  const fallback = await layout();
-  expect(Math.abs(fallback.ticket.height - loaded.ticket.height)).toBeLessThanOrEqual(0.5);
-  expect(Math.abs(fallback.ticket.y - loaded.ticket.y)).toBeLessThanOrEqual(0.5);
-  expect(Math.abs(fallback.submit.y - loaded.submit.y)).toBeLessThanOrEqual(0.5);
-  await fallbackStyle.evaluate(element => {
-    element.parentNode?.removeChild(element);
-  });
-  await afterFontLayout(page);
-  const restored = await layout();
-  expect(Math.abs(restored.ticket.y - loaded.ticket.y)).toBeLessThanOrEqual(0.5);
-  expect(Math.abs(restored.submit.y - loaded.submit.y)).toBeLessThanOrEqual(0.5);
-});
+fontTest(
+  'a wider fallback font on the route labels cannot move the ticket or its submit button',
+  async ({ page, delayedFonts }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await delayedFonts.waitUntilHeld();
+    await delayedFonts.load();
+    const layout = async () => ({
+      ticket: await rect(page, '[data-testid="hero-search"]'),
+      submit: await rect(page, '[data-testid="hero-search"] button[type="submit"]'),
+    });
+    const loaded = await layout();
+    // Widen the words past the segment: "Woodlands to JB" must use two lines.
+    const fallbackStyle = await page.addStyleTag({
+      // Use a bundled face with identical metrics on every runner, rather than the OS's generic monospace face.
+      content: `${ROUTE_RADIOS} { font-family: var(--font-geist-mono), monospace !important; letter-spacing: 0.3em; }`,
+    });
+    const loadedFaces = await page
+      .locator(ROUTE_RADIOS)
+      .first()
+      .evaluate(async element => {
+        const style = getComputedStyle(element);
+        const faces = await document.fonts.load(
+          `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+          element.textContent!,
+        );
+        return faces.length;
+      });
+    expect(loadedFaces).toBeGreaterThan(0);
+    await afterFontLayout(page);
+    await expect
+      .poll(() =>
+        page
+          .locator(ROUTE_RADIOS)
+          .first()
+          .evaluate(element => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            return new Set([...range.getClientRects()].map(rect => rect.top)).size;
+          }),
+      )
+      .toBe(2);
+    const fallback = await layout();
+    // the segments (so the ticket) have a fixed height: the words wrap inside them and nothing below moves
+    expect(Math.abs(fallback.ticket.height - loaded.ticket.height)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(fallback.ticket.y - loaded.ticket.y)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(fallback.submit.y - loaded.submit.y)).toBeLessThanOrEqual(0.5);
+    await fallbackStyle.evaluate(element => {
+      element.parentNode?.removeChild(element);
+    });
+    await afterFontLayout(page);
+    const restored = await layout();
+    expect(Math.abs(restored.ticket.y - loaded.ticket.y)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(restored.submit.y - loaded.submit.y)).toBeLessThanOrEqual(0.5);
+  },
+);
 
 fontTest(
   'a late web-font swap re-wraps the copy without moving the seal or the ticket (CLS)',
