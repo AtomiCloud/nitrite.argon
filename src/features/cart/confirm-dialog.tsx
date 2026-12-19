@@ -98,8 +98,8 @@ export function CartConfirmDialog({
   const blocked = unconfirmed || (pending != null && !submitting && !done);
 
   // the outcome is known (booked, or definitely refused): nothing of the attempt may linger in this dialog
-  function settled() {
-    if (!clearUnresolved(userId)) toast.warning(t('clearFailed'));
+  function settled(key?: string) {
+    if (!clearUnresolved(userId, undefined, key)) toast.warning(t('clearFailed'));
     attemptRef.current = null;
     inFlight.current = false;
     setUnconfirmed(false);
@@ -109,8 +109,18 @@ export function CartConfirmDialog({
   async function run(mode: 'fresh' | 'again') {
     if (confirming == null || inFlight.current) return;
     if (mode === 'fresh' && (blocked || !valid)) return;
-    const earlier = mode === 'again' ? (readUnresolved(userId)?.attempt ?? attemptRef.current) : null;
+    // a retry is for the attempt this dialog SHOWS (and its exact body). If the slot holds another one now (another tab
+    // resolved or replaced it), nothing is sent: the dialog refreshes to what is stored and waits for a new click.
+    const earlier = mode === 'again' ? (pending ?? attemptRef.current) : null;
     if (mode === 'again' && earlier == null) return;
+    if (earlier != null && readUnresolved(userId)?.attempt.key !== earlier.key) {
+      toast.warning(t('attemptChanged'));
+      attemptRef.current = null;
+      setUnconfirmed(false);
+      setKeyConflict(false);
+      setEpoch(n => n + 1);
+      return;
+    }
     // a re-send carries the EXACT body of the first call (its lines, costs and total), whatever the cart looks like now
     const sent = earlier == null ? confirming : decodeConfirmed(earlier.quote);
     if (sent == null) {
@@ -162,7 +172,7 @@ export function CartConfirmDialog({
       case 'ok': {
         // booked: the marker goes and so do the trips that were paid for (a trip added in another tab stays), but the
         // in-flight latch STAYS set so a tap during the navigation cannot pay a second time
-        if (!clearUnresolved(userId)) toast.warning(t('clearFailed'));
+        if (!clearUnresolved(userId, undefined, attempt.key)) toast.warning(t('clearFailed'));
         if (!removePaid(userId, sent.lines)) toast.warning(t('cleanupFailed'));
         setDone(true);
         const after = own.current != null && own.current.key === attempt.key ? own.current.after : undefined;
@@ -181,24 +191,24 @@ export function CartConfirmDialog({
       }
       case 'price-changed':
       case 'line-problems':
-        settled();
+        settled(attempt.key);
         toast.warning(r.kind === 'price-changed' ? t('priceChanged') : t('problems'));
         onChanged(r.kind);
         return;
       case 'card-required':
-        settled();
+        settled(attempt.key);
         toast.error(t('cardRequired'));
         onOpenChange(false);
         router.refresh();
         return;
       case 'unavailable':
-        settled();
+        settled(attempt.key);
         toast.error(t('unavailable'));
         onOpenChange(false);
         router.refresh();
         return;
       case 'failed':
-        settled();
+        settled(attempt.key);
         toast.error(problemMessage(r.problem));
         onOpenChange(false);
         router.refresh();
@@ -208,7 +218,17 @@ export function CartConfirmDialog({
 
   // the customer has looked at My bookings and it is not there: the attempt is resolved, paying is open again
   function startOver() {
-    settled();
+    const shown = pending ?? attemptRef.current;
+    if (shown != null && readUnresolved(userId)?.attempt.key !== shown.key) {
+      // somebody else's attempt is stored now: not what the customer checked, so it is not cleared
+      toast.warning(t('attemptChanged'));
+      attemptRef.current = null;
+      setUnconfirmed(false);
+      setKeyConflict(false);
+      setEpoch(n => n + 1);
+      return;
+    }
+    settled(shown?.key);
     setEpoch(n => n + 1);
     onResolved();
   }

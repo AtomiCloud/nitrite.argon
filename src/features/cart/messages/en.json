@@ -84,7 +84,8 @@
       "failed": "We could not book these trips.",
       "storageFailed": "Your browser would not keep a record of this payment, so we did not send it. Allow site storage and try again.",
       "cleanupFailed": "Booked! Your browser would not clear the cart, so remove the trips you just booked yourself.",
-      "clearFailed": "Your browser would not clear the payment note. If “Check and retry” still shows, open My bookings first, then choose “I checked, start over”."
+      "clearFailed": "Your browser would not clear the payment note. If “Check and retry” still shows, open My bookings first, then choose “I checked, start over”.",
+      "attemptChanged": "This payment changed in another tab. Check it, then try again."
     },
     "unconfirmed": {
       "title": "We are not sure these trips were booked",

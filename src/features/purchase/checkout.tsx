@@ -241,6 +241,8 @@ export function Checkout({
     multi,
     multiSlot?.max ?? 0,
     cart?.userId ?? null,
+    // the "save this passenger" choice is part of what was approved: changing it asks for a new review
+    saving,
   ]);
   useEffect(() => {
     quoteSeq.current += 1;

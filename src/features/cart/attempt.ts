@@ -101,7 +101,15 @@ export function markUnresolved(
 }
 
 /** Remove the record; false when it is STILL there afterwards (storage that would not let go), so no one trusts a stale one silently. */
-export function clearUnresolved(userId: string, s: Store | null = browserStore()): boolean {
+/**
+ * `onlyKey`: clear the record only if it is still THAT attempt's. Another tab may have replaced it since; that newer
+ * attempt is not ours to clear (it stays, and so does the protection it gives).
+ */
+export function clearUnresolved(userId: string, s: Store | null = browserStore(), onlyKey?: string): boolean {
+  if (onlyKey != null) {
+    const now = readPending(cartAttemptSlot(userId), s);
+    if (now != null && now.key !== onlyKey) return true;
+  }
   clearPending(cartAttemptSlot(userId), s);
   announce();
   try {

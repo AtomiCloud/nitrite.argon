@@ -16,9 +16,12 @@ const CART_ON = { ...CARD_ONLY, multiTripSubmit: true, maxLinesPerSubmit: 5 };
 const MULTI_ON = { ...CART_ON, multiSlot: true, partyTogether: true, maxSlotsPerLine: 3 };
 
 type CartLog = {
-  submissions: { bookingIds: string[] }[];
   quotes: number;
+  submissions: { bookingIds: string[]; submissionId?: string }[];
+  replays: string[];
   requests: {
+    key: string;
+    names: string[];
     shape: { time: string; alternativeTimes?: string[]; together?: boolean; priority?: boolean }[];
   }[];
 };
@@ -430,14 +433,106 @@ test("an interrupted payment for one passenger is never retried under another on
   // the dialog shows what Retry will really send: A
   await expect(dialog.getByTestId('cart-confirm-lines')).toContainText('ALPHA ONE');
   await expect(dialog.getByTestId('cart-confirm-lines')).not.toContainText('BRAVO TWO');
-  await request.post(`${ZINC_URL}/__mock/cart/reset`, { data: { loseAnswer: false } });
+  // (the lost answer is one-shot: nothing is reset, so zinc still holds the first call's key and answer)
   await dialog.getByTestId('cart-retry').click();
   await expect(page).toHaveURL(/\/cart\/success\?ids=/);
+  // a REPLAY of the same call: one booking was made, the retry carried the same key and body and got the same ids
+  const l = await log(page);
+  expect(l.submissions).toHaveLength(1);
+  expect(l.replays).toHaveLength(1);
+  expect(l.requests).toHaveLength(2);
+  expect(l.requests[1]?.key).toBe(l.requests[0]?.key);
+  expect(l.requests.map(r => r.names)).toEqual([['ALPHA ONE'], ['ALPHA ONE']]);
+  expect(l.requests[1]?.shape).toEqual(l.requests[0]?.shape);
+  expect(new URL(page.url()).searchParams.get('ids')).toBe(l.submissions[0]?.bookingIds.join(','));
   const saved = (await (await request.get(`${ZINC_URL}/api/v1/Passenger`)).json()) as { passportNumber: string }[];
   const leaked = saved.filter(p => ['P1110001A', 'P2220002B'].includes(p.passportNumber));
   await forget();
   // nobody was saved: A never asked, and B's consent does not belong to A's booking
   expect(leaked).toEqual([]);
+});
+
+/** The checkout filled for one passenger and one extra time (10:45), the way a customer would. */
+async function fillMulti(page: Page, name: string, passport: string) {
+  await page.goto(trip(NOON));
+  await pickSavedPassenger(page, 'LIM MEI LING');
+  await page.getByLabel('Full Name').fill(name);
+  await page.getByLabel('Passport Number').fill(passport);
+  await openSheet(page);
+  await chip(page, '10:45:00').click();
+  await page.getByTestId('time-sheet-done').click();
+}
+
+test('unticking "Save this passenger" while the price is being asked never saves them', async ({ page, request }) => {
+  test.skip(ADMIN_RUN, 'customer view');
+  await fillMulti(page, 'CONSENT TEST', 'P3330003C');
+  const consent = page.getByLabel('Save this passenger');
+  await consent.check();
+  let release!: () => void;
+  let received!: () => void;
+  const gate = new Promise<void>(ok => (release = ok));
+  const seen = new Promise<void>(ok => (received = ok));
+  await page.route('**/Booking/*/quote-lines', async route => {
+    received();
+    await gate;
+    await route.continue();
+  });
+  await page.getByTestId('review').filter({ visible: true }).click();
+  await seen;
+  await consent.uncheck();
+  release();
+  // that answer was for the ticked choice: no confirmation opens for it
+  await page.waitForTimeout(1500);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.unroute('**/Booking/*/quote-lines');
+  // a new review is for the unticked choice, and books without saving
+  await page.getByTestId('review').filter({ visible: true }).click();
+  await page.getByRole('dialog').getByTestId('cart-pay').click();
+  await expect(page).toHaveURL(/\/cart\/success\?ids=/);
+  const saved = (await (await request.get(`${ZINC_URL}/api/v1/Passenger`)).json()) as {
+    id: string;
+    userId: string;
+    passportNumber: string;
+  }[];
+  for (const p of saved.filter(x => x.passportNumber === 'P3330003C'))
+    await request.delete(`${ZINC_URL}/api/v1/Passenger/${p.id}?userId=${p.userId}`);
+  expect(saved.filter(p => p.passportNumber === 'P3330003C')).toEqual([]);
+});
+
+test('a retry never sends an attempt another tab put in its place', async ({ page, context }) => {
+  test.skip(ADMIN_RUN, 'customer view');
+  const submit = '**/Booking/*/submit-lines';
+  // tab A: ALPHA ONE, the answer never comes
+  await fillMulti(page, 'ALPHA ONE', 'P4440004D');
+  await page.getByTestId('review').filter({ visible: true }).click();
+  await page.route(submit, route => route.abort(), { times: 1 });
+  await page.getByRole('dialog').getByTestId('cart-pay').click();
+  await expect(page.getByTestId('cart-unconfirmed')).toBeVisible();
+  await expect(page.getByTestId('cart-confirm-lines')).toContainText('ALPHA ONE');
+
+  // tab B: checks, starts over, and leaves BRAVO TWO unresolved
+  const other = await context.newPage();
+  await other.goto('/cart');
+  await other.getByTestId('cart-resume').click();
+  await other.getByTestId('cart-unconfirmed-reset').click();
+  await fillMulti(other, 'BRAVO TWO', 'P5550005E');
+  await other.getByTestId('review').filter({ visible: true }).click();
+  await other.route(submit, route => route.abort(), { times: 1 });
+  await other.getByRole('dialog').getByTestId('cart-pay').click();
+  await expect(other.getByTestId('cart-unconfirmed')).toBeVisible();
+
+  // tab A still shows ALPHA ONE; Retry must not send BRAVO TWO's body
+  await expect(page.getByTestId('cart-confirm-lines')).toContainText('ALPHA ONE');
+  await page.getByTestId('cart-retry').click();
+  await expect(page.getByTestId('cart-confirm-lines')).toContainText('BRAVO TWO');
+  expect((await log(page)).requests).toHaveLength(0);
+  await expect(page).not.toHaveURL(/success/);
+
+  // a new, deliberate click sends what is shown now
+  await page.getByTestId('cart-retry').click();
+  await expect(page).toHaveURL(/\/cart\/success\?ids=/);
+  const l = await log(page);
+  expect(l.requests.map(r => r.names)).toEqual([['BRAVO TWO']]);
 });
 
 test('a confirmation opened before several times were switched off cannot be paid', async ({ page, request }) => {

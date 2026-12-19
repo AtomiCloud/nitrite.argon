@@ -175,6 +175,8 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
           key,
           lines: b?.lines?.length ?? 0,
           expectedTotal: b?.expectedTotal,
+          // who the body is for (so a test can tell A's request from B's)
+          names: (b?.lines ?? []).map(l => l.passenger?.fullName),
           // what each line asked for, to check the several-times fields (absent on an ordinary line)
           shape: (b?.lines ?? []).map(l => ({
             time: l.time,

@@ -84,7 +84,8 @@
       "failed": "Kami tidak dapat menempah perjalanan ini.",
       "storageFailed": "Pelayar anda tidak menyimpan rekod pembayaran ini, jadi kami tidak menghantarnya. Benarkan storan laman dan cuba lagi.",
       "cleanupFailed": "Telah ditempah! Pelayar anda tidak mengosongkan troli, jadi buang sendiri perjalanan yang baru ditempah.",
-      "clearFailed": "Pelayar anda tidak memadam nota pembayaran. Jika “Semak dan cuba lagi” masih ada, buka Tempahan saya dahulu, kemudian pilih “Saya sudah semak, mulakan semula”."
+      "clearFailed": "Pelayar anda tidak memadam nota pembayaran. Jika “Semak dan cuba lagi” masih ada, buka Tempahan saya dahulu, kemudian pilih “Saya sudah semak, mulakan semula”.",
+      "attemptChanged": "Pembayaran ini berubah di tab lain. Semak, kemudian cuba lagi."
     },
     "unconfirmed": {
       "title": "Kami tidak pasti perjalanan ini telah ditempah",
