@@ -24,7 +24,48 @@ export const coverageOptions = (runId: string): CoverageReportOptions => ({
   sourcePath: filePath => filePath.replace(/^localhost-\d+\//, ''),
 });
 
-export const test = base.extend<{ v8Coverage: void }>({
+export const test = base.extend<{ v8Coverage: void; routeHoldSettled: void }>({
+  /**
+   * The page-loader hold stays ON in tests (src/lib/route-hold.ts: a page placeholder stays at least ~400ms, and the
+   * arrived page waits unseen under it). So that a test starts from the page it asked for, not its loader:
+   *  - a page screenshot waits for the hold to end, so a shot shows the page;
+   *  - `page.goto` (unless `waitUntil: 'commit'`, which a test of the loader itself uses) also waits for the page
+   *    placeholder to give way and the hold to end, so a slow runner cannot measure or press a page that is still
+   *    arriving (a press then would end the hold and move the layout under the test's earlier reading).
+   * Both give up after a few seconds rather than fail, so a page that keeps a loader on purpose is left to its test.
+   */
+  routeHoldSettled: [
+    async ({ page }, use) => {
+      const settled = (timeout: number) =>
+        page
+          .waitForFunction(
+            () =>
+              !document.querySelector(
+                '[data-route-hold-layer][data-holding], #main [data-testid="loading-seal"], [data-testid="seal-loader"]',
+              ),
+            null,
+            { timeout },
+          )
+          .catch(() => undefined);
+      const shoot = page.screenshot.bind(page);
+      page.screenshot = async options => {
+        await page
+          .waitForFunction(() => !document.querySelector('[data-route-hold-layer][data-holding]'), null, {
+            timeout: 2000,
+          })
+          .catch(() => undefined);
+        return shoot(options);
+      };
+      const goto = page.goto.bind(page);
+      page.goto = async (url, options) => {
+        const response = await goto(url, options);
+        if (options?.waitUntil !== 'commit') await settled(3000);
+        return response;
+      };
+      await use();
+    },
+    { auto: true },
+  ],
   v8Coverage: [
     async ({ page, browserName }, use) => {
       const active = coverageEnabled && browserName === 'chromium';
