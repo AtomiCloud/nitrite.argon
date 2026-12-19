@@ -14,7 +14,7 @@ import { BusyLayers } from './busy-layers';
  * Focus is a 2px ink outline 2px off the edge, so it shows on navy and coral alike (Airbnb ref).
  */
 const solidDisabled =
-  'disabled:not-data-[loading=true]:border-transparent disabled:not-data-[loading=true]:bg-muted disabled:not-data-[loading=true]:text-muted-foreground disabled:shadow-none disabled:translate-y-0';
+  'disabled:not-data-[loading=true]:border-transparent disabled:not-data-[loading=true]:bg-muted disabled:not-data-[loading=true]:text-muted-foreground disabled:not-data-[loading=true]:shadow-none disabled:translate-y-0';
 
 const buttonVariants = cva(
   "relative inline-flex shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-[transform,box-shadow,background-color,color] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:pointer-events-none aria-invalid:ring-4 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

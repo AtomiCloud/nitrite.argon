@@ -136,7 +136,7 @@ a[data-nav-pending]:not([data-loading]) {
    left to right, until it is done. Solid buttons (navy, coral, red) get a white light; quiet ones (outline, secondary,
    ghost, link) a pale sky one. With reduced motion: the words just swap, and the light rests, still, mid-button. */
 [data-slot='button-shine'] {
-  --shine: color-mix(in oklab, white 42%, transparent);
+  --shine: color-mix(in oklab, white 24%, transparent);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -159,8 +159,17 @@ a[data-nav-pending]:not([data-loading]) {
   top: -20%;
   bottom: -20%;
   left: 0;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, var(--shine), transparent);
+  width: 60%;
+  /* a wide, soft glow: it fades in and out over most of its width, never a hard stripe */
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--shine) 45%, transparent) 30%,
+    var(--shine) 50%,
+    color-mix(in oklab, var(--shine) 45%, transparent) 70%,
+    transparent
+  );
+  filter: blur(4px);
   transform: translateX(110%) skewX(-18deg);
 }
 /* the words sit above the light */
