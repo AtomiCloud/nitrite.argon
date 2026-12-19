@@ -245,6 +245,17 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
       acceptedTimes: SLOTS,
       partyId: PARTY,
     }),
+    // a party member pinned to one time (acceptedTimes narrowed by the party): it watches that one time only
+    mk(44, {
+      date: day(3),
+      time: '10:45:00',
+      passenger: LIM,
+      status: 'Pending',
+      paymentMethod: 'card',
+      slotOptions: SLOTS,
+      acceptedTimes: ['10:45:00'],
+      partyId: '9d1e5a60-0000-4000-8000-0000000000bb',
+    }),
     mk(43, {
       userId: OTHER_USER,
       date: day(3),
@@ -346,7 +357,11 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
         total: 9,
         priorityTotal: 2,
         normalTotal: 7,
-        slots: b.slotOptions.map((time, i) => ({ time, position: [4, 1, 8][i % 3], total: [9, 3, 12][i % 3] })),
+        slots: (b.acceptedTimes ?? b.slotOptions).map((time, i) => ({
+          time,
+          position: [4, 1, 8][i % 3],
+          total: [9, 3, 12][i % 3],
+        })),
       };
     if (!['Pending', 'Buying', 'Recovering'].includes(b.status))
       return { status: b.status, position: null, total: null };

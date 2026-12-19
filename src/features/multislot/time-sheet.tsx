@@ -31,6 +31,8 @@ export interface TimeSheetProps {
   /** the most times one trip may list, its own included (zinc `maxSlotsPerLine`) */
   max: number;
   onApply: (extras: string[]) => void;
+  /** the control that opened the sheet: focus goes back to it when the sheet closes (Done, Escape, outside tap) */
+  returnFocusRef?: React.RefObject<HTMLElement | null>;
   /** injectable for tests; defaults to the browser adapter */
   port?: SlotChipsPort;
 }
@@ -49,7 +51,17 @@ export function TimeSheet(props: TimeSheetProps) {
   const left = props.max - 1;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md" data-testid="time-sheet">
+      <DialogContent
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-md"
+        data-testid="time-sheet"
+        onCloseAutoFocus={e => {
+          // the opener is not a Radix trigger, so hand focus back explicitly
+          if (props.returnFocusRef?.current != null) {
+            e.preventDefault();
+            props.returnFocusRef.current.focus();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>

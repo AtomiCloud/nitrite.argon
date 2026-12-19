@@ -74,7 +74,7 @@ export function toCardSetup(r: WireSetup): CardSetup {
 
 export function toPaymentFeatures(r: WireFeatures): PaymentFeatures {
   // zinc sends maxSlotsPerLine as 0 while multi-time is off; a flag with no room for an extra time is off too
-  const max = Number.isInteger(r.maxSlotsPerLine) ? Math.min(5, Math.max(0, r.maxSlotsPerLine as number)) : 0;
+  const max = Number.isInteger(r.maxSlotsPerLine) ? Math.min(3, Math.max(0, r.maxSlotsPerLine as number)) : 0;
   const multiSlot = r.multiSlot === true && max >= 2;
   return {
     card: r.cardEnabled === true,

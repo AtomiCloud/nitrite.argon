@@ -25,7 +25,7 @@ import { SlotsSummary, TimesList } from '@/features/multislot/other-times';
 import { isMultiTime } from '@/features/multislot/times';
 import { cartApi, type CartPort } from './api';
 import { clearUnresolved, decodeConfirmed, markUnresolved, readUnresolved, type ConfirmedCart } from './attempt';
-import type { CartMethod } from './model';
+import type { CartLine, CartMethod } from './model';
 import { lineDate } from './line-view';
 import { submitCart } from './submit';
 import { removePaid } from './store';
@@ -49,6 +49,7 @@ export function CartConfirmDialog({
   valid,
   onChanged,
   onResolved,
+  afterBooked,
   port,
 }: {
   open: boolean;
@@ -61,6 +62,8 @@ export function CartConfirmDialog({
   onChanged: (why: 'price-changed' | 'line-problems') => void;
   /** the unresolved attempt was cleared by the customer: the page may offer paying again */
   onResolved: () => void;
+  /** runs once, after zinc confirmed the booking (e.g. saving the passenger); a failure never undoes the booking */
+  afterBooked?: (lines: CartLine[]) => Promise<void> | void;
   port?: CartPort;
 }) {
   const t = useTranslations('cart.confirm');
@@ -73,6 +76,8 @@ export function CartConfirmDialog({
   const [submitting, setSubmitting] = useState(false);
   // a ref, not state: two taps in the same frame both read the state as false before React re-renders
   const inFlight = useRef(false);
+  // the after-booking hook runs once, whatever else happens (a replay never repeats it)
+  const afterRan = useRef(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [keyConflict, setKeyConflict] = useState(false);
   const attemptRef = useRef<PendingAttempt | null>(null);
@@ -153,6 +158,14 @@ export function CartConfirmDialog({
         if (!clearUnresolved(userId)) toast.warning(t('clearFailed'));
         if (!removePaid(userId, sent.lines)) toast.warning(t('cleanupFailed'));
         setDone(true);
+        if (afterBooked != null && !afterRan.current) {
+          afterRan.current = true;
+          try {
+            await afterBooked(sent.lines);
+          } catch {
+            /* the booking stands; the hook says what failed */
+          }
+        }
         const q = new URLSearchParams({ ids: r.result.bookingIds.join(',') });
         startNavProgress();
         router.push(`/cart/success?${q}`);

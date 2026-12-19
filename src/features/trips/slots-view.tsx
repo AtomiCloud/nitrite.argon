@@ -13,6 +13,12 @@ export function watchedTimes(b: Pick<Booking, 'slotOptions'>): string[] {
   return b.slotOptions != null && b.slotOptions.length > 1 ? [...b.slotOptions].sort() : [];
 }
 
+/** The times still being watched: the accepted ones (a pinned party member watches just the pinned time). */
+export function watchingTimes(b: Pick<Booking, 'slotOptions' | 'acceptedTimes'>): string[] {
+  const accepted = b.acceptedTimes != null && b.acceptedTimes.length > 0 ? b.acceptedTimes : watchedTimes(b);
+  return [...accepted].sort();
+}
+
 export const isMultiSlot = (b: Pick<Booking, 'slotOptions'>): boolean => watchedTimes(b).length > 1;
 
 /**
@@ -26,7 +32,7 @@ export function SlotsLine({ booking, className }: { booking: Booking; className?
   const times = watchedTimes(booking);
   if (times.length === 0) return null;
   const clock = (x: string) => f.clock(x, { hourCycle: 'h12' });
-  const list = times.map(clock).join(' · ');
+  const list = watchingTimes(booking).map(clock).join(' · ');
   const bought = booking.status === 'Completed' || booking.status === 'Terminated';
   if (bought && booking.time) {
     return (

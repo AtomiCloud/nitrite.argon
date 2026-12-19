@@ -223,3 +223,57 @@ describe('cart store: several times', () => {
     expect('alternativeTimes' in next || 'together' in next).toBe(false);
   });
 });
+
+describe('cart store: a default-on party is cleaned up after payment', () => {
+  it('removes party lines that were sent with together:true although they are stored without it', () => {
+    // Arrange: two passengers on the same times; the group switch was never touched, so nothing is stored
+    const s = memory();
+    const stored = [
+      line({ id: 'a', alternativeTimes: ['09:00:00'] }),
+      line({ id: 'b', alternativeTimes: ['09:00:00'], passenger: { ...pax, passportNumber: 'E7654321B' } }),
+    ];
+    writeCart('u1', stored, s);
+    // what resolveParty sent to zinc
+    const sent = stored.map(l => ({ ...l, together: true }));
+    // Act
+    const ok = removePaid('u1', sent, s);
+    // Assert
+    expect(ok).toBe(true);
+    expect(readCart('u1', s)).toEqual([]);
+  });
+
+  it('still keeps a party line whose times were edited after it was sent', () => {
+    // Arrange
+    const s = memory();
+    const sent = line({ id: 'a', alternativeTimes: ['09:00:00'], together: true });
+    writeCart('u1', [line({ id: 'a', alternativeTimes: ['09:30:00'] })], s);
+    // Act
+    removePaid('u1', [sent], s);
+    // Assert
+    expect(readCart('u1', s)).toHaveLength(1);
+  });
+});
+
+describe('cart store: stored other times are validated', () => {
+  const read = (over: Partial<CartLine>) => parseCart(JSON.stringify([line(over)]));
+
+  it('normalises HH:mm to HH:mm:ss', () => {
+    // Arrange + Act
+    const [l] = read({ alternativeTimes: ['09:00', '09:30:00'] });
+    // Assert
+    expect(l.alternativeTimes).toEqual(['09:00:00', '09:30:00']);
+  });
+
+  it.each([
+    ['an hour out of range', ['25:00:00']],
+    ['a minute out of range', ['09:61:00']],
+    ['a repeat', ['09:00:00', '09:00']],
+    ["the trip's own time", ['08:30:00']],
+    ['the own time in the short form', ['08:30']],
+    ['three extra times', ['09:00:00', '09:30:00', '10:00:00']],
+    ['a word', ['soon']],
+  ])('drops a cart with %s', (_why, alt) => {
+    // Arrange + Act + Assert
+    expect(read({ alternativeTimes: alt })).toEqual([]);
+  });
+});

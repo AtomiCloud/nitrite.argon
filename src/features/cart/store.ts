@@ -40,6 +40,22 @@ function isPassenger(v: unknown): v is PassengerDetails {
   );
 }
 
+/** A strict clock time: HH:mm or HH:mm:ss, hours 00-23, minutes and seconds 00-59. */
+const STRICT_CLOCK = /^([01]\d|2[0-3]):([0-5]\d)(:([0-5]\d))?$/;
+const normalClock = (t: string): string => (t.length === 5 ? `${t}:00` : t);
+/** At most this many extra times on one trip (zinc: 3 times in all, the trip's own included). */
+export const MAX_EXTRA_TIMES = 2;
+
+/** Valid other times: real clock times, normalised, no repeats, never the trip's own time, at most 2. */
+function validExtras(l: { time: string; alternativeTimes?: unknown }): boolean {
+  if (l.alternativeTimes === undefined) return true;
+  const a = l.alternativeTimes;
+  if (!Array.isArray(a) || a.length > MAX_EXTRA_TIMES) return false;
+  if (!a.every(x => typeof x === 'string' && STRICT_CLOCK.test(x))) return false;
+  const all = [l.time, ...a].map(x => normalClock(x as string));
+  return new Set(all).size === all.length;
+}
+
 function isLine(v: unknown): v is CartLine {
   const l = v as Partial<CartLine> | null;
   return (
@@ -53,8 +69,7 @@ function isLine(v: unknown): v is CartLine {
     isPassenger(l.passenger) &&
     typeof l.priority === 'boolean' &&
     typeof l.canBoost === 'boolean' &&
-    (l.alternativeTimes === undefined ||
-      (Array.isArray(l.alternativeTimes) && l.alternativeTimes.every(x => isStr(x) && CLOCK.test(x)))) &&
+    validExtras(l as { time: string; alternativeTimes?: unknown }) &&
     (l.together === undefined || typeof l.together === 'boolean')
   );
 }
@@ -64,7 +79,13 @@ export function parseCart(raw: string | null): CartLine[] {
   if (!raw) return [];
   try {
     const v: unknown = JSON.parse(raw);
-    return Array.isArray(v) ? v.filter(isLine) : [];
+    return Array.isArray(v)
+      ? v
+          .filter(isLine)
+          .map(l =>
+            l.alternativeTimes === undefined ? l : { ...l, alternativeTimes: l.alternativeTimes.map(normalClock) },
+          )
+      : [];
   } catch {
     return [];
   }
@@ -119,10 +140,13 @@ export function writeCart(userId: string, lines: CartLine[], s: Store | null = b
  * trip added meanwhile (another tab), or the same trip edited since, stays. Returns false when the cart could not be saved.
  */
 export function removePaid(userId: string, paid: CartLine[], s?: Store | null): boolean {
-  const sent = new Map(paid.map(l => [l.id, cartSignature([l])]));
+  // the group switch is not part of what a trip IS: a default-on party line is stored without `together` but was sent
+  // with `together: true`, and it was still paid for
+  const same = (l: CartLine) => cartSignature([{ ...l, together: undefined }]);
+  const sent = new Map(paid.map(l => [l.id, same(l)]));
   return writeCart(
     userId,
-    readCart(userId, s).filter(l => sent.get(l.id) !== cartSignature([l])),
+    readCart(userId, s).filter(l => sent.get(l.id) !== same(l)),
     s,
   );
 }

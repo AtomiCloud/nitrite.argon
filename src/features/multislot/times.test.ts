@@ -133,3 +133,44 @@ describe('buildChips', () => {
     expect(chips[0].state).toBe('ok');
   });
 });
+
+describe('one together group per payment', () => {
+  it('keeps only the first group together (zinc: the together lines of a submit share one time set)', () => {
+    // Arrange: two eligible groups
+    const lines = [
+      trip('a', 'K1'),
+      trip('b', 'K2'),
+      trip('c', 'K3', '12:00:00', ['14:00:00']),
+      trip('d', 'K4', '12:00:00', ['14:00:00']),
+    ];
+    // Act
+    const sent = resolveParty(lines, true);
+    // Assert
+    expect(partyGroups(lines)).toHaveLength(2);
+    expect(sent.map(l => l.together)).toEqual([true, true, undefined, undefined]);
+    // the sent together lines share one date, direction and time set
+    expect(new Set(sent.filter(l => l.together).map(l => sortedTimes(l).join()))).toHaveLength(1);
+  });
+
+  it('switching the first group off sends nobody together, the second group is not promoted', () => {
+    // Arrange
+    const lines = [
+      trip('a', 'K1'),
+      trip('b', 'K2'),
+      trip('c', 'K3', '12:00:00', ['14:00:00']),
+      trip('d', 'K4', '12:00:00', ['14:00:00']),
+    ];
+    const off = setGroupTogether(lines, partyGroups(lines)[0], false);
+    // Act + Assert
+    expect(resolveParty(off, true).map(l => l.together)).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it('caps the picker at 3 times in all', () => {
+    // Arrange + Act + Assert
+    expect(multiSlotOffer({ multiSlot: true, partyTogether: false, maxSlotsPerLine: 3 })?.max).toBe(3);
+    expect(multiSlotOffer({ multiSlot: true, partyTogether: false, maxSlotsPerLine: 3 })).toEqual({
+      max: 3,
+      party: false,
+    });
+  });
+});

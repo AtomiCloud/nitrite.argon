@@ -33,6 +33,7 @@ import { type MultiSlotOffer } from '@/features/multislot/times';
 import { problemKey } from '@/features/cart/line-view';
 import type { CartLine } from '@/features/cart/model';
 import { addLine, newLineId, readCart, writeCart } from '@/features/cart/store';
+import { purchaseApi } from './api';
 import { ConfirmDialog } from './confirm-dialog';
 import { MethodChip } from './method-chip';
 import { CardPaymentPanel } from './card-payment-panel';
@@ -113,6 +114,7 @@ export function Checkout({
   const tx = useTranslations('purchaseFlow');
   const tcart = useTranslations('cart');
   const tm = useTranslations('purchaseFlow.multiSlot');
+  const tpur = useTranslations('bookingActions.purchase');
   const tBusy = useTranslations('busy');
   const f = useFormat();
   const router = useRouter();
@@ -142,6 +144,9 @@ export function Checkout({
   const [slotProblems, setSlotProblems] = useState<string[]>([]);
   const [quoting, setQuoting] = useState(false);
   const quoteSeq = useRef(0);
+  // what the quote and the confirmation were made for, and whether the customer wanted the passenger saved
+  const [multiKey, setMultiKey] = useState('');
+  const [multiSave, setMultiSave] = useState(false);
   const [confirming, setConfirming] = useState<{
     passenger: PassengerInput;
     cost: number;
@@ -227,6 +232,21 @@ export function Checkout({
   const quote = priceQuote(cost);
   const canSave = passengers.every(p => p.passportNumber !== draft.passportNumber);
   const saving = save && canSave;
+  // everything a several-times quote is an answer to: the passenger, the trip, its times and the flags. When any of
+  // it changes, a quote still on its way (or a confirmation made from it) is for an old question and is dropped.
+  const inputKey = JSON.stringify([
+    validation.ok ? validation.value : null,
+    query,
+    extras,
+    multi,
+    multiSlot?.max ?? 0,
+    cart?.userId ?? null,
+  ]);
+  useEffect(() => {
+    quoteSeq.current += 1;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setQuoting(false);
+  }, [inputKey]);
   const walletShort = !canAfford(wallet, cost.final, priorityFee);
   const summary = (
     <PriceSummary
@@ -319,7 +339,9 @@ export function Checkout({
     setQuoting(true);
     setSlotProblems([]);
     const line = asLine(v, newLineId());
+    const asked = inputKey;
     const r = await (cartPort ?? cartApi()).quote(cart.userId, [line], tcart('summary.quoteFailed'));
+    // the passenger, the trip or the flags changed while zinc was answering: that answer is for an old question
     if (mine !== quoteSeq.current) return;
     setQuoting(false);
     if (!r.ok) {
@@ -331,6 +353,8 @@ export function Checkout({
       setSlotProblems(q?.problems ?? ['other']);
       return;
     }
+    setMultiKey(asked);
+    setMultiSave(saving);
     setMultiConfirm({
       lines: [line],
       costs: [q.cost],
@@ -710,7 +734,17 @@ export function Checkout({
         }}
         confirming={multiConfirm}
         userId={cart?.userId ?? query.userId}
-        valid={multiConfirm == null || (multi && cardReady)}
+        valid={multiConfirm == null || (multi && cardReady && multiKey === inputKey)}
+        afterBooked={
+          multiSave
+            ? async lines => {
+                const p = lines[0]?.passenger;
+                if (p == null || cart == null) return;
+                const saved = await purchaseApi().savePassenger(cart.userId, p, tpur('createPassengerError'));
+                if (!saved.ok) toast.warning(tpur('createPassengerError'));
+              }
+            : undefined
+        }
         onChanged={() => {
           setMultiConfirm(null);
           router.refresh();

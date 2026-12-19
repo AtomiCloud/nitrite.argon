@@ -40,7 +40,7 @@ describe('toPaymentFeatures', () => {
     expect(toPaymentFeatures(on)).toMatchObject({ multiSlot: true, partyTogether: true, maxSlotsPerLine: 3 });
     expect(toPaymentFeatures(partyOnly)).toMatchObject({ multiSlot: false, partyTogether: false, maxSlotsPerLine: 0 });
     expect(toPaymentFeatures(noRoom)).toMatchObject({ multiSlot: false, partyTogether: false, maxSlotsPerLine: 0 });
-    expect(toPaymentFeatures(huge)).toMatchObject({ multiSlot: true, partyTogether: false, maxSlotsPerLine: 5 });
+    expect(toPaymentFeatures(huge)).toMatchObject({ multiSlot: true, partyTogether: false, maxSlotsPerLine: 3 });
   });
 
   it('reads the multi-trip and PayNow flags (the cart), the limit only while the cart is on', () => {

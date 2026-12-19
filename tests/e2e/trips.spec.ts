@@ -214,7 +214,8 @@ test.describe('bookings list: admin', () => {
     // the URL itself is cleaned, other filters stay
     await expect(page).toHaveURL(/status=Pending/);
     await expect(page).not.toHaveURL(/passengerName|passportNumber|PassportNumber/);
-    expect(sent.filter(u => /PassengerName|PassportNumber|passengerName|passportNumber/.test(u))).toEqual([]);
+    // (an EMPTY PassengerName= is no predicate; it only says the filter is not set)
+    expect(sent.filter(u => /(PassengerName|PassportNumber|passengerName|passportNumber)=[^&]+/.test(u))).toEqual([]);
   });
 
   test('old passenger-name and email links are cleaned for staff too', async ({ page }) => {

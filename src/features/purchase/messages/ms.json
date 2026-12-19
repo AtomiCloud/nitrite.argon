@@ -33,7 +33,8 @@
       "party": {
         "title": "Kekalkan kami dalam tren yang sama",
         "limit": "Semua orang menaiki tren yang sama. Jika tidak semua orang mendapat tempat duduk, mereka yang tiada tempat duduk akan dikembalikan wang.",
-        "offLimit": "Setiap orang ditempah berasingan, jadi anda mungkin menaiki tren yang berbeza."
+        "offLimit": "Setiap orang ditempah berasingan, jadi anda mungkin menaiki tren yang berbeza.",
+        "oneGroup": "Hanya satu kumpulan boleh kekal dalam tren yang sama dalam satu bayaran. Penumpang lain ditempah berasingan."
       }
     }
   }

@@ -1,7 +1,7 @@
 'use client';
 import { Clock3, Plus, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useFormat } from '@/hooks/use-format';
@@ -74,6 +74,7 @@ export function OtherTimes({
   const [open, setOpen] = useState(false);
   const extras = trip.alternativeTimes ?? [];
   const id = useId();
+  const opener = useRef<HTMLButtonElement>(null);
   return (
     <div className={cn('flex flex-col gap-2', className)} data-testid={testId}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -82,9 +83,11 @@ export function OtherTimes({
           {t('title')}
         </p>
         <Button
+          ref={opener}
           type="button"
           size="sm"
           variant="outline"
+          className="h-11 md:h-11"
           onClick={() => setOpen(true)}
           aria-describedby={`${id}-t`}
           data-testid="other-times-open"
@@ -103,6 +106,7 @@ export function OtherTimes({
         selected={extras}
         max={max}
         onApply={onChange}
+        returnFocusRef={opener}
         port={port}
       />
     </div>
@@ -136,7 +140,14 @@ export function PartySwitch({
           </span>
           <span className="text-muted-foreground text-sm break-words">{names.join(', ')}</span>
         </label>
-        <Switch id={id} checked={checked} onCheckedChange={onChange} data-testid="party-switch-input" />
+        <Switch
+          id={id}
+          checked={checked}
+          onCheckedChange={onChange}
+          // the switch is 28px tall: a 44px touch area around it
+          className="relative after:absolute after:-inset-x-2 after:-inset-y-2.5 after:content-['']"
+          data-testid="party-switch-input"
+        />
       </div>
       <p className="text-muted-foreground text-sm" data-testid="party-limit">
         {checked ? t('limit') : t('offLimit')}

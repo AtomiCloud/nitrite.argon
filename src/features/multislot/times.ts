@@ -13,8 +13,15 @@ export interface MultiSlotOffer {
   party: boolean;
 }
 
-export function multiSlotOffer(f: Pick<PaymentFeatures, 'multiSlot' | 'partyTogether' | 'maxSlotsPerLine'>) {
-  return f.multiSlot && f.maxSlotsPerLine >= 2 ? { max: f.maxSlotsPerLine, party: f.partyTogether } : null;
+/** The most times one trip may list, its own included (what the cart store accepts: 2 extra). */
+export const MAX_TIMES_PER_TRIP = 3;
+
+export function multiSlotOffer(
+  f: Pick<PaymentFeatures, 'multiSlot' | 'partyTogether' | 'maxSlotsPerLine'>,
+): MultiSlotOffer | null {
+  return f.multiSlot && f.maxSlotsPerLine >= 2
+    ? { max: Math.min(MAX_TIMES_PER_TRIP, f.maxSlotsPerLine), party: f.partyTogether }
+    : null;
 }
 
 /** The slice of a trip these helpers read (a cart line, or the checkout's one trip). */
@@ -64,6 +71,12 @@ export function partyGroups<L extends PartyLine>(lines: L[]): L[][] {
   return [...byKey.values()].filter(g => new Set(g.map(passportKey)).size >= 2);
 }
 
+/**
+ * zinc: the `together` lines of ONE submit must share the same date, direction and time set (party_mismatch), so a
+ * payment can keep only one group together: the first one. Any other group is booked independently.
+ */
+export const togetherGroup = <L extends PartyLine>(lines: L[]): L[] | null => partyGroups(lines)[0] ?? null;
+
 /** The switch of a group: on unless somebody switched it off (it is pre-ticked). */
 export const groupTogether = (group: { together?: boolean }[]): boolean => group.every(l => l.together !== false);
 
@@ -74,7 +87,8 @@ export const groupTogether = (group: { together?: boolean }[]): boolean => group
  */
 export function resolveParty<L extends PartyLine>(lines: L[], enabled: boolean): L[] {
   const on = new Set<string>();
-  if (enabled) for (const g of partyGroups(lines)) if (groupTogether(g)) for (const l of g) on.add(l.id);
+  const first = enabled ? togetherGroup(lines) : null;
+  if (first != null && groupTogether(first)) for (const l of first) on.add(l.id);
   return lines.map(l => {
     const { together: _drop, ...rest } = l;
     void _drop;
