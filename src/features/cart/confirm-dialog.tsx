@@ -238,6 +238,12 @@ export function CartConfirmDialog({
         router.refresh();
         return;
       case 'unavailable':
+        // a REPLAY answered "feature off" is no proof that the first call did nothing: the attempt stays
+        if (mode === 'again') {
+          inFlight.current = false;
+          setUnconfirmed(true);
+          return;
+        }
         settled();
         toast.error(t('unavailable'));
         onOpenChange(false);
@@ -256,7 +262,9 @@ export function CartConfirmDialog({
   function startOver() {
     // only the attempt this dialog shows is released; an orphaned dialog (resolved elsewhere) releases nothing
     if (orphaned) return;
-    settled(pending?.key ?? attemptRef.current?.key ?? boundKey ?? undefined);
+    const shown = pending?.key ?? attemptRef.current?.key ?? boundKey ?? undefined;
+    // no concrete attempt shown: nothing to release (a stale dialog must not clear one it never saw)
+    if (shown != null) settled(shown);
     setEpoch(n => n + 1);
     onResolved();
   }

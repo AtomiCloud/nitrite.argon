@@ -143,7 +143,8 @@ export function Checkout({
   const [quotingPayNow, setQuotingPayNow] = useState(false);
   // a payment whose outcome nobody saw (this page, another tab, or before a reload): nothing new may start until it is resolved
   const unresolved = useUnresolved(query.userId);
-  const recoverable = options.paynow || cart != null;
+  // recovery never depends on what may be STARTED now: a payment already begun stays reachable when a flag goes off
+  const recoverable = true;
   const [resumed, setResumed] = useState(false);
   const [resumeKey, setResumeKey] = useState<string | null>(null);
   const payNowRef = useRef<HTMLDivElement>(null);

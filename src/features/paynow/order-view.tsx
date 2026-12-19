@@ -102,8 +102,7 @@ export function PayNowOrderView({
         accept(r.data);
         if (r.data.status !== 'AwaitingPayment' && r.data.status !== 'Unknown') return;
       } else if (r.problem.status === 404) {
-        // there is no such order for this customer: whatever note pointed here must not block forever
-        discardHeld(userId, orderId);
+        // "not found" may also be a feature switched off: the note stays until the customer drops it
         setRead({ phase: 'missing' });
         return;
       } else {
@@ -199,14 +198,23 @@ export function PayNowOrderView({
 
   if (read.phase === 'missing' || order == null) {
     return (
-      <Outcome
-        icon={<SearchX className="text-muted-foreground size-12" aria-hidden="true" />}
-        title={t('notFound.title')}
-        body={t('notFound.body')}
-        href={bookings}
-        cta={t('notFound.cta')}
-        testId="paynow-missing"
-      />
+      <>
+        <Outcome
+          icon={<SearchX className="text-muted-foreground size-12" aria-hidden="true" />}
+          title={t('notFound.title')}
+          body={t('notFound.body')}
+          href={bookings}
+          cta={t('notFound.cta')}
+          testId="paynow-missing"
+        />
+        {heldHere.length > 0 ? (
+          <div className="mx-auto mt-3 flex max-w-md justify-center">
+            <Button variant="ghost" size="sm" onClick={() => discardHeld(userId, orderId)} data-testid="paynow-forget">
+              {t('notFound.forget')}
+            </Button>
+          </div>
+        ) : null}
+      </>
     );
   }
 

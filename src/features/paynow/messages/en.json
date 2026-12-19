@@ -72,7 +72,8 @@
       "notFound": {
         "title": "We could not find this payment",
         "body": "The link may be wrong, or the payment belongs to another account.",
-        "cta": "See my bookings"
+        "cta": "See my bookings",
+        "forget": "Stop reminding me about this payment"
       },
       "unknown": {
         "title": "We could not read this payment yet",

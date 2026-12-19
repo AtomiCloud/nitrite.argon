@@ -31,6 +31,7 @@ import { PassengerEditDialog } from './passenger-edit-dialog';
 import type { ConfirmedCart } from './attempt';
 import { removeLine, updateLine, writeCart } from './store';
 import { useCart, useUnresolved } from './use-cart';
+import { useHeldOrders } from './use-held';
 import { PayNowPanel } from '@/features/paynow/paynow-panel';
 import { PayNowResumeBanner } from '@/features/paynow/resume-banner';
 import type { PayNowPort } from '@/features/paynow/api';
@@ -94,7 +95,9 @@ export function CartView({
   const [changed, setChanged] = useState(false);
   const seq = useRef(0);
   // the method is part of the question: PayNow is quoted without a saved card, so a card problem is not shown for it
-  const key = `${refresh}#${sig}#${method ?? ''}`;
+  // a PayNow order ending elsewhere frees its trips: ask again when the held orders change
+  const heldNow = useHeldOrders(userId).join(',');
+  const key = `${refresh}#${sig}#${method ?? ''}#${heldNow}`;
   const failureText = t('summary.quoteFailed');
   useEffect(() => {
     if (!ready || lines.length === 0) return;

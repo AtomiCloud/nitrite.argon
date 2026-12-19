@@ -72,7 +72,8 @@
       "notFound": {
         "title": "Kami tidak menjumpai pembayaran ini",
         "body": "Pautan mungkin salah, atau pembayaran ini milik akaun lain.",
-        "cta": "Lihat tempahan saya"
+        "cta": "Lihat tempahan saya",
+        "forget": "Berhenti mengingatkan saya tentang pembayaran ini"
       },
       "unknown": {
         "title": "Kami belum dapat membaca pembayaran ini",
