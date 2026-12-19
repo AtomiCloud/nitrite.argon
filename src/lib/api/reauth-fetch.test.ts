@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SESSION_ENDED_HEADER } from '@/lib/auth/session-ended';
-import { REAUTH_COOLDOWN_MS, reauthWithCooldown, withReauth } from './reauth-fetch';
+import { REAUTH_COOLDOWN_MS, reauthWithCooldown, setSignedInHint, withReauth } from './reauth-fetch';
 
 const reply = (status: number, ended = false) =>
   new Response('{}', { status, headers: ended ? { [SESSION_ENDED_HEADER]: '1' } : {} });
@@ -19,6 +19,55 @@ describe('withReauth', () => {
     // Assert: the caller still gets the answer, and sign-in starts
     expect(res.status).toBe(401);
     expect(reauth).toHaveBeenCalledWith('/wallets?tab=1');
+  });
+
+  it('signs in again for an unmarked 401 on a page rendered for a signed-in visitor (the cookie was dropped by another request)', async () => {
+    // Arrange
+    const reauth = vi.fn();
+    const f = withReauth(
+      vi.fn(async () => reply(401)),
+      reauth,
+      () => '/wallets',
+      () => true,
+    );
+    // Act
+    await f('/api/zinc/x');
+    // Assert
+    expect(reauth).toHaveBeenCalledWith('/wallets');
+  });
+
+  it('keeps trying on later 401s when sign-in declined to start (cooldown), instead of giving up for good', async () => {
+    // Arrange
+    const answers = [false, true];
+    const reauth = vi.fn(() => answers.shift());
+    const f = withReauth(
+      vi.fn(async () => reply(401, true)),
+      reauth,
+      () => '/profile',
+    );
+    // Act
+    await f('/a');
+    await f('/b');
+    await f('/c');
+    // Assert: declined once, started once, then latched
+    expect(reauth).toHaveBeenCalledTimes(2);
+  });
+
+  it('the shell hint says whether the page was rendered for a signed-in visitor', async () => {
+    // Arrange
+    const reauth = vi.fn();
+    const f = withReauth(
+      vi.fn(async () => reply(401)),
+      reauth,
+      () => '/profile',
+    );
+    // Act
+    await f('/api/zinc/x');
+    setSignedInHint(true);
+    await f('/api/zinc/x');
+    setSignedInHint(false);
+    // Assert
+    expect(reauth).toHaveBeenCalledTimes(1);
   });
 
   it('leaves a plain 401 to the caller (an anonymous visitor is not a stale session)', async () => {
@@ -119,8 +168,21 @@ describe('reauthWithCooldown', () => {
       },
     };
     // Act
-    reauthWithCooldown(start, blocked)('/profile');
+    const started = reauthWithCooldown(start, blocked)('/profile');
     // Assert
     expect(start).toHaveBeenCalledTimes(1);
+    expect(started).toBe(true);
+  });
+
+  it('says whether it started sign-in, so the caller can try again later', () => {
+    // Arrange
+    let clock = 1_000_000;
+    const go = reauthWithCooldown(vi.fn(), memory(), () => clock);
+    // Act
+    const first = go('/profile');
+    clock += 1_000;
+    const second = go('/profile');
+    // Assert
+    expect([first, second]).toEqual([true, false]);
   });
 });
