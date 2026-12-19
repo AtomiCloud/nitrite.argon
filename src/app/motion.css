@@ -366,9 +366,9 @@
   }
 
   /* ── Brand loader (src/components/brand/brand-loader.tsx) ─────────────────
-   * The ball bobs (a small squash as it lands), the sea rolls one wavelength per beat; the back wave runs the other
+   * The seal bobs, the sea rolls one wavelength per beat; the back wave runs the other
    * way, slower. Nothing rotates. Reduced motion: the still rest pose. */
-  .brand-loader-ball {
+  .brand-loader-seal {
     animation: loader-bob var(--loop-loader) var(--ease-sine) infinite;
   }
   .brand-loader-sea {
@@ -461,23 +461,17 @@
   }
 }
 /* brand loader: geometry the rest pose and the motion share */
-.brand-loader-ball {
+.brand-loader-seal {
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
 @keyframes loader-bob {
   0%,
   100% {
-    transform: translateY(0) scale(1.1, 0.88);
-  }
-  18% {
-    transform: translateY(-1px) scale(0.96, 1.05);
+    transform: translateY(1px);
   }
   50% {
-    transform: translateY(-4.5px) scale(1);
-  }
-  82% {
-    transform: translateY(-1px) scale(0.98, 1.03);
+    transform: translateY(-1px);
   }
 }
 @keyframes loader-roll {

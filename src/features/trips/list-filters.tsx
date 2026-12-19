@@ -12,7 +12,7 @@ import { useFormat } from '@/hooks/use-format';
 import { fromZincDateString, toZincDateString } from '@/features/purchase/schema';
 import { fromPickerDate, toPickerDate } from '@/lib/time/date-picker';
 import { cn } from '@/lib/utils';
-import { BOOKING_STATUSES } from './status';
+import { statusItem, statusRow, useStatusOptions } from './status-options';
 import { SORT_KEYS, isSortBy, type BookingFilters } from './list-query';
 
 const ANY = '__any__';
@@ -136,7 +136,7 @@ export function ListFilters({
 }) {
   const t = useTranslations('bookings.list');
   const tt = useTranslations('trips.filters');
-  const ts = useTranslations('status.booking');
+  const statuses = useStatusOptions();
   const f = useFormat();
   // phones: the secondary filters fold away so the trips stay above the fold
   const [open, setOpen] = useState(false);
@@ -159,9 +159,9 @@ export function ListFilters({
       <ScrollFade
         role="group"
         aria-label={tt('statusGroup')}
-        className="-mx-4 flex scrollbar-none gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0"
+        className={cn(statusRow, 'scrollbar-none overflow-x-auto')}
       >
-        {['', ...BOOKING_STATUSES].map(s => {
+        {statuses.map(({ value: s, label }) => {
           const on = filters.status === s;
           return (
             <button
@@ -171,11 +171,12 @@ export function ListFilters({
               onClick={() => onChange({ status: s })}
               data-testid={`status-chip-${s || 'all'}`}
               className={cn(
-                'focus-visible:ring-ring inline-flex h-11 shrink-0 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                statusItem,
+                'focus-visible:ring-ring transition-colors focus-visible:ring-2 focus-visible:outline-none',
                 on ? 'bg-primary text-primary-foreground border-primary' : 'bg-card hover:bg-accent',
               )}
             >
-              {s === '' ? tt('statusAll') : ts(s)}
+              {label}
             </button>
           );
         })}

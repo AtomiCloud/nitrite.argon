@@ -1,13 +1,8 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { test } from './coverage';
 import { ZINC_URL } from './ports';
 
-/**
- * FAQ facts: the status answer, the change and refund answers and the privacy answer, checked against the catalogs in
- * every language. The chips are the app's own status chips, so the labels are read from the catalog's
- * `status.booking` (what the bookings list shows), never typed twice.
- */
 const load = (l: string) =>
   JSON.parse(readFileSync(new URL(`../../src/lib/i18n/locales/${l}.json`, import.meta.url), 'utf8'));
 const en = load('en');
@@ -15,7 +10,6 @@ const catalogs = { en, ms: load('ms'), zh: load('zh') } as const;
 type Locale = keyof typeof catalogs;
 
 const question = (page: Page, id: string) => page.locator(`#${id}`);
-const row = (q: Locator, statuses: string) => q.locator(`[data-testid=status-row][data-statuses="${statuses}"]`);
 const hours = (s: string) => s.replace('{hours}', '2');
 
 async function openQuestion(page: Page, id: string) {
@@ -28,175 +22,69 @@ async function setLocale(page: Page, baseURL: string | undefined, locale: Locale
   await page.context().addCookies([{ name: 'locale', value: locale, url: baseURL! }]);
 }
 
-const PATH = {
-  usual: ['Pending', 'Buying', 'Completed'],
-  ended: ['Cancelled', 'Terminated', 'Refunded', 'Duplicate'],
-  rare: ['Recovering', 'RequireManualIntervention'],
-} as const;
-const ALL = [...PATH.usual, ...PATH.ended, ...PATH.rare];
-
-test.describe('FAQ facts: what each status means', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
+test.describe('FAQ facts: outcomes, choices and refunds', () => {
   for (const locale of ['en', 'ms', 'zh'] as const) {
-    test(`${locale}: every status shows its real chip and its one plain line, in path order`, async ({
-      page,
-      baseURL,
-    }) => {
-      // arrange
+    test(`${locale}: each order outcome has an explanation`, async ({ page, baseURL }) => {
       await setLocale(page, baseURL, locale);
       await page.goto('/');
-      const c = catalogs[locale];
-      const s = c.landing.faq.bb.statuses;
-      // act
       const q = await openQuestion(page, 'faq-statuses');
-      // assert
-      await expect(q.getByTestId('faq-lead')).toHaveText(s.lead);
-      await expect(q.getByRole('heading', { level: 4 })).toHaveText([s.groups.usual, s.groups.ended, s.groups.rare]);
-      await expect(q.locator('[data-status-chip]')).toHaveText(ALL.map(st => c.status.booking[st]));
-      const usual = q.getByTestId('status-usual').getByRole('listitem');
-      for (const [i, st] of PATH.usual.entries()) await expect(usual.nth(i)).toContainText(s.status[st]);
-      for (const part of ['ended', 'rare'] as const) {
-        const rows = q.getByTestId(`status-${part}`).getByTestId('term-row');
-        for (const [i, st] of PATH[part].entries()) {
-          await expect(rows.nth(i).locator('dt')).toHaveText(c.status.booking[st]);
-          await expect(rows.nth(i).locator('dd')).toHaveText(hours(s.status[st]));
-        }
+      const copy = catalogs[locale].landing.faq.bb.statuses;
+      await expect(q.getByTestId('faq-lead')).toHaveText(copy.lead);
+      for (const { title, line } of Object.values(copy.items) as { title: string; line: string }[]) {
+        const item = q.getByTestId('term-row').filter({ has: page.getByText(title, { exact: true }) });
+        await expect(item.locator('dd')).toHaveText(line);
       }
+      await expect(q.locator('[data-statuses]')).toHaveCount(0);
+    });
+    test(`${locale}: the two options explain the deadline and queue position`, async ({ page, baseURL }) => {
+      await setLocale(page, baseURL, locale);
+      await page.goto('/');
+      const q = await openQuestion(page, 'faq-change');
+      const b = catalogs[locale].landing.faq.bb.q4;
+      await expect(q.locator('h4')).toHaveText([b.before, b.after]);
+      for (const line of [b.beforeRule, b.queue, b.again, b.afterRule, b.working, b.ended])
+        await expect(q).toContainText(hours(line));
+    });
+    test(`${locale}: hold, payment and refund stay distinct`, async ({ page, baseURL }) => {
+      await setLocale(page, baseURL, locale);
+      await page.goto('/');
+      const q = await openQuestion(page, 'faq-refunds');
+      const copy = catalogs[locale].landing.faq.bb.q5;
+      const rows = q.locator('ol > li');
+      await expect(rows).toHaveCount(3);
+      for (const [i, key] of ['none', 'paid', 'refund'].entries()) {
+        const r = copy.rows[key];
+        await expect(rows.nth(i).locator('h4')).toHaveText(r.label);
+        await expect(rows.nth(i).locator('p')).toHaveText([hours(r.line), hours(r.line2)]);
+      }
+      await expect(q.getByTestId('money-good').getByRole('listitem')).toHaveText(Object.values(copy.good) as string[]);
     });
   }
-
-  test('the chips look like the bookings list: same label, same tone classes', async ({ page }) => {
-    // arrange
-    await page.goto('/');
-    const q = await openQuestion(page, 'faq-statuses');
-    // act
-    const tones = await q.locator('[data-status-chip]').evaluateAll(els =>
-      els.map(el => {
-        const chip = el.querySelector(':scope > span');
-        return [
-          el.textContent?.trim(),
-          chip?.className.match(/bg-(success|warning|danger|info)-soft|bg-secondary/)?.[0],
-        ];
-      }),
-    );
-    // assert: tones follow src/features/trips/status.ts (Completed green, Cancelled/Terminated red, Pending amber …)
-    expect(Object.fromEntries(tones)).toMatchObject({
-      Pending: 'bg-warning-soft',
-      Buying: 'bg-info-soft',
-      Completed: 'bg-success-soft',
-      Cancelled: 'bg-danger-soft',
-      Terminated: 'bg-danger-soft',
-      Refunded: 'bg-info-soft',
-      Recovering: 'bg-warning-soft',
-      'Requires Manual Intervention': 'bg-danger-soft',
-    });
-  });
-
-  test('the words answer has the priority badge, timeslot, pre-order and KTMB release', async ({ page }) => {
-    // arrange
-    await page.goto('/');
-    const q = await openQuestion(page, 'faq-words');
-    // act
-    const rows = q.getByTestId('term-row');
-    // assert
-    await expect(rows.filter({ hasText: 'Pre-order' })).toContainText('KTMB has not released yet');
-    await expect(rows.filter({ hasText: 'KTMB release' })).toContainText(
-      'new batches, or seats returned after a refund',
-    );
-    await expect(rows.filter({ hasText: 'Priority queue' }).locator('[data-status-chip]')).toBeVisible();
-  });
 });
 
-test.describe('FAQ facts: change and refund answers use the real statuses', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
+test.describe('FAQ facts: wallet payments', () => {
+  test.beforeEach(async ({ request }) => {
+    await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: { features: { walletPurchase: true } } });
+  });
+  test.afterAll(async ({ request }) => {
+    await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: {} });
+  });
   for (const locale of ['en', 'ms', 'zh'] as const) {
-    test(`${locale}: only Pending can cancel, only Completed can terminate (with the 2-hour cutoff)`, async ({
+    test(`${locale}: wallet payments return to the wallet, including priority before booking`, async ({
       page,
       baseURL,
     }) => {
-      // arrange
       await setLocale(page, baseURL, locale);
       await page.goto('/');
-      const c = catalogs[locale];
-      const b = c.landing.faq.bb.q4.byStatus;
-      const label = (s: (typeof ALL)[number]) => c.status.booking[s];
-      // act
-      const q = await openQuestion(page, 'faq-change');
-      const list = q.getByRole('list', { name: b.title });
-      // assert
-      await expect(list.getByTestId('status-row')).toHaveCount(4);
-      await expect(row(q, 'Pending')).toContainText(b.pending);
-      await expect(row(q, 'Pending')).toContainText(b.pendingQueue);
-      await expect(row(q, 'Pending')).toContainText(b.pendingAgain);
-      await expect(row(q, 'Completed')).toContainText(hours(b.completed));
-      const working = row(q, 'Buying Recovering RequireManualIntervention');
-      await expect(working.locator('[data-status-chip]')).toHaveText(
-        (['Buying', 'Recovering', 'RequireManualIntervention'] as const).map(label),
-      );
-      await expect(working).toContainText(b.working);
-      // the ended statuses share one row: nothing to do
-      const ended = row(q, 'Cancelled Terminated Refunded Duplicate');
-      await expect(ended.locator('[data-status-chip]')).toHaveText(PATH.ended.map(label));
-      await expect(ended).toContainText(b.ended);
-    });
-
-    test(`${locale}: the refund answer says what happens to money at each moment`, async ({ page, baseURL }) => {
-      // arrange
-      await setLocale(page, baseURL, locale);
-      await page.goto('/');
-      const c = catalogs[locale];
-      const q5 = c.landing.faq.bb.q5;
-      // act
-      const q = await openQuestion(page, 'faq-refunds');
-      // assert
-      await expect(q.getByTestId('faq-lead')).toHaveText(q5.lead);
-      const rows: [string, keyof typeof q5.rows][] = [
-        ['Pending', 'Pending'],
-        ['Buying', 'Buying'],
-        ['Completed', 'Completed'],
-        ['Terminated', 'Terminated'],
-        ['Cancelled Refunded Duplicate', 'ended'],
-        ['RequireManualIntervention', 'RequireManualIntervention'],
-      ];
-      for (const [statuses, key] of rows) {
-        const r = row(q, statuses);
-        const copy = q5.rows[key] as { label: string; line: string; line2?: string };
-        await expect(r.getByTestId('status-outcome')).toHaveText(copy.label);
-        await expect(r).toContainText(hours(copy.line));
-        if (copy.line2) await expect(r).toContainText(hours(copy.line2));
+      const copy = catalogs[locale].landing.faq.bb.q5;
+      for (const id of ['faq-statuses', 'faq-change', 'faq-refunds']) {
+        const q = await openQuestion(page, id);
+        await expect(q.getByTestId('wallet-note')).toContainText(copy.wallet);
+        if (id !== 'faq-change') await expect(q.getByTestId('wallet-note')).toContainText(copy.walletReturn);
       }
-      await expect(q.getByTestId('money-good').getByRole('listitem')).toHaveText(
-        [1, 2, 3, 4, 5, 6].map(n => q5.good[`g${n}` as keyof typeof q5.good]),
-      );
     });
   }
-
-  test('Terminated has our fee only; a Cancelled, Refunded or Duplicate booking only has a released hold', async ({
-    page,
-  }) => {
-    // arrange
-    await page.goto('/');
-    const q = await openQuestion(page, 'faq-refunds');
-    // act
-    const ended = row(q, 'Cancelled Refunded Duplicate');
-    // assert: money returned and a released hold are different lines
-    await expect(row(q, 'Terminated')).toContainText('50% of the ticket, max SGD 5');
-    await expect(row(q, 'Terminated')).toContainText(
-      'Returned to the original card once KTMB confirms the cancellation',
-    );
-    await expect(row(q, 'Completed')).toContainText('Up to 2 hours before departure');
-    await expect(ended.getByTestId('status-outcome')).toHaveText('Not charged');
-    await expect(ended).toContainText('Any hold on your card is released.');
-    // the words under the chips (the chip itself says "Refunded") never promise a refund
-    for (const text of await ended.locator('p').allInnerTexts()) expect(text).not.toMatch(/refund/i);
-    await expect(q.getByText('The priority fee is not refunded', { exact: false })).toBeVisible();
-    await expect(q.getByText('refund by PayNow', { exact: false })).toBeVisible();
-    expect(await q.innerText()).not.toMatch(/cancellation charge/i);
-  });
 });
-
 test.describe('FAQ facts: privacy', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -249,9 +137,7 @@ test.describe('FAQ facts: privacy', () => {
     await expect(q.getByText('unless the law requires', { exact: false })).toBeVisible();
     await expect(q.getByText('including your sign-in account', { exact: false }).first()).toBeVisible();
     await expect(q.getByText('once payments are settled', { exact: false })).toHaveCount(0);
-    await expect(
-      q.getByText('Encrypted at rest: the database and its backups (AWS encrypted volumes and S3, Singapore region).'),
-    ).toBeVisible();
+    await expect(q.getByText('Your data and backups are encrypted and stored in Singapore.')).toBeVisible();
     await expect(q.getByText('DNS only: our web address')).toBeVisible();
     await expect(q.getByText('Your sign-in, only if you choose Google')).toBeVisible();
   });
@@ -351,7 +237,7 @@ test.describe('FAQ facts: the policy the FAQ links to says the same rule', () =>
   test.use({ viewport: { width: 390, height: 844 } });
 
   for (const locale of ['en', 'ms', 'zh'] as const) {
-    test(`${locale}: the FAQ link opens a policy with Pending-only cancel, Completed-only terminate 2 hours before, fee only`, async ({
+    test(`${locale}: the FAQ link opens a policy with free cancellation in the queue, returns 2 hours before, fee only`, async ({
       page,
       baseURL,
     }) => {
@@ -364,7 +250,7 @@ test.describe('FAQ facts: the policy the FAQ links to says the same rule', () =>
       await q.locator('a[href="/policy"]').click();
       await page.waitForURL('**/policy');
       const article = page.locator('article');
-      // assert: the shared cancellation clause, the Pending-only wording and the 2-hour cutoff
+      // assert: the shared cancellation clause, free cancellation and the 2-hour cutoff
       await expect(article.getByText(c.legal.policy.cancellationsBody)).toBeVisible();
       const text = await article.innerText();
       expect(text).toContain('2');
@@ -377,16 +263,16 @@ test.describe('FAQ facts: the policy the FAQ links to says the same rule', () =>
     });
   }
 
-  test('en: the policy says cancel only while Pending, Buying cannot be cancelled, terminate until 2 hours before', async ({
-    page,
-  }) => {
+  test('en: the policy gives the free cancellation window and fee', async ({ page }) => {
     // arrange
     await page.goto('/policy');
     // act
     const article = page.locator('article');
     // assert
-    await expect(article.getByText('only while it is Pending', { exact: false })).toBeVisible();
-    await expect(article.getByText('A booking that is Buying cannot be cancelled.', { exact: false })).toBeVisible();
+    await expect(article.getByText('only while your order is in the queue', { exact: false })).toBeVisible();
+    await expect(
+      article.getByText('Once the purchase starts, you can no longer cancel.', { exact: false }),
+    ).toBeVisible();
     await expect(article.getByText('at least 2 hours before departure', { exact: false }).first()).toBeVisible();
     await expect(article.getByText('50% of the ticket amount, capped at SGD 5.00', { exact: false })).toBeVisible();
     await expect(article.getByText('any priority boost fee is not refunded', { exact: false })).toBeVisible();
@@ -414,6 +300,7 @@ test.describe('FAQ facts: card-only (no wallet) policy and terms say hold releas
       await page.goto('/');
       const c = catalogs[locale];
       const q = await openQuestion(page, 'faq-refunds');
+      await expect(q.getByTestId('wallet-note')).toHaveCount(0);
       // act
       await q.locator('a[href="/policy"]').first().click();
       await page.waitForURL('**/policy');

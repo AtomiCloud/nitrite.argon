@@ -6,7 +6,7 @@ import { DURATION, EASE, SPRING, lookToward, nextBlink, shouldAnimate, type Seal
 export type { SealMood };
 
 // Each image contains three complete poses, open, half-blink and closed.
-// Coordinates and lighting come from the same drawing as the landing and logo.
+// The hero and small portrait use the same painted master as these poses.
 const SPARKS: [x: number, y: number, colour: string][] = [
   [12, 22, 'var(--sun)'],
   [88, 18, 'var(--sky)'],

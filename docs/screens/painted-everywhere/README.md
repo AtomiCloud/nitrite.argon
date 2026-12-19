@@ -1,0 +1,22 @@
+# SnatcherSeal paintings and FAQ
+
+Compare the [old mascot sheet](before/mascot-sheet.webp) with the [painted sheet](after/mascot-sheet.webp). Each includes the three complete frames at every source density, button and logo sizes, the Apple icon, all eight scenes and both social previews.
+
+| View          | Landing                                                                           | FAQ                                                                     | All answers                                                                                                                              | Motion                              |
+| ------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Phone light   | [Before](before/390-light/landing.webp) · [After](after/390-light/landing.webp)   | [Before](before/390-light/faq.png) · [After](after/390-light/faq.png)   | [English](after/390-light/faq-open-en.webp) · [Malay](after/390-light/faq-open-ms.webp) · [Chinese](after/390-light/faq-open-zh.webp)    | [390px clip](motion/faq-390.webm)   |
+| Phone dark    | [Before](before/390-dark/landing.webp) · [After](after/390-dark/landing.webp)     | [Before](before/390-dark/faq.png) · [After](after/390-dark/faq.png)     | [English](after/390-dark/faq-open-en.webp) · [Malay](after/390-dark/faq-open-ms.webp) · [Chinese](after/390-dark/faq-open-zh.webp)       |                                     |
+| Desktop light | [Before](before/1440-light/landing.webp) · [After](after/1440-light/landing.webp) | [Before](before/1440-light/faq.png) · [After](after/1440-light/faq.png) | [English](after/1440-light/faq-open-en.webp) · [Malay](after/1440-light/faq-open-ms.webp) · [Chinese](after/1440-light/faq-open-zh.webp) |                                     |
+| Desktop dark  | [Before](before/1440-dark/landing.webp) · [After](after/1440-dark/landing.webp)   | [Before](before/1440-dark/faq.png) · [After](after/1440-dark/faq.png)   | [English](after/1440-dark/faq-open-en.webp) · [Malay](after/1440-dark/faq-open-ms.webp) · [Chinese](after/1440-dark/faq-open-zh.webp)    | [1440px clip](motion/faq-1440.webm) |
+
+## What to check
+
+- At 390 × 844 and 360 × 740, compare `fold.png` and `fold-360.png`. The booking control should fit above the bottom navigation.
+- On desktop, follow a topic in the sticky index. On a phone the illustrated headings lead directly into the questions. Open the first answer, changes, refunds and the train example. The steps appear in order once. Reopening the same answer or enabling reduced motion shows the complete diagram immediately.
+- Inspect [the full paintings](full), [face pairs](faces-2x.webp), [loop strips](strips) and [track crops](waterline). The hero and benefits share the waving portrait and painted blink frames. The other six scenes use the original action paintings from f35f23c6. The figure moves as a whole. Scenery fades to transparency.
+- The [previous inventory](../landing-sgmy/mascot-inventory.md) lists the route names. Each before/after directory has the same 49 views plus `button-loader.webp`. The compact loader uses the 48px face. The full loader, errors, empty states, sign-in, bookings, payments, admin and footer use the common portrait or poses.
+- The baseline is de375fbf. Chromium captured full pages at the stated CSS widths, with reduced motion, mock records and a temporary local page for otherwise transient states. The Logto captures use the hosted staging sign-in page with its logo request fulfilled locally from each build. No account was used or hosted configuration changed.
+
+## Rebuild the art
+
+From the repository root, run `node scripts/brand/draw-crossing.mjs` to rebuild the train and bridge layers. Next run `node scripts/brand/draw-seal.mjs`, then `node scripts/brand/render-landing.mjs`. The former exports the seated paintings, portrait crops and FAQ objects from `design/painted-seal`. The latter runs the production painter in Chromium, checks each loop and exports the responsive AVIFs, compatibility stills, social images and review sheets. Set `PW_CHROMIUM_PATH` if using system Chromium. Use `node scripts/brand/render-landing.mjs --check-rail` to check the fixed deck and pier through 150 frames each in hero, watch and catch, with moving trains and water.

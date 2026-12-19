@@ -22,7 +22,7 @@ export function Providers({ children, signedIn }: { children: React.ReactNode; s
         {/* staff-only reveals of masked personal data: in-memory, dropped on navigation or expiry */}
         <PiiRevealProvider>
           {children}
-          <RevealBanner />
+          {signedIn ? <RevealBanner /> : null}
         </PiiRevealProvider>
         <Toaster closeButton />
       </TooltipProvider>

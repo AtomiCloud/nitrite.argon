@@ -34,7 +34,7 @@ const TOPICS = [
   { slug: 'change-order', text: /Can I change my order/ },
   { slug: 'train-how', text: /How does taking train/ },
   { slug: 'gates', text: /When do the gates close/ },
-  { slug: 'refunds', text: /Are refunds allowed/ },
+  { slug: 'refunds', text: /When do I get my money back/ },
   { slug: 'personal-data', text: /How is my personal data handled/ },
 ] as const;
 

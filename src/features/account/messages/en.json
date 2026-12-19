@@ -61,7 +61,7 @@
         },
         "step3": {
           "title": "We keep watch",
-          "body": "Our system keeps an eye on KTMB for seats on your train that are released or refunded."
+          "body": "We watch for new or returned seats on your train."
         },
         "step4": {
           "title": "Snatched!",
@@ -79,7 +79,7 @@
         },
         "status": {
           "title": "Check status anytime",
-          "body": "Every ticket is either Pending or Purchased, one tap away."
+          "body": "See which tickets are booked and which are still in the queue."
         },
         "preorder": {
           "title": "Pre-order any date",

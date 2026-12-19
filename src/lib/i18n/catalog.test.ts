@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GROUP_CATALOGS, mergeCatalogs } from '@/i18n/messages';
+import { GROUP_CATALOGS, mergeCatalogs, messagesFor, publicMessages } from '@/i18n/messages';
 import en from './locales/en.json';
 import ms from './locales/ms.json';
 import zh from './locales/zh.json';
@@ -58,4 +58,15 @@ describe('i18n catalogs', () => {
     // Assert
     expect(merge).toThrow(/defined twice/);
   });
+});
+
+it.each(['en', 'ms', 'zh'] as const)('%s sends visitors only the public controls and the Priority label', locale => {
+  const catalog = messagesFor(locale);
+  const payload = publicMessages(catalog);
+  expect(payload.landing).toEqual({ hero: catalog.landing.hero });
+  expect(payload.bookingActions).toEqual({ priority: { badge: catalog.bookingActions.priority.badge } });
+  for (const ns of ['admin', 'bookings', 'status', 'trips', 'insights', 'money', 'purchase']) {
+    expect(payload).not.toHaveProperty(ns);
+  }
+  expect(payload.shell).toEqual(catalog.shell);
 });

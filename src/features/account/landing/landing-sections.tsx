@@ -1,17 +1,4 @@
-import {
-  Banknote,
-  CalendarClock,
-  CalendarSearch,
-  ChevronDown,
-  Hourglass,
-  ListChecks,
-  MailCheck,
-  ShieldCheck,
-  Star,
-  TrainFront,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { CalendarClock, ChevronDown, ListChecks, MailCheck, Star, Users } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Mascot } from '@/components/brand/mascot';
 import { Wave } from '@/components/brand/wave';
@@ -37,9 +24,9 @@ import {
 import { dayRails } from './faq/departures';
 import { GATE_CLOSE_MIN } from './faq/ride-model';
 import { RideTimeline } from './faq/ride-timeline';
-import { StatusChips } from './faq/status-chips';
+import { Painting, Reveal } from './faq/illustrations';
 import { TERMINATE_HOURS } from './faq/status-model';
-import { FaqLead, FaqLinkButton, IconTile } from './faq/ui';
+import { FaqLead, FaqLinkButton } from './faq/ui';
 
 type T = (key: string, values?: Record<string, string | number>) => string;
 
@@ -305,17 +292,17 @@ function Faq({
   q: string;
   /** The one-line answer, shown first */
   lead: React.ReactNode;
-  /** At most one simple visual: steps, a by-status list, a term list (no boxes, no tables, no second toggle) */
+  /** Supporting details follow the short answer. */
   children?: React.ReactNode;
   id?: string;
 }) {
   return (
-    <details id={id} className="group border-sun-foreground/25 scroll-mt-24 border-b-2 border-dashed">
-      <summary className="focus-visible:outline-ink -mx-2 flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-2 py-4 text-left text-[17px] font-semibold transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-0 [&::-webkit-details-marker]:hidden">
+    <details id={id} className="group border-sun-foreground/25 scroll-mt-24 border-b">
+      <summary className="focus-visible:outline-ink -mx-2 flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-2 py-4 text-left text-[17px] font-semibold transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-0 lg:text-lg [&::-webkit-details-marker]:hidden">
         {q}
-        <span className="bg-card text-card-foreground border-ink group-open:bg-block group-open:text-block-foreground flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors">
+        <span className="flex size-8 shrink-0 items-center justify-center">
           <ChevronDown
-            className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+            className="size-5 transition-transform group-open:rotate-180 motion-reduce:transition-none"
             aria-hidden="true"
           />
         </span>
@@ -328,38 +315,24 @@ function Faq({
   );
 }
 
-/**
- * The FAQ groups, by the moment the reader is in (docs/faq-structure.md). Each is a labelled section with its own
- * anchor, listed in the "jump to a topic" row at the top.
- */
-const FAQ_GROUPS = [
-  { key: 'before', icon: CalendarSearch },
-  { key: 'waiting', icon: Hourglass },
-  { key: 'after', icon: TrainFront },
-  { key: 'money', icon: Banknote },
-  { key: 'account', icon: ShieldCheck },
-] as const satisfies readonly { key: string; icon: LucideIcon }[];
-type FaqGroupKey = (typeof FAQ_GROUPS)[number]['key'];
+const topics = { before: 'calendar', waiting: 'wait', after: 'train', money: 'refund', account: 'passport' } as const;
+type Topic = keyof typeof topics;
 
-function FaqGroup({ group, title, children }: { group: FaqGroupKey; title: string; children: React.ReactNode }) {
-  const { icon: Icon } = FAQ_GROUPS.find(g => g.key === group)!;
+function FaqGroup({ group, title, children }: { group: Topic; title: string; children: React.ReactNode }) {
   return (
-    <section id={`faq-${group}`} aria-labelledby={`faq-${group}-title`} className="mt-12 scroll-mt-20">
+    <section id={`faq-${group}`} aria-labelledby={`faq-${group}-title`} className="scroll-mt-24">
       <h3
         id={`faq-${group}-title`}
-        className="flex items-center gap-3 pb-2 text-xl leading-tight font-extrabold md:text-2xl"
+        className="flex items-center gap-4 pb-2 text-2xl leading-tight font-extrabold md:text-3xl"
       >
-        <IconTile className="size-11">
-          <Icon className="size-5" aria-hidden="true" />
-        </IconTile>
+        <Painting name={topics[group]} className="size-14 md:size-16" />
         {title}
       </h3>
-      <div className="flex flex-col">{children}</div>
+      {children}
     </section>
   );
 }
 
-/** FAQ on a full-width warm band (BunnyBooker's yellow FAQ block), one centred column. */
 export async function FaqSection() {
   const [tf, ta] = await Promise.all([getTranslations('landing.faq'), getTranslations('accountPages.landing')]);
   const t = tf as unknown as T;
@@ -379,92 +352,101 @@ export async function FaqSection() {
       className="bg-sun text-sun-foreground relative mt-24 scroll-mt-20 px-4 pt-14 pb-10 md:mt-32 md:pt-20"
     >
       <Wave fill="var(--sun)" back="var(--catch)" amp={26} className="h-14 md:h-24" />
-      <div className="mx-auto max-w-2xl">
-        <SectionHeading id="faq-title" title={t('heading')} lead={own('faqLead')} tone="sun" />
-        {/* one decorative seal for the whole FAQ: the doubts people bring, answered below */}
-        <Mascot mood="worried" className="mx-auto mt-4 w-16 md:w-20" sizes="80px" />
-        <nav aria-label={t('groups.label')} className="mt-4">
-          <ul className="flex flex-wrap justify-center gap-2.5">
-            {FAQ_GROUPS.map(g => (
-              <li key={g.key}>
-                <FaqLinkButton href={`#faq-${g.key}`} anchor>
-                  {t(`groups.${g.key}`)}
-                </FaqLinkButton>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <FaqGroup group="before" title={t('groups.before')}>
-          <Faq q={t('bb.q1.question')} lead={t('bb.q1.lead')}>
-            <HowSteps />
-          </Faq>
-          <Faq q={t('bb.q2.question')} lead={t('bb.q2.lead')}>
-            <WhyBuy />
-          </Faq>
-          <Faq q={t('bb.q6.question')} lead={t('bb.q6.lead')} />
-          <Faq
-            id="timetable"
-            q={t('ktmb.q2.question')}
-            lead={t('ktmb.q2.lead', { sg: rails.sgToJb.count, jb: rails.jbToSg.count })}
-          >
-            <Timeslots />
-          </Faq>
-          <Faq q={t('ktmb.q4.question')} lead={t('ktmb.q4.lead')}>
-            <TrainVsOther />
-          </Faq>
-          {/* Owner-gated: needs a real measured number (see ./claims.ts) */}
-          {landingClaims.successRate && landingClaims.successRatePercent != null ? (
+      <div className="mx-auto grid max-w-6xl items-start gap-10 md:grid-cols-[minmax(13rem,1fr)_minmax(0,2.4fr)] lg:gap-20">
+        <aside className="flex items-center gap-5 md:sticky md:top-24 md:block md:self-start">
+          <Mascot mood="worried" className="w-24 shrink-0 md:mb-4 md:w-36" sizes="(min-width:768px) 144px,96px" />
+          <div>
+            <h2 id="faq-title" className="text-5xl leading-none font-extrabold md:text-6xl">
+              {t('heading')}
+            </h2>
+            <p className="mt-3 text-lg leading-snug font-medium text-balance">{own('faqLead')}</p>
+          </div>
+          <nav aria-label={t('groups.label')} className="mt-7 hidden md:block">
+            <ul className="border-sun-foreground/30 border-l-2">
+              {(Object.keys(topics) as Topic[]).map(key => (
+                <li key={key}>
+                  <a
+                    href={`#faq-${key}`}
+                    className="focus-visible:outline-ink hover:border-sun-foreground -ml-0.5 flex min-h-12 items-center border-l-2 border-transparent px-4 text-base leading-tight font-bold hover:underline focus-visible:outline-2"
+                  >
+                    {t(`groups.${key}`)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+        <Reveal>
+          <FaqGroup group="before" title={t('groups.before')}>
+            <Faq q={t('bb.q1.question')} lead={t('bb.q1.lead')}>
+              <HowSteps />
+            </Faq>
+            <Faq q={t('bb.q2.question')} lead={t('bb.q2.lead')}>
+              <WhyBuy />
+            </Faq>
+            <Faq q={t('bb.q6.question')} lead={t('bb.q6.lead')} />
             <Faq
-              q={t('bb.q8.question')}
-              lead={
-                <>
-                  {t('bb.q8.answerBefore')} <b className="font-bold">{landingClaims.successRatePercent}%</b>
-                  {t('bb.q8.answerAfter')}
-                </>
-              }
-            />
-          ) : null}
-        </FaqGroup>
+              id="timetable"
+              q={t('ktmb.q2.question')}
+              lead={t('ktmb.q2.lead', { sg: rails.sgToJb.count, jb: rails.jbToSg.count })}
+            >
+              <Timeslots />
+            </Faq>
+            <Faq q={t('ktmb.q4.question')} lead={t('ktmb.q4.lead')}>
+              <TrainVsOther />
+            </Faq>
+            {/* Owner-gated: needs a real measured number (see ./claims.ts) */}
+            {landingClaims.successRate && landingClaims.successRatePercent != null ? (
+              <Faq
+                q={t('bb.q8.question')}
+                lead={
+                  <>
+                    {t('bb.q8.answerBefore')} <b className="font-bold">{landingClaims.successRatePercent}%</b>
+                    {t('bb.q8.answerAfter')}
+                  </>
+                }
+              />
+            ) : null}
+          </FaqGroup>
 
-        <FaqGroup group="waiting" title={t('groups.waiting')}>
-          <Faq q={t('bb.q3.question')} lead={t('bb.q3.lead')}>
-            <div>
-              <FaqLinkButton href="/bookings">{t('bb.q3.cta')}</FaqLinkButton>
-            </div>
-            <StatusChips />
-          </Faq>
-          <Faq id="faq-statuses" q={t('bb.statuses.question')} lead={t('bb.statuses.lead')}>
-            <StatusMeanings />
-          </Faq>
-          <Faq id="faq-words" q={t('bb.words.question')} lead={t('bb.words.lead')}>
-            <WordMeanings />
-          </Faq>
-        </FaqGroup>
+          <FaqGroup group="waiting" title={t('groups.waiting')}>
+            <Faq q={t('bb.q3.question')} lead={t('bb.q3.lead')}>
+              <div>
+                <FaqLinkButton href="/bookings">{t('bb.q3.cta')}</FaqLinkButton>
+              </div>
+            </Faq>
+            <Faq id="faq-statuses" q={t('bb.statuses.question')} lead={t('bb.statuses.lead')}>
+              <StatusMeanings />
+            </Faq>
+            <Faq id="faq-words" q={t('bb.words.question')} lead={t('bb.words.lead')}>
+              <WordMeanings />
+            </Faq>
+          </FaqGroup>
 
-        <FaqGroup group="after" title={t('groups.after')}>
-          <Faq id="faq-change" q={t('bb.q4.question')} lead={t('bb.q4.lead', { hours: TERMINATE_HOURS })}>
-            <ChangeByStatus />
-            {policyLink}
-          </Faq>
-          <Faq id="faq-ride" q={t('ktmb.q1.question')} lead={t('ktmb.q1.lead', gates)}>
-            <RideTimeline />
-          </Faq>
-          <Faq id="faq-gates" q={t('ktmb.q3.question')} lead={t('ktmb.q3.lead', gates)} />
-        </FaqGroup>
+          <FaqGroup group="after" title={t('groups.after')}>
+            <Faq id="faq-change" q={t('bb.q4.question')} lead={t('bb.q4.lead', { hours: TERMINATE_HOURS })}>
+              <ChangeByStatus />
+              {policyLink}
+            </Faq>
+            <Faq id="faq-ride" q={t('ktmb.q1.question')} lead={t('ktmb.q1.lead', gates)}>
+              <RideTimeline />
+            </Faq>
+            <Faq id="faq-gates" q={t('ktmb.q3.question')} lead={t('ktmb.q3.lead', gates)} />
+          </FaqGroup>
 
-        <FaqGroup group="money" title={t('groups.money')}>
-          <Faq id="faq-refunds" q={t('bb.q5.question')} lead={t('bb.q5.lead')}>
-            <MoneyByMoment />
-            {policyLink}
-          </Faq>
-        </FaqGroup>
+          <FaqGroup group="money" title={t('groups.money')}>
+            <Faq id="faq-refunds" q={t('bb.q5.question')} lead={t('bb.q5.lead')}>
+              <MoneyByMoment />
+              {policyLink}
+            </Faq>
+          </FaqGroup>
 
-        <FaqGroup group="account" title={t('groups.account')}>
-          <Faq id="faq-data" q={t('bb.q7.question')} lead={t('bb.q7.lead')}>
-            <DataHandling />
-          </Faq>
-        </FaqGroup>
+          <FaqGroup group="account" title={t('groups.account')}>
+            <Faq id="faq-data" q={t('bb.q7.question')} lead={t('bb.q7.lead')}>
+              <DataHandling />
+            </Faq>
+          </FaqGroup>
+        </Reveal>
       </div>
     </section>
   );

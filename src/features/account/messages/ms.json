@@ -61,7 +61,7 @@
         },
         "step3": {
           "title": "Kami berjaga",
-          "body": "Sistem kami memantau KTMB untuk tempat duduk tren anda yang dilepaskan atau dikembalikan."
+          "body": "Kami menunggu tempat baharu atau yang dikembalikan bagi tren anda."
         },
         "step4": {
           "title": "Dapat!",
@@ -79,7 +79,7 @@
         },
         "status": {
           "title": "Semak status bila-bila masa",
-          "body": "Setiap tiket sama ada Belum selesai atau Dibeli, hanya satu ketukan."
+          "body": "Lihat tiket yang sudah ditempah dan yang masih dalam giliran."
         },
         "preorder": {
           "title": "Tempah awal untuk sebarang tarikh",

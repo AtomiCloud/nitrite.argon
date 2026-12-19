@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { purposeForStatus } from './booking-purpose';
 import { auditHref, dayRange, parseAuditFilters } from './audit-query';
 import {
   REASON_CODES,
@@ -8,7 +9,6 @@ import {
   isLive,
   isMaskedFor,
   isMaskedNumber,
-  purposeForStatus,
   revealFailureKind,
   validateReveal,
 } from './logic';
