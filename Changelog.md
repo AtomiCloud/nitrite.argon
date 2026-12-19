@@ -1,3 +1,10 @@
+## [1.22.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.21.2...v1.22.0) (2026-12-19)
+
+
+### ✨ Features ✨
+
+* **booking:** two-route direction toggle replaces the swap button ([#88](https://github.com/AtomiCloud/nitrite.argon/issues/88)) ([53b0f3f](https://github.com/AtomiCloud/nitrite.argon/commit/53b0f3f0b4f8360414ebb0102aa08a45be42c769))
+
 ## [1.21.2](https://github.com/AtomiCloud/nitrite.argon/compare/v1.21.1...v1.21.2) (2026-12-19)
 
 
