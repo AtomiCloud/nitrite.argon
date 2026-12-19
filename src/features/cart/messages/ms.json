@@ -4,15 +4,15 @@
     "trips": "{count, plural, other {# perjalanan}}",
     "empty": {
       "title": "Troli anda kosong",
-      "body": "Pilih tren, kemudian ketik “Tambah ke troli”. Tambah seberapa banyak perjalanan yang anda mahu dan bayar semuanya sekali gus.",
+      "body": "Pilih tren, kemudian ketik “Tambah ke troli”. Tambah seberapa banyak perjalanan yang anda mahu dan buat pembayaran untuk semuanya bersama.",
       "cta": "Cari perjalanan"
     },
     "add": {
       "button": "Tambah ke troli",
-      "hint": "Ada lebih daripada satu perjalanan? Tambah yang ini ke troli dan bayar semuanya sekali gus.",
+      "hint": "Ada lebih daripada satu perjalanan? Tambah yang ini ke troli dan buat pembayaran untuk semuanya bersama.",
       "short": "Tambah ke troli",
       "title": "Ditambah ke troli anda",
-      "body": "{count, plural, other {# perjalanan}} dalam troli anda. Tambah lagi, atau bayar semuanya sekali gus.",
+      "body": "{count, plural, other {# perjalanan}} dalam troli anda. Tambah lagi, atau buat pembayaran untuk semuanya bersama.",
       "viewCart": "Lihat troli",
       "another": "Tambah perjalanan lain",
       "duplicate": "Penumpang ini sudah ada dalam troli anda untuk tren itu.",
@@ -76,7 +76,9 @@
       "problems": "Beberapa perjalanan tidak dapat ditempah sekarang. Tiada apa yang ditempah.",
       "cardRequired": "Simpan kad aktif dahulu, kemudian tempah.",
       "unavailable": "Menempah beberapa perjalanan sekali gus dimatikan buat masa ini.",
-      "failed": "Kami tidak dapat menempah perjalanan ini."
+      "failed": "Kami tidak dapat menempah perjalanan ini.",
+      "storageFailed": "Pelayar anda tidak menyimpan rekod pembayaran ini, jadi kami tidak menghantarnya. Benarkan storan laman dan cuba lagi.",
+      "cleanupFailed": "Telah ditempah! Pelayar anda tidak mengosongkan troli, jadi buang sendiri perjalanan yang baru ditempah."
     },
     "unconfirmed": {
       "title": "Kami tidak pasti perjalanan ini telah ditempah",

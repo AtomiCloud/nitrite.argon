@@ -383,3 +383,23 @@ test('a browser that will not keep the cart says so, and shows nothing as added'
   await expect(page.getByText('would not save the cart')).toBeVisible();
   await expect(page.getByTestId('cart-added')).toHaveCount(0);
 });
+
+test('the check-and-retry offer stays reachable even when the cart has been emptied', async ({ page, request }) => {
+  await addTrip(page, EARLY);
+  await page.getByTestId('cart-view').click();
+  await expect(page).toHaveURL(/\/cart$/);
+  await request.post(`${ZINC_URL}/__mock/cart/reset`, { data: { loseAnswer: true } });
+  await reviewCart(page).click();
+  await page.getByTestId('cart-pay').click();
+  await expect(page.getByTestId('cart-unconfirmed')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // the customer removes the trip: the cart is empty, but the payment with no known outcome is still offered
+  await page.getByTestId('cart-remove').click();
+  await expect(page.getByTestId('cart-empty')).toBeVisible();
+  await expect(page.getByTestId('cart-unresolved')).toBeVisible();
+  await page.getByTestId('cart-resume').click();
+  await page.getByTestId('cart-retry').click();
+  await expect(page).toHaveURL(/\/cart\/success/);
+  expect((await log(page)).submissions).toHaveLength(1);
+});

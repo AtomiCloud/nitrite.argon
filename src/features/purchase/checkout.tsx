@@ -58,7 +58,7 @@ export interface CheckoutProps {
   card?: SavedCard | null;
   /** Airwallex env for the inline save-card form ('fake' shows the test form) */
   airwallexEnv?: AirwallexEnv;
-  /** several trips in one payment: set when zinc has it on and this booking is for the signed-in user */
+  /** several trips in one checkout: set when zinc has it on and this booking is for the signed-in user */
   cart?: { userId: string; max: number } | null;
   /** injectable for tests */
   cardApi?: CardApi;

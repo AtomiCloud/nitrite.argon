@@ -1,5 +1,6 @@
 import type { CartLine } from './model';
 import type { PassengerDetails } from '@/features/purchase/model';
+import { cartSignature } from './line-view';
 
 /**
  * The cart lives in the browser (localStorage), one per signed-in user, and is cleared when the payment succeeds.
@@ -109,11 +110,15 @@ export function writeCart(userId: string, lines: CartLine[], s: Store | null = b
   return saved;
 }
 
-/** Remove the trips that were paid for; a trip added meanwhile (another tab) stays. */
-export function removePaid(userId: string, paid: ReadonlySet<string>, s?: Store | null): boolean {
+/**
+ * Remove the trips that were paid for. A trip is the paid one only when its id AND its content are what was sent: a
+ * trip added meanwhile (another tab), or the same trip edited since, stays. Returns false when the cart could not be saved.
+ */
+export function removePaid(userId: string, paid: CartLine[], s?: Store | null): boolean {
+  const sent = new Map(paid.map(l => [l.id, cartSignature([l])]));
   return writeCart(
     userId,
-    readCart(userId, s).filter(l => !paid.has(l.id)),
+    readCart(userId, s).filter(l => sent.get(l.id) !== cartSignature([l])),
     s,
   );
 }

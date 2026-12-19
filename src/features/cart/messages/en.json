@@ -4,15 +4,15 @@
     "trips": "{count, plural, one {# trip} other {# trips}}",
     "empty": {
       "title": "Your cart is empty",
-      "body": "Pick a train, then tap “Add to cart”. Add as many trips as you like and pay for them all at once.",
+      "body": "Pick a train, then tap “Add to cart”. Add as many trips as you like and check out for all of them together.",
       "cta": "Find a trip"
     },
     "add": {
       "button": "Add to cart",
-      "hint": "Going on more than one trip? Add this one to your cart and pay for them all at once.",
+      "hint": "Going on more than one trip? Add this one to your cart and check out for all of them together.",
       "short": "Add to cart",
       "title": "Added to your cart",
-      "body": "{count, plural, one {# trip is} other {# trips are}} in your cart. Add more, or pay for them all at once.",
+      "body": "{count, plural, one {# trip is} other {# trips are}} in your cart. Add more, or check out for all of them together.",
       "viewCart": "View cart",
       "another": "Add another trip",
       "duplicate": "This passenger is already in your cart for that train.",
@@ -76,7 +76,9 @@
       "problems": "Some trips cannot be booked now. Nothing was booked.",
       "cardRequired": "Save an active card first, then book.",
       "unavailable": "Booking several trips at once is switched off right now.",
-      "failed": "We could not book these trips."
+      "failed": "We could not book these trips.",
+      "storageFailed": "Your browser would not keep a record of this payment, so we did not send it. Allow site storage and try again.",
+      "cleanupFailed": "Booked! Your browser would not clear the cart, so remove the trips you just booked yourself."
     },
     "unconfirmed": {
       "title": "We are not sure these trips were booked",

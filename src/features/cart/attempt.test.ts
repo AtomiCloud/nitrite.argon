@@ -1,6 +1,13 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { CartLine } from './model';
-import { cartAttemptSlot, decodeConfirmed, encodeConfirmed, readUnresolved } from './attempt';
+import {
+  cartAttemptSlot,
+  clearUnresolved,
+  decodeConfirmed,
+  encodeConfirmed,
+  markUnresolved,
+  readUnresolved,
+} from './attempt';
 
 const line = (over: Partial<CartLine> = {}): CartLine => ({
   id: 'a',
@@ -47,26 +54,35 @@ describe('confirmed cart', () => {
   });
 });
 
-describe('readUnresolved', () => {
-  afterEach(() => vi.unstubAllGlobals());
+describe('markUnresolved', () => {
+  const memory = () => {
+    const m = new Map<string, string>();
+    return {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+      removeItem: (k: string) => void m.delete(k),
+    };
+  };
 
-  it('finds the stored attempt of this user and its body', () => {
+  it('stores the attempt with its whole body, readable by any tab, and clears it', () => {
     // Arrange
+    const s = memory();
     const c = { lines: [line()], costs: ['12'], total: '12' };
-    const store = new Map<string, string>([
-      ['purchase-attempt:cart:u1', JSON.stringify({ key: 'k1', at: 1, quote: encodeConfirmed(c) })],
-    ]);
-    vi.stubGlobal('sessionStorage', {
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => void store.set(k, v),
-      removeItem: (k: string) => void store.delete(k),
-    });
     // Act
-    const mine = readUnresolved('u1');
-    const other = readUnresolved('u2');
+    const a = markUnresolved('u1', c, s);
     // Assert
-    expect(mine?.attempt.key).toBe('k1');
-    expect(mine?.confirmed).toEqual(c);
-    expect(other).toBeNull();
+    expect(a).not.toBeNull();
+    expect(readUnresolved('u1', s)?.confirmed).toEqual(c);
+    clearUnresolved('u1', s);
+    expect(readUnresolved('u1', s)).toBeNull();
+  });
+
+  it('says so when the browser would not keep it, so the payment is not sent', () => {
+    // Arrange
+    const forgetful = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
+    // Act
+    const a = markUnresolved('u1', { lines: [line()], costs: ['12'], total: '12' }, forgetful);
+    // Assert
+    expect(a).toBeNull();
   });
 });

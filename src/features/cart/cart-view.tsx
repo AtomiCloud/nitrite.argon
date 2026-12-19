@@ -28,9 +28,9 @@ import { cartSignature, latestTrip, lineDate, problemKey } from './line-view';
 import { effectiveCartMethod, type CartMethods } from './methods';
 import type { CartLine, CartMethod, CartQuote } from './model';
 import { PassengerEditDialog } from './passenger-edit-dialog';
-import { readUnresolved, type ConfirmedCart } from './attempt';
+import type { ConfirmedCart } from './attempt';
 import { removeLine, updateLine, writeCart } from './store';
-import { useCart } from './use-cart';
+import { useCart, useUnresolved } from './use-cart';
 
 /** The answer to one question (these lines, this refresh); an answer to an older question is never shown as current. */
 type QuoteState =
@@ -53,7 +53,7 @@ export interface CartViewProps {
 
 /**
  * The cart page (phone first): the trips, who travels on each, the price from zinc's quote-lines (re-asked on every
- * change), and ONE payment for all of them. The payment step is a method picker, so a second way to pay slots in
+ * change), and ONE checkout for all of them. The payment step is a method picker, so a second way to pay slots in
  * beside the card without touching the trip list.
  */
 export function CartView({
@@ -170,10 +170,8 @@ export function CartView({
   const [confirming, setConfirming] = useState<CartConfirming | null>(null);
   // the confirmation on screen is the unresolved attempt being checked (not a fresh one)
   const [resumed, setResumed] = useState(false);
-  // bumped when the unresolved attempt changes under us, so it is read again
-  const [, setTick] = useState(0);
   // a payment whose outcome nobody saw (this page, or before a reload): nothing else may be paid until it is resolved
-  const unresolved = ready ? readUnresolved(userId) : null;
+  const unresolved = useUnresolved(userId);
 
   function resume() {
     const c: ConfirmedCart | null = unresolved?.confirmed ?? null;
@@ -206,6 +204,46 @@ export function CartView({
 
   const canPay = method != null && quote != null && !problemsAny && lines.length > 0 && unresolved == null;
 
+  // an unresolved payment stays reachable whatever the cart holds (even an emptied one)
+  const recovery =
+    unresolved != null && confirming == null ? (
+      <section
+        role="alert"
+        className="bg-warning-soft text-warning-soft-foreground mb-4 flex flex-col gap-2 rounded-xl p-4 text-sm"
+        data-testid="cart-unresolved"
+      >
+        <p className="font-semibold">{tu('title')}</p>
+        <p>{tu('body')}</p>
+        <Button size="sm" className="w-fit" onClick={resume} data-testid="cart-resume">
+          {tu('resume')}
+        </Button>
+      </section>
+    ) : null;
+
+  const confirmDialog = (
+    <CartConfirmDialog
+      open={confirming != null}
+      onOpenChange={o => {
+        if (!o) setConfirming(null);
+      }}
+      confirming={confirming}
+      userId={userId}
+      valid={
+        confirming == null ||
+        resumed ||
+        (confirming.method === method && cardReady && cartSignature(confirming.lines) === sig)
+      }
+      onChanged={why => {
+        setConfirming(null);
+        // only a moved price is "prices changed"; a trip that cannot be booked is shown on its own line
+        if (why === 'price-changed') setChanged(true);
+        setRefresh(n => n + 1);
+      }}
+      onResolved={() => setConfirming(null)}
+      port={portOverride}
+    />
+  );
+
   if (!ready) return <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-12" aria-busy="true" />;
 
   if (lines.length === 0) {
@@ -223,6 +261,8 @@ export function CartView({
             </Button>
           }
         />
+        {recovery}
+        {confirmDialog}
       </div>
     );
   }
@@ -257,19 +297,7 @@ export function CartView({
         {t('trips', { count: lines.length })}
       </p>
 
-      {unresolved != null && confirming == null ? (
-        <section
-          role="alert"
-          className="bg-warning-soft text-warning-soft-foreground mb-4 flex flex-col gap-2 rounded-xl p-4 text-sm"
-          data-testid="cart-unresolved"
-        >
-          <p className="font-semibold">{tu('title')}</p>
-          <p>{tu('body')}</p>
-          <Button size="sm" className="w-fit" onClick={resume} data-testid="cart-resume">
-            {tu('resume')}
-          </Button>
-        </section>
-      ) : null}
+      {recovery}
 
       {changed ? (
         <p
@@ -540,33 +568,7 @@ export function CartView({
         }}
       />
 
-      <CartConfirmDialog
-        open={confirming != null}
-        onOpenChange={o => {
-          if (!o) {
-            setConfirming(null);
-            setTick(n => n + 1);
-          }
-        }}
-        confirming={confirming}
-        userId={userId}
-        valid={
-          confirming == null ||
-          resumed ||
-          (confirming.method === method && cardReady && cartSignature(confirming.lines) === sig)
-        }
-        onChanged={why => {
-          setConfirming(null);
-          // only a moved price is "prices changed"; a trip that cannot be booked is shown on its own line
-          if (why === 'price-changed') setChanged(true);
-          setRefresh(n => n + 1);
-        }}
-        onResolved={() => {
-          setConfirming(null);
-          setTick(n => n + 1);
-        }}
-        port={portOverride}
-      />
+      {confirmDialog}
     </div>
   );
 }

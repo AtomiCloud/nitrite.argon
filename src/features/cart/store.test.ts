@@ -121,7 +121,7 @@ describe('cart store', () => {
     // a third trip arrives from another tab while the payment is in flight
     writeCart('u1', [...readCart('u1', s), line({ id: 'c', time: '12:00:00' })], s);
     // Act
-    removePaid('u1', new Set(['a', 'b']), s);
+    removePaid('u1', [line(), line({ id: 'b', time: '10:45:00' })], s);
     // Assert
     expect(readCart('u1', s).map(l => l.id)).toEqual(['c']);
   });

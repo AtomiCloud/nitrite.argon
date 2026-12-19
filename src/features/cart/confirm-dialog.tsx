@@ -20,9 +20,9 @@ import { track } from '@/lib/analytics';
 import { problemMessage } from '@/lib/api/problem';
 import { startNavProgress } from '@/lib/loading';
 import { brand } from '@/lib/brand';
-import { markPending, readPending, type PendingAttempt } from '@/features/purchase/attempt';
+import type { PendingAttempt } from '@/features/purchase/attempt';
 import { cartApi, type CartPort } from './api';
-import { cartAttemptSlot, clearUnresolved, decodeConfirmed, encodeConfirmed, type ConfirmedCart } from './attempt';
+import { clearUnresolved, decodeConfirmed, markUnresolved, readUnresolved, type ConfirmedCart } from './attempt';
 import type { CartMethod } from './model';
 import { lineDate } from './line-view';
 import { submitCart } from './submit';
@@ -77,17 +77,26 @@ export function CartConfirmDialog({
   const [, setEpoch] = useState(0);
   const [done, setDone] = useState(false);
 
-  // ONE slot per user: an attempt whose outcome nobody saw (this page, or before a reload)
-  const slot = cartAttemptSlot(userId);
-  const pending = confirming != null && typeof window !== 'undefined' ? readPending(slot) : null;
+  // ONE slot per user (shared by every tab): an attempt whose outcome nobody saw (this page, another tab, or before a reload)
+  const pending =
+    confirming != null && typeof window !== 'undefined' ? (readUnresolved(userId)?.attempt ?? null) : null;
   // a stored body that cannot be read back cannot be re-sent exactly: the customer has to look and start over
   const conflict = keyConflict || (pending != null && decodeConfirmed(pending.quote) == null);
   const blocked = unconfirmed || (pending != null && !submitting && !done);
 
+  // the outcome is known (booked, or definitely refused): nothing of the attempt may linger in this dialog
+  function settled() {
+    clearUnresolved(userId);
+    attemptRef.current = null;
+    inFlight.current = false;
+    setUnconfirmed(false);
+    setKeyConflict(false);
+  }
+
   async function run(mode: 'fresh' | 'again') {
     if (confirming == null || inFlight.current) return;
     if (mode === 'fresh' && (blocked || !valid)) return;
-    const earlier = mode === 'again' ? (readPending(slot) ?? attemptRef.current) : null;
+    const earlier = mode === 'again' ? (readUnresolved(userId)?.attempt ?? attemptRef.current) : null;
     if (mode === 'again' && earlier == null) return;
     // a re-send carries the EXACT body of the first call (its lines, costs and total), whatever the cart looks like now
     const sent = earlier == null ? confirming : decodeConfirmed(earlier.quote);
@@ -101,13 +110,14 @@ export function CartConfirmDialog({
     track('Buy');
     // written BEFORE the request leaves, so a reload mid-request is still an unresolved attempt
     const attempt =
-      earlier ??
-      markPending(
-        slot,
-        undefined,
-        undefined,
-        encodeConfirmed({ lines: confirming.lines, costs: confirming.costs, total: confirming.total }),
-      );
+      earlier ?? markUnresolved(userId, { lines: confirming.lines, costs: confirming.costs, total: confirming.total });
+    if (attempt == null) {
+      // the browser would not keep the attempt, so a lost answer could not be recovered: do not send
+      setSubmitting(false);
+      inFlight.current = false;
+      toast.error(t('storageFailed'));
+      return;
+    }
     attemptRef.current = attempt;
     let r: Awaited<ReturnType<typeof submitCart>>;
     try {
@@ -139,7 +149,7 @@ export function CartConfirmDialog({
         // booked: the marker goes and so do the trips that were paid for (a trip added in another tab stays), but the
         // in-flight latch STAYS set so a tap during the navigation cannot pay a second time
         clearUnresolved(userId);
-        removePaid(userId, new Set(sent.lines.map(l => l.id)));
+        if (!removePaid(userId, sent.lines)) toast.warning(t('cleanupFailed'));
         setDone(true);
         const q = new URLSearchParams({ ids: r.result.bookingIds.join(',') });
         startNavProgress();
@@ -148,28 +158,24 @@ export function CartConfirmDialog({
       }
       case 'price-changed':
       case 'line-problems':
-        clearUnresolved(userId);
-        inFlight.current = false;
+        settled();
         toast.warning(r.kind === 'price-changed' ? t('priceChanged') : t('problems'));
         onChanged(r.kind);
         return;
       case 'card-required':
-        clearUnresolved(userId);
-        inFlight.current = false;
+        settled();
         toast.error(t('cardRequired'));
         onOpenChange(false);
         router.refresh();
         return;
       case 'unavailable':
-        clearUnresolved(userId);
-        inFlight.current = false;
+        settled();
         toast.error(t('unavailable'));
         onOpenChange(false);
         router.refresh();
         return;
       case 'failed':
-        clearUnresolved(userId);
-        inFlight.current = false;
+        settled();
         toast.error(problemMessage(r.problem));
         onOpenChange(false);
         router.refresh();
@@ -179,11 +185,7 @@ export function CartConfirmDialog({
 
   // the customer has looked at My bookings and it is not there: the attempt is resolved, paying is open again
   function startOver() {
-    clearUnresolved(userId);
-    attemptRef.current = null;
-    inFlight.current = false;
-    setUnconfirmed(false);
-    setKeyConflict(false);
+    settled();
     setEpoch(n => n + 1);
     onResolved();
   }

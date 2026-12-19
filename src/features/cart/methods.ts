@@ -8,7 +8,7 @@ export interface CartMethods {
   initial: CartMethod | null;
 }
 
-/** Whether the cart exists at all: zinc accepts several trips in one payment (the card gates are part of that). */
+/** Whether the cart exists at all: zinc accepts several trips in one checkout (the card gates are part of that). */
 export const cartVisible = (f: Pick<PaymentFeatures, 'multiTripSubmit'>): boolean => f.multiTripSubmit;
 
 /**
