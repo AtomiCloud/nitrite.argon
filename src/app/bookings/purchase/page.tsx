@@ -36,7 +36,8 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
     // argon: the purchase is for ?userId (admins may buy for a user); zinc authorizes it
     userId: one(sp.userId) || ownUserId,
   };
-  // card-only fork: the card is the way to pay unless zinc still has the wallet on (or an admin buys for a user)
+  // the card is the way to pay for yourself (never the wallet, even as admin); the wallet is only an admin's assisted
+  // purchase for another user
   const options = paymentOptions({ features, isAdmin: viewer.isAdmin, forSelf: query.userId === ownUserId });
   // the checkout data and the saved card are independent: one round trip to zinc, not two in a row
   const [data, saved] = await Promise.all([

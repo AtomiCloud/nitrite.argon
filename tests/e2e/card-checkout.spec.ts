@@ -188,24 +188,23 @@ test('zinc refusing the card booking is shown and nothing is queued', async ({ p
   expect((await state(page)).purchases).toHaveLength(0);
 });
 
-test('while the wallet is still on, both ways to pay show and the wallet keeps its balance gate', async ({
+test('with the wallet-purchase flag still on, buying for yourself is card only (no picker, no wallet)', async ({
   page,
 }, info) => {
   await reset(page.request, {});
   await page.goto(checkoutUrl);
-  await expect(page.getByTestId('pay-method')).toBeVisible();
-  await expect(page.getByTestId('method-card')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('card-payment')).toBeVisible();
+  await expect(page.getByTestId('pay-method')).toHaveCount(0);
+  await expect(page.getByTestId('method-wallet')).toHaveCount(0);
   await expect(page.getByTestId('wallet-card')).toHaveCount(0);
-  await page.getByTestId('method-wallet').click();
-  await expect(page.getByTestId('wallet-card')).toBeVisible();
-  await expect(page.getByTestId('card-payment')).toHaveCount(0);
-  await shot(page, info, 'both-methods-wallet');
-  // a wallet checkout may still pay a boost
+  await shot(page, info, 'wallet-flag-on-card-only');
+  // a card checkout may still pay a boost
   await expect(page.getByRole('switch', { name: /priority queue/i })).toBeVisible();
 });
 
-test('card feature off and wallet off: booking is switched off, the button is disabled', async ({ page }) => {
-  test.skip(ADMIN_RUN, 'customer view: an admin keeps the assisted wallet purchase');
+test('card feature off and wallet off: booking is switched off, the button is disabled (admin buying for self too)', async ({
+  page,
+}) => {
   await reset(page.request, { features: { ...CARD_ONLY, cardBookings: false } });
   await page.goto(checkoutUrl);
   await expect(page.getByTestId('booking-off')).toBeVisible({ timeout: 15_000 });
@@ -213,10 +212,11 @@ test('card feature off and wallet off: booking is switched off, the button is di
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('admin: card bookings and wallet purchase off still leave the assisted wallet purchase', async ({ page }) => {
+test('admin buying for SOMEONE ELSE keeps the assisted wallet purchase (never their own card)', async ({ page }) => {
   test.skip(!ADMIN_RUN, 'needs AUTH_MOCK_ROLES=admin');
   await reset(page.request, { features: { ...CARD_ONLY, cardBookings: false } });
-  await page.goto(checkoutUrl);
+  await page.goto(checkoutUrl.replace('userId=mock-user-0001', 'userId=u-0002-aaaa-bbbb-cccc'));
+  await expect(page.getByTestId('wallet-card')).toBeVisible({ timeout: 15_000 });
   await expect(review(page)).toBeEnabled({ timeout: 15_000 });
   await expect(page.getByTestId('booking-off')).toHaveCount(0);
   await expect(page.getByTestId('card-payment')).toHaveCount(0);
@@ -347,6 +347,10 @@ test('a card that expires before the trip cannot book it and asks for a new one'
 });
 
 test('the payment method radios work with the arrow keys', async ({ page }) => {
+  test.skip(
+    true,
+    'no second way to pay at Buy until PayNow ships (owner: never the wallet for yourself); the PayNow PR points this at Card | PayNow',
+  );
   await reset(page.request, {});
   await page.goto(checkoutUrl);
   const card = page.getByTestId('method-card');
@@ -364,6 +368,10 @@ test('the payment method radios work with the arrow keys', async ({ page }) => {
 });
 
 test('switching to the wallet and back starts a fresh card form', async ({ page }) => {
+  test.skip(
+    true,
+    'no second way to pay at Buy until PayNow ships (owner: never the wallet for yourself); the PayNow PR points this at Card | PayNow',
+  );
   await reset(page.request, { card: null });
   await page.goto(checkoutUrl);
   await page.getByTestId('checkout-add-card').click();
@@ -542,6 +550,10 @@ test('a card saved on the hosted page and then removed behind the page does not 
 });
 
 test('a card form requested and abandoned does not reopen when its late answer arrives', async ({ page }) => {
+  test.skip(
+    true,
+    'no second way to pay at Buy until PayNow ships (owner: never the wallet for yourself); the PayNow PR points this at Card | PayNow',
+  );
   await reset(page.request, { card: null });
   await page.route('**/api/zinc/**/Card/setup', async route => {
     await new Promise(r => setTimeout(r, 2000));
@@ -628,6 +640,10 @@ test('zinc refusing a second booking of the same passenger (already_booked) is a
 
 test.describe('checkout polish (Mobbin): radio chips, price sheet, inline change, valid marks', () => {
   test('Card and Wallet are radio chips with a detail line saying what each one is', async ({ page }) => {
+    test.skip(
+      true,
+      'no second way to pay at Buy until PayNow ships (owner: never the wallet for yourself); the PayNow PR points this at Card | PayNow',
+    );
     // arrange
     await reset(page.request, {});
     // act
@@ -763,6 +779,10 @@ test.describe('checkout polish (Mobbin): radio chips, price sheet, inline change
     page,
   }, info) => {
     test.skip(info.project.name !== 'mobile', 'phone only');
+    test.skip(
+      true,
+      'no second way to pay at Buy until PayNow ships (owner: never the wallet for yourself); the PayNow PR points this at Card | PayNow',
+    );
     // arrange: American Express is the longest brand; an $8.50 wallet is short of the $10.80 total
     await reset(page.request, { card: { brand: 'american_express', last4: '1005' } });
     await setBalance(page, 8.5);
