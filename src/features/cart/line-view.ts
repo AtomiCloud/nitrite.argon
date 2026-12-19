@@ -28,6 +28,8 @@ export function cartSignature(lines: CartLine[]): string {
         l.passenger.passportExpiry,
         l.passenger.gender,
         l.priority,
+        (l.alternativeTimes ?? []).join(','),
+        l.together === true,
       ].join('|'),
     )
     .join('\n');

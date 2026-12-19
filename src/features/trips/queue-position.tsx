@@ -9,6 +9,7 @@ import type { BookingQueue } from './model';
 import { queueView } from './queue';
 import type { Actor } from './types';
 import { updatedAgo } from './updated-ago';
+import { useFormat } from '@/hooks/use-format';
 import { BrandLoader } from '@/components/brand/brand-loader';
 
 /**
@@ -30,6 +31,8 @@ export function QueuePosition({
   const t = useTranslations('bookingActions.queue');
   const tu = useTranslations('trips.queueUpdated');
   const tb = useTranslations('busy');
+  const ts = useTranslations('bookings.slots');
+  const f = useFormat();
   const locale = useLocale();
   const [queue, setQueue] = useState<BookingQueue | null>(null);
   const [loading, setLoading] = useState(true);
@@ -96,6 +99,38 @@ export function QueuePosition({
         <span className="sr-only">{t('refresh')}</span>
       </div>
     ) : null;
+  }
+
+  // a several-times booking waits in a queue at each of its times: show the place for every one
+  if (queue.slots != null && queue.slots.length > 0) {
+    return (
+      <div className={`flex flex-col gap-1 text-sm ${wrap}`} data-testid="queue-slots">
+        <ul className="flex flex-col gap-0.5" aria-label={ts('queueLabel')}>
+          {[...queue.slots]
+            .sort((a, b) => a.time.localeCompare(b.time))
+            .map(s => (
+              <li key={s.time} className="flex items-center gap-2" data-testid="queue-slot" data-time={s.time}>
+                <span className="tabular font-semibold">{f.clock(s.time, { hourCycle: 'h12' })}</span>
+                <span className="text-muted-foreground">
+                  {s.position == null || s.total == null
+                    ? ts('gone')
+                    : s.position === 1
+                      ? ts('next')
+                      : ts('place', { position: s.position, total: s.total })}
+                </span>
+              </li>
+            ))}
+        </ul>
+        <div className="flex items-center gap-1">
+          {refreshButton}
+          {updatedAt != null && now != null ? (
+            <span className="text-muted-foreground text-xs" data-testid="queue-updated" aria-live="off">
+              {tu('label', { when: updatedAgo((now - updatedAt) / 1000, locale) })}
+            </span>
+          ) : null}
+        </div>
+      </div>
+    );
   }
 
   const view = queueView(queue, priority);

@@ -53,6 +53,11 @@
       "priority_unavailable": "现在无法使用优先加速。",
       "priority_full": "这个班次的优先名额已满。",
       "price_changed": "价格有变动。",
+      "multi_slot_unavailable": "现在无法为一个行程列出多个时间。请只保留一个时间。",
+      "party_unavailable": "现在无法让大家坐同一班车。",
+      "slots_price_differs": "这些时间的价格不同。请只保留价格相同的时间。",
+      "party_mismatch": "要坐同一班车，大家需要相同的日期、方向和时间。",
+      "payment_method_unavailable": "多个时间只能用银行卡付款。",
       "other": "这个行程无法预订。"
     },
     "pay": {
@@ -79,7 +84,8 @@
       "failed": "无法预订这些行程。",
       "storageFailed": "浏览器没有保存这次付款的记录，所以我们没有发送。请允许网站存储后再试。",
       "cleanupFailed": "已预订！但浏览器没有清空购物车，请自行移除刚预订的行程。",
-      "clearFailed": "浏览器没有清除付款记录。若仍显示“查看并重试”，请先打开“我的预订”，再选择“我已查看，重新开始”。"
+      "clearFailed": "浏览器没有清除付款记录。若仍显示“查看并重试”，请先打开“我的预订”，再选择“我已查看，重新开始”。",
+      "attemptChanged": "这笔付款在另一个标签页中已变动。请先查看，再重试。"
     },
     "unconfirmed": {
       "title": "我们不确定这些行程是否已预订",

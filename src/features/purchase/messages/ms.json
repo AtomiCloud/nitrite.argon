@@ -10,6 +10,33 @@
     "walletBalance": "Baki {amount}",
     "walletShort": "Kurang {amount}",
     "fieldOk": "Nampak baik",
-    "cardRowLabel": "Kad dalam fail"
+    "cardRowLabel": "Kad dalam fail",
+    "multiSlot": {
+      "title": "Waktu lain yang sesuai untuk anda",
+      "hint": "Boleh pergi lebih awal atau lewat? Tambah sehingga {count} waktu lagi pada hari yang sama. Kami beli yang pertama kosong.",
+      "add": "Tambah waktu lain",
+      "change": "Tukar waktu",
+      "sheetBody": "Pilih sehingga {count} waktu lagi pada {date}. Anda tetap dapat satu tiket, pada waktu yang kosong dahulu.",
+      "pickMore": "{count, plural, other {Anda boleh pilih # waktu lagi}}",
+      "limitReached": "Itu had maksimum: {max} waktu semuanya.",
+      "differentPrice": "Harga berbeza",
+      "priceUnknown": "Harga tidak tersedia",
+      "empty": "Tiada waktu lain dibuka pada hari ini.",
+      "loadError": "Kami tidak dapat memuatkan waktu. Cuba lagi.",
+      "retry": "Cuba lagi",
+      "done": "Siap",
+      "clear": "Kosongkan semua",
+      "summary": "kami beli yang pertama kosong. Anda dapat satu tiket.",
+      "noBoost": "Dorongan keutamaan tidak tersedia apabila anda senaraikan beberapa waktu.",
+      "cardOnly": "Beberapa waktu dibayar dengan kad.",
+      "dropExtras": "Guna {time} sahaja",
+      "party": {
+        "title": "Kekalkan kami dalam tren yang sama",
+        "limit": "Semua orang menaiki tren yang sama. Jika tidak semua orang mendapat tempat duduk, mereka yang tiada tempat duduk akan dikembalikan wang.",
+        "offLimit": "Setiap orang ditempah berasingan, jadi anda mungkin menaiki tren yang berbeza.",
+        "oneGroup": "Hanya satu kumpulan boleh kekal dalam tren yang sama dalam satu bayaran. Penumpang lain ditempah berasingan."
+      },
+      "staleBlock": "Harga masa yang anda pilih telah berubah. Nyahtanda untuk teruskan."
+    }
   }
 }

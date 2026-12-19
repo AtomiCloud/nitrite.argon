@@ -46,6 +46,28 @@ describe('trips gateway mappers', () => {
     expect(r).toEqual({ fullName: 'Tan', gender: 'M', passportExpiry: '05-01-2030', passportNumber: 'K1' });
   });
 
+  it('toBooking carries the several-times fields only when zinc sent them', () => {
+    // Arrange
+    const multi = {
+      ...bookingRes,
+      slotOptions: ['08:30:00', '09:00:00', '09:30:00'],
+      acceptedTimes: ['09:00:00'],
+      partyId: 'p1',
+      payStartedAt: '2027-03-09T08:00:00Z',
+    };
+    // Act
+    const m = toBooking(multi as never);
+    const ordinary = toBooking(bookingRes);
+    // Assert
+    expect(m).toMatchObject({
+      slotOptions: ['08:30:00', '09:00:00', '09:30:00'],
+      acceptedTimes: ['09:00:00'],
+      partyId: 'p1',
+      payStartedAt: '2027-03-09T08:00:00Z',
+    });
+    for (const k of ['slotOptions', 'acceptedTimes', 'partyId', 'payStartedAt']) expect(k in ordinary).toBe(false);
+  });
+
   it('toBooking maps every owned field and drops unknown transport fields', () => {
     // Arrange
     const res = bookingRes;

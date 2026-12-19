@@ -53,6 +53,11 @@
       "priority_unavailable": "Dorongan keutamaan tidak tersedia sekarang.",
       "priority_full": "Slot keutamaan untuk tren ini sudah penuh.",
       "price_changed": "Harga berubah.",
+      "multi_slot_unavailable": "Beberapa waktu untuk satu perjalanan tidak tersedia sekarang. Simpan satu waktu sahaja.",
+      "party_unavailable": "Mengekalkan semua orang dalam tren yang sama tidak tersedia sekarang.",
+      "slots_price_differs": "Waktu ini berharga berbeza. Simpan hanya waktu dengan harga yang sama.",
+      "party_mismatch": "Untuk kekal dalam tren yang sama, semua orang perlu tarikh, arah dan waktu yang sama.",
+      "payment_method_unavailable": "Beberapa waktu hanya boleh dibayar dengan kad.",
       "other": "Perjalanan ini tidak dapat ditempah."
     },
     "pay": {
@@ -79,7 +84,8 @@
       "failed": "Kami tidak dapat menempah perjalanan ini.",
       "storageFailed": "Pelayar anda tidak menyimpan rekod pembayaran ini, jadi kami tidak menghantarnya. Benarkan storan laman dan cuba lagi.",
       "cleanupFailed": "Telah ditempah! Pelayar anda tidak mengosongkan troli, jadi buang sendiri perjalanan yang baru ditempah.",
-      "clearFailed": "Pelayar anda tidak memadam nota pembayaran. Jika “Semak dan cuba lagi” masih ada, buka Tempahan saya dahulu, kemudian pilih “Saya sudah semak, mulakan semula”."
+      "clearFailed": "Pelayar anda tidak memadam nota pembayaran. Jika “Semak dan cuba lagi” masih ada, buka Tempahan saya dahulu, kemudian pilih “Saya sudah semak, mulakan semula”.",
+      "attemptChanged": "Pembayaran ini berubah di tab lain. Semak, kemudian cuba lagi."
     },
     "unconfirmed": {
       "title": "Kami tidak pasti perjalanan ini telah ditempah",

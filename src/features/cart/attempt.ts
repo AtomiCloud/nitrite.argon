@@ -100,8 +100,46 @@ export function markUnresolved(
   return saved != null && saved.key === attempt.key ? attempt : null;
 }
 
-/** Remove the record; false when it is STILL there afterwards (storage that would not let go), so no one trusts a stale one silently. */
-export function clearUnresolved(userId: string, s: Store | null = browserStore()): boolean {
+export type Claim =
+  | { kind: 'claimed'; attempt: PendingAttempt }
+  /** another attempt (maybe from another tab) holds the slot: it is never overwritten */
+  | { kind: 'occupied' }
+  | { kind: 'unstorable' };
+
+/**
+ * Claim the per-user slot for a FRESH attempt: only if it is empty. With the Web Locks API the read and the write are
+ * one critical section across every tab. Without it (an old browser) the emptiness is re-checked right before the
+ * write, but that is NOT atomic across tabs: two tabs clicking in the same instant could both claim. zinc's own
+ * already_booked guard is the backstop there (the second submit is refused, nothing is booked twice).
+ * An occupied slot belongs to an attempt whose outcome nobody saw, so a second submit under a new key must not start
+ * and must not touch it.
+ */
+export async function claimUnresolved(
+  userId: string,
+  confirmed: ConfirmedCart,
+  s: Store | null = browserStore(),
+): Promise<Claim> {
+  const claim = (): Claim => {
+    // the raw key: an unreadable or damaged record still occupies the slot
+    if (readUnresolvedRaw(userId, s) !== '') return { kind: 'occupied' };
+    const attempt = markUnresolved(userId, confirmed, s);
+    return attempt == null ? { kind: 'unstorable' } : { kind: 'claimed', attempt };
+  };
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+  if (locks == null) return claim();
+  return locks.request(`cart-attempt:${userId}`, claim);
+}
+
+/**
+ * Remove the record; false when it is STILL there afterwards (storage that would not let go), so no one trusts a stale
+ * one silently. `onlyKey`: clear the record only if it is still THAT attempt's. Another tab may have replaced it since; that newer
+ * attempt is not ours to clear (it stays, and so does the protection it gives).
+ */
+export function clearUnresolved(userId: string, s: Store | null = browserStore(), onlyKey?: string): boolean {
+  if (onlyKey != null) {
+    const now = readPending(cartAttemptSlot(userId), s);
+    if (now != null && now.key !== onlyKey) return true;
+  }
   clearPending(cartAttemptSlot(userId), s);
   announce();
   try {

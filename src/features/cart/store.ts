@@ -1,6 +1,7 @@
 import type { CartLine } from './model';
 import type { PassengerDetails } from '@/features/purchase/model';
 import { cartSignature } from './line-view';
+import { timesOverlap } from '@/features/multislot/times';
 
 /**
  * The cart lives in the browser (localStorage), one per signed-in user, and is cleared when the payment succeeds.
@@ -39,6 +40,22 @@ function isPassenger(v: unknown): v is PassengerDetails {
   );
 }
 
+/** A strict clock time: HH:mm or HH:mm:ss, hours 00-23, minutes and seconds 00-59. */
+const STRICT_CLOCK = /^([01]\d|2[0-3]):([0-5]\d)(:([0-5]\d))?$/;
+const normalClock = (t: string): string => (t.length === 5 ? `${t}:00` : t);
+/** At most this many extra times on one trip (zinc: 3 times in all, the trip's own included). */
+export const MAX_EXTRA_TIMES = 2;
+
+/** Valid other times: real clock times, normalised, no repeats, never the trip's own time, at most 2. */
+function validExtras(l: { time: string; alternativeTimes?: unknown }): boolean {
+  if (l.alternativeTimes === undefined) return true;
+  const a = l.alternativeTimes;
+  if (!Array.isArray(a) || a.length > MAX_EXTRA_TIMES) return false;
+  if (!a.every(x => typeof x === 'string' && STRICT_CLOCK.test(x))) return false;
+  const all = [l.time, ...a].map(x => normalClock(x as string));
+  return new Set(all).size === all.length;
+}
+
 function isLine(v: unknown): v is CartLine {
   const l = v as Partial<CartLine> | null;
   return (
@@ -51,7 +68,9 @@ function isLine(v: unknown): v is CartLine {
     (l.direction === 'WToJ' || l.direction === 'JToW') &&
     isPassenger(l.passenger) &&
     typeof l.priority === 'boolean' &&
-    typeof l.canBoost === 'boolean'
+    typeof l.canBoost === 'boolean' &&
+    validExtras(l as { time: string; alternativeTimes?: unknown }) &&
+    (l.together === undefined || typeof l.together === 'boolean')
   );
 }
 
@@ -60,7 +79,13 @@ export function parseCart(raw: string | null): CartLine[] {
   if (!raw) return [];
   try {
     const v: unknown = JSON.parse(raw);
-    return Array.isArray(v) ? v.filter(isLine) : [];
+    return Array.isArray(v)
+      ? v
+          .filter(isLine)
+          .map(l =>
+            l.alternativeTimes === undefined ? l : { ...l, alternativeTimes: l.alternativeTimes.map(normalClock) },
+          )
+      : [];
   } catch {
     return [];
   }
@@ -115,20 +140,27 @@ export function writeCart(userId: string, lines: CartLine[], s: Store | null = b
  * trip added meanwhile (another tab), or the same trip edited since, stays. Returns false when the cart could not be saved.
  */
 export function removePaid(userId: string, paid: CartLine[], s?: Store | null): boolean {
-  const sent = new Map(paid.map(l => [l.id, cartSignature([l])]));
+  // the group switch is not part of what a trip IS: a default-on party line is stored without `together` but was sent
+  // with `together: true`, and it was still paid for
+  const same = (l: CartLine) => cartSignature([{ ...l, together: undefined }]);
+  const sent = new Map(paid.map(l => [l.id, same(l)]));
   return writeCart(
     userId,
-    readCart(userId, s).filter(l => sent.get(l.id) !== cartSignature([l])),
+    readCart(userId, s).filter(l => sent.get(l.id) !== same(l)),
     s,
   );
 }
 
-/** One passenger on one train: the same key zinc's duplicate_line / already_booked rules use. */
-export function sameBooking(a: Pick<CartLine, 'date' | 'time' | 'direction' | 'passenger'>, b: typeof a): boolean {
+/**
+ * One passenger on one train: the same key zinc's duplicate_line / already_booked rules use. With several times it is
+ * any shared time (zinc compares the REQUESTED time sets: a passenger gets one ticket for one date and direction).
+ */
+export function sameBooking(
+  a: Pick<CartLine, 'date' | 'time' | 'direction' | 'passenger' | 'alternativeTimes'>,
+  b: typeof a,
+): boolean {
   return (
-    a.date === b.date &&
-    a.time === b.time &&
-    a.direction === b.direction &&
+    timesOverlap(a, b) &&
     a.passenger.passportNumber.trim().toUpperCase() === b.passenger.passportNumber.trim().toUpperCase()
   );
 }
@@ -144,8 +176,21 @@ export function addLine(lines: CartLine[], line: Omit<CartLine, 'id'>, max: numb
 
 export const removeLine = (lines: CartLine[], id: string): CartLine[] => lines.filter(l => l.id !== id);
 
-export function updateLine(lines: CartLine[], id: string, patch: Partial<Pick<CartLine, 'passenger' | 'priority'>>) {
-  return lines.map(l => (l.id === id ? { ...l, ...patch } : l));
+export function updateLine(
+  lines: CartLine[],
+  id: string,
+  patch: Partial<Pick<CartLine, 'passenger' | 'priority' | 'alternativeTimes' | 'together'>>,
+): CartLine[] {
+  return lines.map(l => {
+    if (l.id !== id) return l;
+    const next: CartLine = { ...l, ...patch };
+    // no extra times = an ordinary trip: the fields are left out, never stored as empty
+    if ((next.alternativeTimes?.length ?? 0) === 0) {
+      delete next.alternativeTimes;
+      delete next.together;
+    }
+    return next;
+  });
 }
 
 /** A new random line id. */

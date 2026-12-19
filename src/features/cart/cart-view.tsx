@@ -23,6 +23,17 @@ import { CardPaymentPanel } from '@/features/purchase/card-payment-panel';
 import { MethodChip } from '@/features/purchase/method-chip';
 import type { AirwallexEnv } from '@/lib/env.shared';
 import { cartApi, type CartPort } from './api';
+import { OtherTimes, PartySwitch, SlotsSummary, TimesList } from '@/features/multislot/other-times';
+import type { SlotChipsPort } from '@/features/multislot/chips-api';
+import {
+  groupTogether,
+  isMultiTime,
+  partyGroups,
+  resolveParty,
+  setGroupTogether,
+  togetherGroup,
+  type MultiSlotOffer,
+} from '@/features/multislot/times';
 import { CartConfirmDialog, type CartConfirming } from './confirm-dialog';
 import { cartSignature, latestTrip, lineDate, problemKey } from './line-view';
 import { effectiveCartMethod, type CartMethods } from './methods';
@@ -47,8 +58,11 @@ export interface CartViewProps {
   cardApi?: CardApi;
   /** when the server rendered this (changes on every refresh): the server's card then wins over the local one */
   loadedAt?: number;
+  /** several times for one trip (zinc Payment/features multiSlot); null = hidden entirely */
+  multiSlot?: MultiSlotOffer | null;
   /** injectable for tests */
   port?: CartPort;
+  slotsPort?: SlotChipsPort;
 }
 
 /**
@@ -64,19 +78,26 @@ export function CartView({
   airwallexEnv = 'demo',
   cardApi: cardApiOverride,
   loadedAt = 0,
+  multiSlot = null,
   port: portOverride,
+  slotsPort,
 }: CartViewProps) {
   const t = useTranslations('cart');
   const tu = useTranslations('cart.unconfirmed');
   const tc = useTranslations('cards');
   const tx = useTranslations('purchaseFlow');
   const tf = useTranslations('flow');
+  const tm = useTranslations('purchaseFlow.multiSlot');
   const f = useFormat();
   const router = useRouter();
   const ids = useId();
   const port = useMemo(() => portOverride ?? cartApi(), [portOverride]);
-  const { lines, ready } = useCart(userId);
+  const { lines: stored, ready } = useCart(userId);
+  // what zinc is asked: `together` resolved from the group switches (only on while zinc offers it)
+  const lines = useMemo(() => resolveParty(stored, multiSlot?.party === true), [stored, multiSlot?.party]);
   const sig = cartSignature(lines);
+  // zinc has several times off, but a trip here still lists them: nothing is priced or paid until they are removed
+  const needsEdit = multiSlot == null && stored.some(isMultiTime);
 
   // ---- price: zinc's quote-lines, re-asked whenever the trips change (or zinc moved the price) ----
   const [quoteState, setQuoteState] = useState<QuoteState>({ status: 'idle' });
@@ -86,7 +107,7 @@ export function CartView({
   const key = `${refresh}#${sig}`;
   const failureText = t('summary.quoteFailed');
   useEffect(() => {
-    if (!ready || lines.length === 0) return;
+    if (!ready || lines.length === 0 || needsEdit) return;
     const mine = ++seq.current;
     void port.quote(userId, lines, failureText).then(r => {
       if (mine !== seq.current) return;
@@ -94,14 +115,15 @@ export function CartView({
     });
     // `lines` is represented by `sig`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, key, port, userId, failureText]);
+  }, [ready, key, port, userId, failureText, needsEdit]);
 
   const answered = quoteState.status !== 'idle' && quoteState.key === key;
-  const quote = quoteState.status === 'ok' && answered ? quoteState.quote : null;
-  const updating = lines.length > 0 && !answered;
+  // a quote that was cached before the flag went off is never used
+  const quote = quoteState.status === 'ok' && answered && !needsEdit ? quoteState.quote : null;
+  const updating = lines.length > 0 && !answered && !needsEdit;
   const stale = quoteState.status === 'ok' && !answered;
   const shown = quoteState.status === 'ok' ? quoteState.quote : null;
-  const problemsAny = quote?.lines.some(l => l.problems.length > 0) ?? false;
+  const problemsAny = needsEdit || (quote?.lines.some(l => l.problems.length > 0) ?? false);
 
   // ---- the saved card (same rules as the single-trip checkout) ----
   const [picked, setPicked] = useState<CartMethod | null>(methods.initial);
@@ -184,7 +206,7 @@ export function CartView({
   }
 
   function review() {
-    if (method == null || quote == null || lines.length === 0) return;
+    if (method == null || quote == null || lines.length === 0 || needsEdit) return;
     if (problemsAny || unresolved != null) return;
     if (method === 'card' && !cardReady) {
       cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -231,7 +253,8 @@ export function CartView({
       valid={
         confirming == null ||
         resumed ||
-        (confirming.method === method && cardReady && cartSignature(confirming.lines) === sig)
+        // a fresh confirmation is for lines zinc takes now: not while several times are off but still listed
+        (!needsEdit && confirming.method === method && cardReady && cartSignature(confirming.lines) === sig)
       }
       onChanged={why => {
         setConfirming(null);
@@ -314,125 +337,190 @@ export function CartView({
         ) : null}
 
         <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_22rem] md:items-start">
-          <ul className="flex min-w-0 flex-col gap-4" data-testid="cart-lines" aria-label={t('title')}>
-            {lines.map((l, i) => {
-              const q = quote?.lines[i];
-              const date = lineDate(l);
-              const when = `${f.calendarDate(date, { dateStyle: 'medium' })} ${f.clock(l.time, { hourCycle: 'h12' })}`;
-              const from = l.direction === 'WToJ' ? brand.stations.woodlands : brand.stations.jb;
-              const to = l.direction === 'WToJ' ? brand.stations.jb : brand.stations.woodlands;
-              return (
-                <li
-                  key={l.id}
-                  className={cn(
-                    'surface flex flex-col gap-3 p-4',
-                    q && q.problems.length > 0 && 'ring-destructive/50 ring-2',
-                  )}
-                  data-testid="cart-line"
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="bg-primary text-primary-foreground flex size-11 shrink-0 -rotate-3 items-center justify-center rounded-xl shadow-[0_3px_0_0_var(--primary-deep)]">
-                      <TrainFront className="size-5" aria-hidden="true" />
-                    </span>
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-muted-foreground text-sm">
-                        {f.calendarDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}
+          <div className="flex min-w-0 flex-col gap-4">
+            <ul className="flex min-w-0 flex-col gap-4" data-testid="cart-lines" aria-label={t('title')}>
+              {lines.map((l, i) => {
+                const q = quote?.lines[i];
+                const date = lineDate(l);
+                const when = `${f.calendarDate(date, { dateStyle: 'medium' })} ${f.clock(l.time, { hourCycle: 'h12' })}`;
+                const from = l.direction === 'WToJ' ? brand.stations.woodlands : brand.stations.jb;
+                const to = l.direction === 'WToJ' ? brand.stations.jb : brand.stations.woodlands;
+                return (
+                  <li
+                    key={l.id}
+                    className={cn(
+                      'surface flex flex-col gap-3 p-4',
+                      q && q.problems.length > 0 && 'ring-destructive/50 ring-2',
+                    )}
+                    data-testid="cart-line"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="bg-primary text-primary-foreground flex size-11 shrink-0 -rotate-3 items-center justify-center rounded-xl shadow-[0_3px_0_0_var(--primary-deep)]">
+                        <TrainFront className="size-5" aria-hidden="true" />
                       </span>
-                      <span className="font-display tabular text-2xl leading-tight font-extrabold">
-                        {f.clock(l.time, { hourCycle: 'h12' })}
-                      </span>
-                      <span className="font-display font-bold">
-                        {from} <span aria-hidden="true">→</span>
-                        <span className="sr-only">{tf('to')}</span> {to}
-                      </span>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-11 shrink-0"
-                      aria-label={t('line.removeLabel', { when, name: l.passenger.fullName })}
-                      onClick={() => change(removeLine(lines, l.id))}
-                      data-testid="cart-remove"
-                    >
-                      <Trash2 className="size-5" aria-hidden="true" />
-                    </Button>
-                  </div>
-
-                  <div className="bg-muted flex items-center gap-3 rounded-xl p-3 text-sm">
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-muted-foreground text-xs">{t('line.passenger')}</span>
-                      <span className="font-medium break-words" data-testid="cart-line-passenger">
-                        {l.passenger.fullName}
-                      </span>
-                      <span className="text-muted-foreground text-xs uppercase">{l.passenger.passportNumber}</span>
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-11 shrink-0 md:h-9"
-                      onClick={() => setEditing(l)}
-                      aria-label={t('line.editLabel', { when, name: l.passenger.fullName })}
-                      data-testid="cart-edit"
-                    >
-                      <Pencil aria-hidden="true" />
-                      {t('line.edit')}
-                    </Button>
-                  </div>
-
-                  {l.canBoost ? (
-                    <div className="flex items-center justify-between gap-3">
-                      <label htmlFor={`${ids}-${l.id}`} className="flex items-center gap-2 text-sm font-medium">
-                        <Zap className="size-4" aria-hidden="true" />
-                        {t('line.boost')}
-                      </label>
-                      <Switch
-                        id={`${ids}-${l.id}`}
-                        checked={l.priority}
-                        onCheckedChange={v => change(updateLine(lines, l.id, { priority: v }))}
-                        aria-label={t('line.boostLabel', { when, name: l.passenger.fullName })}
-                        data-testid="cart-boost"
-                      />
-                    </div>
-                  ) : null}
-
-                  {q ? (
-                    <div className="tabular flex flex-col gap-1 text-sm">
-                      {q.priorityFee > 0 || l.priority ? (
-                        <div className="text-muted-foreground flex justify-between">
-                          <span>{t('line.ticket')}</span>
-                          <span>{f.money(q.ticket)}</span>
-                        </div>
-                      ) : null}
-                      {l.priority && q.problems.every(p => p !== 'priority_unavailable') ? (
-                        <div className="text-muted-foreground flex justify-between">
-                          <span>{t('line.boost')}</span>
-                          <span>{q.priorityFee === 0 ? t('line.boostFree') : `+${f.money(q.priorityFee)}`}</span>
-                        </div>
-                      ) : null}
-                      <div
-                        className="font-display flex justify-between text-lg font-extrabold"
-                        data-testid="cart-line-price"
-                      >
-                        <span className="sr-only">{t('summary.total')}</span>
-                        <span aria-hidden="true" />
-                        <span>{f.money(q.ticket + q.priorityFee)}</span>
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-muted-foreground text-sm">
+                          {f.calendarDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}
+                        </span>
+                        {isMultiTime(l) ? (
+                          <TimesList
+                            trip={l}
+                            className="font-display tabular text-xl leading-tight font-extrabold break-words"
+                          />
+                        ) : (
+                          <span className="font-display tabular text-2xl leading-tight font-extrabold">
+                            {f.clock(l.time, { hourCycle: 'h12' })}
+                          </span>
+                        )}
+                        <span className="font-display font-bold">
+                          {from} <span aria-hidden="true">→</span>
+                          <span className="sr-only">{tf('to')}</span> {to}
+                        </span>
                       </div>
-                      {q.problems.map(p => (
-                        <p
-                          key={p}
-                          role="alert"
-                          className="text-destructive text-sm font-semibold"
-                          data-testid="cart-line-problem"
-                        >
-                          {t(`problems.${problemKey(p)}`)}
-                        </p>
-                      ))}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-11 shrink-0"
+                        aria-label={t('line.removeLabel', { when, name: l.passenger.fullName })}
+                        onClick={() => change(removeLine(stored, l.id))}
+                        data-testid="cart-remove"
+                      >
+                        <Trash2 className="size-5" aria-hidden="true" />
+                      </Button>
                     </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
+
+                    <div className="bg-muted flex items-center gap-3 rounded-xl p-3 text-sm">
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-muted-foreground text-xs">{t('line.passenger')}</span>
+                        <span className="font-medium break-words" data-testid="cart-line-passenger">
+                          {l.passenger.fullName}
+                        </span>
+                        <span className="text-muted-foreground text-xs uppercase">{l.passenger.passportNumber}</span>
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-11 shrink-0 md:h-9"
+                        onClick={() => setEditing(l)}
+                        aria-label={t('line.editLabel', { when, name: l.passenger.fullName })}
+                        data-testid="cart-edit"
+                      >
+                        <Pencil aria-hidden="true" />
+                        {t('line.edit')}
+                      </Button>
+                    </div>
+
+                    {multiSlot != null ? (
+                      <OtherTimes
+                        trip={l}
+                        ownPrice={q?.ticket}
+                        max={multiSlot.max}
+                        port={slotsPort}
+                        testId="cart-other-times"
+                        onChange={extras =>
+                          change(
+                            updateLine(stored, l.id, {
+                              alternativeTimes: extras,
+                              // a boost and several times do not go together (zinc: priority_unavailable)
+                              ...(extras.length > 0 ? { priority: false } : {}),
+                            }),
+                          )
+                        }
+                      />
+                    ) : isMultiTime(l) ? (
+                      // zinc has several times off now, but this trip still lists them: say so and let them go
+                      <div className="flex flex-col gap-2" data-testid="cart-other-times-off">
+                        <SlotsSummary trip={l} className="bg-sky-soft text-sky-foreground rounded-xl px-3 py-2" />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="w-fit"
+                          onClick={() => change(updateLine(stored, l.id, { alternativeTimes: [] }))}
+                          data-testid="cart-drop-extras"
+                        >
+                          {tm('dropExtras', { time: f.clock(l.time, { hourCycle: 'h12' }) })}
+                        </Button>
+                      </div>
+                    ) : null}
+
+                    {needsEdit && isMultiTime(l) ? (
+                      <p
+                        role="alert"
+                        className="text-destructive text-sm font-semibold"
+                        data-testid="cart-line-problem"
+                      >
+                        {t('problems.multi_slot_unavailable')}
+                      </p>
+                    ) : null}
+
+                    {l.canBoost && !isMultiTime(l) ? (
+                      <div className="flex items-center justify-between gap-3">
+                        <label htmlFor={`${ids}-${l.id}`} className="flex items-center gap-2 text-sm font-medium">
+                          <Zap className="size-4" aria-hidden="true" />
+                          {t('line.boost')}
+                        </label>
+                        <Switch
+                          id={`${ids}-${l.id}`}
+                          checked={l.priority}
+                          onCheckedChange={v => change(updateLine(stored, l.id, { priority: v }))}
+                          aria-label={t('line.boostLabel', { when, name: l.passenger.fullName })}
+                          data-testid="cart-boost"
+                        />
+                      </div>
+                    ) : null}
+
+                    {q ? (
+                      <div className="tabular flex flex-col gap-1 text-sm">
+                        {q.priorityFee > 0 || l.priority ? (
+                          <div className="text-muted-foreground flex justify-between">
+                            <span>{t('line.ticket')}</span>
+                            <span>{f.money(q.ticket)}</span>
+                          </div>
+                        ) : null}
+                        {l.priority && q.problems.every(p => p !== 'priority_unavailable') ? (
+                          <div className="text-muted-foreground flex justify-between">
+                            <span>{t('line.boost')}</span>
+                            <span>{q.priorityFee === 0 ? t('line.boostFree') : `+${f.money(q.priorityFee)}`}</span>
+                          </div>
+                        ) : null}
+                        <div
+                          className="font-display flex justify-between text-lg font-extrabold"
+                          data-testid="cart-line-price"
+                        >
+                          <span className="sr-only">{t('summary.total')}</span>
+                          <span aria-hidden="true" />
+                          <span>{f.money(q.ticket + q.priorityFee)}</span>
+                        </div>
+                        {q.problems.map(p => (
+                          <p
+                            key={p}
+                            role="alert"
+                            className="text-destructive text-sm font-semibold"
+                            data-testid="cart-line-problem"
+                          >
+                            {t(`problems.${problemKey(p)}`)}
+                          </p>
+                        ))}
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+
+            {multiSlot?.party && togetherGroup(stored) != null ? (
+              <PartySwitch
+                names={togetherGroup(stored)!.map(l => l.passenger.fullName)}
+                checked={groupTogether(togetherGroup(stored)!)}
+                onChange={on => change(setGroupTogether(stored, togetherGroup(stored)!, on))}
+              />
+            ) : null}
+            {multiSlot?.party && partyGroups(stored).length > 1 ? (
+              <p className="bg-muted text-muted-foreground rounded-xl p-3 text-sm" data-testid="party-one-group">
+                {tm('party.oneGroup')}
+              </p>
+            ) : null}
+          </div>
 
           <aside className="flex min-w-0 flex-col gap-4 md:sticky md:top-24">
             <section aria-labelledby={`${ids}-sum`} className="surface p-5">
@@ -567,7 +655,7 @@ export function CartView({
           passengers={passengers}
           onClose={() => setEditing(null)}
           onSave={(id, passenger) => {
-            change(updateLine(lines, id, { passenger }));
+            change(updateLine(stored, id, { passenger }));
             setEditing(null);
           }}
         />

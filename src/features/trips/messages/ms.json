@@ -65,7 +65,11 @@
       "completeNoCharge": "Selesai (Tanpa Caj)",
       "completedCollected": "Tempahan selesai (rizab dikutip)",
       "completedHeld": "Tempahan selesai (rizab kekal ditahan)",
-      "completeError": "Gagal menyelesaikan tempahan"
+      "completeError": "Gagal menyelesaikan tempahan",
+      "refundAnyway": "Bayar balik juga",
+      "refundAnywayTitle": "Bayar balik penumpang ini juga?",
+      "refundAnywayBody": "Pelanggan mendapat wang mereka semula. Kami tidak dapat memastikan sama ada KTMB telah mengeluarkan tiket.",
+      "refundAnywayAck": "Tiket KTMB untuk {time} mungkin masih wujud; kami terus menyekat penumpang ini daripada waktu lain sehingga {until}."
     },
     "passengers": {
       "count": "{count, plural, =0 {Tiada penumpang disimpan} one {# penumpang disimpan} other {# penumpang disimpan}}",

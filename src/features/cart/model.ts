@@ -13,6 +13,10 @@ export interface CartLine extends SlotKey {
   priority: boolean;
   /** the boost was on offer when the trip was added: only then does the cart show its switch */
   canBoost: boolean;
+  /** other times on the same date and direction that also work (multi-time trip); absent = just `time` */
+  alternativeTimes?: string[];
+  /** keep this passenger on the same train as the others on the same times; absent = the group switch decides */
+  together?: boolean;
 }
 
 /** The stable reason codes zinc puts on a quote line (Domain/Booking/SubmitService.cs Evaluate). */
@@ -25,6 +29,11 @@ export const LINE_PROBLEMS = [
   'priority_unavailable',
   'priority_full',
   'price_changed',
+  'multi_slot_unavailable',
+  'party_unavailable',
+  'slots_price_differs',
+  'party_mismatch',
+  'payment_method_unavailable',
 ] as const;
 export type LineProblem = (typeof LINE_PROBLEMS)[number];
 

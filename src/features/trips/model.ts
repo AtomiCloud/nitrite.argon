@@ -48,6 +48,16 @@ export interface Booking {
   /** None | Pending | Settled | Failed */
   refundState?: string | null;
   refundAmount?: number | null;
+  /** several-times trips only (absent on an ordinary booking): every time the customer listed, first choice first */
+  slotOptions?: string[] | null;
+  /** the times still acceptable (a party pin narrows it to one); admin detail shows all of them */
+  acceptedTimes?: string[] | null;
+  /** passengers who asked to stay on the same train share this id */
+  partyId?: string | null;
+  /** ISO date-time: Pay may have reached KTMB for the attempt time; the booking is never re-opened for another train */
+  payStartedAt?: string | null;
+  /** admin: the id of the latest buy attempt */
+  paymentAttemptId?: string | null;
 }
 
 /** The owner of a booking, shown to admins. */
@@ -74,8 +84,17 @@ export interface Passenger {
 }
 
 /** Where a booking stands in the buy queue. `position == null` means it is no longer queued. */
+/** One watched time of a several-times booking: where it stands in that time's queue. */
+export interface SlotQueue {
+  time: string;
+  position: number | null;
+  total: number | null;
+}
+
 export interface BookingQueue {
   status?: string | null;
+  /** several-times bookings only: the queue place at each watched time */
+  slots?: SlotQueue[] | null;
   position?: number | null;
   total?: number | null;
   priorityTotal?: number | null;

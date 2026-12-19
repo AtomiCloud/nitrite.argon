@@ -136,6 +136,7 @@ export function ListFilters({
 }) {
   const t = useTranslations('bookings.list');
   const tt = useTranslations('trips.filters');
+  const ts = useTranslations('bookings.slots');
   const statuses = useStatusOptions();
   const tb = useTranslations('busy');
   const f = useFormat();
@@ -153,6 +154,8 @@ export function ListFilters({
       filters.sortBy,
       filters.passengerName,
       filters.passportNumber,
+      filters.multiSlot,
+      filters.partyId,
     ].filter(v => v !== '').length + (isAdmin && filters.userId ? 1 : 0);
 
   return (
@@ -293,6 +296,28 @@ export function ListFilters({
             </Select>
           ) : null}
         </div>
+
+        {isAdmin ? (
+          <div className={cn('gap-3 sm:grid-cols-2', open ? 'grid' : 'hidden sm:grid')}>
+            <Button
+              type="button"
+              variant={filters.multiSlot === 'true' ? 'default' : 'outline'}
+              aria-pressed={filters.multiSlot === 'true'}
+              className="h-11 justify-start"
+              onClick={() => onChange({ multiSlot: filters.multiSlot === 'true' ? '' : 'true' })}
+              data-testid="filter-multi-slot"
+            >
+              <Clock aria-hidden="true" />
+              {ts('filterMulti')}
+            </Button>
+            <DebouncedInput
+              value={filters.partyId}
+              onCommit={v => onChange({ partyId: v.trim() })}
+              placeholder={ts('filterParty')}
+              label={ts('filterParty')}
+            />
+          </div>
+        ) : null}
 
         {isAdmin ? <p className="text-muted-foreground hidden text-sm sm:block">{t('queueHint')}</p> : null}
 

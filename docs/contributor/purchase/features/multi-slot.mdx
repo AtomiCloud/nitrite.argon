@@ -1,0 +1,37 @@
+---
+title: 'Several times for one trip (multi-slot)'
+description: 'List up to 3 times on the same day and direction; we buy the first that frees up; one ticket. Optional "keep us on the same train" for groups.'
+date: 2026-12-19
+status: draft
+tags: [purchase, cart, multi-slot]
+surfaces:
+  - ../surfaces/index.mdx
+---
+
+# Several times for one trip
+
+Spec: zinc `docs/plans/multi-slot-booking.md` (sections 4.1, 4.2, 4.6, 7.1, 8, 9, 10). Code: `src/features/multislot` (rules and the sheet),
+`src/features/cart` (lines), `src/features/purchase/checkout.tsx`, `src/features/trips` (list, detail, admin). Built on the cart.
+
+- **When it exists.** Only while `GET Payment/features` says `multiSlot` (and `maxSlotsPerLine >= 2`); `partyTogether` adds the group switch.
+  Off: nothing about it shows anywhere, and the requests are byte-identical to the cart's. It is card only (the checkout forces the card).
+- **Other times.** "Other times that work for you" on the checkout trip card and on every cart line opens a bottom sheet on a phone and a
+  dialog on a desktop (the `Dialog` primitive is both). The chips are the same day and direction: timetable minus the day's exclusions
+  minus the 3h cutoff (the schedules policy, `chips-api.ts`), each with its batch price. A different price is disabled ("Different price").
+  Up to `maxSlotsPerLine - 1` extra times; they apply on Done.
+- **One ticket.** The summary reads "8:30 am · 9:00 am · 9:30 am — we buy the first one that frees up. You get one ticket." The price is
+  shown once, in the price summary. A boost is not offered on such a trip (`priority_unavailable`).
+- **Wire.** A line carries `alternativeTimes` (omitted when empty) and `together: true` (omitted otherwise) on `quote-lines` / `submit-lines`.
+  A single checkout with extra times is booked through the same cart submit (one line), so the idempotency and recovery rules are the cart's.
+- **Groups.** 2+ passengers on lines with the same date, direction and time set get "Keep us on the same train", pre-ticked, with the plain
+  limit text (not all-or-nothing). It is stored per line (`together`) and resolved when the lines are sent (`resolveParty`).
+- **Problems.** `multi_slot_unavailable`, `party_unavailable`, `slots_price_differs`, `party_mismatch`, `payment_method_unavailable` have copy under
+  `cart.problems.*`.
+- **Bookings.** Optional fields on a booking (`slotOptions`, `acceptedTimes`, `partyId`, `payStartedAt`; absent on an ordinary one). While
+  waiting: "Watching ..." and the place at each time (`GET {id}/queue` `slots[]`). Once bought: "Bought 10:45 am", the others struck through.
+  Admin: "8:30 am (+2)" in the table, a detail card with every time, the attempt time, pay started and the party, filters `multiSlot=true`
+  and `partyId`.
+- **Copy.** `purchaseFlow.multiSlot.*`, `bookings.slots.*`, `cart.problems.*` in en / ms / zh.
+- **Tests.** vitest (`times`, `chips-api`, mappers, store, list query); Playwright `tests/e2e/multi-slot.spec.ts` (admin parts with
+  `AUTH_MOCK_ROLES=admin`); mock zinc `tests/mock-zinc/cart.mjs` + `trips.mjs` (`POST /__mock/trips/multislot {on:true}` lists the fixtures).
+  Screenshots: `docs/screens/multi-slot/` (before = flags off, after = on; phone + desktop).

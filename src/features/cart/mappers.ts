@@ -23,6 +23,8 @@ type WireLineReq = {
   passenger: { fullName: string; gender: string; passportExpiry: string; passportNumber: string };
   priority: boolean;
   expectedCost?: string;
+  alternativeTimes?: string[];
+  together?: true;
 };
 
 export function toLineReq(l: CartLine, expectedCost?: string): WireLineReq {
@@ -37,6 +39,9 @@ export function toLineReq(l: CartLine, expectedCost?: string): WireLineReq {
       passportNumber: l.passenger.passportNumber,
     },
     priority: l.priority,
+    // several times: left out when there are none, so an ordinary trip's request is byte-identical to before
+    ...((l.alternativeTimes?.length ?? 0) > 0 ? { alternativeTimes: l.alternativeTimes } : {}),
+    ...(l.together === true && (l.alternativeTimes?.length ?? 0) > 0 ? { together: true as const } : {}),
     ...(expectedCost === undefined ? {} : { expectedCost }),
   };
 }

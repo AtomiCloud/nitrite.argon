@@ -215,6 +215,66 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
     );
   }
 
+  // ---- several times for one trip (zinc plan docs/plans/multi-slot-booking.md): these fixtures are in the store (so a
+  // detail page opens) but stay out of the lists until a test turns them on with POST /__mock/trips/multislot
+  // { on: true }, or an admin asks for them (MultiSlot=true / PartyId=...). Ordinary bookings carry none of the fields.
+  const SLOTS = ['08:30:00', '10:45:00', '12:00:00'];
+  const PARTY = '9d1e5a60-0000-4000-8000-0000000000aa';
+  const multi = [
+    mk(40, { date: day(3), time: '08:30:00', status: 'Pending', paymentMethod: 'card', slotOptions: SLOTS }),
+    mk(41, {
+      date: day(4),
+      time: '10:45:00',
+      passenger: LIM,
+      status: 'Completed',
+      paymentMethod: 'card',
+      completedAt: iso(-1, 22, 40),
+      ticketLink: 'https://example.com/ticket/b41.pdf',
+      ticketNo: 'T-4100001',
+      bookingNo: 'BK-4100001',
+      slotOptions: SLOTS,
+    }),
+    mk(42, {
+      userId: OTHER_USER,
+      date: day(3),
+      time: '08:30:00',
+      passenger: WONG,
+      status: 'Pending',
+      paymentMethod: 'card',
+      slotOptions: SLOTS,
+      acceptedTimes: SLOTS,
+      partyId: PARTY,
+    }),
+    // a party member pinned to one time (acceptedTimes narrowed by the party): it watches that one time only
+    mk(44, {
+      date: day(3),
+      time: '10:45:00',
+      passenger: LIM,
+      status: 'Pending',
+      paymentMethod: 'card',
+      slotOptions: SLOTS,
+      acceptedTimes: ['10:45:00'],
+      partyId: '9d1e5a60-0000-4000-8000-0000000000bb',
+    }),
+    mk(43, {
+      userId: OTHER_USER,
+      date: day(3),
+      time: '10:45:00',
+      passenger: LIM,
+      status: 'RequireManualIntervention',
+      paymentMethod: 'card',
+      slotOptions: SLOTS,
+      acceptedTimes: ['10:45:00'],
+      partyId: PARTY,
+      payStartedAt: iso(-1, 20, 10),
+      paymentAttemptId: '5b7d1c0e-0000-4000-8000-0000000000b1',
+    }),
+  ];
+  bookings.push(...multi);
+  let multiOn = false;
+  const cancels = [];
+  const isMulti = b => Array.isArray(b.slotOptions);
+
   const users = {
     [USER_ID]: { id: USER_ID, username: 'traveller', email: 'traveller@example.com' },
     [OTHER_USER]: { id: OTHER_USER, username: 'wong-kx', email: 'wong@example.com' },
@@ -260,7 +320,18 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
     ];
     // the PII fixtures (14, 15) only show when that user is asked for, so the admin list keeps its sandbox counts
     const piiOnly = new Set([id(14), id(15)]);
-    return bookings.filter(b => checks.every(c => c(b)) && (!piiOnly.has(b.id) || q.get('UserId') === b.userId));
+    const asked = q.get('MultiSlot') === 'true' || !!q.get('PartyId');
+    const slotChecks = [
+      b => q.get('MultiSlot') !== 'true' || isMulti(b),
+      b => !q.get('PartyId') || b.partyId === q.get('PartyId'),
+    ];
+    return bookings.filter(
+      b =>
+        checks.every(c => c(b)) &&
+        slotChecks.every(c => c(b)) &&
+        (!piiOnly.has(b.id) || q.get('UserId') === b.userId) &&
+        (!isMulti(b) || multiOn || asked),
+    );
   };
 
   // staff searching or sorting by a masked field (anywhere but their own bookings) is refused with a 400
@@ -279,6 +350,19 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
   };
 
   const queueFor = b => {
+    if (isMulti(b) && ['Pending', 'Buying', 'Recovering'].includes(b.status))
+      return {
+        status: b.status,
+        position: 4,
+        total: 9,
+        priorityTotal: 2,
+        normalTotal: 7,
+        slots: (b.acceptedTimes ?? b.slotOptions).map((time, i) => ({
+          time,
+          position: [4, 1, 8][i % 3],
+          total: [9, 3, 12][i % 3],
+        })),
+      };
     if (!['Pending', 'Buying', 'Recovering'].includes(b.status))
       return { status: b.status, position: null, total: null };
     if (b.id === id(1)) return { status: b.status, position: 4, total: 9, priorityTotal: 2, normalTotal: 7 };
@@ -292,6 +376,15 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
     ['GET', /^\/api\/v1(?:\.0)?\/__trips$/, res => json(res, 200, { ok: true, bookings: bookings.length })],
     // test hook: put back the fields a desktop-only admin action changed, so the mobile project (and the specs after
     // it) see the fixture again, e.g. { status: 'Buying' } after "Revert to Pending"
+    ['GET', /^\/__mock\/trips\/cancels$/, res => json(res, 200, cancels)],
+    [
+      'POST',
+      /^\/__mock\/trips\/multislot$/,
+      async (res, _p, _q, req) => {
+        multiOn = (await body(req))?.on === true;
+        json(res, 200, { on: multiOn });
+      },
+    ],
     [
       'POST',
       new RegExp(`^/__mock/trips/booking/(${mine.source})$`),
@@ -483,7 +576,14 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
         const b = find(bid);
         if (!b) return notFound(res);
         if (!guard(res, b, q)) return;
-        if (b.status !== 'Pending') return problem(res, 409, 'Conflict', 'Only pending bookings can be cancelled');
+        // a pay-started several-times booking in manual intervention ends only with acceptLoss=true (zinc: 409 pay_started)
+        const fencedEnd = b.status === 'RequireManualIntervention' && !!b.payStartedAt;
+        if (fencedEnd) {
+          cancels.push({ id: bid, acceptLoss: q.get('acceptLoss') === 'true' });
+          if (q.get('acceptLoss') !== 'true')
+            return zincProblem(res, 409, 'booking_conflict', 'Pay started', 'pay_started');
+        } else if (b.status !== 'Pending')
+          return problem(res, 409, 'Conflict', 'Only pending bookings can be cancelled');
         b.status = 'Cancelled';
         b.completedAt = new Date().toISOString();
         json(res, 200, b);

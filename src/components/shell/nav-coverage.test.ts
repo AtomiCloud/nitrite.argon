@@ -25,6 +25,9 @@ const ALL_ON: PaymentFeatures = {
   multiTripSubmit: true,
   maxLinesPerSubmit: 10,
   payNowBookings: false,
+  multiSlot: false,
+  partyTogether: false,
+  maxSlotsPerLine: 0,
 };
 
 const viewer: ViewerState = {

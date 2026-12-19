@@ -664,6 +664,32 @@
       "badge": "Waiting for KTMB release",
       "noticeTitle": "KTMB hasn't released this date yet",
       "noticeBody": "You can still book — we'll start buying the moment KTMB opens it."
+    },
+    "slots": {
+      "watching": "Watching {times}",
+      "listed": "Times: {times}",
+      "bought": "Bought {time}",
+      "notWatched": "no longer watched",
+      "listLabel": "Times for this trip",
+      "queueLabel": "Your place at each time",
+      "next": "Next in line",
+      "place": "Place {position} of {total}",
+      "gone": "Not in the queue now",
+      "more": "(+{count})",
+      "adminTooltip": "All times: {times}. Party: {party}",
+      "adminTitle": "Several times",
+      "requested": "Times asked for",
+      "accepted": "Times still accepted",
+      "pinned": "Pinned to one time by the party",
+      "attempt": "Attempt time",
+      "payStarted": "Pay started",
+      "payNotStarted": "Not started",
+      "party": "Party",
+      "partyMembers": "See the party",
+      "fenceNote": "Pay already started for {time}, so this booking is never re-opened for another train. Complete it with the ticket, or end it (refund) after checking KTMB for {time}.",
+      "filterMulti": "Several times only",
+      "filterParty": "Party id",
+      "attemptId": "Attempt id"
     }
   },
   "discounts": {

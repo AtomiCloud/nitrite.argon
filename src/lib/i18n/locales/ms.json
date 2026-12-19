@@ -664,6 +664,32 @@
       "badge": "Menunggu pelepasan KTMB",
       "noticeTitle": "KTMB belum membuka tarikh ini",
       "noticeBody": "Anda masih boleh menempah — kami akan mula membeli sebaik sahaja KTMB membukanya."
+    },
+    "slots": {
+      "watching": "Memantau {times}",
+      "listed": "Waktu: {times}",
+      "bought": "Dibeli {time}",
+      "notWatched": "tidak dipantau lagi",
+      "listLabel": "Waktu untuk perjalanan ini",
+      "queueLabel": "Giliran anda pada setiap waktu",
+      "next": "Seterusnya dalam giliran",
+      "place": "Giliran {position} daripada {total}",
+      "gone": "Tiada dalam giliran sekarang",
+      "more": "(+{count})",
+      "adminTooltip": "Semua waktu: {times}. Kumpulan: {party}",
+      "adminTitle": "Beberapa waktu",
+      "requested": "Waktu yang diminta",
+      "accepted": "Waktu yang masih diterima",
+      "pinned": "Dikunci pada satu waktu oleh kumpulan",
+      "attempt": "Waktu percubaan",
+      "payStarted": "Bayaran dimulakan",
+      "payNotStarted": "Belum dimulakan",
+      "party": "Kumpulan",
+      "partyMembers": "Lihat kumpulan",
+      "fenceNote": "Bayaran sudah dimulakan untuk {time}, jadi tempahan ini tidak akan dibuka semula untuk tren lain. Lengkapkan dengan tiket, atau tamatkannya (bayaran balik) selepas menyemak KTMB untuk {time}.",
+      "filterMulti": "Beberapa waktu sahaja",
+      "filterParty": "ID kumpulan",
+      "attemptId": "ID percubaan"
     }
   },
   "discounts": {

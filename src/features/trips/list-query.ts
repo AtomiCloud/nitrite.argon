@@ -31,6 +31,10 @@ export interface BookingFilters {
   sortBy: SortBy;
   passengerName: string;
   passportNumber: string;
+  /** admin: only several-times bookings ('true'); empty = not filtered */
+  multiSlot: '' | 'true';
+  /** admin: the bookings of one "keep us on the same train" party */
+  partyId: string;
   /** 1-based; invalid or <= 0 → 1 */
   page: number;
 }
@@ -44,6 +48,8 @@ export const EMPTY_FILTERS: BookingFilters = {
   sortBy: '',
   passengerName: '',
   passportNumber: '',
+  multiSlot: '',
+  partyId: '',
   page: 1,
 };
 
@@ -68,6 +74,8 @@ export function parseFilters(sp: Awaited<SearchParams>): BookingFilters {
     sortBy: isSortBy(sortBy) ? sortBy : '',
     passengerName: one(sp.passengerName) ?? '',
     passportNumber: one(sp.passportNumber) ?? '',
+    multiSlot: one(sp.multiSlot) === 'true' ? 'true' : '',
+    partyId: /^[0-9a-f-]{8,40}$/i.test(one(sp.partyId) ?? '') ? (one(sp.partyId) ?? '') : '',
     page: parsePage(one(sp.page)),
   };
 }
@@ -88,6 +96,8 @@ export function filtersToQuery(f: BookingFilters): string {
     'sortBy',
     'passengerName',
     'passportNumber',
+    'multiSlot',
+    'partyId',
   ] as const) {
     if (f[k] !== '') p.set(k, f[k]);
   }
@@ -114,6 +124,12 @@ export function withoutMaskedSearch(f: BookingFilters): BookingFilters {
   };
 }
 
+/** The admin's several-times filters, as zinc's query: sent only when set, so every other request is unchanged. */
+export const slotQuery = (f: Pick<BookingFilters, 'multiSlot' | 'partyId'>) => ({
+  ...(f.multiSlot === 'true' ? { MultiSlot: true } : {}),
+  ...(f.partyId !== '' ? { PartyId: f.partyId } : {}),
+});
+
 /** Any filter/sort change resets to page 1 (argon `triggerSearch` drops `page`). */
 export function withFilter(f: BookingFilters, patch: Partial<Omit<BookingFilters, 'page'>>): BookingFilters {
   const next = { ...f, ...patch, page: 1 };
@@ -127,7 +143,17 @@ export function withFilter(f: BookingFilters, patch: Partial<Omit<BookingFilters
  * Flipping pages or re-sorting must not refetch the count.
  */
 export function countSignature(f: BookingFilters): string {
-  return JSON.stringify([f.userId, f.date, f.direction, f.status, f.time, f.passengerName, f.passportNumber]);
+  return JSON.stringify([
+    f.userId,
+    f.date,
+    f.direction,
+    f.status,
+    f.time,
+    f.passengerName,
+    f.passportNumber,
+    f.multiSlot,
+    f.partyId,
+  ]);
 }
 
 /** Marks a gap in {@link pageItems}. */

@@ -24,7 +24,23 @@ describe('toPaymentFeatures', () => {
       multiTripSubmit: false,
       maxLinesPerSubmit: 0,
       payNowBookings: false,
+      multiSlot: false,
+      partyTogether: false,
+      maxSlotsPerLine: 0,
     });
+  });
+
+  it('reads the several-times flags: party needs multiSlot, the limit needs room for an extra time', () => {
+    // Arrange
+    const on = { multiSlot: true, partyTogether: true, maxSlotsPerLine: 3 };
+    const partyOnly = { multiSlot: false, partyTogether: true, maxSlotsPerLine: 3 };
+    const noRoom = { multiSlot: true, partyTogether: true, maxSlotsPerLine: 1 };
+    const huge = { multiSlot: true, maxSlotsPerLine: 99 };
+    // Act + Assert
+    expect(toPaymentFeatures(on)).toMatchObject({ multiSlot: true, partyTogether: true, maxSlotsPerLine: 3 });
+    expect(toPaymentFeatures(partyOnly)).toMatchObject({ multiSlot: false, partyTogether: false, maxSlotsPerLine: 0 });
+    expect(toPaymentFeatures(noRoom)).toMatchObject({ multiSlot: false, partyTogether: false, maxSlotsPerLine: 0 });
+    expect(toPaymentFeatures(huge)).toMatchObject({ multiSlot: true, partyTogether: false, maxSlotsPerLine: 3 });
   });
 
   it('reads the multi-trip and PayNow flags (the cart), the limit only while the cart is on', () => {

@@ -10,6 +10,7 @@ export function MethodChip({
   label,
   detail,
   warn = false,
+  disabled = false,
 }: {
   active: boolean;
   onPick: () => void;
@@ -19,18 +20,22 @@ export function MethodChip({
   detail: React.ReactNode;
   /** the detail line is a problem (a short wallet) */
   warn?: boolean;
+  /** cannot be picked (and is skipped by the arrow keys) */
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={active}
+      disabled={disabled}
       tabIndex={active ? 0 : -1}
       onClick={onPick}
       data-testid={testId}
       className={cn(
         'focus-visible:outline-ink flex min-h-14 min-w-0 items-center gap-3 rounded-2xl border-2 px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
         active ? 'border-ink bg-sun text-sun-foreground shadow-pop-sm' : 'bg-card hover:bg-secondary',
+        disabled && 'bg-muted text-muted-foreground hover:bg-muted cursor-not-allowed',
       )}
     >
       <span
