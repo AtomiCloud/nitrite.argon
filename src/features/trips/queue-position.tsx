@@ -29,6 +29,7 @@ export function QueuePosition({
 }) {
   const t = useTranslations('bookingActions.queue');
   const tu = useTranslations('trips.queueUpdated');
+  const tb = useTranslations('busy');
   const locale = useLocale();
   const [queue, setQueue] = useState<BookingQueue | null>(null);
   const [loading, setLoading] = useState(true);
@@ -70,6 +71,7 @@ export function QueuePosition({
       size="icon-sm"
       className="text-muted-foreground size-11 md:size-8"
       loading={loading}
+      loadingLabel={tb('refreshing')}
       onClick={refresh}
       aria-label={t('refresh')}
     >

@@ -62,6 +62,7 @@ export function ConfirmDialog({
   const tb = useTranslations('bookings.purchase');
   const tf = useTranslations('flow');
   const tfields = useTranslations('fields');
+  const tBusy = useTranslations('busy');
   const f = useFormat();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
@@ -285,6 +286,7 @@ export function ConfirmDialog({
                   className="mt-3 block"
                   onClick={tryAgain}
                   loading={submitting}
+                  loadingLabel={tBusy('retrying')}
                   disabled={!valid}
                   data-testid="purchase-retry"
                 >
@@ -307,6 +309,7 @@ export function ConfirmDialog({
             className="w-full"
             onClick={pay}
             loading={submitting || done}
+            loadingLabel={tBusy(byCard ? 'booking' : 'paying')}
             disabled={blocked || !valid}
             data-testid="pay"
           >

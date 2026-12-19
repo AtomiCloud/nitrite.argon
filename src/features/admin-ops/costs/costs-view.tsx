@@ -51,6 +51,7 @@ export function CostsView({
   const tDay = useTranslations('stats.days');
   const tDir = useTranslations('bookings.list');
   const ta = useTranslations('actions');
+  const tb = useTranslations('busy');
   const f = useFormat();
   const router = useRouter();
 
@@ -269,6 +270,7 @@ export function CostsView({
               className="h-11 sm:h-9"
               onClick={() => void remove()}
               loading={deleting}
+              loadingLabel={tb('deleting')}
               data-testid="delete-confirm"
             >
               {tp('delete')}

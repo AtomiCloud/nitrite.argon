@@ -81,12 +81,6 @@ type ButtonProps = React.ComponentProps<'button'> &
      * so it stays visibly busy but can retry a navigation the user stopped (see `useLeaving`).
      */
     busyDisables?: boolean;
-    /**
-     * Show the loader on the press instead of debouncing it (only for a control that leaves the page: log out). Every
-     * other button goes busy (`disabled`, `aria-busy`) at once but shows its loader only if the wait lasts ~300ms,
-     * and then for at least ~400ms (src/lib/loading.ts), so a fast save never flickers.
-     */
-    instantLoader?: boolean;
   };
 
 function Button({
@@ -97,7 +91,6 @@ function Button({
   loading,
   loadingLabel,
   busyDisables = true,
-  instantLoader = false,
   disabled,
   children,
   ...props
@@ -118,7 +111,7 @@ function Button({
       {...props}
     >
       {capable ? (
-        <BusyLayers busy={busy} loadingLabel={loadingLabel} delay={instantLoader ? 0 : undefined}>
+        <BusyLayers busy={busy} loadingLabel={loadingLabel}>
           {children}
         </BusyLayers>
       ) : (

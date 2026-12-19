@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { EmptyState } from '@/components/data/empty-state';
@@ -18,6 +19,7 @@ import { Balance, FilterResults, FilterScope, Filters, panel, useMoney } from '.
 
 function Transfer({ kind, userId }: { kind: TransferKind; userId: string }) {
   const { t, money } = useMoney();
+  const tb = useTranslations('busy');
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -72,7 +74,7 @@ function Transfer({ kind, userId }: { kind: TransferKind; userId: string }) {
               {error}
             </p>
           )}
-          <Button loading={busy} loadingLabel={t('actions.processing')}>
+          <Button loading={busy} loadingLabel={tb('confirming')}>
             {t('actions.confirm')}
           </Button>
         </form>

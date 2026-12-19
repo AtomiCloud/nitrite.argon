@@ -23,6 +23,7 @@ export function normaliseMode(m: string): PayNowMode {
 
 function Draft({ settings }: { settings: WithdrawalSettingsRes }) {
   const t = useTranslations('fees.withdrawalSettings');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const uid = useId();
   const seed = () => ({
@@ -95,7 +96,13 @@ function Draft({ settings }: { settings: WithdrawalSettingsRes }) {
         <p className="text-muted-foreground text-sm">{t(`modes.${draft.mode}.hint`)}</p>
       </div>
       {row(`${uid}w-sweep`, t('sweepLabel'), t('sweepHint'), draft.sweep, v => setDraft(d => ({ ...d, sweep: v })))}
-      <Button className="h-11 self-start md:h-9" onClick={save} loading={saving} data-testid="w-save">
+      <Button
+        className="h-11 self-start md:h-9"
+        onClick={save}
+        loading={saving}
+        loadingLabel={tb('saving')}
+        data-testid="w-save"
+      >
         {t('save')}
       </Button>
     </div>
@@ -106,6 +113,7 @@ function Draft({ settings }: { settings: WithdrawalSettingsRes }) {
 export function WithdrawalSettings({ settings, failed }: { settings: WithdrawalSettingsRes | null; failed: boolean }) {
   const t = useTranslations('fees.withdrawalSettings');
   const ta = useTranslations('actions');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
@@ -130,6 +138,7 @@ export function WithdrawalSettings({ settings, failed }: { settings: WithdrawalS
               className="h-11 md:h-8"
               onClick={() => start(() => router.refresh())}
               loading={pending}
+              loadingLabel={tb('retrying')}
             >
               <RotateCw aria-hidden="true" />
               {ta('retry')}

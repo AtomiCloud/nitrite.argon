@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,6 +31,7 @@ export function WithdrawalActions({
   compact?: boolean;
 }) {
   const { t, money } = useMoney();
+  const tb = useTranslations('busy');
   const router = useRouter();
   const [action, setAction] = useState<Action | null>(null);
   const [busy, setBusy] = useState(false);
@@ -275,7 +277,13 @@ export function WithdrawalActions({
                     </div>
                   )}
                   {net === null && (!feeLoading || retrying) && (
-                    <Button type="button" variant="outline" loading={retrying} onClick={() => void retryFee()}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      loading={retrying}
+                      loadingLabel={tb('retrying')}
+                      onClick={() => void retryFee()}
+                    >
                       {t('actions.retry')}
                     </Button>
                   )}
@@ -309,7 +317,7 @@ export function WithdrawalActions({
                 className="h-12 w-full"
                 variant={action === 'requeue' ? 'destructive' : 'default'}
                 loading={busy}
-                loadingLabel={t('actions.processing')}
+                loadingLabel={action === 'requeue' ? tb('requeueing') : tb('confirming')}
                 disabled={action === 'completeManual' && (net === null || !file)}
               >
                 {action === 'requeue' ? t('withdrawals.rmi.requeue.confirm') : t('actions.confirm')}

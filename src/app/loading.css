@@ -120,12 +120,88 @@ a[data-nav-pending]:not([data-loading]) {
 }
 
 /* ── busy / idle swap of a loading-capable control (BusyLayers in busy-layers.tsx) ──
-   The swap is instant. Nothing inside it transitions by default, so the reduced-motion catch-all (a 0.01ms transition
-   on every property) can never leave the busy layer, loader included, stuck hidden while the page is leaving. In the
-   base layer, so a utility on a child (`transition-transform`...) still wins for its own properties. */
+   The swap itself is instant (visibility flips in the same paint as the press). Nothing inside it transitions, so the
+   reduced-motion catch-all (a 0.01ms transition on every property) can never leave the busy words or the light
+   stuck hidden while the page is leaving; the slide below is an animation that only runs with motion allowed. In the base layer, so a
+   utility on a child (`transition-transform`...) still wins for its own properties. */
 @layer base {
-  :where([data-slot='button-idle'], [data-slot='button-busy']),
+  :where([data-slot='button-idle'], [data-slot='button-busy'], [data-slot='button-shine']),
   :where([data-slot='button-idle'], [data-slot='button-busy']) * {
     transition-property: none;
+  }
+}
+
+/* ── busy button: "Shimmer" (the owner's pick) ──
+   On the press the label slides up and out, the "…ing" words slide in, and a soft light passes across the button,
+   left to right, until it is done. Solid buttons (navy, coral, red) get a white light; quiet ones (outline, secondary,
+   ghost, link) a pale sky one. With reduced motion: the words just swap, and the light rests, still, mid-button. */
+[data-slot='button-shine'] {
+  --shine: color-mix(in oklab, white 42%, transparent);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  visibility: hidden;
+  background: color-mix(in oklab, white 8%, transparent);
+}
+:is([data-variant='outline'], [data-variant='secondary'], [data-variant='ghost'], [data-variant='link'])
+  > [data-slot='button-shine'] {
+  --shine: color-mix(in oklab, var(--sky) 28%, transparent);
+  background: color-mix(in oklab, var(--sky) 6%, transparent);
+}
+[data-slot='button-shine'][data-on] {
+  visibility: visible;
+}
+[data-slot='button-shine']::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, var(--shine), transparent);
+  transform: translateX(110%) skewX(-18deg);
+}
+/* the words sit above the light */
+[data-slot='button-face'] {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='button-shine'][data-on]::before {
+    animation: button-shine 1.6s ease-in-out infinite;
+  }
+  [data-slot='button-busy'][data-state='in'] {
+    animation: button-words-in 220ms cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  [data-slot='button-idle'][data-state='out'] {
+    animation: button-words-out 180ms ease-in;
+  }
+}
+@keyframes button-shine {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-18deg);
+  }
+}
+@keyframes button-words-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+/* the label stays drawn while it leaves, then is hidden (its resting state while busy) */
+@keyframes button-words-out {
+  from {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    visibility: visible;
+    opacity: 0;
+    transform: translateY(-0.6em);
   }
 }

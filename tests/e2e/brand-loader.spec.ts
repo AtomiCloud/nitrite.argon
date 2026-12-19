@@ -2,18 +2,27 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { test } from './coverage';
 
 /**
- * The SnatcherSeal loader (src/components/brand/brand-loader.tsx) replaces every generic spinner, and the controls
- * that leave the page (sign-in, the landing CTA, sign-out) show it from the press until the next page takes over.
- * The owner: "when pressing sign-in, it SHOULD show spinner too. dont make the pointer spin".
+ * The SnatcherSeal loader (src/components/brand/brand-loader.tsx) replaces every generic spinner. Buttons have their own
+ * busy state ("Shimmer", the owner's pick: the label slides to what is happening, e.g. "Signing in…", under a soft
+ * passing light), and the controls that leave the page (sign-in, the landing CTA, sign-out) show it from the press until
+ * the next page takes over. The owner: "the sign in button SHOULD have loaded" and "dont make the pointer spin".
  */
 
 /** What a control looked like the moment it went busy (recorded in the page; see `watchBusy`). */
 interface BusySnapshot {
   /** ms from the press to the busy state */
   after: number;
-  loaderVisible: boolean;
-  /** the loader's rendered size, px */
-  loaderSize: number;
+  /** the busy words are on screen, and what they say */
+  wordsVisible: boolean;
+  words: string;
+  /** the label is out (hidden from assistive tech too) */
+  idleHidden: boolean;
+  /** the soft light is on */
+  shineOn: boolean;
+  /** spinners or loader icons inside the control; must be none */
+  spinners: number;
+  /** the same, read as the old page goes (pagehide): still busy, words still up */
+  atLeave?: { busy: boolean; wordsVisible: boolean };
   width: number;
   idleWidth: number;
   opacity: string;
@@ -43,14 +52,19 @@ async function watchBusy(target: Locator) {
       // (the busy/idle layers never transition, so the switch is already on screen here)
       record(performance.now() - pressed);
     });
+    const wordsUp = () => {
+      const words = el.querySelector<HTMLElement>('[data-slot=button-busy]');
+      return !!words && words.getBoundingClientRect().width > 0 && getComputedStyle(words).visibility === 'visible';
+    };
     const record = (after: number) => {
-      const loader = el.querySelector('[data-slot=button-busy] [data-brand-loader]');
-      const box = loader?.getBoundingClientRect();
-      const layer = loader?.closest('[data-slot=button-busy]');
-      const snap = {
+      const shine = el.querySelector<HTMLElement>('[data-slot=button-shine]');
+      const snap: Record<string, unknown> = {
         after,
-        loaderVisible: !!box && box.width > 0 && !!layer && getComputedStyle(layer).visibility === 'visible',
-        loaderSize: box ? Math.round(box.width) : 0,
+        wordsVisible: wordsUp(),
+        words: el.querySelector('[data-slot=button-busy]')?.textContent ?? '',
+        idleHidden: el.querySelector('[data-slot=button-idle]')?.getAttribute('aria-hidden') === 'true',
+        shineOn: !!shine && getComputedStyle(shine).visibility === 'visible',
+        spinners: el.querySelectorAll('[data-brand-loader], .animate-spin').length,
         width: el.getBoundingClientRect().width,
         idleWidth,
         opacity: getComputedStyle(el).opacity,
@@ -60,6 +74,15 @@ async function watchBusy(target: Locator) {
         ).length,
       };
       sessionStorage.setItem(key, JSON.stringify(snap));
+      // and once more as the old page goes: the busy state must hold until the next page takes over
+      addEventListener(
+        'pagehide',
+        () => {
+          snap.atLeave = { busy: el.getAttribute('aria-busy') === 'true', wordsVisible: wordsUp() };
+          sessionStorage.setItem(key, JSON.stringify(snap));
+        },
+        { once: true },
+      );
     };
     mo.observe(el, { attributes: true, attributeFilter: ['aria-busy'] });
   }, SNAPSHOT_SLOT);
@@ -94,14 +117,20 @@ async function standInForLogto(page: Page, pattern: RegExp, ms: number) {
   });
 }
 
-/** The press answered at once with the brand loader, kept its size and colour, and no pointer went busy. */
-function expectAnsweredAtOnce(snap: BusySnapshot) {
+/**
+ * The press answered at once with `words` under the passing light (no spinner), kept its size and colour, stayed so
+ * until the page left, and no pointer went busy.
+ */
+function expectAnsweredAtOnce(snap: BusySnapshot, words: string) {
   // the doctrine is ~100ms; the bound is looser so a busy CI runner cannot flake it
   expect(snap.after).toBeLessThan(300);
   expect(snap.ariaDisabled).toBe(true);
-  expect(snap.loaderVisible).toBe(true);
-  expect(snap.loaderSize).toBeGreaterThanOrEqual(14); // readable: 14-24px, an icon's size
-  expect(snap.loaderSize).toBeLessThanOrEqual(24);
+  expect(snap.wordsVisible).toBe(true);
+  expect(snap.words).toBe(words);
+  expect(snap.idleHidden).toBe(true);
+  expect(snap.shineOn).toBe(true);
+  expect(snap.spinners).toBe(0);
+  expect(snap.atLeave, 'still busy, words up, as the page left').toEqual({ busy: true, wordsVisible: true });
   expect(Math.abs(snap.width - snap.idleWidth)).toBeLessThan(1);
   expect(snap.opacity).toBe('1');
   expect(snap.busyPointers).toBe(0);
@@ -113,20 +142,18 @@ test.describe('the brand loader', () => {
     await expect(page.getByRole('heading', { name: 'UI gallery' })).toBeVisible();
   });
 
-  test('a busy button shows the ball-on-the-sea loader, never a spinning ring', async ({ page }) => {
+  test('a busy button says what it is doing under a soft light, never a spinner or loader icon', async ({ page }) => {
     // Arrange
     const save = page.getByTestId('g-load');
     // Act
     await save.click();
     // Assert
-    const loader = save.locator('[data-slot=button-busy] [data-brand-loader="inline"]');
-    await expect(loader).toBeVisible();
-    await expect(loader).toHaveAttribute('aria-hidden', 'true');
+    await expect(save.locator('[data-slot=button-busy]')).toBeVisible();
+    await expect(save.locator('[data-slot=button-busy]')).toHaveText('Saving…');
+    await expect(save.locator('[data-slot=button-idle]')).toBeHidden();
+    await expect(save.locator('[data-slot=button-shine]')).toBeVisible();
+    await expect(save.locator('[data-brand-loader]')).toHaveCount(0);
     await expect(page.locator('.animate-spin')).toHaveCount(0);
-    // readable inside a button: 16px, the same as the icon it stands in for
-    const b = (await loader.boundingBox())!;
-    expect(Math.round(b.width)).toBe(16);
-    expect(Math.round(b.height)).toBe(16);
   });
 
   test('a loading toast carries the brand loader', async ({ page }) => {
@@ -138,7 +165,7 @@ test.describe('the brand loader', () => {
     await expect(toast.locator('[data-brand-loader]')).toBeVisible();
   });
 
-  test('pressing Sign in shows the loader in that button at once, and the pointer stays a pointer', async ({
+  test('pressing Sign in shows "Signing in…" in that button at once, until the page leaves; the pointer stays', async ({
     page,
   }) => {
     // Arrange: the hop to sign-in takes a while
@@ -149,7 +176,7 @@ test.describe('the brand loader', () => {
     await signIn.click();
     await page.waitForURL(/\/ui-gallery$/);
     // Assert
-    expectAnsweredAtOnce(await busySnapshot(page));
+    expectAnsweredAtOnce(await busySnapshot(page), 'Signing in…');
     await expect(page.getByTestId('g-sign-in')).not.toHaveAttribute('aria-busy', 'true');
   });
 
@@ -160,14 +187,18 @@ test.describe('the brand loader', () => {
     await expect(block.locator('[data-brand-loader="section"]')).toBeVisible();
   });
 
-  test('reduced motion: the loader is a still pose (nothing runs)', async ({ page }) => {
+  test('reduced motion: the loader is a still pose, and a busy button just swaps its words (nothing runs)', async ({
+    page,
+  }) => {
     // (the e2e config runs with prefers-reduced-motion: reduce)
     await page.getByTestId('g-load').click();
+    await expect(page.getByTestId('g-load').locator('[data-slot=button-busy]')).toBeVisible();
     const running = await page.evaluate(
       () =>
         document
           .getAnimations()
-          .filter(a => a.effect instanceof KeyframeEffect && a.effect.target?.closest('.brand-loader'))
+          .filter(a => a instanceof CSSAnimation && a.effect instanceof KeyframeEffect)
+          .filter(a => (a.effect as KeyframeEffect).target?.closest('.brand-loader, [data-testid=g-load]'))
           .filter(a => a.playState === 'running' && a.effect!.getComputedTiming().iterations !== 1).length,
     );
     expect(running).toBe(0);
@@ -176,21 +207,54 @@ test.describe('the brand loader', () => {
   test.describe('with motion on', () => {
     test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
-    test('the ball bobs and the sea rolls; nothing rotates', async ({ page }) => {
+    test('a busy button: the label slides out, the words slide in, the light keeps passing; nothing rotates', async ({
+      page,
+    }) => {
+      // Arrange: note every animation that starts in the button (the slides are over in ~0.2s)
+      await page.evaluate(() => {
+        const w = window as unknown as { __started: string[] };
+        w.__started = [];
+        document.addEventListener('animationstart', e => {
+          if ((e.target as Element).closest('[data-testid=g-load]')) w.__started.push(e.animationName);
+        });
+      });
       // Act
       await page.getByTestId('g-load').click();
+      await page.waitForTimeout(400);
       // Assert
+      const started = await page.evaluate(() => (window as unknown as { __started: string[] }).__started);
+      expect(started).toEqual(expect.arrayContaining(['button-words-out', 'button-words-in', 'button-shine']));
+      const running = await page.evaluate(() =>
+        document
+          .getAnimations()
+          .filter(
+            a => a instanceof CSSAnimation && (a.effect as KeyframeEffect).target?.closest('[data-testid=g-load]'),
+          )
+          .map(a => ({ name: (a as CSSAnimation).animationName, state: a.playState })),
+      );
+      expect(running).toContainEqual({ name: 'button-shine', state: 'running' });
+      const frames = await page.evaluate(() =>
+        document
+          .getAnimations()
+          .filter(a => (a.effect as KeyframeEffect | null)?.target?.closest('.brand-loader, [data-testid=g-load]'))
+          .flatMap(a => (a.effect as KeyframeEffect).getKeyframes().map(k => String(k.transform ?? ''))),
+      );
+      expect(frames.join(' ')).not.toMatch(/rotate/);
+    });
+
+    test('the loader: the ball bobs and the sea rolls; nothing rotates', async ({ page }) => {
+      // Assert (the gallery's loader sizes are always on)
       const names = await page.evaluate(() =>
         document
           .getAnimations()
-          .filter(a => a.effect instanceof KeyframeEffect && a.effect.target?.closest('[data-testid=g-load]'))
+          .filter(a => (a.effect as KeyframeEffect | null)?.target?.closest('[data-testid=g-loader-sizes]'))
           .map(a => (a as CSSAnimation).animationName),
       );
       expect(names).toEqual(expect.arrayContaining(['loader-bob', 'loader-roll']));
       const frames = await page.evaluate(() =>
         document
           .getAnimations()
-          .filter(a => a.effect instanceof KeyframeEffect && a.effect.target?.closest('.brand-loader'))
+          .filter(a => (a.effect as KeyframeEffect | null)?.target?.closest('.brand-loader'))
           .flatMap(a => (a.effect as KeyframeEffect).getKeyframes().map(k => String(k.transform ?? ''))),
       );
       expect(frames.length).toBeGreaterThan(0);
@@ -204,7 +268,7 @@ test.describe('signed out (zinc no longer accepts the session, so the header off
     await page.context().addCookies([{ name: 'ss-mock-user', value: 'mock-anon-brand-loader', url: baseURL! }]);
   });
 
-  test('header: pressing Sign in shows the loader in it at once, until the page leaves; a double press hops once', async ({
+  test('header: pressing Sign in shows "Signing in…" in it at once, until the page leaves; a double press hops once', async ({
     page,
   }) => {
     // Arrange
@@ -223,7 +287,7 @@ test.describe('signed out (zinc no longer accepts the session, so the header off
     await page.waitForURL(/\/sign-in$/);
     await page.waitForLoadState('load');
     // Assert
-    expectAnsweredAtOnce(await busySnapshot(page));
+    expectAnsweredAtOnce(await busySnapshot(page), 'Signing in…');
     expect(hops).toHaveLength(1);
   });
 
@@ -257,13 +321,14 @@ test.describe('signed out (zinc no longer accepts the session, so the header off
       hops.push(route.request().url());
       return stop ? route.abort('aborted') : route.continue();
     });
-    const loader = signIn.locator('[data-slot=button-busy] [data-brand-loader]');
+    const loader = signIn.locator('[data-slot=button-busy]');
     // Act: press; the hop is stopped and the page stays
     await signIn.click({ noWaitAfter: true });
     // Assert: busy, and repeat presses are ignored for now
     await expect(signIn).toHaveAttribute('aria-busy', 'true');
     await expect(signIn).toHaveAttribute('aria-disabled', 'true');
     await expect(loader).toBeVisible();
+    await expect(loader).toHaveText('Signing in…');
     if (!isMobile) {
       // a new-tab click is never blocked, even during the guard (force: Playwright would otherwise wait for
       // aria-disabled to clear before clicking)
@@ -284,7 +349,7 @@ test.describe('signed out (zinc no longer accepts the session, so the header off
     expect(hops).toHaveLength(2);
   });
 
-  test('landing: pressing the final CTA goes through sign-in with the loader in it', async ({ page }) => {
+  test('landing: pressing the final CTA goes through sign-in with "Signing in…" in it', async ({ page }) => {
     // Arrange
     await page.goto('/');
     const cta = page.locator('section[aria-labelledby=cta-title] a');
@@ -306,16 +371,16 @@ test.describe('signed out (zinc no longer accepts the session, so the header off
     await page.waitForURL(/\/sign-in\?/);
     await page.waitForLoadState('load');
     // Assert
-    expectAnsweredAtOnce(await busySnapshot(page));
+    expectAnsweredAtOnce(await busySnapshot(page), 'Signing in…');
   });
 });
 
-test('sign-out: pressing Log out shows the loader in it until the page leaves', async ({ page, isMobile }) => {
+test('sign-out: pressing Log out shows "Logging out…" in it until the page leaves', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the same sheet opens from the tab bar on phones; desktop covers the button');
   // Arrange
   await page.goto('/profile');
   await page.getByTestId('account-menu').click();
-  const logout = page.getByRole('dialog').getByRole('button', { name: 'Log out' });
+  const logout = page.getByRole('dialog').getByRole('button', { name: /^Log(ging)? out/ });
   await expect(logout).toBeVisible();
   await holdNavigation(page, /\/sign-out$/, 1500);
   await watchBusy(logout);
@@ -323,7 +388,7 @@ test('sign-out: pressing Log out shows the loader in it until the page leaves', 
   await logout.click();
   await page.waitForURL(url => url.pathname === '/');
   // Assert
-  expectAnsweredAtOnce(await busySnapshot(page));
+  expectAnsweredAtOnce(await busySnapshot(page), 'Logging out…');
 });
 
 test('sign-out: a stopped log out stays busy and guarded across closing the sheet and the other account entry, then retries', async ({
@@ -341,7 +406,7 @@ test('sign-out: a stopped log out stays busy and guarded across closing the shee
   });
   const open = async () => {
     await page.getByTestId('account-menu').click();
-    const button = page.getByRole('dialog').getByRole('button', { name: 'Log out' });
+    const button = page.getByRole('dialog').getByRole('button', { name: /^Log(ging)? out/ });
     await expect(button).toBeVisible();
     return button;
   };
@@ -350,7 +415,7 @@ test('sign-out: a stopped log out stays busy and guarded across closing the shee
   const inGuard = () => Date.now() - pressed < 2500;
   const expectBusyAndGuarded = async (button: typeof logout) => {
     await expect(button).toHaveAttribute('aria-busy', 'true');
-    await expect(button.locator('[data-slot=button-busy] [data-brand-loader]')).toBeVisible();
+    await expect(button.locator('[data-slot=button-busy]')).toHaveText('Logging out…');
     if (inGuard()) expect(await button.isDisabled()).toBe(true);
     else
       test.info().annotations.push({ type: 'slow', description: 'guard over before the check; disabled not asserted' });
@@ -370,7 +435,7 @@ test('sign-out: a stopped log out stays busy and guarded across closing the shee
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Account' }).click();
-  logout = page.getByRole('dialog').getByRole('button', { name: 'Log out' });
+  logout = page.getByRole('dialog').getByRole('button', { name: /^Log(ging)? out/ });
   await expect(logout).toBeVisible();
   await expectBusyAndGuarded(logout);
   // after the guard: still busy, pressable again, and the retry logs out
@@ -382,8 +447,8 @@ test('sign-out: a stopped log out stays busy and guarded across closing the shee
   expect(posts).toBe(2);
 });
 
-test.describe('debounced button loader (a fast connection feels snappy: no flicker)', () => {
-  /** Press `testId` and sample every frame for 2.5s: is it busy, and is its loader layer on screen? */
+test.describe('busy button timing (on the press; once shown at least ~400ms, so it never blinks)', () => {
+  /** Press `testId` and sample every frame for 2.5s: is it busy, and are its busy words on screen? */
   async function pressAndSample(page: Page, testId: string) {
     return page.evaluate(async id => {
       const el = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
@@ -407,7 +472,7 @@ test.describe('debounced button loader (a fast connection feels snappy: no flick
       return out;
     }, testId);
   }
-  /** when the loader was on screen: one unbroken stretch (a flicker or a gap fails), or null if never */
+  /** when the busy words were on screen: one unbroken stretch (a flicker or a gap fails), or null if never */
   const shownSpan = (f: { t: number; shown: boolean }[]) => {
     const on = f.filter(x => x.shown);
     if (!on.length) return null;
@@ -426,30 +491,31 @@ test.describe('debounced button loader (a fast connection feels snappy: no flick
     await page.waitForTimeout(500); // hydrated
   });
 
-  test('a quick save (0.15s) goes busy at once but never shows the loader', async ({ page }) => {
-    const f = await pressAndSample(page, 'g-debounce-quick');
-    expect(f[0]!.busy, 'busy from the first frame').toBe(true);
-    expect(shownSpan(f)).toBeNull();
-  });
-
-  test('a save just over the delay (0.38s) shows the loader after ~300ms and keeps it at least ~400ms', async ({
+  test('a quick save (0.15s) shows its words on the press and keeps them ~400ms: a calm beat, never a blink', async ({
     page,
   }) => {
-    const f = await pressAndSample(page, 'g-debounce-edge');
+    const f = await pressAndSample(page, 'g-debounce-quick');
     expect(f[0]!.busy, 'busy from the first frame').toBe(true);
-    const span = shownSpan(f);
-    expect(span).not.toBeNull();
-    expect(span!.first).toBeGreaterThanOrEqual(280);
-    expect(span!.last - span!.first).toBeGreaterThanOrEqual(360);
-    expect(span!.last).toBeLessThan(900); // and then it goes: not stuck
+    expect(f[0]!.shown, 'words from the first frame').toBe(true);
+    const span = shownSpan(f)!;
+    expect(span.last).toBeGreaterThanOrEqual(360);
+    expect(span.last).toBeLessThan(800); // and then it goes: not stuck
   });
 
-  test('a slow save (1.5s) shows the loader after ~300ms until it is done', async ({ page }) => {
-    const span = shownSpan(await pressAndSample(page, 'g-debounce-slow'));
-    expect(span).not.toBeNull();
-    expect(span!.first).toBeGreaterThanOrEqual(280);
-    expect(span!.last).toBeGreaterThanOrEqual(1450);
-    expect(span!.last).toBeLessThan(1800); // gone once done: not stuck
+  test('a save of 0.38s shows its words on the press and keeps them at least ~400ms', async ({ page }) => {
+    const f = await pressAndSample(page, 'g-debounce-edge');
+    expect(f[0]!.shown, 'words from the first frame').toBe(true);
+    const span = shownSpan(f)!;
+    expect(span.last).toBeGreaterThanOrEqual(370);
+    expect(span.last).toBeLessThan(900); // and then it goes: not stuck
+  });
+
+  test('a slow save (1.5s) shows its words from the press until it is done', async ({ page }) => {
+    const f = await pressAndSample(page, 'g-debounce-slow');
+    expect(f[0]!.shown, 'words from the first frame').toBe(true);
+    const span = shownSpan(f)!;
+    expect(span.last).toBeGreaterThanOrEqual(1450);
+    expect(span.last).toBeLessThan(1800); // gone once done: not stuck
   });
 });
 

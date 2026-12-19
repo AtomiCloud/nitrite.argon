@@ -38,6 +38,7 @@ import { Milestones } from './milestones';
 export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>> }) {
   const t = useTranslations('stats');
   const a = useTranslations('actions');
+  const tb = useTranslations('busy');
   const locale = useLocale() as SupportedLocale;
   const router = useRouter();
   const params = useSearchParams();
@@ -215,6 +216,7 @@ export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>
               }}
               disabled={loading}
               loading={reloading}
+              loadingLabel={tb('refreshing')}
             >
               {t('reload')}
             </Button>

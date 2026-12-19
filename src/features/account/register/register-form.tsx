@@ -37,8 +37,8 @@ type Availability =
  */
 export function RegisterForm({ identity }: { identity: string | null }) {
   const t = useTranslations('auth');
-  const ta = useTranslations('actions');
   const tr = useTranslations('accountPages.register');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const id = useId();
 
@@ -201,7 +201,7 @@ export function RegisterForm({ identity }: { identity: string | null }) {
           size="lg"
           className="disabled:not-data-[loading=true]:bg-muted disabled:not-data-[loading=true]:text-muted-foreground h-12 w-full text-base disabled:opacity-100 disabled:not-data-[loading=true]:shadow-none"
           loading={submitting}
-          loadingLabel={ta('processing')}
+          loadingLabel={tb('signingUp')}
           disabled={!canSubmit}
         >
           {tr('submit')}

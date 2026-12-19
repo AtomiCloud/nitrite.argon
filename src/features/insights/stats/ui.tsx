@@ -11,6 +11,7 @@ import type { SupportedLocale } from '@/lib/i18n/resolve';
 /** `pending`: the retry is in flight (spinner inside the button, disabled); omit for a plain button. */
 export function RetryProblem({ problem, retry, pending }: { problem: Failure; retry: () => void; pending?: boolean }) {
   const t = useTranslations('actions');
+  const tb = useTranslations('busy');
   return (
     <div
       role="alert"
@@ -18,7 +19,13 @@ export function RetryProblem({ problem, retry, pending }: { problem: Failure; re
     >
       <p className="font-medium">{problem.title}</p>
       <p className="text-muted-foreground text-sm">{problemMessage(problem)}</p>
-      <Button className="min-h-11" variant="outline" loading={pending} onClick={() => !pending && retry()}>
+      <Button
+        className="min-h-11"
+        variant="outline"
+        loading={pending}
+        loadingLabel={tb('retrying')}
+        onClick={() => !pending && retry()}
+      >
         {t('retry')}
       </Button>
     </div>

@@ -26,6 +26,7 @@ export function DeletePassengerDialog({ passenger, userId }: { passenger: Passen
   const t = useTranslations('passengers');
   const tn = useTranslations('trips.passengers');
   const tpd = useTranslations('trips.passengerDelete');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
@@ -90,6 +91,7 @@ export function DeletePassengerDialog({ passenger, userId }: { passenger: Passen
             className="w-full"
             onClick={remove}
             loading={submitting}
+            loadingLabel={tb('deleting')}
             disabled={!valid}
             data-testid="confirm-delete-passenger"
           >

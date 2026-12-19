@@ -32,6 +32,7 @@ function nextMinute() {
 export function FxSection({ result }: { result: ApiResult<KtmbFxRes> }) {
   const t = useTranslations('admin.costs.ktmbFx');
   const tc = useTranslations('calendar');
+  const tb = useTranslations('busy');
   const effectiveId = useId();
   const locale = useLocale() as SupportedLocale;
   const router = useRouter();
@@ -136,7 +137,7 @@ export function FxSection({ result }: { result: ApiResult<KtmbFxRes> }) {
                       </p>
                     )}
                   </div>
-                  <Button className="min-h-11" loading={busy} type="submit">
+                  <Button className="min-h-11" loading={busy} loadingLabel={tb('saving')} type="submit">
                     {t('save')}
                   </Button>
                 </form>

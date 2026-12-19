@@ -14,7 +14,12 @@ import { PreferencesMenu } from './preferences-menu';
 
 /** Sticky top bar. Desktop: primary links + balance + account menu. Mobile: logo + balance + menu. */
 export async function SiteHeader({ nav }: { nav: NavModel }) {
-  const [t, ta, locale] = await Promise.all([getTranslations('shell'), getTranslations('account'), getLocale()]);
+  const [t, ta, tb, locale] = await Promise.all([
+    getTranslations('shell'),
+    getTranslations('account'),
+    getTranslations('busy'),
+    getLocale(),
+  ]);
   const walletLink = nav.primary.find(l => l.id === 'wallet');
   const label = (l: NavModel['primary'][number]['label']) => (l.ns === 'shell' ? t(l.key) : ta(l.key));
 
@@ -53,12 +58,13 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
               <PreferencesMenu />
               {/* no Logto app yet: nothing to sign in to, so no button (see signInEnabled) */}
               {signInEnabled() ? (
-                // a full-page hop to Logto: the loader shows in the button from the press until the page leaves
+                // a full-page hop to Logto: "Signing in…" shows in the button from the press until the page leaves
                 <PendingLink
                   href="/sign-in"
                   data-slot="button"
                   data-variant="catch"
                   data-testid="header-sign-in"
+                  loadingLabel={tb('signingIn')}
                   className={buttonVariants({ variant: 'catch', size: 'sm' })}
                 >
                   {ta('signIn')}

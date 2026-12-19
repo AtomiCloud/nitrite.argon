@@ -183,6 +183,7 @@ function RolesCard({ user }: { user: UserRes }) {
   const t = useTranslations('admin.users');
   const tr = useTranslations('admin.users.rolesCard');
   const ta = useTranslations('adminOps.users');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const p = user.principal;
   const userId = p.id ?? '';
@@ -300,7 +301,7 @@ function RolesCard({ user }: { user: UserRes }) {
               </p>
             </div>
             <DialogFooter>
-              <Button type="submit" disabled={!valid} loading={busy}>
+              <Button type="submit" disabled={!valid} loading={busy} loadingLabel={tb('adding')}>
                 {tr('addConfirm')}
               </Button>
             </DialogFooter>
@@ -315,7 +316,7 @@ function RolesCard({ user }: { user: UserRes }) {
             <DialogDescription>{ta('removeBody', { role: removeTarget ?? '' })}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="destructive" onClick={remove} loading={busy}>
+            <Button variant="destructive" onClick={remove} loading={busy} loadingLabel={tb('removing')}>
               {tr('removeConfirm')}
             </Button>
           </DialogFooter>
@@ -329,6 +330,7 @@ function RolesCard({ user }: { user: UserRes }) {
 function DangerZone({ user }: { user: UserRes }) {
   const tw = useTranslations('admin.users.wipe');
   const ta = useTranslations('adminOps.users');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const username = user.principal.username ?? '';
   const userId = user.principal.id ?? '';
@@ -439,7 +441,13 @@ function DangerZone({ user }: { user: UserRes }) {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="destructive" onClick={wipe} disabled={!matches || !ack} loading={busy}>
+            <Button
+              variant="destructive"
+              onClick={wipe}
+              disabled={!matches || !ack}
+              loading={busy}
+              loadingLabel={tb('wiping')}
+            >
               {tw('dialogConfirm')}
             </Button>
           </DialogFooter>

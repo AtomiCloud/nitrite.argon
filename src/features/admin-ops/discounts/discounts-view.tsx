@@ -23,6 +23,7 @@ export function DiscountsView({ discounts, filters }: { discounts: DiscountPrinc
   const ts = useTranslations('status');
   const tf = useTranslations('fields');
   const ta = useTranslations('actions');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [resetting, startReset] = useTransition();
@@ -98,7 +99,13 @@ export function DiscountsView({ discounts, filters }: { discounts: DiscountPrinc
           {select('matchMode', tl('matchMode'), DISCOUNT_MATCH_MODES, v => ts(`discountMode.${v}`))}
         </div>
         {hasActiveFilters(filters) ? (
-          <Button variant="ghost" className="h-11 md:h-10" loading={resetting} onClick={reset}>
+          <Button
+            variant="ghost"
+            className="h-11 md:h-10"
+            loading={resetting}
+            loadingLabel={tb('resetting')}
+            onClick={reset}
+          >
             <FilterX aria-hidden="true" />
             {t('reset')}
           </Button>

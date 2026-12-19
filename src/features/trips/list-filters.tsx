@@ -137,6 +137,7 @@ export function ListFilters({
   const t = useTranslations('bookings.list');
   const tt = useTranslations('trips.filters');
   const statuses = useStatusOptions();
+  const tb = useTranslations('busy');
   const f = useFormat();
   // phones: the secondary filters fold away so the trips stay above the fold
   const [open, setOpen] = useState(false);
@@ -304,6 +305,7 @@ export function ListFilters({
               size="sm"
               className="h-9"
               loading={pending}
+              loadingLabel={tb('clearing')}
               onClick={onClear}
               data-testid="clear-filters"
             >

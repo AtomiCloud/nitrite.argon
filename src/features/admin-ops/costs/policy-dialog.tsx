@@ -82,6 +82,7 @@ function PolicyForm({
   onClose: () => void;
 }) {
   const t = useTranslations('admin.costs.policies');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const uid = useId();
   const [draft, setDraft] = useState<CostPolicyDraft>(() => seedPolicy(policy));
@@ -225,7 +226,13 @@ function PolicyForm({
       ) : null}
 
       <DialogFooter className="bg-background sticky -bottom-6 z-10 -mx-6 -mb-6 border-t px-6 py-4">
-        <Button type="submit" data-testid="policy-save" className="h-11 w-full sm:h-10 sm:w-auto" loading={busy}>
+        <Button
+          type="submit"
+          data-testid="policy-save"
+          className="h-11 w-full sm:h-10 sm:w-auto"
+          loading={busy}
+          loadingLabel={tb('saving')}
+        >
           {t('save')}
         </Button>
       </DialogFooter>

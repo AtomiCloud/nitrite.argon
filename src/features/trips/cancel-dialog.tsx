@@ -38,6 +38,7 @@ export function CancelDialog({
 }) {
   const t = useTranslations('bookingActions.cancel');
   const ta = useTranslations('actions');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<'education' | 'confirm'>('education');
@@ -193,6 +194,7 @@ export function CancelDialog({
                   className="sm:flex-1"
                   onClick={cancel}
                   loading={submitting}
+                  loadingLabel={tb('cancelling')}
                   disabled={!valid}
                   data-testid="confirm-cancel"
                 >

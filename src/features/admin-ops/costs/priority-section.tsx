@@ -31,6 +31,7 @@ export function PrioritySection({ settings }: { settings: PrioritySettingsRes })
   const t = useTranslations('admin.costs.priority');
   const tp = useTranslations('admin.costs.priority.policies');
   const tx = useTranslations('adminOps.costs');
+  const tb = useTranslations('busy');
   const f = useFormat();
   const router = useRouter();
   const [rows, setRows] = useState<Row[]>(() => parsePolicies(settings.policies).map((draft, id) => ({ id, draft })));
@@ -286,6 +287,7 @@ export function PrioritySection({ settings }: { settings: PrioritySettingsRes })
             onClick={() => void save()}
             disabled={!ok}
             loading={saving}
+            loadingLabel={tb('saving')}
             data-testid="priority-save"
           >
             {t('save')}

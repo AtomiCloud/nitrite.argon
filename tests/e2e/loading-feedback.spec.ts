@@ -393,14 +393,15 @@ test.describe('async buttons', () => {
     // act: a nervous double click
     await save.dblclick();
 
-    // assert: busy straight away, spinner left of the label, same width, disabled
+    // assert: busy straight away, the label swapped for what is happening (never the generic fallback), same width,
+    // disabled, no spinner
     await expect(save).toHaveAttribute('aria-busy', 'true', { timeout: 300 });
     await expect(save).toBeDisabled();
-    await expect(save.locator('[data-slot=button-spinner]')).toBeVisible();
+    await expect(save.locator('[data-slot=button-busy]')).toBeVisible();
+    await expect(save.locator('[data-slot=button-busy]')).toHaveText(/…$/);
+    await expect(save.locator('[data-slot=button-busy]')).not.toHaveText('Working…');
+    await expect(save.locator('[data-brand-loader]')).toHaveCount(0);
     expect(Math.abs((await save.boundingBox())!.width - idleWidth)).toBeLessThan(1);
-    const spinnerBox = (await save.locator('[data-slot=button-spinner]').boundingBox())!;
-    const labelBox = (await save.locator('[data-slot=button-busy]').boundingBox())!;
-    expect(spinnerBox.x).toBeLessThanOrEqual(labelBox.x + 1); // leftmost thing in the busy layer
 
     // assert: exactly one request went out, and the dialog closes when it lands
     await expect(dialog).toBeHidden({ timeout: 10_000 });

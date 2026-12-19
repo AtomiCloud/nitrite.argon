@@ -30,6 +30,7 @@ type Fetched = { kind: 'ok'; check: KtmbCheck } | { kind: 'never' } | { kind: 'f
  */
 export function KtmbCheck({ booking }: { booking: Booking }) {
   const t = useTranslations('bookingActions.ktmbCheck');
+  const tb = useTranslations('busy');
   const f = useFormat();
   const [check, setCheck] = useState<KtmbCheck | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -161,6 +162,7 @@ export function KtmbCheck({ booking }: { booking: Booking }) {
           className="h-11"
           onClick={requestCheck}
           loading={busy}
+          loadingLabel={tb('checking')}
           data-testid="ktmb-check-button"
         >
           {t('button')}

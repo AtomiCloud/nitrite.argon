@@ -39,6 +39,7 @@ export function AddFeeDialog({
   const t = useTranslations('fees');
   const ta = useTranslations('actions');
   const tc = useTranslations('calendar');
+  const tb = useTranslations('busy');
   const f = useFormat();
   const describe = useDescribeFee();
   const router = useRouter();
@@ -172,7 +173,13 @@ export function AddFeeDialog({
             >
               {ta('cancel')}
             </Button>
-            <Button type="submit" className="h-11 md:h-9" loading={submitting} data-testid="fee-add-save">
+            <Button
+              type="submit"
+              className="h-11 md:h-9"
+              loading={submitting}
+              loadingLabel={tb('saving')}
+              data-testid="fee-add-save"
+            >
               {t('add.save')}
             </Button>
           </DialogFooter>

@@ -51,6 +51,7 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
   const a = useTranslations('actions');
   const f = useTranslations('fields');
   const p = useTranslations('pnl');
+  const tb = useTranslations('busy');
   const locale = useLocale() as SupportedLocale;
   const router = useRouter();
   const params = useSearchParams();
@@ -141,6 +142,7 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
             variant="outline"
             disabled={state.loading && tab !== 'costs'}
             loading={tab === 'costs' ? refreshing : reloading}
+            loadingLabel={tb('refreshing')}
             onClick={() => {
               if (tab === 'costs') startRefresh(() => router.refresh());
               else {
@@ -331,7 +333,13 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
           )}
           {tab === 'monthly' && (
             <Section title={t('monthly.title')} description={t('monthly.description')}>
-              <Button className="min-h-11" variant="outline" loading={syncing} onClick={sync}>
+              <Button
+                className="min-h-11"
+                variant="outline"
+                loading={syncing}
+                loadingLabel={tb('syncing')}
+                onClick={sync}
+              >
                 {t('monthly.sync')}
               </Button>
               <DataTable

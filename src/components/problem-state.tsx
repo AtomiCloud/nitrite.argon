@@ -25,6 +25,7 @@ export function ProblemState({
 }) {
   const t = useTranslations('system');
   const ta = useTranslations('actions');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
@@ -38,7 +39,12 @@ export function ProblemState({
         ) : null}
       </div>
       <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row">
-        <Button onClick={() => start(() => router.refresh())} loading={pending} className="max-sm:min-h-11">
+        <Button
+          onClick={() => start(() => router.refresh())}
+          loading={pending}
+          loadingLabel={tb('retrying')}
+          className="max-sm:min-h-11"
+        >
           <RotateCw />
           {ta('retry')}
         </Button>

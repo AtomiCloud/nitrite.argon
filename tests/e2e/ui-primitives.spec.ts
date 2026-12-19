@@ -97,8 +97,9 @@ test.describe('buttons', () => {
     // Assert
     await expect(save).toHaveAttribute('aria-busy', 'true');
     await expect(save).toBeDisabled();
-    await expect(save.locator('[data-slot=button-busy] [data-slot=button-spinner]')).toBeVisible();
-    await expect(save.locator('[data-slot=button-busy]')).toContainText('Saving…');
+    await expect(save.locator('[data-slot=button-busy]')).toBeVisible();
+    await expect(save.locator('[data-slot=button-busy]')).toHaveText('Saving…');
+    await expect(save.locator('[data-slot=button-shine]')).toBeVisible();
     expect(Math.abs((await box(save)).width - idle.width)).toBeLessThan(0.5);
     expect(Math.abs((await box(reset)).x - resetIdle.x)).toBeLessThan(0.5);
     // the inactive state is hidden from assistive tech, the active one is not
@@ -117,16 +118,16 @@ test.describe('buttons', () => {
     await expect(save.locator('[data-slot=button-busy]')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  test('loading replaces a leading icon with the spinner; a trailing icon stays', async ({ page }) => {
-    // Arrange
-    const visibleIcons = (id: string) =>
-      page
-        .getByTestId(id)
-        .locator('[data-slot=button-busy] svg')
-        .evaluateAll(svgs => svgs.filter(s => getComputedStyle(s).display !== 'none').length);
-    // Act / Assert
-    expect(await visibleIcons('g-load-lead')).toBe(1); // spinner only: the + is swapped out
-    expect(await visibleIcons('g-load-trail')).toBe(2); // spinner + the trailing icon
+  test('loading shows only the busy words: the icons go with the label, and there is no spinner', async ({ page }) => {
+    for (const [id, words] of [
+      ['g-load-lead', 'Adding…'],
+      ['g-load-trail', 'Loading…'],
+    ] as const) {
+      const button = page.getByTestId(id);
+      await expect(button.locator('[data-slot=button-busy]')).toHaveText(words);
+      await expect(button.locator('[data-slot=button-busy] svg')).toHaveCount(0);
+      await expect(button.locator('[data-slot=button-idle]')).toBeHidden();
+    }
   });
 });
 
