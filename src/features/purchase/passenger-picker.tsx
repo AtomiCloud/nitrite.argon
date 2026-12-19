@@ -132,7 +132,11 @@ function PassengerList({
   useEffect(() => {
     const typing = searchable && window.matchMedia('(pointer: fine)').matches;
     (typing ? searchRef.current : listRef.current)?.focus({ preventScroll: true });
-  }, [searchable]);
+    // a long list opens with the chosen row below the fold: bring the highlighted row into view
+    document.getElementById(optionId(activeKey))?.scrollIntoView({ block: 'nearest' });
+    // once, on open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function key(e: React.KeyboardEvent) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
@@ -170,7 +174,10 @@ function PassengerList({
           onKeyDown={key}
           onChange={e => {
             setQuery(e.target.value);
-            setActiveKey(NEW);
+            // Enter on a search picks the first match; with nothing typed the highlight goes back to where it began.
+            // It never lands on "+ New passenger" by itself, which would wipe the form on an uncommitted search.
+            const first = filterPassengers(passengers, e.target.value)[0];
+            setActiveKey(e.target.value.trim() ? (first?.id ?? '') : (selected ?? NEW));
           }}
           data-testid="passenger-search"
           className="h-12 shrink-0"
@@ -210,8 +217,9 @@ function PassengerList({
             <UserRound className="size-4 shrink-0" aria-hidden="true" />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate">{p.fullName}</span>
-              <span className="text-muted-foreground text-xs" aria-hidden="true">
-                •••• {p.passportNumber.slice(-4)}
+              <span className="text-muted-foreground text-xs">
+                <span aria-hidden="true">•••• </span>
+                {p.passportNumber.slice(-4)}
               </span>
             </span>
             {selected === p.id ? <Check className="size-4 shrink-0" aria-hidden="true" /> : null}

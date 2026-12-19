@@ -123,6 +123,21 @@ test.describe('saved passengers dropdown', () => {
       else await expect(list).toBeFocused();
     });
 
+    test('Enter on a search with no match does nothing and keeps what was typed in the form', async ({ page }) => {
+      await page.goto(BUY());
+      await pickSavedPassenger(page, 'TAN AH KOW');
+      await openPassengerPicker(page);
+      const search = page.getByTestId('passenger-search');
+      await expect(async () => {
+        await search.fill('zzzz');
+        await expect(page.getByText('No saved passenger matches')).toBeVisible({ timeout: 1000 });
+      }).toPass();
+      await page.keyboard.press('Enter');
+      await expect(page.getByTestId('passenger-list')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByLabel('Full Name')).toHaveValue('TAN AH KOW');
+    });
+
     test('has a search box that narrows the list, says so when nothing matches, and Enter picks', async ({ page }) => {
       await page.goto(BUY());
       await openPassengerPicker(page);
@@ -139,7 +154,7 @@ test.describe('saved passengers dropdown', () => {
       await expect(page.getByText('No saved passenger matches')).toBeVisible();
 
       await search.fill('raj');
-      await page.keyboard.press('ArrowDown'); // RAJ KUMAR (the highlight starts on + New passenger)
+      // the highlight is on the first match, never on "+ New passenger": Enter picks RAJ KUMAR
       await page.keyboard.press('Enter');
       await expect(page.getByLabel('Full Name')).toHaveValue('RAJ KUMAR');
     });
