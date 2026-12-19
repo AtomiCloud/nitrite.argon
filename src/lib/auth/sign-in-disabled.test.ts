@@ -80,17 +80,6 @@ describe('with the Logto app not configured (G13)', () => {
     expect(signOut).not.toHaveBeenCalled();
   });
 
-  it('the keepalive answers a session_expired Problem without calling Logto', async () => {
-    // Arrange
-    const { POST } = await import('@/app/api/auth/keepalive/route');
-    // Act
-    const res = await POST();
-    // Assert
-    expect(res.status).toBe(401);
-    expect(res.headers.get('content-type')).toBe('application/problem+json');
-    expect(getAccessToken).not.toHaveBeenCalled();
-  });
-
   it('everyone is anonymous: no session and no Logto call', async () => {
     // Arrange
     const { getSession } = await import('@/lib/auth/session');

@@ -39,7 +39,7 @@ Remaining pages are split into 5 page groups (below) for parallel implementers.
 - User sync (argon `+layout.server.ts`): if zinc's copy drifts (id/email/roles) → `PUT User/{id}` with the bearer = current
   access token; body `{username, accessToken, idToken}` **only while the ID token is unexpired**, else `{username}`
   (`src/lib/auth/sync.ts`). A **401 on GET/PUT User = stale session → sign in again** (not an error page).
-- RSC cannot write cookies, so refreshed tokens are persisted by `/api/auth/keepalive` (route handler) pinged once per page load.
+- RSC cannot write cookies, so refreshed tokens are persisted by `src/proxy.ts` (refreshes an expired access token before the page renders; see `src/lib/auth/refresh.ts`).
 
 ### Flow of a signed-in page
 

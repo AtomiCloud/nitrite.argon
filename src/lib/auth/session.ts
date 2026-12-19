@@ -54,9 +54,10 @@ const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 
  * signed out, or when the access token can no longer be obtained (the user
  * then signs in again; Logto's own SSO session usually makes that silent).
  *
- * RSC cannot write cookies, so a token refreshed here is not persisted. The
- * client shell pings /api/auth/keepalive (a route handler, which CAN write
- * cookies) once per page load to persist refreshed tokens.
+ * RSC cannot write cookies, so it must never be the one to refresh: src/proxy.ts
+ * refreshes an expired access token first (where the cookie CAN be written), so
+ * by the time a page renders the cookie already holds a fresh one. The refresh
+ * below only runs if that proxy step could not reach Logto.
  */
 export const getSession = cache(async (): Promise<Session | null> => {
   if (authMockEnabled()) return await mockSession();

@@ -583,7 +583,7 @@ Method note: the pure helper modules were diffed against argon after stripping q
 - [~] Any zinc error loading user → old /register; new: 404 → /register, 401 → treated as signed out (sign in again), other → error boundary — CHANGED, plan §5.2, `lib/auth/viewer.ts:40-44,78-79`
 - [x] Anonymous on a gated page → sign-in (with `returnTo`) — new: `lib/auth/viewer.ts:63-65,74-75`
 - [x] User sync when id/email/roles drift (order-insensitive roles) → `vUserUpdate`, failures non-blocking — new: `lib/auth/viewer.ts:46-59`, `lib/auth/roles.ts:19-24`
-- [x] Re-auth on expiry: old layout forced `signIn('descope')` + "reauthenticating" loader. New: `getSession` returns null when an access token can't be obtained (`lib/auth/session.ts` `getAccessTokenRSC` catch) → `requireViewer` redirects to `/sign-in?returnTo`; keepalive persists refreshed tokens (`components/shell/providers.tsx:8-13`, `app/api/auth/keepalive/route.ts`); client 401s via proxy → `signInAgain()` in register/profile (`features/account/sign-in-again.ts`), elsewhere `router.refresh()` re-runs the server gate (e.g. `confirm-dialog.tsx:86`)
+- [x] Re-auth on expiry: old layout forced `signIn('descope')` + "reauthenticating" loader. New: `getSession` returns null when an access token can't be obtained (`lib/auth/session.ts` `getAccessTokenRSC` catch) → `requireViewer` redirects to `/sign-in?returnTo`; the proxy persists refreshed tokens (`src/proxy.ts`, `lib/auth/refresh.ts`); client 401s via proxy → `signInAgain()` in register/profile (`features/account/sign-in-again.ts`), elsewhere `router.refresh()` re-runs the server gate (e.g. `confirm-dialog.tsx:86`)
 - [x] Bearer never in the browser; client calls via same-origin `/api/zinc/api/vN/...`, CSRF check on writes, path restricted to `api/v\d+` — new: `app/api/zinc/[...path]/route.ts:17-51` (deliberate, plan §5.1)
 - [x] Owner/admin pages 404 (not 403) — new: `lib/auth/viewer.ts:91-102`
 - [~] Global Lottie loader / problem store → `loading.tsx` + `error.tsx` + `ProblemState` — CHANGED (plan §5.7)
@@ -608,7 +608,7 @@ Each item: old behaviour (inventory / old file reference), new behaviour, and th
 - **Shell: owner links not nested under admin** — Old: owner links inside admin block (admin AND owner). New: shown for `owner` alone (`nav-model.ts:105`) while pages require both. Verdict: BUG (Low) — dead links for an owner-only account.
 - **Shell: footer support contacts / social / address removed** — Old: support windows, WhatsApp/Telegram/email/phone, Facebook/Instagram, address (inventory §3). New: tagline + legal links only (`site-footer.tsx:6-31`). Verdict: DELIBERATE-by-rebrand but undocumented (not in plan §5/§7) — needs an owner decision; users currently have no way to contact support from the site.
 - **Shell: Sign in button has no returnTo** — Old: Descope returned to the current page. New: `/sign-in` → `/` (`site-header.tsx:49`, `lib/auth/return-to.ts:2-4`). Verdict: BUG (Low) — e.g. signing in from `/terms` lands on `/`.
-- **Shell: re-auth** — Old: forced redirect + "reauthenticating" loader. New: server redirect to `/sign-in?returnTo` + keepalive. Verdict: DELIBERATE (Logto).
+- **Shell: re-auth** — Old: forced redirect + "reauthenticating" loader. New: server redirect to `/sign-in?returnTo` + token refresh in `src/proxy.ts`. Verdict: DELIBERATE (Logto).
 
 ### Group A — /bookings, /bookings/[booking_id], /passengers
 
