@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { messagesFor } from './messages';
 import { CUSTOMER_NAMESPACES, ROOT_CALLERS, STAFF_NAMESPACES, clientMessages, pickMessages } from './client-messages';
-import { anyEntry, consumerNamespaces, customerEntry, scanClientUse } from './client-namespaces.scan';
+import { anyEntry, consumerNamespaces, customerEntry, scanClientUse, visitorEntry } from './client-namespaces.scan';
 
 const covered = (ns: string, list: readonly string[]) => list.some(p => ns === p || ns.startsWith(`${p}.`));
 const LOCALES = ['en', 'zh', 'ms'] as const;
+/** In the visitor pages' import graph but only rendered for a signed-in viewer (providers.tsx: signedIn ? … : null). */
+const SIGNED_IN_ONLY = ['adminOps.pii.banner'];
 
 describe('client messages', () => {
   it('cover every namespace a browser component on a customer page uses', () => {
@@ -28,6 +30,22 @@ describe('client messages', () => {
 
     // Assert
     expect(missing, 'add these to STAFF_NAMESPACES in src/i18n/client-messages.ts').toEqual([]);
+  });
+
+  it('give signed-out visitors every namespace a browser component on their pages uses', () => {
+    // Arrange
+    const use = scanClientUse(visitorEntry);
+    const at = (tree: unknown, ns: string) =>
+      ns.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], tree);
+
+    for (const locale of LOCALES) {
+      // Act
+      const visitor = clientMessages(messagesFor(locale) as Record<string, unknown>, 'visitor');
+      const missing = [...use.namespaces].filter(ns => !SIGNED_IN_ONLY.includes(ns) && at(visitor, ns) == null);
+
+      // Assert
+      expect(missing, `${locale}: add these to VISITOR_EXTRA in src/i18n/client-messages.ts`).toEqual([]);
+    }
   });
 
   it('know every browser module that calls useTranslations() without a namespace', () => {

@@ -110,10 +110,17 @@ export function pickMessages(messages: Tree, paths: readonly string[]): Tree {
   return out;
 }
 
+/**
+ * On top of publicMessages() for signed-out visitors: the controls of the other pages they can open
+ * (client-namespaces.scan.ts VISITOR_ROUTES). /card/updated works signed out (the email's token is the credential).
+ */
+export const VISITOR_EXTRA = ['cards'] as const;
+
 export type Audience = 'visitor' | 'customer' | 'staff';
 
 export function clientMessages(messages: Tree, audience: Audience): Tree {
-  if (audience === 'visitor') return publicMessages(messages as Messages);
+  if (audience === 'visitor')
+    return { ...publicMessages(messages as Messages), ...pickMessages(messages, VISITOR_EXTRA) };
   return pickMessages(
     messages,
     audience === 'staff' ? [...CUSTOMER_NAMESPACES, ...STAFF_NAMESPACES] : CUSTOMER_NAMESPACES,

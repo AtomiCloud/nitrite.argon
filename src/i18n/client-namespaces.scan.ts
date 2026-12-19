@@ -100,6 +100,13 @@ const ROUTE_FILE = /(^|\/)(page|layout|loading|error|not-found|template|global-e
 export const customerEntry = (appRelative: string) => ROUTE_FILE.test(appRelative) && !isStaffRoute(appRelative);
 export const anyEntry = (appRelative: string) => ROUTE_FILE.test(appRelative);
 
+/** Pages a signed-out visitor can open (every other page sends them to sign-in): keep in step with the routes. */
+export const VISITOR_ROUTES = ['card', 'policy', 'privacy', 'terms', 'sign-in'] as const;
+/** Route files signed-out visitors render: the root ones (layout, home, error, not-found) and the visitor pages. */
+export const visitorEntry = (appRelative: string) =>
+  ROUTE_FILE.test(appRelative) &&
+  (!appRelative.includes('/') || VISITOR_ROUTES.some(r => appRelative.startsWith(`${r}/`)));
+
 /** The literal keys (and template-literal prefixes) a root caller passes to its root translator `t(...)`, `t.rich(...)`. */
 export function rootKeys(file: string): string[] {
   const src = readFileSync(join(SRC, file), 'utf8');
