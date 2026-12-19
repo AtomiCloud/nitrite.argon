@@ -244,6 +244,7 @@ function RolesCard({ user }: { user: UserRes }) {
               <button
                 type="button"
                 aria-label={tr('removeAria', { role: r })}
+                aria-haspopup="dialog"
                 onClick={() => setRemoveTarget(r)}
                 className="hover:bg-destructive/15 focus-visible:ring-ring flex size-8 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
               >
@@ -259,6 +260,8 @@ function RolesCard({ user }: { user: UserRes }) {
         <Button
           variant="outline"
           className="self-start"
+          aria-haspopup="dialog"
+          data-testid="role-add"
           onClick={() => {
             setNewRole('');
             setAddOpen(true);
@@ -392,6 +395,7 @@ function DangerZone({ user }: { user: UserRes }) {
         <Button
           variant="destructive"
           className="self-start"
+          aria-haspopup="dialog"
           onClick={() => {
             setConfirm('');
             setAck(false);

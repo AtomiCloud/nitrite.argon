@@ -202,7 +202,15 @@
         "empty": "No payments on this wallet yet",
         "loadError": "Failed to load payments",
         "loadMore": "Load more",
-        "copied": "Copied to clipboard"
+        "copied": "Copied to clipboard",
+        "status": {
+          "SUCCEEDED": "Paid",
+          "CANCELLED": "Cancelled",
+          "REQUIRES_PAYMENT_METHOD": "Awaiting payment",
+          "REQUIRES_CUSTOMER_ACTION": "Waiting for customer",
+          "REQUIRES_CAPTURE": "Authorised, not charged yet",
+          "PENDING": "Processing"
+        }
       }
     },
     "costs": {

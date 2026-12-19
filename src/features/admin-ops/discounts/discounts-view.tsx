@@ -53,11 +53,7 @@ export function DiscountsView({ discounts, filters }: { discounts: DiscountPrinc
     labelOf: (v: string) => string,
   ) => (
     <Select value={filters[key] || ANY} onValueChange={v => patch({ [key]: v === ANY ? '' : v })}>
-      <SelectTrigger
-        className="h-11 w-full data-[size=default]:h-11 md:h-10 md:data-[size=default]:h-10 lg:w-52"
-        aria-label={label}
-        data-testid={`filter-${key}`}
-      >
+      <SelectTrigger className="min-h-11 w-full md:min-h-10 lg:w-52" aria-label={label} data-testid={`filter-${key}`}>
         <SelectValue placeholder={label} />
       </SelectTrigger>
       <SelectContent>

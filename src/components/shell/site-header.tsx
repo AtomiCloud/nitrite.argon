@@ -48,7 +48,8 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
               href={walletLink.href}
               className="tabular bg-sun text-sun-foreground border-ink shadow-pop-sm hidden rounded-full border-2 px-3 py-1 text-sm font-bold transition-transform hover:-rotate-2 sm:inline-flex sm:items-center sm:gap-2"
             >
-              <span className="font-semibold opacity-75">{t('balance')}</span>
+              {/* a tablet with the full nav (Malay is the widest) shows the amount alone; the word stays for screen readers */}
+              <span className="font-semibold opacity-75 md:max-lg:sr-only">{t('balance')}</span>
               {formatMoney(nav.balance, locale as SupportedLocale)}
             </Link>
           ) : null}

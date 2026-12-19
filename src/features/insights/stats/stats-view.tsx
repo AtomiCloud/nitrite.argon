@@ -228,7 +228,7 @@ export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <DateField label={t('range.after')} value={s.from} onChange={from => change({ from })} />
           <DateField label={t('range.before')} value={s.to} onChange={to => change({ to })} />
-          <div className="col-span-2 lg:col-span-1">
+          <div className="sm:col-span-2 lg:col-span-1">
             <Filter
               label={t('milestone.select')}
               value={data.milestones.find(m => m.date === s.from)?.id ?? ''}
@@ -240,7 +240,7 @@ export function StatsView({ data }: { data: Awaited<ReturnType<typeof loadStats>
               }}
             />
           </div>
-          <div className="col-span-2 lg:col-span-1">
+          <div className="sm:col-span-2 lg:col-span-1">
             <Filter
               label={t('filters.direction')}
               value={s.dir}

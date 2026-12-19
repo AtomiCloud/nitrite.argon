@@ -197,13 +197,13 @@ export function BookingDetail({
             </h1>
             <StatusNote booking={b} card={actor.card ?? null} awaitingRelease={awaitingRelease} />
             <p className="font-display tabular text-2xl font-extrabold sm:text-3xl">
-              <span className="whitespace-nowrap">
+              <span>
                 {date
                   ? f.calendarDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
                   : b.date}
               </span>
               <span className="text-muted-foreground hidden font-normal sm:inline"> · </span>
-              <span className="text-catch-deep dark:text-catch block whitespace-nowrap sm:inline">
+              <span className="text-catch-deep dark:text-catch block sm:inline">
                 {b.time ? f.clock(b.time, { hourCycle: 'h12' }) : ''}
               </span>
             </p>

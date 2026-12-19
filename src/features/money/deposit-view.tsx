@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Delete, ShieldCheck } from 'lucide-react';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { Mascot } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
@@ -106,7 +106,9 @@ export function DepositView({
       <section className={`${panel} text-center`}>
         <p className="text-muted-foreground text-sm">{t('wallets.deposit.prompt')}</p>
         <button
-          className="focus-visible:ring-ring font-display tabular my-8 min-h-20 w-full rounded-xl text-7xl font-extrabold tracking-tighter focus-visible:ring-2 focus-visible:outline-none"
+          className="focus-visible:ring-ring font-display tabular my-8 min-h-20 w-full rounded-xl text-[clamp(2.5rem,12vw,4.5rem)] font-extrabold tracking-tighter focus-visible:ring-2 focus-visible:outline-none"
+          aria-haspopup="dialog"
+          data-testid="deposit-amount"
           aria-label={t('wallets.deposit.amountLabel')}
           onClick={() => {
             setBuffer(String(Math.round(n * 100)));
@@ -115,7 +117,8 @@ export function DepositView({
         >
           {money(n)}
         </button>
-        <div className="grid grid-cols-4 gap-2">
+        {/* two a row on a phone: "SGD 100.00" does not fit a quarter of 320px */}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[10, 25, 50, 100].map(v => (
             <Button
               key={v}
@@ -202,11 +205,12 @@ export function DepositView({
           <DialogDescription className="sr-only">{t('wallets.deposit.enterAmount')}</DialogDescription>
           <output
             aria-live="polite"
-            className="font-display tabular py-4 text-center text-6xl font-extrabold tracking-tighter"
+            className="font-display tabular py-4 text-center text-[clamp(2.25rem,11vw,3.75rem)] font-extrabold tracking-tighter"
           >
             {money(Number(buffer || '0') / 100)}
           </output>
-          <div className="grid grid-cols-4 gap-2">
+          {/* two a row: the keypad dialog is narrow at every screen size */}
+          <div className="grid grid-cols-2 gap-2">
             {[10, 25, 50, 100].map(v => (
               <Button key={v} variant="outline" onClick={() => setBuffer(String(v * 100))}>
                 {money(v)}
@@ -217,7 +221,8 @@ export function DepositView({
             {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clear', '0', 'Backspace'].map(k => (
               <Button
                 key={k}
-                className="h-12 text-xl"
+                // the word key (Malay "Kosongkan") gets smaller words to fit a third of a 320px keypad
+                className={k === 'Clear' ? 'h-12 px-1 text-sm' : 'h-12 text-xl'}
                 variant="ghost"
                 aria-label={
                   k === 'Backspace'
@@ -228,7 +233,13 @@ export function DepositView({
                 }
                 onClick={() => key(k)}
               >
-                {k === 'Backspace' ? '⌫' : k === 'Clear' ? t('wallets.deposit.keypad.clear') : k}
+                {k === 'Backspace' ? (
+                  <Delete aria-hidden="true" className="size-6" />
+                ) : k === 'Clear' ? (
+                  t('wallets.deposit.keypad.clear')
+                ) : (
+                  k
+                )}
               </Button>
             ))}
           </div>

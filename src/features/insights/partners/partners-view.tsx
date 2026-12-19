@@ -288,6 +288,7 @@ export function PartnersView({
                     className="m-1 size-11 shrink-0"
                     variant="ghost"
                     aria-label={t('untag.aria', { username: p.username ?? '' })}
+                    aria-haspopup="dialog"
                     onClick={() => setUntag(p)}
                   >
                     <X />

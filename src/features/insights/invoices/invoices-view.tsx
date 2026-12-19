@@ -428,7 +428,7 @@ export function InvoicesView({
               >
                 {t('saveDraft')}
               </Button>
-              <Button disabled={disabled || !c.usable} onClick={() => c.setIssueOpen(true)}>
+              <Button disabled={disabled || !c.usable} aria-haspopup="dialog" onClick={() => c.setIssueOpen(true)}>
                 {t('issue')}
               </Button>
             </div>

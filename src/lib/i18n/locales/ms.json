@@ -202,7 +202,15 @@
         "empty": "Tiada pembayaran pada dompet ini lagi",
         "loadError": "Gagal memuatkan pembayaran",
         "loadMore": "Muat lagi",
-        "copied": "Disalin ke papan keratan"
+        "copied": "Disalin ke papan keratan",
+        "status": {
+          "SUCCEEDED": "Dibayar",
+          "CANCELLED": "Dibatalkan",
+          "REQUIRES_PAYMENT_METHOD": "Menunggu bayaran",
+          "REQUIRES_CUSTOMER_ACTION": "Menunggu tindakan pelanggan",
+          "REQUIRES_CAPTURE": "Bayaran diluluskan, belum dicaj",
+          "PENDING": "Sedang diproses"
+        }
       }
     },
     "costs": {

@@ -180,7 +180,7 @@ function FilterSelect({
     <Select value={value} onValueChange={v => onChange(v === ALL ? '' : v)}>
       <SelectTrigger
         id={`filter-${field.name}`}
-        className="bg-card h-11 w-full justify-start [&>[data-slot=select-value]]:flex-1 [&>[data-slot=select-value]]:text-left"
+        className="bg-card min-h-11 w-full justify-start [&>[data-slot=select-value]]:flex-1 [&>[data-slot=select-value]]:text-left"
       >
         <ListFilter className="text-muted-foreground" aria-hidden="true" />
         <SelectValue placeholder={field.label} />

@@ -196,6 +196,7 @@ export function WithdrawalActions({
             className={compact ? 'lg:h-9 lg:rounded-lg lg:px-3 lg:text-[13px]' : undefined}
             variant={b.action === 'requeue' ? 'destructive' : 'outline'}
             disabled={b.disabled}
+            aria-haspopup="dialog"
             onClick={() => void open(b.action)}
           >
             {t(b.key)}

@@ -69,7 +69,7 @@ export function SlotMatchersFields({
 
   const timeSelect = (value: string | undefined, onPick: (v: string) => void, label: string, options: string[]) => (
     <Select value={value ?? ''} onValueChange={onPick}>
-      <SelectTrigger className="h-10 min-w-32 data-[size=default]:h-11 md:data-[size=default]:h-10" aria-label={label}>
+      <SelectTrigger className="min-h-11 min-w-32 md:min-h-10" aria-label={label}>
         <SelectValue placeholder={t('pickTime')} />
       </SelectTrigger>
       <SelectContent className="max-h-64">
@@ -90,7 +90,7 @@ export function SlotMatchersFields({
     options: { value: string; label: string }[],
   ) => (
     <Select value={value ?? ''} onValueChange={onPick}>
-      <SelectTrigger className="h-10 min-w-48 data-[size=default]:h-11 md:data-[size=default]:h-10" aria-label={label}>
+      <SelectTrigger className="min-h-11 min-w-48 md:min-h-10" aria-label={label}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

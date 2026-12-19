@@ -158,7 +158,7 @@ export function AnalysisView({ data }: { data: Awaited<ReturnType<typeof loadAna
       <div className="surface grid grid-cols-1 gap-3 p-4 sm:grid-cols-3 sm:p-5">
         <DateField label={t('range.after')} value={from} onChange={from => change({ from })} />
         <DateField label={t('range.before')} value={to} onChange={to => change({ to })} />
-        <div className="col-span-2 sm:col-span-1">
+        <div>
           <Filter
             label={t('filters.direction')}
             value={dir}

@@ -83,4 +83,10 @@ function ToggleGroupItem({
   );
 }
 
+/**
+ * Opt-in for a segment whose words vary by language (跟随系统, Sistem): it may shrink and wrap its words onto two centred
+ * lines, so the words and the raised thumb always stay inside the track. Fixed-size segments (M / F) keep their size.
+ */
+export const SEGMENT_FITS = 'h-auto min-h-11 min-w-0 shrink px-2.5 py-2 text-center leading-tight whitespace-normal';
+
 export { ToggleGroup, ToggleGroupItem };

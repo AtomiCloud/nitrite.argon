@@ -36,8 +36,9 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        // h-6 lines up with 24px icons; the inset ring keeps the soft tones from melting into cream paper (Stripe ref)
-        'inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs leading-none font-bold whitespace-nowrap ring-1 ring-current/20 ring-inset',
+        // at least 24px, lining up with 24px icons; a long status wraps inside the pill on a narrow phone instead of running
+        // off it. The inset ring keeps the soft tones from melting into cream paper (Stripe ref)
+        'inline-flex min-h-6 max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs leading-tight font-bold ring-1 ring-current/20 ring-inset',
         TONES[tone],
         className,
       )}

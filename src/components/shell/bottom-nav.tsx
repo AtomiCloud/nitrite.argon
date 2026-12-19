@@ -33,6 +33,7 @@ export function BottomNav({ nav }: { nav: NavModel }) {
           trigger={
             <button
               type="button"
+              data-testid="tabbar-account"
               className="text-foreground/70 focus-visible:outline-ink flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 [&>svg]:h-7 [&>svg]:w-12 [&>svg]:rounded-full [&>svg]:px-3 [&>svg]:py-1 [&>svg]:transition-colors"
             >
               <CircleUserRound className="size-5" aria-hidden="true" />

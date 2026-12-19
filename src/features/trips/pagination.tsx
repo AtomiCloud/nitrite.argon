@@ -79,6 +79,7 @@ export function Pagination({
               <button
                 type="button"
                 className="text-foreground focus-visible:outline-ink -ml-1 block min-h-11 min-w-11 rounded-md px-1 text-left font-semibold underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                aria-haspopup="dialog"
                 onClick={openPicker}
               >
                 {t('pageOf', { page: shown, total: totalPages })}
@@ -101,6 +102,7 @@ export function Pagination({
                   variant="ghost"
                   className="text-muted-foreground size-11 px-0"
                   aria-label={t('pickPage')}
+                  aria-haspopup="dialog"
                   onClick={openPicker}
                 >
                   …

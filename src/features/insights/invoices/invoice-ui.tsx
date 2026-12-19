@@ -101,9 +101,12 @@ export function Kpis({ items }: { items: [string, ReactNode][] }) {
   return (
     <dl className="grid grid-cols-2 gap-x-5 gap-y-5 lg:grid-cols-4">
       {items.map(([label, value]) => (
-        <div key={label} className="border-primary/25 min-w-0 border-l-2 pl-3">
+        // the figure scales with its card, so "SGD 1,000.00" fits half a 320px phone
+        <div key={label} className="border-primary/25 @container min-w-0 border-l-2 pl-3">
           <dt className="text-muted-foreground text-xs">{label}</dt>
-          <dd className="mt-1 text-lg font-semibold tracking-tight tabular-nums">{value}</dd>
+          <dd className="mt-1 text-[clamp(0.875rem,14cqi,1.125rem)] font-semibold tracking-tight tabular-nums">
+            {value}
+          </dd>
         </div>
       ))}
     </dl>

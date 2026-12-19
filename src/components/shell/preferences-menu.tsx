@@ -16,7 +16,13 @@ export function PreferencesMenu() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-11 md:size-9" aria-label={t('language')}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-11 md:size-9"
+          aria-label={t('language')}
+          data-testid="preferences-menu"
+        >
           <Languages aria-hidden="true" />
         </Button>
       </PopoverTrigger>
