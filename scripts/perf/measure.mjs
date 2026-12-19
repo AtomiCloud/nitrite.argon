@@ -13,6 +13,7 @@
  *
  * With --budgets the run fails (exit 1) when a case's median breaks its budget; --budgeted measures exactly the
  * cases the budgets file names (the CI gate, scripts/ci/perf.sh). PW_CHROMIUM_PATH picks a local Chrome.
+ * ZINC_PORT (9202) names the mock zinc a page needs put in a state first (`mock` below).
  * PERF_DETAIL=1 adds every request (start/end/bytes) to the JSON, for waterfalls.
  */
 import { chromium } from '@playwright/test';
@@ -38,9 +39,13 @@ export const VIEWPORTS = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
 };
 
-/** A Singapore day n days ahead, in the dd-MM-yyyy form the app's URLs use. */
+/**
+ * A Singapore day n days ahead, in the dd-MM-yyyy form the app's URLs use. "Now" is read once per run, so a page's
+ * path and the mock state it needs always name the same day, also in a run that crosses Singapore midnight.
+ */
+const NOW = Date.now();
 const day = n => {
-  const [y, m, d] = new Date(Date.now() + 8 * 3600e3 + n * 86400e3).toISOString().slice(0, 10).split('-');
+  const [y, m, d] = new Date(NOW + 8 * 3600e3 + n * 86400e3).toISOString().slice(0, 10).split('-');
   return `${d}-${m}-${y}`;
 };
 
@@ -49,6 +54,8 @@ const day = n => {
  * on screen, enabled, not covered and hydrated = "usable". healthy: an extra marker that must be on the page. expect: the pathname the load must end on (no bounce to sign-in, Book or a 404).
  * anon: measured as a signed-out visitor (--public-base); the others need the mock viewer (AUTH_MOCK=1 on a
  * PERF_BUILD bundle). public: also measurable on staging without an account.
+ * mock: a POST that puts the mock zinc in the state the page needs. It is sent once, before anything is measured;
+ * an empty body goes to the same path when the run ends, so a mock that stays up is back to normal.
  */
 export const PAGES = {
   landing: {
@@ -65,13 +72,22 @@ export const PAGES = {
     ready: '[data-testid="date-picker-trigger"]',
   },
   // A day that has departures (three ahead, like checkout). A bare /schedules is today, and after today's last
-  // departure it is the empty state, whose illustration is the LCP at about 4.3 s on Slow 4G: not the page these
-  // budgets were measured on, so a load that shows no departure does not count.
+  // departure it is the empty state (its own case, schedules-empty below), not the page these budgets were measured
+  // on, so a load that shows no departure does not count.
   schedules: {
     path: () => `/schedules?date=${day(3)}&direction=WToJ`,
     expect: /^\/schedules$/,
     ready: '[data-testid="date-picker-trigger"]',
     healthy: '[data-testid="slot"]',
+  },
+  // The same page on a day that sells nothing (the mock zinc excludes every departure that day). Late every day the
+  // bare page is this state, and on a phone its mascot is the largest paint, so it has a budget of its own.
+  'schedules-empty': {
+    path: () => `/schedules?date=${day(2)}&direction=WToJ`,
+    expect: /^\/schedules$/,
+    ready: '[data-testid="date-picker-trigger"]',
+    healthy: '[data-mood="sleepy"] img',
+    mock: { post: '/__mock/schedule/empty', body: () => ({ date: day(2) }) },
   },
   trips: {
     path: '/bookings',
@@ -337,6 +353,10 @@ async function main() {
     },
   });
   const list = s => s.split(',').filter(Boolean);
+  // --budgeted measures the signed-in cases too, against a mock zinc: there is nothing a signed-out run can measure
+  if (values.budgeted && values['public-only']) {
+    throw new Error('--public-only lists the signed-out pages; --budgeted measures what the budgets file names');
+  }
   const pages = list(values.pages).filter(p => !values['public-only'] || PAGES[p]?.public);
   const budgets = values.budgets ? JSON.parse(readFileSync(values.budgets, 'utf8')) : null;
   // --budgeted: measure exactly the cases the budgets file names (the CI gate); otherwise every combination
@@ -353,9 +373,31 @@ async function main() {
     process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   );
   const results = [];
+  // the mock zinc's test hooks this run sets: lifted when the run ends, also after a failure
+  const zinc = `http://localhost:${process.env.ZINC_PORT ?? 9202}`;
+  const mocked = new Set();
+  /** POSTs `body` to a test hook of the mock zinc; rejects with the status when the mock does not take it. */
+  const post = async (path, body) => {
+    const r = await fetch(zinc + path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) throw new Error(`${path} on the mock zinc (${zinc}): HTTP ${r.status}`);
+  };
+  /** the error that ended the measuring, if any (so that the cleanup cannot hide it). */
+  let failure;
   try {
     const bases = { app: values.base, public: values['public-base'] ?? values.base };
     const wanted = Number(values.runs);
+    // pages that need the mock zinc in a state first: once, before anything is measured (the mock keeps it)
+    for (const pageKey of new Set(cases.map(([page]) => page))) {
+      const { mock } = PAGES[pageKey];
+      if (!mock) continue;
+      // noted first: the mock may have applied the hook when its answer is lost
+      mocked.add(mock.post);
+      await post(mock.post, mock.body());
+    }
     for (const [pageKey, network, viewport, cache] of cases) {
       // every configured run must be a valid sample; a failed load is retried, at most twice in all
       const runs = [];
@@ -388,8 +430,18 @@ async function main() {
           (row.cls >= 0.05 ? ` | shifts: ${JSON.stringify(row.shifts)}` : ''),
       );
     }
+  } catch (e) {
+    failure = e;
+    throw e;
   } finally {
-    await browser.close();
+    // a mock zinc that stays up after the run (a local one) must not keep answering with that state
+    for (const path of mocked) {
+      await post(path, {}).catch(e => console.error(`! not reset, ${e.message}`));
+    }
+    await browser.close().catch(e => {
+      if (failure === undefined) throw e;
+      console.error(`! closing the browser: ${e.message}`);
+    });
   }
   mkdirSync(dirname(values.out), { recursive: true });
   writeFileSync(values.out, JSON.stringify(results, null, 2));

@@ -6,6 +6,12 @@ import { cn } from '@/lib/utils';
  * Empty / nothing-here state with the mascot (Headspace, Discord, Airbnb
  * "empty trips" refs): art on the left, words + one action on the right; it
  * stacks on phones. `compact` drops the art for tight admin panels.
+ *
+ * `priority` loads the mascot at once. On a phone the mascot is larger than any
+ * heading, so where the empty state is the first screen it is the page's largest
+ * paint: loaded lazily it queues behind the scripts and shows up seconds later
+ * on a slow connection (measured 4.5 s on Slow 4G). Set it only there: an empty
+ * state further down must not compete with what the first screen needs.
  */
 export function EmptyState({
   title,
@@ -15,6 +21,7 @@ export function EmptyState({
   secondaryAction,
   mood = 'sleepy',
   compact = false,
+  priority = false,
   titleAs: Title = 'p',
   className,
 }: {
@@ -28,6 +35,8 @@ export function EmptyState({
   secondaryAction?: React.ReactNode;
   mood?: MascotMood;
   compact?: boolean;
+  /** the empty state is the page's first screen: the mascot loads with the page, not after the scripts */
+  priority?: boolean;
   /** Use 'h1' when the empty state is the whole page, so the page still has a heading. */
   titleAs?: 'p' | 'h1' | 'h2';
   className?: string;
@@ -58,7 +67,13 @@ export function EmptyState({
         className,
       )}
     >
-      <Mascot mood={mood} className="w-32 shrink-0 sm:w-40" sizes="160px" />
+      {/* 128px wide on phones (w-32), 160px from sm: `sizes` tells the browser which file that takes, so it must match */}
+      <Mascot
+        mood={mood}
+        priority={priority}
+        className="w-32 shrink-0 sm:w-40"
+        sizes="(min-width: 640px) 160px, 128px"
+      />
       <div className="flex max-w-full min-w-0 flex-col items-center gap-2.5 sm:items-start">
         <Title className="font-display text-xl font-extrabold tracking-tight text-balance [overflow-wrap:anywhere] md:text-2xl">
           {title}

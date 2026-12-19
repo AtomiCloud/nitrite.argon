@@ -25,6 +25,9 @@
     "slow4g/phone/cold": { "lcp": 3000, "usable": 6000, "cls": 0.1, "jsKB": 320, "transferKB": 650 },
     "slow4g/desktop/cold": { "lcp": 3000, "usable": 6000, "cls": 0.1, "jsKB": 320, "transferKB": 680 }
   },
+  "schedules-empty": {
+    "slow4g/phone/cold": { "lcp": 2500, "usable": 6300, "cls": 0.1, "jsKB": 320, "transferKB": 650 }
+  },
   "trips": {
     "slow4g/phone/cold": { "lcp": 2500, "usable": 4000, "cls": 0.1, "jsKB": 375, "transferKB": 750 }
   },
