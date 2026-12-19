@@ -7,6 +7,11 @@ const dayMonth = (d: string) => ({ day: Number(d.slice(0, 2)), month: Number(d.s
 
 const trigger = (page: Page) => page.getByTestId('date-picker-trigger');
 const popover = (page: Page) => page.locator('[data-slot=popover-content]');
+/** Open the travel-date calendar and wait for its grid: the grid is its own chunk, so it can land a moment later. */
+const openCalendar = async (page: Page) => {
+  await trigger(page).click();
+  await expect(popover(page).locator('[role=grid]')).toBeVisible();
+};
 const dayButton = (page: Page, day: number) =>
   popover(page).locator('td:not([data-outside]) button').getByText(String(day), { exact: true });
 
@@ -17,7 +22,7 @@ test.describe('shared date picker: travel date (BunnyBooker behaviour)', () => {
     await page.goto(`/schedules?date=${date}&direction=WToJ`);
     // Act
     await expect(trigger(page)).toContainText(/\d{1,2} \w+ \d{4}/);
-    await trigger(page).click();
+    await openCalendar(page);
     // Assert
     await expect(popover(page)).toBeVisible();
     await expect(popover(page).locator('[role=grid]')).toBeVisible();
@@ -28,7 +33,7 @@ test.describe('shared date picker: travel date (BunnyBooker behaviour)', () => {
   test('days before today and months before this one are closed', async ({ page }) => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(0)}&direction=WToJ`);
-    await trigger(page).click();
+    await openCalendar(page);
     // Act
     const prev = popover(page).getByRole('button', { name: /previous month/i });
     // Assert
@@ -42,7 +47,7 @@ test.describe('shared date picker: travel date (BunnyBooker behaviour)', () => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=JToW`);
     const target = sgtDate(5);
-    await trigger(page).click();
+    await openCalendar(page);
     // Act
     if (dayMonth(target).month !== dayMonth(sgtDate(3)).month) {
       await popover(page)
@@ -60,7 +65,7 @@ test.describe('shared date picker: travel date (BunnyBooker behaviour)', () => {
     // Arrange
     const date = sgtDate(3);
     await page.goto(`/schedules?date=${date}&direction=WToJ`);
-    await trigger(page).click();
+    await openCalendar(page);
     // Act
     await dayButton(page, dayMonth(date).day).click();
     // Assert
@@ -117,7 +122,7 @@ test.describe('shared date picker: travel date (BunnyBooker behaviour)', () => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
     // Act
-    await trigger(page).click();
+    await openCalendar(page);
     // Assert
     const box = await popover(page).boundingBox();
     const viewport = page.viewportSize();
@@ -135,7 +140,7 @@ test.describe('shared date picker: month and year navigation', () => {
   test('the month and year dropdowns jump the calendar, and months before today stay closed', async ({ page }) => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
-    await trigger(page).click();
+    await openCalendar(page);
     const thisYear = Number(sgtDate(0).slice(6));
     // Act
     await yearSelect(page).selectOption(String(thisYear + 1));
@@ -149,7 +154,7 @@ test.describe('shared date picker: month and year navigation', () => {
   test('the arrows step a month and the dropdowns follow', async ({ page }) => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(0)}&direction=WToJ`);
-    await trigger(page).click();
+    await openCalendar(page);
     const month = Number(sgtDate(0).slice(3, 5));
     // Act
     await popover(page)
@@ -164,7 +169,7 @@ test.describe('shared date picker: month and year navigation', () => {
     test.skip(isMobile, 'keyboard path is a desktop behaviour');
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
-    await trigger(page).click();
+    await openCalendar(page);
     // Act
     await page.keyboard.press('Escape');
     // Assert
@@ -177,7 +182,7 @@ test.describe('shared date picker: month and year navigation', () => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
     // Act
-    await trigger(page).click();
+    await openCalendar(page);
     // Assert
     await expect(popover(page).locator('td[data-selected=true] button')).toBeFocused();
   });
@@ -367,8 +372,7 @@ test.describe('shared date picker: accessibility and density', () => {
     // Arrange: min month = this month, so the first row starts with last month's days when it does not start on Sunday
     await page.goto(`/schedules?date=${sgtDate(0)}&direction=WToJ`);
     // Act
-    await trigger(page).click();
-    await expect(popover(page).locator('[role=grid]')).toBeVisible();
+    await openCalendar(page);
     // Assert: every row has seven day cells
     const cells = await popover(page).locator('tbody tr').first().locator('td').count();
     expect(cells).toBe(7);
@@ -381,7 +385,7 @@ test.describe('shared date picker: accessibility and density', () => {
   }) => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
-    await trigger(page).click();
+    await openCalendar(page);
     // Act
     const day = await popover(page).locator('td button').first().boundingBox();
     const next = await popover(page)
@@ -405,7 +409,7 @@ test.describe('shared date picker: polish (Mobbin audit)', () => {
   test('day cells are 44px on a phone and compact from sm up', async ({ page, isMobile }) => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
-    await trigger(page).click();
+    await openCalendar(page);
     // Act
     const cell = popover(page).locator('td[data-selected=true] button');
     const box = await cell.boundingBox();
@@ -418,7 +422,7 @@ test.describe('shared date picker: polish (Mobbin audit)', () => {
   test('today is a small dot under the number, not a second filled day', async ({ page }) => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
-    await trigger(page).click();
+    await openCalendar(page);
     const today = popover(page).locator('td[data-today=true]');
     const selected = popover(page).locator('td[data-selected=true] button');
     const todayButton = today.locator('button');
@@ -441,7 +445,7 @@ test.describe('shared date picker: polish (Mobbin audit)', () => {
   test('past days are greyed and struck through; days of other months are faded but not struck', async ({ page }) => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(0)}&direction=WToJ`);
-    await trigger(page).click();
+    await openCalendar(page);
     const { day } = dayMonth(sgtDate(0));
     // Act / Assert
     if (day > 1) {
@@ -461,7 +465,7 @@ test.describe('shared date picker: polish (Mobbin audit)', () => {
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
     const idle = await css(trigger(page), 'border-top-color');
     // Act
-    await trigger(page).click();
+    await openCalendar(page);
     // Assert
     await expect(trigger(page)).toHaveAttribute('aria-expanded', 'true');
     expect(await css(trigger(page), 'border-top-color')).not.toBe(idle);
@@ -473,7 +477,7 @@ test.describe('shared date picker: polish (Mobbin audit)', () => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
     // Act
-    await trigger(page).click();
+    await openCalendar(page);
     // Assert
     const widths = await popover(page)
       .locator('[role=grid] tr:nth-child(2) td')
@@ -494,7 +498,7 @@ test.describe('shared date picker: small phones and field size', () => {
       await page.setViewportSize({ width, height: 700 });
       await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
       // Act
-      await trigger(page).click();
+      await openCalendar(page);
       // Assert
       const widths = await popover(page)
         .locator('[role=grid] tr:nth-child(2) td')
@@ -525,7 +529,7 @@ test.describe('shared date picker: small phones and field size', () => {
   test('the calendar month and year selects are 16px on phones (no iOS zoom)', async ({ page, isMobile }) => {
     // Arrange
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
-    await trigger(page).click();
+    await openCalendar(page);
     // Act
     const size = await monthSelect(page).evaluate(el => parseFloat(getComputedStyle(el).fontSize));
     // Assert
