@@ -31,6 +31,9 @@ import { PassengerEditDialog } from './passenger-edit-dialog';
 import type { ConfirmedCart } from './attempt';
 import { removeLine, updateLine, writeCart } from './store';
 import { useCart, useUnresolved } from './use-cart';
+import { PayNowPanel } from '@/features/paynow/paynow-panel';
+import type { PayNowPort } from '@/features/paynow/api';
+import type { PayNowProfile } from '@/features/paynow/model';
 
 /** The answer to one question (these lines, this refresh); an answer to an older question is never shown as current. */
 type QuoteState =
@@ -49,6 +52,7 @@ export interface CartViewProps {
   loadedAt?: number;
   /** injectable for tests */
   port?: CartPort;
+  payNowPort?: PayNowPort;
 }
 
 /**
@@ -65,9 +69,11 @@ export function CartView({
   cardApi: cardApiOverride,
   loadedAt = 0,
   port: portOverride,
+  payNowPort,
 }: CartViewProps) {
   const t = useTranslations('cart');
   const tu = useTranslations('cart.unconfirmed');
+  const tpn = useTranslations('paynow.panel');
   const tc = useTranslations('cards');
   const tx = useTranslations('purchaseFlow');
   const tf = useTranslations('flow');
@@ -78,23 +84,27 @@ export function CartView({
   const { lines, ready } = useCart(userId);
   const sig = cartSignature(lines);
 
+  const [picked, setPicked] = useState<CartMethod | null>(methods.initial);
+  const method = effectiveCartMethod(picked, methods);
+
   // ---- price: zinc's quote-lines, re-asked whenever the trips change (or zinc moved the price) ----
   const [quoteState, setQuoteState] = useState<QuoteState>({ status: 'idle' });
   const [refresh, setRefresh] = useState(0);
   const [changed, setChanged] = useState(false);
   const seq = useRef(0);
-  const key = `${refresh}#${sig}`;
+  // the method is part of the question: PayNow is quoted without a saved card, so a card problem is not shown for it
+  const key = `${refresh}#${sig}#${method ?? ''}`;
   const failureText = t('summary.quoteFailed');
   useEffect(() => {
     if (!ready || lines.length === 0) return;
     const mine = ++seq.current;
-    void port.quote(userId, lines, failureText).then(r => {
+    void port.quote(userId, lines, failureText, method === 'paynow' ? 'paynow' : undefined).then(r => {
       if (mine !== seq.current) return;
       setQuoteState(r.ok ? { status: 'ok', key, quote: r.data } : { status: 'error', key, problem: r.problem });
     });
     // `lines` is represented by `sig`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, key, port, userId, failureText]);
+  }, [ready, key, port, userId, failureText, method]);
 
   const answered = quoteState.status !== 'idle' && quoteState.key === key;
   const quote = quoteState.status === 'ok' && answered ? quoteState.quote : null;
@@ -104,8 +114,6 @@ export function CartView({
   const problemsAny = quote?.lines.some(l => l.problems.length > 0) ?? false;
 
   // ---- the saved card (same rules as the single-trip checkout) ----
-  const [picked, setPicked] = useState<CartMethod | null>(methods.initial);
-  const method = effectiveCartMethod(picked, methods);
   const [card, setCard] = useState<SavedCard | null>(initialCard);
   const [seenLoad, setSeenLoad] = useState(loadedAt);
   if (loadedAt !== seenLoad) {
@@ -167,6 +175,10 @@ export function CartView({
     if (!writeCart(userId, next)) toast.error(t('add.saveFailed'));
   }
   const [editing, setEditing] = useState<CartLine | null>(null);
+  // PayNow: where refunds go (null until saved); zinc can say it is missing, which re-reads it
+  const [payNowProfile, setPayNowProfile] = useState<PayNowProfile | null>(null);
+  const [profileRefresh, setProfileRefresh] = useState(0);
+  const payNowRef = useRef<HTMLDivElement>(null);
   const [confirming, setConfirming] = useState<CartConfirming | null>(null);
   // the confirmation on screen is the unresolved attempt being checked (not a fresh one)
   const [resumed, setResumed] = useState(false);
@@ -178,8 +190,8 @@ export function CartView({
     setResumed(true);
     setConfirming(
       c == null
-        ? { lines: [], costs: [], total: '0', totalAmount: 0, method: 'card' }
-        : { ...c, totalAmount: Number(c.total) || 0, method: 'card' },
+        ? { method: 'card', lines: [], costs: [], total: '0', totalAmount: 0 }
+        : { ...c, totalAmount: Number(c.total) || 0 },
     );
   }
 
@@ -190,7 +202,11 @@ export function CartView({
       cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    if (method !== 'card') return;
+    if (method === 'paynow' && payNowProfile == null) {
+      payNowRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast.warning(tpn('needDetails'));
+      return;
+    }
     // freeze exactly what the customer approves; a live re-quote behind the dialog must not replace it
     setResumed(false);
     setConfirming({
@@ -231,7 +247,9 @@ export function CartView({
       valid={
         confirming == null ||
         resumed ||
-        (confirming.method === method && cardReady && cartSignature(confirming.lines) === sig)
+        (confirming.method === method &&
+          (method === 'paynow' ? payNowProfile != null : cardReady) &&
+          cartSignature(confirming.lines) === sig)
       }
       onChanged={why => {
         setConfirming(null);
@@ -240,7 +258,12 @@ export function CartView({
         setRefresh(n => n + 1);
       }}
       onResolved={() => setConfirming(null)}
+      onProfileRequired={() => {
+        setConfirming(null);
+        setProfileRefresh(n => n + 1);
+      }}
       port={portOverride}
+      payNowPort={payNowPort}
     />
   );
 
@@ -534,9 +557,14 @@ export function CartView({
             ) : null}
 
             {method === 'paynow' ? (
-              <p className="bg-secondary rounded-[1.25rem] p-5 text-sm font-medium" data-testid="cart-paynow-soon">
-                {t('pay.paynowSoon')}
-              </p>
+              <div ref={payNowRef}>
+                <PayNowPanel
+                  userId={userId}
+                  onProfile={setPayNowProfile}
+                  refreshKey={profileRefresh}
+                  port={payNowPort}
+                />
+              </div>
             ) : null}
 
             {problemsAny ? (

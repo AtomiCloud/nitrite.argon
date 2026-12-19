@@ -1,10 +1,12 @@
 import type { PaymentFeatures } from '@/features/cards/model';
 
-export type PayMethod = 'card' | 'wallet';
+export type PayMethod = 'card' | 'wallet' | 'paynow';
 
 export interface PaymentOptions {
   card: boolean;
   wallet: boolean;
+  /** PayNow: one QR paid up front (zinc payNowBookings), for the signed-in user's own booking */
+  paynow: boolean;
   /** what the checkout selects first; null when the customer has nothing to pay with */
   initial: PayMethod | null;
 }
@@ -19,7 +21,7 @@ export interface PaymentOptions {
  *    an option for it.
  */
 export function paymentOptions(input: {
-  features: Pick<PaymentFeatures, 'card' | 'cardBookings' | 'walletPurchase'>;
+  features: Pick<PaymentFeatures, 'card' | 'cardBookings' | 'walletPurchase' | 'payNowBookings'>;
   isAdmin: boolean;
   /** true when the purchase is for the signed-in user's own account */
   forSelf: boolean;
@@ -27,7 +29,9 @@ export function paymentOptions(input: {
   const { features, isAdmin, forSelf } = input;
   const card = features.card && features.cardBookings && forSelf;
   const wallet = features.walletPurchase || (isAdmin && !card);
-  return { card, wallet, initial: card ? 'card' : wallet ? 'wallet' : null };
+  // the refund goes to the buyer's own PayNow number, so an admin buying for someone else cannot use it
+  const paynow = features.payNowBookings && forSelf;
+  return { card, wallet, paynow, initial: card ? 'card' : paynow ? 'paynow' : wallet ? 'wallet' : null };
 }
 
 /**
@@ -38,5 +42,6 @@ export function paymentOptions(input: {
 export function effectiveMethod(picked: PayMethod | null, options: PaymentOptions): PayMethod | null {
   if (picked === 'card' && options.card) return 'card';
   if (picked === 'wallet' && options.wallet) return 'wallet';
+  if (picked === 'paynow' && options.paynow) return 'paynow';
   return options.initial;
 }

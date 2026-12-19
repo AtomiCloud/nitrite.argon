@@ -1,0 +1,21 @@
+---
+title: 'PayNow (one QR, paid up front)'
+description: 'Pay a cart or one trip with ONE PayNow QR; zinc paynow-orders, the QR page, refund details, what leaves the cart when.'
+date: 2026-12-19
+status: stable
+tags: [purchase, paynow, cart]
+surfaces:
+  - ../surfaces/index.mdx
+---
+
+# PayNow
+
+Code: `src/features/paynow` (API port, mappers, refund-details form, QR page) and the PayNow branch of `src/features/cart/confirm-dialog.tsx`. Page: `/paynow/[orderId]`. Entry: the payment step of `/cart` and of the one-trip checkout (`/bookings/purchase`).
+
+- **When it exists.** Only while zinc's `GET Payment/features` says `payNowBookings`. A one-trip order needs nothing else; an order of several trips also needs `multiTripSubmit`. PayNow is offered for the buyer's own booking only (refunds go to the buyer's number).
+- **Paid up front.** Unlike the card (charged per seat when our robot buys it), PayNow is paid now with one QR for every booking of the order. A seat we cannot get is refunded by PayNow transfer to the customer's refund details.
+- **Refund details.** `GET/PUT User/{id}/paynow` (`legalName`, `phone`): shown in the payment step, asked for once, changeable. The same rules as zinc (`profile.ts`) run in the browser first; zinc's normalised answer is what is stored and shown. zinc answering `paynow_profile_required` re-reads them and asks again.
+- **The order.** The confirmation is the cart's (`CartConfirmDialog`, method `paynow`): the quote asks `quote-lines` with `paymentMethod: "paynow"` (no card is needed or checked), then ONE `POST Booking/{user}/paynow-orders` with the same body as `submit-lines` and an `Idempotency-Key`. The attempt is stored BEFORE the request leaves, exactly like the card cart (one slot per user, the whole body, replayed with the same key; see the cart doc). `paynow_unavailable` (502) books nothing: a retry is a NEW attempt.
+- **The QR page.** `order-view.tsx`: the amount, the QR drawn in the browser (`qrcode`), a countdown to `expiresAt`, Save QR, a link to Airwallex's hosted page, and a read of the order every 3 s while it is `AwaitingPayment` (the first read can already say `Paid`: the demo sandbox pays by itself). When the countdown ends the page asks zinc at once (a read is what expires an order). zinc is the only authority: Cancel can come back `Paid` (the payment won the race) and that is the paid screen.
+- **The cart.** The trips stay in the cart while the QR waits (`held.ts` remembers which). Only a PAID order removes them (and only the exact trips sent); an expired or cancelled order leaves them there to try again, and zinc has cancelled their bookings so they quote cleanly.
+- **Tests.** Unit: `src/features/paynow/*.test.ts`, `submit.test.ts`. E2E: `tests/e2e/paynow.spec.ts` (mock zinc: `tests/mock-zinc/paynow.mjs`, hooks under `/__mock/paynow`). Screenshots: `docs/screens/paynow/`.

@@ -31,7 +31,12 @@ describe('cart attempt slot', () => {
 describe('confirmed cart', () => {
   it('round-trips the whole request body, so a re-send carries exactly what was sent', () => {
     // Arrange
-    const c = { lines: [line(), line({ id: 'b', time: '10:45:00' })], costs: ['15', '12'], total: '27' };
+    const c = {
+      method: 'card' as const,
+      lines: [line(), line({ id: 'b', time: '10:45:00' })],
+      costs: ['15', '12'],
+      total: '27',
+    };
     // Act
     const back = decodeConfirmed(encodeConfirmed(c));
     // Assert
@@ -67,7 +72,7 @@ describe('markUnresolved', () => {
   it('stores the attempt with its whole body, readable by any tab, and clears it', () => {
     // Arrange
     const s = memory();
-    const c = { lines: [line()], costs: ['12'], total: '12' };
+    const c = { method: 'card' as const, lines: [line()], costs: ['12'], total: '12' };
     // Act
     const a = markUnresolved('u1', c, s);
     // Assert
@@ -81,7 +86,7 @@ describe('markUnresolved', () => {
     // Arrange
     const forgetful = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
     // Act
-    const a = markUnresolved('u1', { lines: [line()], costs: ['12'], total: '12' }, forgetful);
+    const a = markUnresolved('u1', { method: 'card' as const, lines: [line()], costs: ['12'], total: '12' }, forgetful);
     // Assert
     expect(a).toBeNull();
   });
@@ -96,7 +101,7 @@ describe('clearUnresolved', () => {
       setItem: (k: string, v: string) => void m.set(k, v),
       removeItem: () => undefined,
     };
-    markUnresolved('u1', { lines: [line()], costs: ['12'], total: '12' }, stuck);
+    markUnresolved('u1', { method: 'card' as const, lines: [line()], costs: ['12'], total: '12' }, stuck);
     // Act
     const cleared = clearUnresolved('u1', stuck);
     // Assert
@@ -113,7 +118,7 @@ describe('clearUnresolved', () => {
       removeItem: (k: string) => void m.delete(k),
     };
     // Act
-    markUnresolved('u1', { lines: [line()], costs: ['12'], total: '12' }, shared);
+    markUnresolved('u1', { method: 'card' as const, lines: [line()], costs: ['12'], total: '12' }, shared);
     // Assert
     expect(readUnresolved('u1', shared)?.attempt.key).toBeTruthy();
     expect(readUnresolved('u2', shared)).toBeNull();

@@ -54,8 +54,16 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
     });
 
   // the multi-trip gate (BookingController.MultiTripGate): the flag and the card gates
-  const gate = res => {
+  const gate = (res, b = null) => {
     const features = hooks.features?.() ?? {};
+    // a PayNow quote needs no saved card, and one line works without the multi-trip flag
+    if (b?.paymentMethod === 'paynow') {
+      if ((b.lines?.length ?? 0) > 1 && !features.multiTripSubmit) {
+        problem(res, 404, 'Feature disabled', 'booking.multiTripSubmit');
+        return false;
+      }
+      return true;
+    }
     if (!features.multiTripSubmit) {
       problem(res, 404, 'Feature disabled', 'booking.multiTripSubmit');
       return false;
@@ -84,7 +92,7 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
           b =>
             made.has(b.id) &&
             b.userId === userId &&
-            ['Pending', 'Buying', 'Completed'].includes(b.status) &&
+            ['AwaitingPayment', 'Pending', 'Buying', 'Completed'].includes(b.status) &&
             sameTrain(b, l) &&
             b.passenger?.passportNumber === l.passenger.passportNumber,
         )
@@ -113,6 +121,9 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
     return true;
   };
 
+  // paynow.mjs makes its orders' bookings the way submit-lines does, with the same line rules and the same "made" set
+  if (hooks) hooks.cart = { evaluate, countOk, submissionProblem, made };
+
   return [
     ['GET', /^\/__mock\/cart$/, res => json(res, 200, { submissions, replays, quotes, requests, bump, maxLines })],
     [
@@ -127,8 +138,8 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
       'POST',
       /^\/api\/v1\/Booking\/([^/]+)\/quote-lines$/,
       async (res, [userId], _q, req) => {
-        if (!gate(res)) return;
         const b = await body(req);
+        if (!gate(res, b)) return;
         if (!countOk(res, b?.lines)) return;
         quotes += 1;
         json(res, 200, evaluate(userId, b.lines));

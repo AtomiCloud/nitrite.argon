@@ -59,12 +59,11 @@
       "title": "您想如何付款？",
       "card": "银行卡",
       "paynow": "PayNow",
-      "paynowDetail": "整个购物车一个二维码",
+      "paynowDetail": "一个二维码，现在付款",
       "cardNone": "还没有银行卡",
       "off": "目前暂不支持一次预订多个行程。",
       "fixFirst": "请先处理标红的行程，或将其移除。",
-      "review": "核对并预订",
-      "paynowSoon": "购物车的 PayNow 付款即将上线。"
+      "review": "核对并预订"
     },
     "confirm": {
       "title": "确认您的行程",
@@ -79,7 +78,12 @@
       "failed": "无法预订这些行程。",
       "storageFailed": "浏览器没有保存这次付款的记录，所以我们没有发送。请允许网站存储后再试。",
       "cleanupFailed": "已预订！但浏览器没有清空购物车，请自行移除刚预订的行程。",
-      "clearFailed": "浏览器没有清除付款记录。若仍显示“查看并重试”，请先打开“我的预订”，再选择“我已查看，重新开始”。"
+      "clearFailed": "浏览器没有清除付款记录。若仍显示“查看并重试”，请先打开“我的预订”，再选择“我已查看，重新开始”。",
+      "payNow": "用 PayNow 付款（{count, plural, other {# 个行程}}）",
+      "paynowNotice": "现在扫一个二维码付款。若没抢到座位，该座位的钱会退回您的 PayNow 号码。",
+      "paynowTotal": "您现在一次付清这个金额",
+      "profileRequired": "请先告诉我们退款转到哪里，再付款。",
+      "paynowUnavailable": "PayNow 暂时不可用。没有预订，也没有扣款。请稍后再试。"
     },
     "unconfirmed": {
       "title": "我们不确定这些行程是否已预订",

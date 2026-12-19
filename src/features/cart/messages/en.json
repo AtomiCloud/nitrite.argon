@@ -59,12 +59,11 @@
       "title": "How do you want to pay?",
       "card": "Card",
       "paynow": "PayNow",
-      "paynowDetail": "One QR for the whole cart",
+      "paynowDetail": "One QR, paid now",
       "cardNone": "No card yet",
       "off": "Booking several trips at once is switched off right now.",
       "fixFirst": "Fix the trips marked in red first, or remove them.",
-      "review": "Review & book",
-      "paynowSoon": "PayNow for the cart is on its way."
+      "review": "Review & book"
     },
     "confirm": {
       "title": "Confirm your trips",
@@ -79,7 +78,12 @@
       "failed": "We could not book these trips.",
       "storageFailed": "Your browser would not keep a record of this payment, so we did not send it. Allow site storage and try again.",
       "cleanupFailed": "Booked! Your browser would not clear the cart, so remove the trips you just booked yourself.",
-      "clearFailed": "Your browser would not clear the payment note. If “Check and retry” still shows, open My bookings first, then choose “I checked, start over”."
+      "clearFailed": "Your browser would not clear the payment note. If “Check and retry” still shows, open My bookings first, then choose “I checked, start over”.",
+      "payNow": "Pay with PayNow ({count, plural, one {# trip} other {# trips}})",
+      "paynowNotice": "You pay now, by scanning one QR. If we cannot get a seat, that seat’s money is refunded to your PayNow number.",
+      "paynowTotal": "You pay this whole amount now",
+      "profileRequired": "Tell us where to send refunds first, then pay.",
+      "paynowUnavailable": "PayNow is not available right now. Nothing was booked or charged. Try again in a moment."
     },
     "unconfirmed": {
       "title": "We are not sure these trips were booked",

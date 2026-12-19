@@ -1,5 +1,5 @@
 import { clearPending, markPending, readPending, type PendingAttempt } from '@/features/purchase/attempt';
-import type { CartLine } from './model';
+import type { CartLine, CartMethod } from './model';
 import { CART_EVENT, parseCart } from './store';
 
 /**
@@ -37,6 +37,8 @@ function announce(): void {
 
 /** What the customer confirmed, and what was therefore sent. */
 export interface ConfirmedCart {
+  /** how it is paid: picks the endpoint (submit-lines or paynow-orders); the body is the same */
+  method: CartMethod;
   lines: CartLine[];
   /** zinc's canonical cost of each line, in line order */
   costs: string[];
@@ -59,7 +61,7 @@ export function decodeConfirmed(raw: string | undefined): ConfirmedCart | null {
       lines.length === v.lines.length &&
       lines.length === costs.length &&
       lines.length > 0
-      ? { lines, costs, total: v.total }
+      ? { method: v.method === 'paynow' ? 'paynow' : 'card', lines, costs, total: v.total }
       : null;
   } catch {
     return null;

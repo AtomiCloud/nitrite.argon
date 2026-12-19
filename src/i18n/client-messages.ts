@@ -29,6 +29,7 @@ export const CUSTOMER_NAMESPACES = [
   'calendar',
   'cards',
   'cart',
+  'paynow',
   'fields',
   'flow',
   'landing.hero',

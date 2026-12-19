@@ -1,0 +1,75 @@
+{
+  "paynow": {
+    "panel": {
+      "title": "用 PayNow 付款",
+      "intro": "现在用银行 App 扫码付款。若我们抢不到座位，该座位的钱会退回您的 PayNow 号码。",
+      "refundTo": "退款转到",
+      "edit": "修改",
+      "detailsTitle": "退款要转到哪里？",
+      "detailsBody": "仅用于退还我们没抢到座位的款项。请填写银行账户上的姓名和新加坡手机号码。",
+      "legalName": "银行账户上的姓名",
+      "legalNameHint": "与银行账户一致",
+      "legalNameError": "请填写与银行账户一致的全名。",
+      "phone": "PayNow 手机号码",
+      "phoneHint": "8 位数字，以 8 或 9 开头",
+      "phoneError": "请填写新加坡手机号码：8 位数字，以 8 或 9 开头。",
+      "save": "保存退款信息",
+      "saving": "保存中…",
+      "cancel": "取消",
+      "loading": "正在检查您的退款信息…",
+      "loadFailed": "无法加载您的退款信息。",
+      "retry": "重试",
+      "saveFailed": "无法保存您的退款信息。",
+      "saved": "退款信息已保存。",
+      "needDetails": "请先填写退款转到哪里。"
+    },
+    "order": {
+      "title": "用 PayNow 付款",
+      "amount": "应付金额",
+      "scan": "打开银行 App，扫描此二维码，并支付这个确切的金额。",
+      "qrLabel": "{amount} 的 PayNow 二维码",
+      "timeLeft": "剩余时间",
+      "save": "保存二维码",
+      "saveFailed": "无法保存二维码，请改用截图。",
+      "openPage": "打开付款页面",
+      "waiting": "正在等待您的付款…",
+      "cancel": "取消付款",
+      "cancelTitle": "取消这笔付款？",
+      "cancelBody": "尚未扣款。您的行程会回到购物车。",
+      "cancelKeep": "继续等待",
+      "cancelYes": "取消付款",
+      "refundTo": "没抢到的座位，退款会转到 {name}，{phone}。",
+      "connection": "暂时无法检查您的付款。我们会继续尝试；如果您已付款，请不要重复付款。",
+      "paid": {
+        "title": "已付款，行程已预订",
+        "body": "{count, plural, other {# 个行程}}已进入队列。若没抢到座位，该座位的钱会退回您的 PayNow 号码。",
+        "cta": "查看我的预订"
+      },
+      "expired": {
+        "title": "二维码已过期",
+        "body": "尚未扣款。如想再试，您的行程仍在购物车里。",
+        "cta": "回到购物车"
+      },
+      "cancelled": {
+        "title": "付款已取消",
+        "body": "尚未扣款。您的行程仍在购物车里。",
+        "cta": "回到购物车"
+      },
+      "latePaid": {
+        "title": "您的付款在二维码过期后才到账",
+        "body": "我们没能为您保留座位，所以全额会退回您的 PayNow 号码。您不会有损失。",
+        "cta": "查看我的预订"
+      },
+      "review": {
+        "title": "我们正在核对您的付款",
+        "body": "收到的金额与要求的不一致。我们的团队会核查并联系您。请不要重复付款。",
+        "cta": "查看我的预订"
+      },
+      "notFound": {
+        "title": "找不到这笔付款",
+        "body": "链接可能有误，或这笔付款属于其他账户。",
+        "cta": "查看我的预订"
+      }
+    }
+  }
+}

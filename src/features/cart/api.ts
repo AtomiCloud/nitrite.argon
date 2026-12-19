@@ -10,12 +10,12 @@ import {
   type WireLinesQuote,
   type WireSubmitResponse,
 } from './mappers';
-import type { CartLine, CartQuote, CartSubmitResult } from './model';
+import type { CartLine, CartMethod, CartQuote, CartSubmitResult } from './model';
 
 /** What the cart needs from zinc; implemented by cartApi, faked in tests. */
 export interface CartPort {
   /** POST Booking/{userId}/quote-lines: the price of every line and the reasons a line cannot be booked */
-  quote(userId: string, lines: CartLine[], failure: string): Promise<ApiResult<CartQuote>>;
+  quote(userId: string, lines: CartLine[], failure: string, method?: CartMethod): Promise<ApiResult<CartQuote>>;
   /**
    * POST Booking/{userId}/submit-lines with the card: creates every booking or none. `costs` and `expectedTotal`
    * are the quote the customer confirmed; zinc refuses (422 price_changed) when it moved. `idempotencyKey` makes a
@@ -38,13 +38,13 @@ const path = (userId: string, leaf: string) => `/api/v1/Booking/${encodeURICompo
 
 export function cartApi(client: CartClient = browserApi()): CartPort {
   return {
-    async quote(userId, lines, failure) {
+    async quote(userId, lines, failure, method) {
       const r = await callApi(
         () =>
           client.request<WireLinesQuote>({
             path: path(userId, 'quote-lines'),
             method: 'POST',
-            body: toQuoteBody(lines),
+            body: toQuoteBody(lines, method),
             secure: true,
             type: ContentType.Json,
             format: 'json',

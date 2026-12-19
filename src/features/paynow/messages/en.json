@@ -1,0 +1,75 @@
+{
+  "paynow": {
+    "panel": {
+      "title": "Pay with PayNow",
+      "intro": "You pay now by scanning a QR in your banking app. If we cannot get a seat, we send that seat’s money back to your PayNow number.",
+      "refundTo": "Refunds go to",
+      "edit": "Change",
+      "detailsTitle": "Where should we send refunds?",
+      "detailsBody": "Only used to refund a seat we could not get. Use the name on your bank account and your Singapore mobile number.",
+      "legalName": "Name on your bank account",
+      "legalNameHint": "As shown on your bank account",
+      "legalNameError": "Enter your full name as shown on your bank account.",
+      "phone": "PayNow mobile number",
+      "phoneHint": "8 digits, starting with 8 or 9",
+      "phoneError": "Enter a Singapore mobile number: 8 digits, starting with 8 or 9.",
+      "save": "Save refund details",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "loading": "Checking your refund details…",
+      "loadFailed": "We could not load your refund details.",
+      "retry": "Try again",
+      "saveFailed": "We could not save your refund details.",
+      "saved": "Refund details saved.",
+      "needDetails": "Add where refunds go first."
+    },
+    "order": {
+      "title": "Pay with PayNow",
+      "amount": "Amount to pay",
+      "scan": "Open your banking app, scan this QR and pay exactly this amount.",
+      "qrLabel": "PayNow QR code for {amount}",
+      "timeLeft": "Time left",
+      "save": "Save QR",
+      "saveFailed": "We could not save the QR. Take a screenshot instead.",
+      "openPage": "Open the payment page",
+      "waiting": "Waiting for your payment…",
+      "cancel": "Cancel payment",
+      "cancelTitle": "Cancel this payment?",
+      "cancelBody": "Nothing has been charged. Your trips go back to your cart.",
+      "cancelKeep": "Keep waiting",
+      "cancelYes": "Cancel payment",
+      "refundTo": "Refunds for any seat we cannot get go to {name}, {phone}.",
+      "connection": "Having trouble checking your payment. We keep trying; if you already paid, do not pay again.",
+      "paid": {
+        "title": "Paid. Your trips are booked",
+        "body": "{count, plural, one {# trip is} other {# trips are}} in the queue. If we cannot get a seat, that seat is refunded to your PayNow number.",
+        "cta": "See my bookings"
+      },
+      "expired": {
+        "title": "This QR expired",
+        "body": "Nothing was charged. Your trips are still in your cart if you want to try again.",
+        "cta": "Back to cart"
+      },
+      "cancelled": {
+        "title": "Payment cancelled",
+        "body": "Nothing was charged. Your trips are still in your cart.",
+        "cta": "Back to cart"
+      },
+      "latePaid": {
+        "title": "Your payment arrived after the QR expired",
+        "body": "We could not hold your seats, so the full amount is being refunded to your PayNow number. Nothing is lost.",
+        "cta": "See my bookings"
+      },
+      "review": {
+        "title": "We are checking your payment",
+        "body": "The amount we received is not what we asked for. Our team will look at it and contact you. Please do not pay again.",
+        "cta": "See my bookings"
+      },
+      "notFound": {
+        "title": "We could not find this payment",
+        "body": "The link may be wrong, or the payment belongs to another account.",
+        "cta": "See my bookings"
+      }
+    }
+  }
+}

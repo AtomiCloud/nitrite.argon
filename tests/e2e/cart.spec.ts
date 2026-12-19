@@ -299,7 +299,7 @@ test('the payment step is a method picker: PayNow stays hidden until zinc says p
   await page.reload();
   await expect(page.getByTestId('cart-pay-method')).toBeVisible();
   await expect(page.getByTestId('cart-method-card')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByTestId('cart-method-paynow')).toContainText('One QR for the whole cart');
+  await expect(page.getByTestId('cart-method-paynow')).toContainText('One QR, paid now');
   await noOverflow(page);
   await shot(page, info, 'method-picker');
 });

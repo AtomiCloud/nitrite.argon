@@ -22,8 +22,9 @@ import { startNavProgress } from '@/lib/loading';
 import { brand } from '@/lib/brand';
 import type { PendingAttempt } from '@/features/purchase/attempt';
 import { cartApi, type CartPort } from './api';
+import { payNowApi, type PayNowPort } from '@/features/paynow/api';
+import { holdLines } from '@/features/paynow/held';
 import { clearUnresolved, decodeConfirmed, markUnresolved, readUnresolved, type ConfirmedCart } from './attempt';
-import type { CartMethod } from './model';
 import { lineDate } from './line-view';
 import { submitCart } from './submit';
 import { removePaid } from './store';
@@ -31,7 +32,6 @@ import { removePaid } from './store';
 /** What the customer approved, frozen when the dialog opened: a live re-quote behind it must not replace it. */
 export interface CartConfirming extends ConfirmedCart {
   totalAmount: number;
-  method: CartMethod;
 }
 
 /**
@@ -47,7 +47,9 @@ export function CartConfirmDialog({
   valid,
   onChanged,
   onResolved,
+  onProfileRequired,
   port,
+  payNowPort,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -59,7 +61,10 @@ export function CartConfirmDialog({
   onChanged: (why: 'price-changed' | 'line-problems') => void;
   /** the unresolved attempt was cleared by the customer: the page may offer paying again */
   onResolved: () => void;
+  /** PayNow: zinc has no refund details for this customer yet: the page asks for them */
+  onProfileRequired?: () => void;
   port?: CartPort;
+  payNowPort?: PayNowPort;
 }) {
   const t = useTranslations('cart.confirm');
   const tu = useTranslations('cart.unconfirmed');
@@ -110,7 +115,13 @@ export function CartConfirmDialog({
     track('Buy');
     // written BEFORE the request leaves, so a reload mid-request is still an unresolved attempt
     const attempt =
-      earlier ?? markUnresolved(userId, { lines: confirming.lines, costs: confirming.costs, total: confirming.total });
+      earlier ??
+      markUnresolved(userId, {
+        method: confirming.method,
+        lines: confirming.lines,
+        costs: confirming.costs,
+        total: confirming.total,
+      });
     if (attempt == null) {
       // the browser would not keep the attempt, so a lost answer could not be recovered: do not send
       setSubmitting(false);
@@ -123,7 +134,15 @@ export function CartConfirmDialog({
     try {
       r = await submitCart(
         port ?? cartApi(),
-        { userId, lines: sent.lines, costs: sent.costs, total: sent.total, idempotencyKey: attempt.key },
+        payNowPort ?? payNowApi(),
+        {
+          userId,
+          method: sent.method,
+          lines: sent.lines,
+          costs: sent.costs,
+          total: sent.total,
+          idempotencyKey: attempt.key,
+        },
         t('failed'),
       );
     } catch {
@@ -156,6 +175,26 @@ export function CartConfirmDialog({
         router.push(`/cart/success?${q}`);
         return;
       }
+      case 'order': {
+        // the bookings wait for the QR: the order page takes over, and the trips stay in the cart until it is PAID
+        if (!clearUnresolved(userId)) toast.warning(t('clearFailed'));
+        holdLines(userId, r.order.orderId, sent.lines);
+        setDone(true);
+        startNavProgress();
+        router.push(`/paynow/${encodeURIComponent(r.order.orderId)}`);
+        return;
+      }
+      case 'profile-required':
+        settled();
+        toast.error(t('profileRequired'));
+        onOpenChange(false);
+        onProfileRequired?.();
+        return;
+      case 'paynow-unavailable':
+        settled();
+        toast.error(t('paynowUnavailable'));
+        onOpenChange(false);
+        return;
       case 'price-changed':
       case 'line-problems':
         settled();
@@ -223,13 +262,23 @@ export function CartConfirmDialog({
             {t('cardNotice')}
           </p>
         ) : null}
+        {confirming?.method === 'paynow' ? (
+          <p
+            className="bg-warning-soft text-warning-soft-foreground rounded-xl p-3 text-sm font-medium"
+            data-testid="cart-confirm-paynow-notice"
+          >
+            {t('paynowNotice')}
+          </p>
+        ) : null}
 
         <dl className="tabular flex flex-col gap-1 text-sm">
           <div className="font-display flex items-baseline justify-between border-t pt-3 text-2xl font-extrabold">
             <dt>{ts('total')}</dt>
             <dd data-testid="cart-confirm-total">{f.money(confirming?.totalAmount ?? 0)}</dd>
           </div>
-          <p className="text-muted-foreground text-xs">{t('cardTotal')}</p>
+          <p className="text-muted-foreground text-xs">
+            {confirming?.method === 'paynow' ? t('paynowTotal') : t('cardTotal')}
+          </p>
         </dl>
 
         {blocked ? (
@@ -292,7 +341,9 @@ export function CartConfirmDialog({
             disabled={blocked || !valid}
             data-testid="cart-pay"
           >
-            {t('book', { count: lines.length })}
+            {confirming?.method === 'paynow'
+              ? t('payNow', { count: lines.length })
+              : t('book', { count: lines.length })}
           </Button>
         </DialogFooter>
       </DialogContent>

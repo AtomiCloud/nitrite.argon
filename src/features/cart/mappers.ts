@@ -1,4 +1,4 @@
-import type { CartLine, CartQuote, CartSubmitResult, QuotedLine } from './model';
+import type { CartLine, CartMethod, CartQuote, CartSubmitResult, QuotedLine } from './model';
 
 /** zinc wire shapes (BookingLinesQuote / BookingSubmitResponse), read defensively: only this adapter sees them. */
 export type WireQuoteLine = {
@@ -41,7 +41,11 @@ export function toLineReq(l: CartLine, expectedCost?: string): WireLineReq {
   };
 }
 
-export const toQuoteBody = (lines: CartLine[]) => ({ lines: lines.map(l => toLineReq(l)) });
+/** `paymentMethod: "paynow"` quotes for PayNow (no saved card is needed or checked); the card is zinc's default. */
+export const toQuoteBody = (lines: CartLine[], method?: CartMethod) => ({
+  lines: lines.map(l => toLineReq(l)),
+  ...(method === 'paynow' ? { paymentMethod: 'paynow' } : {}),
+});
 
 export const toSubmitBody = (lines: CartLine[], costs: string[], expectedTotal: string) => ({
   lines: lines.map((l, i) => toLineReq(l, costs[i])),
