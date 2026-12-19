@@ -52,8 +52,12 @@ export function ProfileView({ data }: { data: ProfileData }) {
         </Avatar>
         <div className="relative z-10 flex min-w-0 flex-col gap-1.5">
           <h1 className="text-xs font-bold tracking-[0.16em] uppercase opacity-75">{t('pageTitle')}</h1>
-          <p className="font-display truncate text-2xl leading-tight font-extrabold md:text-4xl">{display}</p>
-          <p className="truncate font-mono text-sm opacity-80">@{data.username}</p>
+          <p className="font-display truncate text-2xl leading-tight font-extrabold md:text-4xl" title={display}>
+            {display}
+          </p>
+          <p className="truncate font-mono text-sm opacity-80" title={`@${data.username}`}>
+            @{data.username}
+          </p>
           {data.roles.length > 0 ? (
             <ul className="mt-1 flex flex-wrap gap-1.5" aria-label={t('rolesTitle')}>
               {data.roles.map(r => (

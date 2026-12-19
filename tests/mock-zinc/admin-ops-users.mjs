@@ -25,15 +25,17 @@ const walletOf = u => ({
   bookingReserve: 0,
 });
 
+// every Airwallex state shows on the first page (the staff page gives each plain words; the fit sweep measures them)
+const IN_FLIGHT = { 1: 'REQUIRES_CAPTURE', 2: 'PENDING', 5: 'REQUIRES_CUSTOMER_ACTION' };
 const payments = Array.from({ length: 27 }, (_, i) => ({
   id: `5a1f0c1e-0000-4000-8000-${String(i + 1).padStart(12, '0')}`,
   externalReference: i % 5 === 4 ? null : `int_hkdm${String(1000 + i)}abcdefgh`,
   gateway: 'Airwallex',
   createdAt: new Date(Date.UTC(2026, 10, 28 - i, 3, 15)).toISOString(),
   amount: 10 + i,
-  capturedAmount: i % 4 === 3 ? 0 : 10 + i,
+  capturedAmount: i % 4 === 3 || IN_FLIGHT[i] ? 0 : 10 + i,
   currency: 'SGD',
-  status: i % 4 === 3 ? 'CANCELLED' : i % 7 === 6 ? 'REQUIRES_PAYMENT_METHOD' : 'SUCCEEDED',
+  status: IN_FLIGHT[i] ?? (i % 4 === 3 ? 'CANCELLED' : i % 7 === 6 ? 'REQUIRES_PAYMENT_METHOD' : 'SUCCEEDED'),
   lastUpdated: new Date(Date.UTC(2026, 10, 28 - i, 3, 20)).toISOString(),
 }));
 

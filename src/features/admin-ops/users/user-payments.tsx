@@ -18,7 +18,19 @@ import { LoaderBlock } from '@/components/brand/brand-loader';
 
 const PAGE = 20;
 
-/** REQUIRES_PAYMENT_METHOD -> Requires payment method */
+/** The Airwallex payment-intent states staff see, each with plain words in every locale. */
+export const PAYMENT_STATUSES = [
+  'SUCCEEDED',
+  'CANCELLED',
+  'REQUIRES_PAYMENT_METHOD',
+  'REQUIRES_CUSTOMER_ACTION',
+  'REQUIRES_CAPTURE',
+  'PENDING',
+] as const;
+type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+const known = (s: string): s is PaymentStatus => (PAYMENT_STATUSES as readonly string[]).includes(s);
+
+/** A state Airwallex adds later, before it has words of its own: REQUIRES_PAYMENT_METHOD -> Requires payment method */
 export function statusLabel(status: string): string {
   const s = status.replace(/_/g, ' ').toLowerCase();
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -138,7 +150,9 @@ export function UserPayments({ walletId }: { walletId: string }) {
       header: t('colStatus'),
       cell: p =>
         p.status ? (
-          <StatusBadge tone={TONE[p.status] ?? 'warning'}>{statusLabel(p.status)}</StatusBadge>
+          <StatusBadge tone={TONE[p.status] ?? 'warning'}>
+            {known(p.status) ? t(`status.${p.status}`) : statusLabel(p.status)}
+          </StatusBadge>
         ) : (
           <span className="text-muted-foreground">—</span>
         ),

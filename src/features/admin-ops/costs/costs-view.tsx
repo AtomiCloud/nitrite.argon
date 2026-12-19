@@ -164,6 +164,7 @@ export function CostsView({
             size="icon"
             className="size-11 md:size-10"
             aria-label={`${tp('edit')}: ${p.name ?? ''}`}
+            aria-haspopup="dialog"
             onClick={() => openPolicy(p)}
             data-testid="policy-edit"
           >
@@ -175,6 +176,7 @@ export function CostsView({
             size="icon"
             className="text-destructive size-11 md:size-10"
             aria-label={`${tp('delete')}: ${p.name ?? ''}`}
+            aria-haspopup="dialog"
             onClick={() => setDeleteTarget(p)}
             data-testid="policy-delete"
           >
@@ -202,6 +204,7 @@ export function CostsView({
               type="button"
               variant="outline"
               className="h-11 md:h-9"
+              aria-haspopup="dialog"
               onClick={() => openPolicy(null)}
               data-testid="policy-add"
             >

@@ -61,9 +61,10 @@ export function RangeFields({
 }
 export function Kpi({ label, value }: { label: React.ReactNode; value: React.ReactNode }) {
   return (
-    <div className="surface min-w-0 p-4 sm:p-5">
+    // the figure scales with its card, so "SGD 1,000.00" fits half a 320px phone and still reads big on a desktop
+    <div className="surface @container min-w-0 p-4 sm:p-5">
       <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
-      <dd className="mt-2 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{value}</dd>
+      <dd className="mt-2 text-[clamp(1rem,15cqi,1.875rem)] font-semibold tracking-tight tabular-nums">{value}</dd>
     </div>
   );
 }

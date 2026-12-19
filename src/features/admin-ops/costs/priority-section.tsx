@@ -71,10 +71,7 @@ export function PrioritySection({ settings }: { settings: PrioritySettingsRes })
     current === '' || HALF_HOURS.includes(current) ? HALF_HOURS : [current, ...HALF_HOURS];
   const timeSelect = (id: number, key: 'winStart' | 'winEnd', value: string, label: string) => (
     <Select value={value} onValueChange={v => patch(id, { [key]: v })}>
-      <SelectTrigger
-        className="h-11 w-36 data-[size=default]:h-11 md:h-10 md:data-[size=default]:h-10"
-        aria-label={label}
-      >
+      <SelectTrigger className="min-h-11 w-36 md:min-h-10" aria-label={label}>
         <SelectValue placeholder={tp('anyTime')} />
       </SelectTrigger>
       <SelectContent className="max-h-64">
@@ -225,9 +222,10 @@ export function PrioritySection({ settings }: { settings: PrioritySettingsRes })
 
             {d.allow ? (
               <div className="flex flex-wrap items-start gap-4">
-                <div className="flex flex-col gap-1">
+                <div className="flex min-w-0 flex-col gap-1">
                   <span className={small}>{tp('fee')}</span>
-                  <div className="flex items-center gap-2">
+                  {/* the hint drops under the box when a 320px phone has no room beside it */}
+                  <div className="flex flex-wrap items-center gap-2">
                     <ToggleGroup
                       type="single"
                       variant="outline"

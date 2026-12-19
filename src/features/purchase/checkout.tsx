@@ -397,7 +397,8 @@ export function Checkout({
               </div>
             </Field>
 
-            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+            {/* side by side when the form has the width: not on a tablet, where the order summary takes a column */}
+            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] md:grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto]">
               <Field
                 id={`${ids}-exp`}
                 label={t('passportExpiry')}
@@ -596,8 +597,10 @@ export function Checkout({
                 >
                   <CardBrand brand={onFile.brand} />
                   <span className="flex min-w-0 flex-1 flex-col text-sm font-medium">
-                    <span className="truncate">
-                      {brandLabel(onFile.brand) ?? tc('card.fallbackBrand')} <MaskedNumber last4={onFile.last4} />
+                    {/* a narrow phone moves the digits under the brand name: neither is ever cut */}
+                    <span className="flex min-w-0 flex-wrap gap-x-1">
+                      <span>{brandLabel(onFile.brand) ?? tc('card.fallbackBrand')}</span>
+                      <MaskedNumber last4={onFile.last4} className="whitespace-nowrap" />
                     </span>
                     {expiryLabel(onFile.expMonth, onFile.expYear) ? (
                       <span className="text-muted-foreground text-xs font-normal">
@@ -715,7 +718,7 @@ export function Checkout({
             summary={summary}
           />
           {/* the CTA keeps its own width, so a long disclosure (Malay, Chinese) wraps under the total instead of under the button */}
-          <div className="w-44 shrink-0">{reviewButton}</div>
+          <div className="min-w-44 shrink-0">{reviewButton}</div>
         </div>
       </div>
 

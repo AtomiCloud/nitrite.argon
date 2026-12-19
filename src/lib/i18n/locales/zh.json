@@ -202,7 +202,15 @@
         "empty": "该钱包暂无付款记录",
         "loadError": "加载付款记录失败",
         "loadMore": "加载更多",
-        "copied": "已复制到剪贴板"
+        "copied": "已复制到剪贴板",
+        "status": {
+          "SUCCEEDED": "已付款",
+          "CANCELLED": "已取消",
+          "REQUIRES_PAYMENT_METHOD": "等待付款",
+          "REQUIRES_CUSTOMER_ACTION": "等待客户操作",
+          "REQUIRES_CAPTURE": "已授权，未扣款",
+          "PENDING": "处理中"
+        }
       }
     },
     "costs": {

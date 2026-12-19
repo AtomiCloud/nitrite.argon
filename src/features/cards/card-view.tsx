@@ -205,6 +205,7 @@ export function CardView({
                 variant="ghost"
                 className="text-destructive hover:bg-danger-soft hover:text-destructive"
                 disabled={busy}
+                aria-haspopup="dialog"
                 onClick={() => setRemoveOpen(true)}
               >
                 <Trash2 aria-hidden="true" />

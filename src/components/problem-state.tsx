@@ -29,7 +29,11 @@ export function ProblemState({
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-16 text-center">
+    <div
+      role="alert"
+      data-testid="problem-state"
+      className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-16 text-center"
+    >
       <Mascot mood="worried" className="w-40 md:w-48" sizes="192px" />
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-2xl font-extrabold text-balance">{problem.title || t('errorTitle')}</h1>

@@ -60,7 +60,10 @@ export function PassengerPicker({ passengers, selected, onSelect, labelId, id }:
       )}
     >
       <UserRound aria-hidden="true" />
-      <span className="truncate">{chosen ? chosen.fullName : t('choosePassenger')}</span>
+      {/* cut only when the field is too narrow (a 320px phone); the whole text is then a hover away */}
+      <span className="truncate" title={chosen ? chosen.fullName : t('choosePassenger')}>
+        {chosen ? chosen.fullName : t('choosePassenger')}
+      </span>
       <ChevronDown className="ml-auto opacity-60" aria-hidden="true" />
     </Button>
   );

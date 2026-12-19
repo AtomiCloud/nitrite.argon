@@ -141,7 +141,10 @@ export function CancelDialog({
                 </p>
               </AlertDescription>
             </Alert>
-            <DialogFooter className={`${STICKY_FOOTER} flex-col sm:flex-row-reverse sm:justify-start`}>
+            {/* long Malay labels ("Kekalkan Tempahan Saya & Tunggu") wrap inside the button instead of widening the dialog */}
+            <DialogFooter
+              className={`${STICKY_FOOTER} flex-col sm:flex-row-reverse sm:justify-start [&>button]:h-auto [&>button]:min-h-12 [&>button]:py-2.5 [&>button]:text-center [&>button]:whitespace-normal`}
+            >
               <Button size="lg" className="sm:flex-1" onClick={stay}>
                 <Clock aria-hidden="true" />
                 {t('keepWait')}

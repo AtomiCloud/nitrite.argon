@@ -60,6 +60,7 @@ export function RevealButton({
           variant={variant}
           className={className}
           ref={triggerRef}
+          aria-haspopup="dialog"
           onClick={() => setOpen(true)}
           aria-label={who ? t('revealFor', { who }) : iconOnly ? t('reveal') : undefined}
           title={t('reveal')}

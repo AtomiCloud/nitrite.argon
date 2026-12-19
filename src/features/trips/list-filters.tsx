@@ -242,7 +242,7 @@ export function ListFilters({
             value={filters.sortBy === '' ? ANY : filters.sortBy}
             onValueChange={v => onChange({ sortBy: v !== ANY && isSortBy(v) ? v : '' })}
           >
-            <SelectTrigger className="h-11 w-full" aria-label={tt('sort')} data-testid="filter-sort">
+            <SelectTrigger className="min-h-11 w-full" aria-label={tt('sort')} data-testid="filter-sort">
               <ArrowUpDown className="size-4" aria-hidden="true" />
               <SelectValue />
             </SelectTrigger>
@@ -262,6 +262,7 @@ export function ListFilters({
             variant="outline"
             value={filters.direction}
             onValueChange={v => onChange({ direction: v === 'WToJ' || v === 'JToW' ? v : '' })}
+            data-testid="filter-direction"
             aria-label={tt('direction')}
             className={cn('h-11 w-full', !filters.direction && 'sm:col-span-2')}
           >
@@ -278,7 +279,7 @@ export function ListFilters({
               value={filters.time === '' ? ANY : filters.time}
               onValueChange={v => onChange({ time: v === ANY ? '' : v })}
             >
-              <SelectTrigger className="h-11 w-full" aria-label={t('selectTime')} data-testid="filter-time">
+              <SelectTrigger className="min-h-11 w-full" aria-label={t('selectTime')} data-testid="filter-time">
                 <Clock className="size-4" aria-hidden="true" />
                 <SelectValue placeholder={t('selectTime')} />
               </SelectTrigger>

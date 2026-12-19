@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { setLocaleCookie } from '@/i18n/actions';
 import { SUPPORTED_LOCALES } from '@/lib/i18n/resolve';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { SEGMENT_FITS, ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { cn } from '@/lib/utils';
 import { BrandLoader } from '@/components/brand/brand-loader';
 
 const NAMES: Record<string, string> = { en: 'English', zh: '中文', ms: 'Bahasa' };
@@ -41,7 +42,7 @@ export function LanguagePicker() {
         className="w-full"
       >
         {SUPPORTED_LOCALES.map(l => (
-          <ToggleGroupItem key={l} value={l} lang={l} className="flex-1">
+          <ToggleGroupItem key={l} value={l} lang={l} className={cn('flex-1', SEGMENT_FITS)}>
             {NAMES[l]}
           </ToggleGroupItem>
         ))}

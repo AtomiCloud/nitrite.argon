@@ -397,7 +397,9 @@ export function WithdrawalView({ withdrawal: w, admin }: { withdrawal: Withdrawa
                     </StatusBadge>
                   </div>
                   {!failed && (
-                    <ol className="grid grid-cols-3 gap-2 text-xs">
+                    <ol
+                      className="grid grid-cols-[repeat(3,minmax(min-content,1fr))] gap-2 text-xs" /* each step at least its longest word wide */
+                    >
                       {['requested', 'accepted', 'settled'].map((step, index) => (
                         <li
                           key={step}

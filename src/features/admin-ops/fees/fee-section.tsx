@@ -113,6 +113,7 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
           <Button
             variant="outline"
             className="h-11 md:h-9"
+            aria-haspopup="dialog"
             onClick={() => setAddOpen(true)}
             data-testid={`fee-add-${type}`}
           >
@@ -186,6 +187,7 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
             variant="destructive"
             className="h-11 self-start md:h-9"
             disabled={selectedCount === 0 || cancelling}
+            aria-haspopup="dialog"
             onClick={() => setCancelOpen(true)}
             data-testid={`fee-cancel-selected-${type}`}
           >
