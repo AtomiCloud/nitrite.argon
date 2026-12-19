@@ -21,6 +21,33 @@ export function useBusyShown(busy: boolean): boolean {
   return useLoaderGate(busy, 0);
 }
 
+/**
+ * A loading-capable <button> (what `Button` renders when given `loading`): busy (`aria-busy`, `data-loading`, and
+ * disabled unless `busyDisables` is false) for as long as its busy words are up, not only while the work runs.
+ */
+export function BusyButton({
+  busy,
+  busyDisables,
+  disabled,
+  loadingLabel,
+  children,
+  ...props
+}: React.ComponentProps<'button'> & { busy: boolean; busyDisables: boolean; loadingLabel?: React.ReactNode }) {
+  const shown = useBusyShown(busy);
+  return (
+    <button
+      data-loading={shown ? 'true' : undefined}
+      aria-busy={shown ? true : undefined}
+      disabled={disabled || (shown && busyDisables)}
+      {...props}
+    >
+      <BusyLayers busy={busy} shown={shown} loadingLabel={loadingLabel}>
+        {children}
+      </BusyLayers>
+    </button>
+  );
+}
+
 /** One of the two stacked states of a loading-capable button. */
 const LAYER = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-[inherit]';
 

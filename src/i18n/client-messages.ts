@@ -22,6 +22,7 @@ export const CUSTOMER_NAMESPACES = [
   'adminOps.pii',
   'auth',
   'bookingActions',
+  'busy',
   'bookings.list',
   'bookings.purchase',
   'bookings.release',

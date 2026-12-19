@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { Slot } from 'radix-ui';
-import { BusyLayers, useBusyShown } from './busy-layers';
+import { BusyButton } from './busy-layers';
 
 /*
  * Chunky buttons with a solid "3D" bottom edge that presses in (Duolingo ref).
@@ -96,29 +96,29 @@ function Button({
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot.Root : 'button';
-  const capable = loading !== undefined && !asChild;
-  const busy = Boolean(loading) && !asChild;
-  // busy for as long as its busy words are up (at least ~400ms once shown), not only while the work runs
-  const shown = useBusyShown(busy);
+  const look = cn(buttonVariants({ variant, size, className }));
+  // a loading-capable button is a client component of its own (busy-layers.tsx), so this module, buttonVariants and
+  // every plain or asChild button stay usable from server components
+  if (loading !== undefined && !asChild)
+    return (
+      <BusyButton
+        data-slot="button"
+        data-variant={variant}
+        data-size={size}
+        className={look}
+        busy={Boolean(loading)}
+        busyDisables={busyDisables}
+        disabled={disabled}
+        loadingLabel={loadingLabel}
+        {...props}
+      >
+        {children}
+      </BusyButton>
+    );
 
   return (
-    <Comp
-      data-slot="button"
-      data-variant={variant}
-      data-size={size}
-      data-loading={shown ? 'true' : undefined}
-      aria-busy={shown ? true : undefined}
-      disabled={disabled || (shown && busyDisables)}
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    >
-      {capable ? (
-        <BusyLayers busy={busy} shown={shown} loadingLabel={loadingLabel}>
-          {children}
-        </BusyLayers>
-      ) : (
-        children
-      )}
+    <Comp data-slot="button" data-variant={variant} data-size={size} disabled={disabled} className={look} {...props}>
+      {children}
     </Comp>
   );
 }
