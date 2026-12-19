@@ -547,32 +547,68 @@ test.describe('page placeholder minimum (in place, never a blink)', () => {
     await expect(page.locator('[data-route-hold-layer] *')).toHaveCount(0);
   });
 
+  /**
+   * Run `act` while the hold is on, and record (at the document, in the capture phase, so before the hold's own
+   * listener on <main> ends it) whether the hold was really on when the trusted `type` event arrived. A slow runner
+   * can miss the ~250ms window; then the demo resets and it tries again, so the test never quietly becomes an
+   * after-the-hold test.
+   */
+  async function duringHold(page: Page, type: 'pointerdown' | 'focusin', act: () => Promise<void>) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const watching = pressAndWatch(page, 'g-placeholder');
+      await whenHeld(page);
+      // listen only now: the demo itself moves focus when it starts
+      await page.evaluate(t => {
+        const w = window as unknown as { __heldAt?: boolean | null };
+        w.__heldAt = null;
+        document.addEventListener(
+          t,
+          e => {
+            if (w.__heldAt === null && e.isTrusted !== false)
+              w.__heldAt = !!document.querySelector('[data-route-hold-layer][data-holding]');
+          },
+          { capture: true, once: true },
+        );
+      }, type);
+      await act();
+      const heldAt = await page.evaluate(() => (window as unknown as { __heldAt?: boolean | null }).__heldAt);
+      await watching;
+      if (heldAt === true) return;
+      await page.waitForTimeout(2700); // the demo tidies up before the next try
+    }
+    throw new Error(`no ${type} landed while the hold was on in 4 tries`);
+  }
+  const demoClicks = (page: Page) =>
+    page.evaluate(() => (window as unknown as { __demoClicks?: number }).__demoClicks ?? 0);
+
   test('a real tap during the hold is never lost: it ends the hold and presses what is under it', async ({ page }) => {
-    // Arrange
-    const watching = pressAndWatch(page, 'g-placeholder');
-    await whenHeld(page);
-    // Act: a real tap where the loaded action sits, while it is still held
-    const action = (await page.getByTestId('g-placeholder-action').boundingBox())!;
-    await page.mouse.click(action.x + action.width / 2, action.y + action.height / 2);
-    const afterTap = await page.evaluate(() => ({
-      held: !!document.querySelector('[data-route-hold-layer][data-holding]'),
-      clicks: (window as unknown as { __demoClicks?: number }).__demoClicks ?? 0,
-    }));
-    await watching;
-    // Assert: the tap went through (one press) and the page is shown
-    expect(afterTap).toEqual({ held: false, clicks: 1 });
+    test.setTimeout(60_000); // room for a retry when a slow runner misses the hold window
+    let before = 0;
+    let after = 0;
+    let heldAfter = true;
+    // Act: a real tap where the loaded action sits, landing while it is still held (checked at the event itself)
+    await duringHold(page, 'pointerdown', async () => {
+      before = await demoClicks(page);
+      const action = (await page.getByTestId('g-placeholder-action').boundingBox())!;
+      await page.mouse.click(action.x + action.width / 2, action.y + action.height / 2);
+      after = await demoClicks(page);
+      heldAfter = await page.evaluate(() => !!document.querySelector('[data-route-hold-layer][data-holding]'));
+    });
+    // Assert: that tap went through (one press) and ended the hold
+    expect(after - before).toBe(1);
+    expect(heldAfter).toBe(false);
   });
 
-  test('a real key or the page focusing a field during the hold ends it, and the focus stays', async ({ page }) => {
-    // Arrange
-    const watching = pressAndWatch(page, 'g-placeholder');
-    await whenHeld(page);
-    // Act: the page's own focus call (as a page that focuses a field on arrival does)
-    await page.getByTestId('g-placeholder-action').focus();
-    const held = await page.evaluate(() => !!document.querySelector('[data-route-hold-layer][data-holding]'));
-    await watching;
+  test('the page focusing a field during the hold ends it, and the focus stays', async ({ page }) => {
+    test.setTimeout(60_000); // room for a retry when a slow runner misses the hold window
+    let heldAfter = true;
+    // Act: the page's own focus call (as a page that focuses a field on arrival does), while held
+    await duringHold(page, 'focusin', async () => {
+      await page.getByTestId('g-placeholder-action').focus();
+      heldAfter = await page.evaluate(() => !!document.querySelector('[data-route-hold-layer][data-holding]'));
+    });
     // Assert
-    expect(held).toBe(false);
+    expect(heldAfter).toBe(false);
     await expect(page.getByTestId('g-placeholder-action')).toBeFocused();
   });
 
@@ -607,13 +643,21 @@ test.describe('page placeholder minimum (in place, never a blink)', () => {
     expect(heldAfter).toBe(false);
   });
 
-  test('a #hash jump (Skip to content) is not a navigation: the hold stays', async ({ page }) => {
-    // Arrange
+  test('a #hash link is not a navigation: the hold stays', async ({ page }) => {
+    // Arrange: an in-page #hash link outside <main> (Skip to content itself moves focus into <main>, which counts as
+    // using the page and rightly ends the hold, so it cannot show the navigation rule on its own)
+    await page.evaluate(() => {
+      const a = document.createElement('a');
+      a.href = '#nowhere';
+      a.textContent = 'jump';
+      a.dataset.testid = 'hash-link';
+      a.style.cssText = 'position:fixed;top:0;left:0;z-index:99;padding:8px;background:#fff';
+      document.body.prepend(a);
+    });
     const watching = pressAndWatch(page, 'g-placeholder');
     await whenHeld(page);
-    // Act: the real skip link (shown on focus), pressed with the keyboard
-    await page.locator('a[href="#main"]').focus();
-    await page.keyboard.press('Enter');
+    // Act: a real press on it
+    await page.getByTestId('hash-link').click();
     const heldAfter = await page.evaluate(() => !!document.querySelector('[data-route-hold-layer][data-holding]'));
     const f = await watching;
     // Assert: still held, and the placeholder still had its full minimum
@@ -737,7 +781,7 @@ test.describe('page placeholder minimum without the Navigation API (Back/Forward
     await startHold(page);
     // Act: a #hash jump, then Back to the same page without it (hash-only popstate)
     await page.evaluate(() => {
-      location.hash = 'main';
+      location.hash = 'nowhere';
     });
     await page.evaluate(() => history.back());
     await page.waitForTimeout(50);
