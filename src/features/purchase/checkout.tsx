@@ -65,6 +65,8 @@ export interface CheckoutProps {
   cardApi?: CardApi;
   /** when the server rendered this (changes on every refresh): the server's card then wins over the local one */
   loadedAt?: number;
+  /** whose wallet `wallet` is: 'customer' on an admin's assisted purchase for another user (the copy says so) */
+  walletOwner?: 'self' | 'customer';
 }
 
 const EMPTY: PassengerDraft = { fullName: '', gender: '', passportNumber: '', passportExpiry: null };
@@ -90,6 +92,7 @@ export function Checkout({
   airwallexEnv = 'demo',
   cardApi,
   loadedAt = 0,
+  walletOwner = 'self',
 }: CheckoutProps) {
   const t = useTranslations('bookings.purchase');
   const tf = useTranslations('flow');
@@ -673,7 +676,7 @@ export function Checkout({
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2 text-sm font-medium">
                   <Wallet className="size-4" aria-hidden="true" />
-                  {t('yourBalance')}
+                  {walletOwner === 'customer' ? t('customerBalance') : t('yourBalance')}
                 </span>
                 <span className="font-display tabular text-2xl font-extrabold">{f.money(wallet)}</span>
               </div>
@@ -697,7 +700,7 @@ export function Checkout({
               )}
               <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
                 <ShieldCheck className="size-3.5" aria-hidden="true" />
-                {tf('paidFromWallet')}
+                {walletOwner === 'customer' ? tf('paidFromCustomerWallet') : tf('paidFromWallet')}
               </p>
             </div>
           ) : null}

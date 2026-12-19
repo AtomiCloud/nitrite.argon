@@ -17,10 +17,16 @@ import { createServer } from 'node:http';
 import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { users } from './_shared.mjs';
 
 const PORT = Number(process.env.PORT ?? 9002);
 const USER_ID = 'mock-user-0001';
 let balance = Number(process.env.MOCK_BALANCE ?? 48.5);
+// the viewer's wallet: account.mjs serves GET User/:id from MOCK_BALANCE, so every debit updates both
+const setBalance = v => {
+  balance = Math.round(v * 100) / 100;
+  process.env.MOCK_BALANCE = String(balance);
+};
 const bookings = [];
 // plugins fill these in (cards.mjs: whether the user may book by card, and a record of card purchases)
 const hooks = { card: () => ({ ok: true }), purchased: () => {}, boostFee: () => 3, boostGuard: () => null };
@@ -318,9 +324,15 @@ const routes = [
       if (byCard) {
         const e = hooks.card();
         if (!e.ok) return problem(res, e.status, e.title, e.detail);
+      } else if (userId !== USER_ID) {
+        // an admin's assisted purchase: zinc books it against the CUSTOMER's wallet, never the viewer's
+        const customer = users.find(u => u.id === userId);
+        if (!customer) return problem(res, 404, 'Not Found', 'user not found');
+        if (customer.usable < current.final) return problem(res, 400, 'Insufficient Balance', 'Insufficient balance');
+        customer.usable = Math.round((customer.usable - current.final) * 100) / 100;
       } else {
         if (balance < current.final) return problem(res, 400, 'Insufficient Balance', 'Insufficient balance');
-        balance = Math.round((balance - current.final) * 100) / 100;
+        setBalance(balance - current.final);
       }
       const booking = {
         id: crypto.randomUUID(),
@@ -351,7 +363,18 @@ const routes = [
           `expected ${expected}, actual ${actual}`,
         );
       }
-      balance = Math.round((balance - 3) * 100) / 100;
+      // zinc's money rule: a card boost is charged to the card later and a free boost moves nothing; only a PAID
+      // boost of a WALLET booking is collected now, from the booking OWNER's wallet. Bookings this mock did not make
+      // (the trips fixtures) move no money here.
+      const fee = boostFee();
+      const booked = bookings.find(x => x.id === id);
+      if (booked && booked.paymentMethod === 'wallet' && fee > 0) {
+        if (booked.userId === USER_ID) setBalance(balance - fee);
+        else {
+          const owner = users.find(u => u.id === booked.userId);
+          if (owner) owner.usable = Math.round((owner.usable - fee) * 100) / 100;
+        }
+      }
       json(res, 200, { id, priority: true });
     },
   ],

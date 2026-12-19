@@ -78,7 +78,11 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
   // what was really booked decides the copy, not the link: a card booking is not charged yet (queue copy, no
   // balance); anything else is the wallet's
   const byCard = booking.paymentMethod === 'card';
-  const showBalance = !byCard && walletVisible(await paymentFeatures());
+  // the balance shown is the VIEWER's wallet, so it only makes sense on their own booking (an admin's assisted
+  // purchase is paid from the customer's wallet, not theirs)
+  const bookingOwner = booking.userId ?? (found?.ok ? found.booking.user?.id : undefined);
+  const ownBooking = bookingOwner != null && bookingOwner === (viewer.user.principal.id ?? viewer.session.userId);
+  const showBalance = !byCard && ownBooking && walletVisible(await paymentFeatures());
 
   return (
     <div className="page-enter mx-auto flex max-w-lg flex-col items-center gap-8 px-4 py-12 text-center md:py-20">

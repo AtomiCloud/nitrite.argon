@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { ProblemState } from '@/components/problem-state';
 import { paymentFeatures, zincCardGateway } from '@/features/cards/gateway';
 import { requireViewer } from '@/lib/auth/viewer';
+import { loadUser } from '@/features/admin-ops/users/load';
 import { airwallexEnv } from '@/lib/env.server';
 import { one, type SearchParams } from '@/lib/search-params';
 import { LivePricingRefresh } from '@/features/pricing/live-refresh';
@@ -36,15 +37,24 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
     // argon: the purchase is for ?userId (admins may buy for a user); zinc authorizes it
     userId: one(sp.userId) || ownUserId,
   };
-  // card-only fork: the card is the way to pay unless zinc still has the wallet on (or an admin buys for a user)
-  const options = paymentOptions({ features, isAdmin: viewer.isAdmin, forSelf: query.userId === ownUserId });
-  // the checkout data and the saved card are independent: one round trip to zinc, not two in a row
-  const [data, saved] = await Promise.all([
+  // the card is the way to pay for yourself (never the wallet, even as admin); the wallet is only an admin's assisted
+  // purchase for another user
+  const forSelf = query.userId === ownUserId;
+  const options = paymentOptions({ features, isAdmin: viewer.isAdmin, forSelf });
+  // the checkout data, the saved card and (assisted purchase) the customer's wallet are independent: one round trip
+  const [data, saved, customer] = await Promise.all([
     loadPurchase(viewer.session.accessToken, query, { isAdmin: viewer.isAdmin, ownUserId }),
     options.card
       ? zincCardGateway(viewer.session.accessToken, 'Card unavailable').current()
       : Promise.resolve({ ok: true as const, data: null }),
+    // zinc books an assisted wallet purchase against the CUSTOMER's wallet, so the balance gate uses theirs
+    options.wallet && !forSelf ? loadUser(viewer.session.accessToken, query.userId) : Promise.resolve(null),
   ]);
+  const walletUsable = forSelf
+    ? (viewer.user.wallet?.usable ?? 0)
+    : customer?.ok
+      ? (customer.data.wallet?.usable ?? 0)
+      : 0;
 
   return (
     <>
@@ -56,8 +66,10 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
           cost={data.cost}
           eligibility={data.eligibility}
           awaitingRelease={data.awaitingRelease}
-          wallet={viewer.user.wallet?.usable ?? 0}
-          canDeposit={features.walletTopUp}
+          wallet={walletUsable}
+          // a deposit funds the SIGNED-IN account, so it is never offered on an assisted purchase for someone else
+          canDeposit={features.walletTopUp && forSelf}
+          walletOwner={forSelf ? 'self' : 'customer'}
           options={options}
           card={saved.ok ? saved.data : null}
           airwallexEnv={airwallexEnv()}

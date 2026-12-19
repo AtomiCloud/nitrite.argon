@@ -338,7 +338,6 @@ test('Payment methods is reachable from the account menu', async ({ page }, info
 });
 
 test('checkout does not offer a wallet purchase while zinc has it switched off (ARGON-R9-03)', async ({ page }) => {
-  test.skip(ADMIN_RUN, 'customer view: an admin keeps the assisted wallet purchase');
   await reset(page.request, { features: { walletPurchase: false } });
   await page.goto(`/bookings/purchase?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
   // card bookings are on, so the card is the only way to pay
@@ -353,11 +352,22 @@ test('checkout does not offer a wallet purchase while zinc has it switched off (
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('checkout still offers the wallet purchase while the flag is on', async ({ page }) => {
+test('buying for yourself never offers the wallet, even with the wallet-purchase flag on (admin too)', async ({
+  page,
+}) => {
+  // the mock starts with every wallet flag on
   await page.goto(`/bookings/purchase?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
   await expect(page.getByTestId('booking-off')).toHaveCount(0);
-  await expect(page.getByTestId('method-wallet')).toBeVisible();
+  await expect(page.getByTestId('card-payment')).toBeVisible();
+  await expect(page.getByTestId('method-wallet')).toHaveCount(0);
+  await expect(page.getByTestId('wallet-card')).toHaveCount(0);
   await expect(page.getByTestId('review').filter({ visible: true })).toBeEnabled();
+  // even with card bookings off there is no wallet fallback for yourself
+  await reset(page.request, { features: { cardBookings: false } });
+  await page.goto(`/bookings/purchase?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
+  await expect(page.getByTestId('booking-off')).toBeVisible();
+  await expect(page.getByTestId('method-wallet')).toHaveCount(0);
+  await expect(page.getByTestId('wallet-card')).toHaveCount(0);
 });
 
 test.describe('decline email landing /card/updated (ARGON-R9-02)', () => {

@@ -81,8 +81,7 @@ test.describe('purchase', () => {
   test('buys with a saved passenger and priority, then lands on success', async ({ page }) => {
     await page.goto(`/bookings/purchase?date=${sgtDate(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
     await expect(page.getByTestId('trip-route')).toContainText('Woodlands CIQ');
-    // the mock has both ways to pay on and the card is first: this is the wallet path
-    await page.getByTestId('method-wallet').click();
+    // buying for yourself pays by card (never the wallet)
     await pickSavedPassenger(page, 'LIM MEI LING');
     await expect(page.getByLabel('Full Name')).toHaveValue('LIM MEI LING');
     await page.getByRole('switch', { name: /priority queue/i }).click();

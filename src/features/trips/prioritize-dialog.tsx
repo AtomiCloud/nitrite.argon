@@ -32,13 +32,13 @@ import type { Actor } from './types';
 export function PrioritizeDialog({
   booking,
   actor,
-  walletPurchase,
+  ownerId,
   triggerClassName,
 }: {
   booking: Booking;
   actor: Actor;
-  /** zinc Payment/features walletPurchase: a paid boost on a wallet booking is charged from the wallet, so it is hidden when off (a card booking's boost is charged to the card and stays) */
-  walletPurchase: boolean;
+  /** the booking's owner as BookingDetail resolved it (principal userId, else the joined user); undefined = unknown */
+  ownerId?: string | null;
   triggerClassName?: string;
 }) {
   const t = useTranslations('bookingActions.priority');
@@ -53,7 +53,8 @@ export function PrioritizeDialog({
 
   const candidate = booking.status === 'Pending' && !booking.priority;
   // owner-or-admin scoping shared by the eligibility read and prioritize
-  const scope = actor.isAdmin ? { userId: booking.userId ?? undefined } : { userId: actor.userId };
+  const owner = ownerId ?? booking.userId;
+  const scope = actor.isAdmin ? { userId: owner ?? undefined } : { userId: actor.userId };
 
   useEffect(() => {
     if (!candidate) return;
@@ -70,14 +71,16 @@ export function PrioritizeDialog({
     };
     // scope is derived from the same two inputs as the deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [booking.id, candidate, actor.isAdmin, actor.userId, booking.userId, reload]);
+  }, [booking.id, candidate, actor.isAdmin, actor.userId, owner, reload]);
 
   if (!candidate || eligibility == null) return null;
 
   if (eligibility.eligible === false && eligibility.slotsLeft === 0) {
     return <p className="text-muted-foreground text-sm">{t('queueFull')}</p>;
   }
-  if (!canOfferPriority(eligibility, { walletPurchase, isAdmin: actor.isAdmin, paymentMethod: booking.paymentMethod }))
+  // unknown owner: treat as the viewer's own (the stricter rule: no paid wallet boost)
+  const forSelf = owner == null || owner === actor.userId;
+  if (!canOfferPriority(eligibility, { isAdmin: actor.isAdmin, forSelf, paymentMethod: booking.paymentMethod }))
     return null;
 
   // free:true = this user boosts free: every fee mention swaps to the "free" copy
@@ -122,7 +125,17 @@ export function PrioritizeDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('upgradeTitle')}</DialogTitle>
-          <DialogDescription>{free ? t('upgradeBodyFree') : t('upgradeBody', { fee })}</DialogDescription>
+          <DialogDescription>
+            {free
+              ? t('upgradeBodyFree')
+              : booking.paymentMethod?.toLowerCase() === 'card'
+                ? forSelf
+                  ? t('upgradeBodyCard', { fee })
+                  : t('upgradeBodyCardCustomer', { fee })
+                : forSelf
+                  ? t('upgradeBody', { fee })
+                  : t('upgradeBodyCustomer', { fee })}
+          </DialogDescription>
         </DialogHeader>
         {eligibility.slotsLeft != null && eligibility.slotCap != null ? (
           <p className="text-muted-foreground text-sm">
