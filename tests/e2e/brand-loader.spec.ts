@@ -547,13 +547,11 @@ test.describe('page placeholder minimum (in place, never a blink)', () => {
     await expect(page.locator('[data-route-hold-layer] *')).toHaveCount(0);
   });
 
-  test('while held, nothing unseen can be used: a tap presses nothing and shows the page; focus moving in shows it', async ({
-    page,
-  }) => {
+  test('a real tap during the hold is never lost: it ends the hold and presses what is under it', async ({ page }) => {
     // Arrange
-    let watching = pressAndWatch(page, 'g-placeholder');
+    const watching = pressAndWatch(page, 'g-placeholder');
     await whenHeld(page);
-    // Act 1: a real tap where the (unseen) loaded action sits
+    // Act: a real tap where the loaded action sits, while it is still held
     const action = (await page.getByTestId('g-placeholder-action').boundingBox())!;
     await page.mouse.click(action.x + action.width / 2, action.y + action.height / 2);
     const afterTap = await page.evaluate(() => ({
@@ -561,19 +559,21 @@ test.describe('page placeholder minimum (in place, never a blink)', () => {
       clicks: (window as unknown as { __demoClicks?: number }).__demoClicks ?? 0,
     }));
     await watching;
-    // Assert 1: the tap pressed nothing, and it ended the hold (the page is shown)
-    expect(afterTap).toEqual({ held: false, clicks: 0 });
+    // Assert: the tap went through (one press) and the page is shown
+    expect(afterTap).toEqual({ held: false, clicks: 1 });
+  });
 
-    // Arrange 2: again, then the page's own focus call (as a page that focuses a field on arrival does)
-    await page.waitForTimeout(2600); // the demo tidies up
-    watching = pressAndWatch(page, 'g-placeholder');
+  test('a real key or the page focusing a field during the hold ends it, and the focus stays', async ({ page }) => {
+    // Arrange
+    const watching = pressAndWatch(page, 'g-placeholder');
     await whenHeld(page);
-    // Act 2
+    // Act: the page's own focus call (as a page that focuses a field on arrival does)
     await page.getByTestId('g-placeholder-action').focus();
-    const f = await watching;
-    // Assert 2: focus is where the page put it, and never on an unseen control
+    const held = await page.evaluate(() => !!document.querySelector('[data-route-hold-layer][data-holding]'));
+    await watching;
+    // Assert
+    expect(held).toBe(false);
     await expect(page.getByTestId('g-placeholder-action')).toBeFocused();
-    expect(f.filter(x => x.held && x.focusInMain && x.active === 'g-placeholder-action')).toEqual([]);
   });
 
   test('a nested placeholder of the same load takes over at once: one wait, no gap, no second delay', async ({

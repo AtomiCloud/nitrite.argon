@@ -24,7 +24,26 @@ export const coverageOptions = (runId: string): CoverageReportOptions => ({
   sourcePath: filePath => filePath.replace(/^localhost-\d+\//, ''),
 });
 
-export const test = base.extend<{ v8Coverage: void }>({
+export const test = base.extend<{ v8Coverage: void; routeHoldSettled: void }>({
+  /**
+   * A page screenshot waits for the page-loader hold to end (src/lib/route-hold.ts: up to ~400ms after a page
+   * arrives, the arrived page waits unseen under the loader), so a shot shows the page, not its loader.
+   */
+  routeHoldSettled: [
+    async ({ page }, use) => {
+      const shoot = page.screenshot.bind(page);
+      page.screenshot = async options => {
+        await page
+          .waitForFunction(() => !document.querySelector('[data-route-hold-layer][data-holding]'), null, {
+            timeout: 2000,
+          })
+          .catch(() => undefined);
+        return shoot(options);
+      };
+      await use();
+    },
+    { auto: true },
+  ],
   v8Coverage: [
     async ({ page, browserName }, use) => {
       const active = coverageEnabled && browserName === 'chromium';

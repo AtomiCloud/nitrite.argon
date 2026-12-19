@@ -8,11 +8,11 @@ import { LOADER_MIN_MS, NAV_START_EVENT } from '@/lib/loading';
  * the rest of the minimum. Only <main> is touched: the header and tab bar stay as they are.
  *
  * While held, the arrived page waits underneath:
- * - unseen: opacity 0, no transition, so nothing leaks; fixed bars inside it hide with it; taps pass it by
- *   (pointer-events none), so nothing unseen can be pressed. The held placeholder keeps its `role=status`;
- * - yet not locked: the moment the page is used (focus moves into it, by Tab or by the page's own focus call, a key
- *   is pressed in it, or <main> is tapped), the hold ends and the page shows, so nothing is ever used blind and a
- *   page that focuses something on arrival keeps that focus;
+ * - unseen: opacity 0, no transition, so nothing leaks; fixed bars inside it hide with it. The held placeholder
+ *   keeps its `role=status`;
+ * - never in the way: nothing is blocked. The first use of the page (a tap or click, a key, focus moving in by Tab or
+ *   by the page's own focus call) ends the hold in that same event, before the page's own handlers, and the event
+ *   goes on to its target as usual: a quick tap is never lost, and the page shows as it lands;
  * - still: <main> keeps the height it had just before the swap, so the footer does not move twice.
  * Holding shows as `[data-route-hold-layer][data-holding]`; the styling is a <style> of its own, never an attribute on
  * React's elements, so a hold that overlaps hydration cannot cause a mismatch.
@@ -112,7 +112,7 @@ function startHold(root, box, ms) {
   hold.wrap.style.cssText = 'position:absolute;left:' + (box.x - m.x) + 'px;top:' + (box.y - m.y) + 'px;width:' + box.w + 'px;height:' + box.h + 'px';
   hold.wrap.appendChild(root);
   host.appendChild(hold.wrap);
-  sheet.textContent = '#main>:not(script){opacity:0!important;transition:none!important;pointer-events:none!important}#main{height:' + h + 'px!important;overflow:clip!important}';
+  sheet.textContent = '#main>:not(script){opacity:0!important;transition:none!important}#main{height:' + h + 'px!important;overflow:clip!important}';
   host.setAttribute('data-holding', '');
   hold.timer = setTimeout(release, ms);
 }
@@ -143,7 +143,7 @@ if (window.navigation && window.navigation.addEventListener) {
     place = now;
   });
 }
-// the page is being used: show it (capture, so this runs before the page's own handlers)
+// the page is being used: show it, and let the event through (capture, so the page shows before its own handlers run)
 ['focusin', 'keydown', 'pointerdown'].forEach(function (type) {
   main.addEventListener(type, function () { if (hold) release(); }, true);
 });
