@@ -6,8 +6,9 @@
 set -euo pipefail
 
 APP_PORT="${APP_PORT:-3200}"
+PUBLIC_PORT="${PUBLIC_PORT:-3201}"
 ZINC_PORT="${ZINC_PORT:-9202}"
-export APP_PORT ZINC_PORT
+export APP_PORT PUBLIC_PORT ZINC_PORT
 
 pnpm install --frozen-lockfile
 if [ -z "${PW_CHROMIUM_PATH:-}" ]; then
@@ -18,16 +19,24 @@ fi
 mkdir -p reports/perf
 ./scripts/perf/serve.sh >reports/perf/server.log 2>&1 &
 server=$!
-trap 'kill $server 2>/dev/null || true' EXIT
+trap 'kill $server 2>/dev/null || true; wait $server 2>/dev/null || true' EXIT
 
+# all three up: both app servers healthy, and the mock zinc answering (the signed-in viewer is read from it)
+ready() {
+  curl -fsS -o /dev/null "http://127.0.0.1:${APP_PORT}/api/health" &&
+    curl -fsS -o /dev/null "http://127.0.0.1:${PUBLIC_PORT}/api/health" &&
+    curl -sS -o /dev/null "http://127.0.0.1:${ZINC_PORT}/" &&
+    curl -fsS -o /dev/null "http://127.0.0.1:${APP_PORT}/profile"
+}
 for _ in $(seq 1 60); do
-  if curl -fsS -o /dev/null "http://127.0.0.1:${APP_PORT}/api/health"; then break; fi
+  if ready 2>/dev/null; then break; fi
   sleep 1
 done
-curl -fsS -o /dev/null "http://127.0.0.1:${APP_PORT}/api/health"
+ready
 
 node scripts/perf/measure.mjs \
   --base "http://127.0.0.1:${APP_PORT}" \
+  --public-base "http://127.0.0.1:${PUBLIC_PORT}" \
   --budgeted \
   --runs "${PERF_RUNS:-3}" \
   --out reports/perf/results.json \

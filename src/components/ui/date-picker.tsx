@@ -54,7 +54,11 @@ function usePanelOnIdle() {
   }, []);
 }
 
-/** Same footprint as the calendar, so the popover does not jump when the grid arrives. */
+/**
+ * Same footprint as the calendar, so the popover does not jump when the grid arrives. It takes focus while the chunk
+ * loads (focus stays in the popover, Esc still closes it); the grid then moves focus to the chosen day (DayPicker
+ * autoFocus), as a ready calendar would on open.
+ */
 function PanelPlaceholder() {
   const t = useTranslations('actions');
   return (
@@ -62,6 +66,7 @@ function PanelPlaceholder() {
       data-slot="date-picker-panel-loading"
       role="status"
       aria-busy="true"
+      tabIndex={-1}
       className="flex w-[min(22rem,calc(100vw-0.75rem))] max-w-full flex-col gap-1.5 sm:w-[18.5rem]"
     >
       <span className="sr-only">{t('loading')}</span>
@@ -296,7 +301,7 @@ function PickerShell({
             e.preventDefault();
             (e.currentTarget as HTMLElement)
               .querySelector<HTMLElement>(
-                'td[data-selected=true] button, td[data-today=true] button, [role=grid] button:not([disabled])',
+                'td[data-selected=true] button, td[data-today=true] button, [role=grid] button:not([disabled]), [data-slot=date-picker-panel-loading]',
               )
               ?.focus();
           }}

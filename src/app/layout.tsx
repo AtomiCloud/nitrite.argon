@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { geistMono } from './fonts';
+import { bricolage, figtree, geistMono } from './fonts';
 import { NextIntlClientProvider } from 'next-intl';
 import { preconnect } from 'react-dom';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
@@ -63,7 +63,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
 
   return (
-    <html lang={locale} suppressHydrationWarning className={geistMono.variable} data-palette={brand.palette}>
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      className={`${figtree.variable} ${bricolage.variable} ${geistMono.variable}`}
+      data-palette={brand.palette}
+    >
       <body className="min-h-dvh font-sans">
         <NavProgress />
         <NextIntlClientProvider

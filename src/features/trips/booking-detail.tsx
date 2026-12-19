@@ -208,7 +208,8 @@ export function BookingDetail({
               </span>
             </p>
           </div>
-          <Mascot mood={mood} className="-mb-2 w-20 sm:w-32" sizes="128px" />
+          {/* the page's largest image (its LCP): fetched early, and sized to what is drawn (80px phone, 128px from sm) */}
+          <Mascot mood={mood} priority className="-mb-2 w-20 sm:w-32" sizes="(min-width: 640px) 128px, 80px" />
         </div>
 
         {/* perforation */}

@@ -45,28 +45,50 @@ const day = n => {
 };
 
 /**
- * path: what to open; ready: the page's main control (visible + hydrated = "usable"). Signed-in pages need the mock
- * viewer (AUTH_MOCK=1 on a PERF_BUILD bundle); `public: true` pages also run against staging.
+ * path: what to open. ready: a control only the page's HEALTHY state renders (an error or 404 screen never matches);
+ * visible + hydrated = "usable". expect: the pathname the load must end on (no bounce to sign-in, Book or a 404).
+ * anon: measured as a signed-out visitor (--public-base); the others need the mock viewer (AUTH_MOCK=1 on a
+ * PERF_BUILD bundle). public: also measurable on staging without an account.
  */
 export const PAGES = {
-  landing: { path: '/', ready: '[data-testid="hero-search"] button, [data-testid="hero-search"] a', public: true },
-  faq: { path: '/#faq', ready: '#faq [data-testid="faq-lead"], #faq button', public: true },
-  'sign-in': { path: '/sign-in?returnTo=%2Fschedules', ready: '[data-testid="date-picker-trigger"]', public: true },
-  schedules: { path: '/schedules', ready: '[data-testid="date-picker-trigger"]' },
-  trips: { path: '/bookings', ready: '[data-testid="booking-card"] a, [data-testid="booking-card"] button' },
-  booking: { path: '/bookings/b0000000-0000-4000-8000-000000000015', ready: 'main h1, main h2' },
+  landing: {
+    path: '/',
+    expect: /^\/$/,
+    ready: '[data-testid="hero-search"] button, [data-testid="hero-search"] a',
+    anon: true,
+    public: true,
+  },
+  faq: { path: '/#faq', expect: /^\/$/, ready: '#faq [data-testid="faq-lead"]', anon: true, public: true },
+  'sign-in': {
+    path: '/sign-in?returnTo=%2Fschedules',
+    expect: /^\/schedules$/,
+    ready: '[data-testid="date-picker-trigger"]',
+    public: true,
+  },
+  schedules: { path: '/schedules', expect: /^\/schedules$/, ready: '[data-testid="date-picker-trigger"]' },
+  trips: {
+    path: '/bookings',
+    expect: /^\/bookings$/,
+    ready: '[data-testid="booking-card"] a, [data-testid="booking-card"] button',
+  },
+  booking: {
+    path: '/bookings/b0000000-0000-4000-8000-000000000001',
+    expect: /^\/bookings\/b0000000-0000-4000-8000-000000000001$/,
+    ready: '[data-testid="booking-summary"]',
+  },
   checkout: {
     path: () => `/bookings/purchase?date=${day(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`,
-    ready: '[data-testid="price-summary-trigger"], [data-testid="pay"], main form button',
+    expect: /^\/bookings\/purchase$/,
+    ready: '[data-testid="price-summary-trigger"], [data-testid="review"]',
   },
   // a customer's own wallet (the /wallets list is staff-only)
-  wallet: { path: '/wallets/w-0001', ready: 'main h1, main a, main button' },
-  account: { path: '/profile', ready: 'main h1' },
+  wallet: { path: '/wallets/w-0001', expect: /^\/wallets\/w-0001$/, ready: 'main a[href="/wallets/deposit"]' },
+  account: { path: '/profile', expect: /^\/profile$/, ready: '[data-testid="profile-preferences"]' },
 };
 
 /** Runs in the page before any script: collects paint, LCP, CLS and long tasks, and the "usable" moment. */
 function collector(readySelector) {
-  const p = { lcp: 0, fcp: 0, cls: 0, longTasks: [], usable: 0, lcpEl: '' };
+  const p = { lcp: 0, fcp: 0, cls: 0, longTasks: [], usable: 0, lcpEl: '', shifts: [] };
   window.__perf = p;
   const po = (type, fn) => {
     try {
@@ -85,8 +107,19 @@ function collector(readySelector) {
       ? `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${e.url ? ' ' + e.url.split('?')[0].slice(-60) : ''}`
       : '';
   });
+  const describe = n =>
+    n && n.nodeType === 1
+      ? `${n.tagName.toLowerCase()}${n.id ? '#' + n.id : ''}${n.dataset?.testid ? '[' + n.dataset.testid + ']' : ''}.${String(n.className).split(' ').slice(0, 2).join('.')}`
+      : '';
   po('layout-shift', e => {
-    if (!e.hadRecentInput) p.cls += e.value;
+    if (e.hadRecentInput) return;
+    p.cls += e.value;
+    // what moved, for the biggest shifts (CLS attribution)
+    const what = (e.sources ?? [])
+      .map(x => describe(x.node))
+      .slice(0, 2)
+      .join(' + ');
+    p.shifts.push([Math.round(e.startTime), Math.round(e.value * 1000) / 1000, what]);
   });
   po('longtask', e => p.longTasks.push([e.startTime, e.duration]));
   const hydrated = el => Object.keys(el).some(k => k.startsWith('__reactFiber$') || k.startsWith('__reactProps$'));
@@ -104,7 +137,7 @@ function collector(readySelector) {
   tick();
 }
 
-async function loadOnce(page, cdp, url, { timeout }) {
+async function loadOnce(page, cdp, url, { timeout, expect, ready }) {
   const reqs = new Map();
   let fromCache = 0;
   const t0 = Date.now();
@@ -129,7 +162,8 @@ async function loadOnce(page, cdp, url, { timeout }) {
   cdp.on('Network.loadingFinished', onDone);
   cdp.on('Network.requestServedFromCache', onCache);
   try {
-    await page.goto(url, { waitUntil: 'load', timeout });
+    const response = await page.goto(url, { waitUntil: 'load', timeout });
+    if (!response || response.status() !== 200) throw new Error(`HTTP ${response?.status() ?? 'no response'}`);
     // let late requests (lazy chunks, idle prefetch) and LCP settle
     await page.waitForLoadState('networkidle', { timeout }).catch(() => undefined);
     await page.waitForFunction(() => window.__perf?.usable > 0, null, { timeout: 30_000 }).catch(() => undefined);
@@ -142,17 +176,22 @@ async function loadOnce(page, cdp, url, { timeout }) {
       const lastLong = p.longTasks.reduce((a, [s, d]) => Math.max(a, s + d), 0);
       return {
         fcp,
-        lcp: p.lcp || fcp,
+        lcp: p.lcp || null,
         cls: p.cls,
         tbt,
         // TTI proxy: after the DOM is ready and the last long main-thread task ended
         tti: Math.max(fcp, nav?.domContentLoadedEventEnd ?? 0, lastLong),
         usable: p.usable || null,
         lcpEl: p.lcpEl,
+        shifts: p.shifts.sort((a, b) => b[1] - a[1]).slice(0, 3),
         ttfb: nav?.responseStart ?? 0,
         finalUrl: location.pathname,
       };
     });
+    // a sample counts only when it is the healthy page: right URL, painted, main control usable
+    if (expect && !expect.test(m.finalUrl)) throw new Error(`ended on ${m.finalUrl}`);
+    if (!m.fcp || !m.lcp) throw new Error(`no paint (FCP ${m.fcp}, LCP ${m.lcp})`);
+    if (!m.usable) throw new Error(`main control never usable (${ready})`);
     const all = [...reqs.values()];
     return {
       ...m,
@@ -189,8 +228,9 @@ async function loadOnce(page, cdp, url, { timeout }) {
   }
 }
 
-export async function measure(browser, base, pageKey, network, viewport, cache) {
+export async function measure(browser, bases, pageKey, network, viewport, cache) {
   const spec = PAGES[pageKey];
+  const base = spec.anon ? bases.public : bases.app;
   const path = typeof spec.path === 'function' ? spec.path() : spec.path;
   const ctx = await browser.newContext({
     ...VIEWPORTS[viewport],
@@ -213,7 +253,7 @@ export async function measure(browser, base, pageKey, network, viewport, cache) 
     }
     await cdp.send('Network.emulateNetworkConditions', { offline: false, ...NETWORKS[network] });
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_SLOWDOWN });
-    return await loadOnce(page, cdp, base + path, { timeout });
+    return await loadOnce(page, cdp, base + path, { timeout, expect: spec.expect, ready: spec.ready });
   } finally {
     await ctx.close();
   }
@@ -232,6 +272,8 @@ async function main() {
   const { values } = parseArgs({
     options: {
       base: { type: 'string', default: process.env.PERF_BASE_URL ?? 'http://localhost:3200' },
+      // a server without mock sign-in, for the signed-out pages (landing, FAQ); defaults to --base
+      'public-base': { type: 'string' },
       pages: { type: 'string', default: Object.keys(PAGES).join(',') },
       networks: { type: 'string', default: 'slow4g,slow3g' },
       viewports: { type: 'string', default: 'phone,desktop' },
@@ -261,19 +303,28 @@ async function main() {
   );
   const results = [];
   try {
+    const bases = { app: values.base, public: values['public-base'] ?? values.base };
+    const wanted = Number(values.runs);
     for (const [pageKey, network, viewport, cache] of cases) {
+      // every configured run must be a valid sample; a failed load is retried, at most twice in all
       const runs = [];
-      for (let i = 0; i < Number(values.runs); i++) {
+      const errors = [];
+      for (let attempt = 0; runs.length < wanted && attempt < wanted + 2; attempt++) {
         try {
-          runs.push(await measure(browser, values.base, pageKey, network, viewport, cache));
+          runs.push(await measure(browser, bases, pageKey, network, viewport, cache));
         } catch (e) {
-          console.error(`! ${pageKey} ${network} ${viewport} ${cache}: ${e.message.split('\n')[0]}`);
+          errors.push(e.message.split('\n')[0]);
+          console.error(`! ${pageKey} ${network} ${viewport} ${cache}: ${errors.at(-1)}`);
         }
       }
-      if (!runs.length) continue;
+      if (runs.length < wanted) {
+        results.push({ page: pageKey, network, viewport, cache, runs: runs.length, failed: errors });
+        continue;
+      }
       const row = { page: pageKey, network, viewport, cache, runs: runs.length };
       for (const k of KEYS) row[k] = median(runs.map(r => r[k]));
       row.lcpEl = runs[0].lcpEl;
+      row.shifts = runs[0].shifts;
       row.finalUrl = runs[0].finalUrl;
       row.top = runs[0].top;
       if (runs[0].requestsDetail) row.requestsDetail = runs[0].requestsDetail;
@@ -282,7 +333,8 @@ async function main() {
       console.log(
         `${pageKey.padEnd(9)} ${network} ${viewport.padEnd(7)} ${cache} | FCP ${ms(row.fcp)} LCP ${ms(row.lcp)} ` +
           `usable ${ms(row.usable)} TTI~ ${ms(row.tti)} TBT ${Math.round(row.tbt)}ms CLS ${row.cls.toFixed(3)} | ` +
-          `${row.requests} req ${Math.round(row.transferKB)}KB (JS ${Math.round(row.jsKB)}KB) | LCP: ${row.lcpEl}`,
+          `${row.requests} req ${Math.round(row.transferKB)}KB (JS ${Math.round(row.jsKB)}KB) | LCP: ${row.lcpEl}` +
+          (row.cls >= 0.05 ? ` | shifts: ${JSON.stringify(row.shifts)}` : ''),
       );
     }
   } finally {
@@ -312,6 +364,10 @@ export function checkBudgets(results, budgets) {
       );
       if (!row) {
         failures.push(`${page} ${key}: not measured`);
+        continue;
+      }
+      if (row.failed) {
+        failures.push(`${page} ${key}: only ${row.runs} valid load(s): ${row.failed.join('; ')}`);
         continue;
       }
       for (const [metric, max] of Object.entries(limits)) {
