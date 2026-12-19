@@ -50,7 +50,9 @@ real radio for many small files. Local runs are HTTP/1.1 (6 connections per host
 8. **Font swap shifted the page**: the brand fonts came from plain `@font-face` CSS with a system fallback of a
    different size, found only once the CSS had loaded; they arrived ~1.2 s after first paint and the swap moved
    text (GitHub's runner: CLS 0.13 on landing and FAQ). Now preloaded (61 KB), they arrive with the CSS, before text
-   is drawn: first paint ~0.15 s later, no shift.
+   is drawn: first paint ~0.15 s later, no shift. Bricolage (the headings) is also `font-display: optional`: when
+   it misses the first frame (a cold Slow 4G visit) headings show in Figtree for that page instead of reflowing the
+   hero later; normal networks and every later page get Bricolage.
 9. The Logto hosted sign-in page (staging) is 625 KB / 396 KB JS and takes 6 s (Slow 4G) to 18 s (Slow 3G) to paint.
    Not our code; we now preconnect to it.
 
