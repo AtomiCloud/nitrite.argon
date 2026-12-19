@@ -39,7 +39,7 @@ test('signs in through Logto and reaches a signed-in page', async ({ page }) => 
         .or(page.getByText(/no schedules/i)),
     ).toBeVisible();
   }
-  // the session cookie works for the proxy too (keepalive persists tokens)
-  const keepalive = await page.request.post('/api/auth/keepalive', { headers: { 'sec-fetch-site': 'same-origin' } });
-  expect(keepalive.status()).toBe(200);
+  // the session cookie survives a reload: no bounce back through Logto (tests/live/session.spec.ts covers refresh)
+  await page.reload();
+  expect(new URL(page.url()).origin).toBe(new URL(test.info().project.use.baseURL ?? 'http://localhost:3000').origin);
 });

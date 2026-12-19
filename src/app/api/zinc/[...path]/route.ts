@@ -2,6 +2,7 @@ import { getAccessToken } from '@logto/next/server-actions';
 import { NextResponse, type NextRequest } from 'next/server';
 import { authMockEnabled, signInEnabled, zincApiUrl } from '@/lib/env.server';
 import { apiResource, logtoConfig } from '@/lib/auth/logto';
+import { SESSION_ENDED_HEADER } from '@/lib/auth/session-ended';
 import { edgeProblem } from '@/lib/api/edge-problem';
 
 export const dynamic = 'force-dynamic';
@@ -71,6 +72,8 @@ async function forward(request: NextRequest, ctx: { params: Promise<{ path: stri
     const v = upstream.headers.get(h);
     if (v) out.set(h, v);
   }
+  // zinc refused a bearer we sent: the session is over (see session-ended.ts), so the browser can sign in again
+  if (upstream.status === 401 && token) out.set(SESSION_ENDED_HEADER, '1');
   return new NextResponse(upstream.body, { status: upstream.status, headers: out });
 }
 
