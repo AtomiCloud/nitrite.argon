@@ -13,6 +13,7 @@
  *
  * With --budgets the run fails (exit 1) when a case's median breaks its budget; --budgeted measures exactly the
  * cases the budgets file names (the CI gate, scripts/ci/perf.sh). PW_CHROMIUM_PATH picks a local Chrome.
+ * ZINC_PORT (9202) names the mock zinc a page needs put in a state first (`mock` below).
  * PERF_DETAIL=1 adds every request (start/end/bytes) to the JSON, for waterfalls.
  */
 import { chromium } from '@playwright/test';
@@ -49,6 +50,7 @@ const day = n => {
  * on screen, enabled, not covered and hydrated = "usable". healthy: an extra marker that must be on the page. expect: the pathname the load must end on (no bounce to sign-in, Book or a 404).
  * anon: measured as a signed-out visitor (--public-base); the others need the mock viewer (AUTH_MOCK=1 on a
  * PERF_BUILD bundle). public: also measurable on staging without an account.
+ * mock: a POST that puts the mock zinc in the state the page needs (sent once, before anything is measured).
  */
 export const PAGES = {
   landing: {
@@ -65,13 +67,22 @@ export const PAGES = {
     ready: '[data-testid="date-picker-trigger"]',
   },
   // A day that has departures (three ahead, like checkout). A bare /schedules is today, and after today's last
-  // departure it is the empty state, whose illustration is the LCP at about 4.3 s on Slow 4G: not the page these
-  // budgets were measured on, so a load that shows no departure does not count.
+  // departure it is the empty state (its own case, schedules-empty below), not the page these budgets were measured
+  // on, so a load that shows no departure does not count.
   schedules: {
     path: () => `/schedules?date=${day(3)}&direction=WToJ`,
     expect: /^\/schedules$/,
     ready: '[data-testid="date-picker-trigger"]',
     healthy: '[data-testid="slot"]',
+  },
+  // The same page on a day that sells nothing (the mock zinc excludes every departure that day). Late every day the
+  // bare page is this state, and on a phone its mascot is the largest paint, so it has a budget of its own.
+  'schedules-empty': {
+    path: () => `/schedules?date=${day(2)}&direction=WToJ`,
+    expect: /^\/schedules$/,
+    ready: '[data-testid="date-picker-trigger"]',
+    healthy: '[data-mood="sleepy"] img',
+    mock: { post: '/__mock/schedule/empty', body: () => ({ date: day(2) }) },
   },
   trips: {
     path: '/bookings',
@@ -356,6 +367,18 @@ async function main() {
   try {
     const bases = { app: values.base, public: values['public-base'] ?? values.base };
     const wanted = Number(values.runs);
+    // pages that need the mock zinc in a state first: once, before anything is measured (the mock keeps it)
+    const zinc = `http://localhost:${process.env.ZINC_PORT ?? 9202}`;
+    for (const pageKey of new Set(cases.map(([page]) => page))) {
+      const { mock } = PAGES[pageKey];
+      if (!mock) continue;
+      const r = await fetch(zinc + mock.post, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(mock.body()),
+      });
+      if (!r.ok) throw new Error(`${mock.post} on the mock zinc (${zinc}): HTTP ${r.status}`);
+    }
     for (const [pageKey, network, viewport, cache] of cases) {
       // every configured run must be a valid sample; a failed load is retried, at most twice in all
       const runs = [];

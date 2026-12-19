@@ -89,6 +89,10 @@ function daysAhead(date) {
 }
 const released = date => daysAhead(date) <= 30;
 
+// set by POST /__mock/schedule/empty { date } (the perf gate's empty-day case, specs, screenshots): that day sells
+// no ticket in either direction, as a real day does after its last bookable train
+const soldOut = new Set();
+
 function count(date, direction, time) {
   // deterministic spread of queue sizes: 0..14
   const seed = [...`${date}${direction}${time}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
@@ -190,7 +194,12 @@ const routes = [
         res,
         200,
         released(date)
-          ? { date, confirmed: true, jToWExcluded: ['22:30:00'], wToJExcluded: ['23:00:00'] }
+          ? {
+              date,
+              confirmed: true,
+              jToWExcluded: soldOut.has(date) ? TIMINGS.JToW : ['22:30:00'],
+              wToJExcluded: soldOut.has(date) ? TIMINGS.WToJ : ['23:00:00'],
+            }
           : { date, confirmed: false, jToWExcluded: [], wToJExcluded: [] },
       ),
   ],
@@ -395,6 +404,14 @@ createServer(async (req, res) => {
     const b = (await body(req)) ?? {};
     slow = { ms: Number(b.ms) || 0, match: String(b.match ?? ''), fail: Number(b.fail) || 0 };
     return json(res, 200, { ok: true });
+  }
+  // test hook: POST /__mock/schedule/empty { date } makes `date` (dd-MM-yyyy) sell no ticket in either direction;
+  // POST with no date lifts it. One day at a time: a new date replaces the old one.
+  if (req.method === 'POST' && url.pathname === '/__mock/schedule/empty') {
+    const b = (await body(req)) ?? {};
+    soldOut.clear();
+    if (b.date) soldOut.add(String(b.date));
+    return json(res, 200, { ok: true, soldOut: [...soldOut] });
   }
   if (
     (slow.ms > 0 || slow.fail) &&
