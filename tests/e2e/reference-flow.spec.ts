@@ -11,6 +11,20 @@ test.describe('schedules', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 
+  test('pressing Book again on the canonical page keeps the canonical URL', async ({ page }) => {
+    // Arrange: Book once, from another page, and wait for the address bar to settle
+    await page.goto('/bookings');
+    const book = page.locator('a[href="/schedules"]:visible').first();
+    await book.click();
+    const canonical = new RegExp(`/schedules\\?date=${sgtDate(0)}&direction=WToJ`);
+    await expect(page).toHaveURL(canonical);
+    // Act: Book again (a bare /schedules; Next reuses the page it already rendered)
+    await book.click();
+    // Assert
+    await expect(page).toHaveURL(canonical);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
   test('snaps a past date to today', async ({ page }) => {
     await page.goto(`/schedules?date=${sgtDate(-3)}&direction=JToW`);
     await expect(page).toHaveURL(new RegExp(`date=${sgtDate(0)}&direction=JToW`));
