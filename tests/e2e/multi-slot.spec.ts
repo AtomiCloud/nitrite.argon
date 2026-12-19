@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
-import { ADMIN_RUN, sgtDate } from './helpers';
+import { ADMIN_RUN, pickSavedPassenger, sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -96,7 +96,7 @@ const LIM = pax('LIM MEI LING', 'E7654321B', 'F');
 test('with several times off, nothing about them shows (the before picture)', async ({ page, request }, info) => {
   await reset(request, CART_ON);
   await page.goto(trip(NOON));
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await expect(page.getByTestId('cart-offer')).toBeVisible();
   await expect(page.getByTestId('other-times')).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText(/other times that work/i);
@@ -111,7 +111,7 @@ test('pick other times in the sheet: chips for the same day, a different price i
   page,
 }, info) => {
   await page.goto(trip(NOON));
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await expect(page.getByTestId('other-times')).toContainText('Other times that work for you');
   await shot(page, info, 'after-checkout');
   await openSheet(page);
@@ -160,7 +160,7 @@ test('book one trip with three times: the boost is off, card only, one line with
   page,
 }, info) => {
   await page.goto(trip(NOON));
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await openSheet(page);
   await chip(page, '10:45:00').click();
   await chip(page, '14:00:00').click();
@@ -320,7 +320,7 @@ test('the sheet shows a clear error and can try again', async ({ page }) => {
 
 test('a quote that is still on its way never opens the confirmation for an older choice', async ({ page }) => {
   await page.goto(trip(NOON));
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await openSheet(page);
   await chip(page, '10:45:00').click();
   await page.getByTestId('time-sheet-done').click();
@@ -331,7 +331,7 @@ test('a quote that is still on its way never opens the confirmation for an older
   });
   await page.getByTestId('review').filter({ visible: true }).click();
   // the passenger changes while it is on its way
-  await page.getByRole('radio', { name: 'LIM MEI LING' }).click();
+  await pickSavedPassenger(page, 'LIM MEI LING');
   await page.waitForTimeout(2500);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByTestId('review').filter({ visible: true })).toBeEnabled();
@@ -373,7 +373,7 @@ test('"Save this passenger" is honoured after a several-times booking, once', as
   test.skip(ADMIN_RUN, 'customer view: staff see saved passengers masked');
   await page.goto(trip(NOON));
   // start from a saved passenger, then give the passport another number: a new passenger the box can save
-  await page.getByRole('radio', { name: 'LIM MEI LING' }).click();
+  await pickSavedPassenger(page, 'LIM MEI LING');
   await page.getByLabel('Passport Number').fill('P9990001Z');
   await page.getByLabel('Save this passenger').click();
   await openSheet(page);
@@ -409,7 +409,7 @@ test("an interrupted payment for one passenger is never retried under another on
   };
   await page.goto(trip(NOON));
   // passenger A, no save, the answer is lost
-  await page.getByRole('radio', { name: 'LIM MEI LING' }).click();
+  await pickSavedPassenger(page, 'LIM MEI LING');
   await page.getByLabel('Full Name').fill('ALPHA ONE');
   await page.getByLabel('Passport Number').fill('P1110001A');
   await openSheet(page);
