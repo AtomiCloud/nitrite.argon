@@ -101,6 +101,53 @@ test('adds a card on the hosted page: setup, confirmed intent, back on the retur
   expect(complete?.body ?? {}).toEqual({});
 });
 
+test('the daily card-try limit says when to try again: local time, in the page language', async ({
+  page,
+  baseURL,
+}, info) => {
+  // 2099-01-02 06:41 UTC is 14:41 in Singapore (the e2e time zone): shown as a date and a time
+  await reset(page.request, { card: null, setupLimit: { retryAfter: '2099-01-02T06:41:00Z' } });
+  await page.goto('/payment-methods');
+  await page.getByRole('button', { name: 'Add a card' }).click();
+  const error = page.getByTestId('card-error');
+  await expect(error).toContainText('You’ve reached today’s limit for adding cards.');
+  await expect(error).toContainText('You can try again at Jan 2, 2:41 PM.');
+  // zinc's English line is never shown to the customer
+  await expect(error).not.toContainText('At most 5 card setups per day');
+  await noOverflow(page);
+  await shot(page, info, 'setup-limit');
+  expect((await state(page)).calls.filter(c => c.path.endsWith('/Card/setup'))).toHaveLength(1);
+
+  for (const [locale, text, time] of [
+    ['ms', 'Anda telah mencapai had menambah kad untuk hari ini.', '2:41'],
+    ['zh', '你今天添加银行卡的次数已达上限。', '14:41'],
+  ] as const) {
+    await page.context().addCookies([{ name: 'locale', value: locale, url: baseURL! }]);
+    await page.goto('/payment-methods');
+    await page
+      .getByRole('button')
+      .filter({ hasText: /^(Tambah|添加)/ })
+      .first()
+      .click();
+    await expect(error).toContainText(text);
+    await expect(error).toContainText(time);
+    await expect(page.locator('body')).not.toContainText('MISSING_MESSAGE');
+    await noOverflow(page);
+    await shot(page, info, `setup-limit-${locale}`);
+  }
+});
+
+test('the daily card-try limit without a retry time still says to try later, not zinc’s English line', async ({
+  page,
+}) => {
+  await reset(page.request, { card: null, setupLimit: {} });
+  await page.goto('/payment-methods');
+  await page.getByRole('button', { name: 'Add a card' }).click();
+  const error = page.getByTestId('card-error');
+  await expect(error).toContainText('You’ve reached today’s limit for adding cards. Please try again later.');
+  await expect(error).not.toContainText('At most 5');
+});
+
 test('a cancelled return says the card was not saved, never completes, and try again starts a new setup', async ({
   page,
 }, info) => {

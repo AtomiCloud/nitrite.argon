@@ -14,6 +14,7 @@
  * `reset({ refuse: { status, code } })` makes complete refuse (e.g. 400 consent_not_verified = 3DS failed).
  * Slow / failing answers (for the full-screen loading state): `reset({ setupDelayMs, completeDelayMs, setupFail })` holds
  * `POST Card/setup` / `.../complete` for that long, and `setupFail: { status }` makes `POST Card/setup` fail.
+ * `setupLimit: { retryAfter }` makes `POST Card/setup` answer zinc's 429 setup_limit (retryAfter = ISO time it frees up).
  */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -57,6 +58,7 @@ export function makeRoutes({ json, problem, body, hooks }) {
   let setupDelayMs = 0;
   let completeDelayMs = 0;
   let setupFail = null;
+  let setupLimit = null;
 
   const reset = (b = {}) => {
     features = { ...DEFAULT_FEATURES, ...(b.features ?? {}) };
@@ -74,6 +76,7 @@ export function makeRoutes({ json, problem, body, hooks }) {
     setupDelayMs = b.setupDelayMs ?? 0;
     completeDelayMs = b.completeDelayMs ?? 0;
     setupFail = b.setupFail ?? null;
+    setupLimit = b.setupLimit ?? null;
   };
   // zinc's real card refusal: Problem card_problem v1, data { detail, kind, code }, status from the kind
   const cardProblem = (res, status, kind, code, detail) =>
@@ -146,6 +149,21 @@ export function makeRoutes({ json, problem, body, hooks }) {
         if (setupDelayMs > 0) await sleep(setupDelayMs);
         if (setupFail)
           return problem(res, setupFail.status ?? 500, 'Setup failed', 'The card page could not be opened');
+        // zinc's daily card-try limit: 429 card_problem setup_limit with the time a new setup is allowed again
+        if (setupLimit)
+          return json(res, 429, {
+            type: `https://mock.zinc/docs/lapras/nitrite/zinc/api/v1/card_problem`,
+            title: 'Card Problem',
+            status: 429,
+            detail: 'At most 5 card setups per day',
+            traceId: 'mock-trace',
+            data: {
+              detail: 'At most 5 card setups per day',
+              kind: 'TooManyRequests',
+              code: 'setup_limit',
+              ...(setupLimit.retryAfter ? { retryAfter: setupLimit.retryAfter } : {}),
+            },
+          });
         n += 1;
         const setup = {
           setupId: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,

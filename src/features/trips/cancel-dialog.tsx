@@ -156,7 +156,10 @@ export function CancelDialog({
           <>
             <DialogHeader>
               <DialogTitle>{t('title')}</DialogTitle>
-              <DialogDescription>{t('intro', { name })}</DialogDescription>
+              {/* a card booking is only charged when our robot buys the ticket, so a Pending one has nothing to refund */}
+              <DialogDescription>
+                {t(booking.paymentMethod === 'card' ? 'introCard' : 'intro', { name })}
+              </DialogDescription>
             </DialogHeader>
             <Alert>
               <AlertTriangle />

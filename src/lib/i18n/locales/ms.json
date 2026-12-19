@@ -427,6 +427,7 @@
       "keepWait": "Kekalkan Tempahan Saya & Tunggu",
       "stillCancel": "Tetap Batalkan",
       "intro": "Batalkan tempahan ini untuk {name}. Semua wang yang dibayar akan dikembalikan. Tindakan ini tidak boleh dibatalkan.",
+      "introCard": "Batalkan tempahan ini untuk {name}. Tiada caj dikenakan pada kad anda, jadi tiada apa-apa untuk dikembalikan. Tindakan ini tidak boleh dibatalkan.",
       "takeNoteTitle": "Ambil Perhatian!",
       "takeNoteBody": "Membatalkan tempahan akan membatalkan semua diskaun yang dikenakan padanya. Jika anda menempah semula, anda perlu memohon semula diskaun, dan anda akan ditolak ke belakang giliran.",
       "typeNameBefore": "Sila taipkan nama penumpang,",
