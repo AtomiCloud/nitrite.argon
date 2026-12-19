@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
-import { sgtDate } from './helpers';
+import { pickSavedPassenger, sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -60,7 +60,7 @@ async function noOverflow(page: Page) {
 /** Open a trip's checkout, pick a saved passenger and add the trip to the cart. */
 async function addTrip(page: Page, time: string, passenger = 'TAN AH KOW', direction = 'WToJ') {
   await page.goto(trip(time, direction));
-  await page.getByRole('radio', { name: passenger }).click();
+  await pickSavedPassenger(page, passenger);
   await page.getByTestId('add-to-cart').click();
   await expect(page.getByTestId('cart-added')).toBeVisible();
 }
@@ -70,7 +70,7 @@ const reviewCart = (page: Page) => page.getByTestId('cart-review').filter({ visi
 test('the cart is off while zinc has several trips in one payment off', async ({ page, request }, info) => {
   await reset(request, CARD_ONLY);
   await page.goto(trip(EARLY));
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await expect(page.getByTestId('add-to-cart')).toHaveCount(0);
   await expect(page.getByTestId('cart-badge')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Cart' })).toHaveCount(0);
@@ -93,7 +93,7 @@ test('add trips from the checkout, see them in the cart, pay for all with ONE su
   page.on('pageerror', e => errors.push(e.message));
 
   await page.goto(trip(EARLY));
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await expect(page.getByTestId('cart-offer')).toBeVisible();
   await shot(page, info, 'after-checkout');
   await page.getByTestId('add-to-cart').click();
@@ -177,7 +177,7 @@ test('the same passenger on the same train is not added twice', async ({ page })
   await addTrip(page, EARLY);
   await page.getByTestId('cart-add-another').click();
   await page.goto(trip(EARLY));
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await page.getByTestId('add-to-cart').click();
   await expect(page.getByText('already in your cart')).toBeVisible();
   await expect(page.getByTestId('cart-added')).toHaveCount(0);
@@ -188,7 +188,7 @@ test('a cart holds at most what zinc allows', async ({ page, request }) => {
   await addTrip(page, EARLY);
   await page.getByTestId('cart-add-another').click();
   await page.goto(trip(NOON));
-  await page.getByRole('radio', { name: 'LIM MEI LING' }).click();
+  await pickSavedPassenger(page, 'LIM MEI LING');
   await page.getByTestId('add-to-cart').click();
   await expect(page.getByText('Your cart is full (1 trips at most)')).toBeVisible();
 });
@@ -199,7 +199,7 @@ test('edit who travels on a trip', async ({ page }) => {
   await expect(page.getByTestId('cart-line-passenger')).toHaveText('TAN AH KOW');
   await page.getByTestId('cart-edit').click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('radio', { name: 'LIM MEI LING' }).click();
+  await pickSavedPassenger(page, 'LIM MEI LING');
   await dialog.getByTestId('cart-edit-save').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByTestId('cart-line-passenger')).toHaveText('LIM MEI LING');
@@ -378,7 +378,7 @@ test('a browser that will not keep the cart says so, and shows nothing as added'
     };
   });
   await page.goto(trip(EARLY));
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await page.getByTestId('add-to-cart').click();
   await expect(page.getByText('would not save the cart')).toBeVisible();
   await expect(page.getByTestId('cart-added')).toHaveCount(0);
