@@ -33,6 +33,9 @@ async function screen(page: Page, name: string, project: string) {
 }
 
 test('every money route renders without overflow and has phone/desktop evidence', async ({ page }, info) => {
+  // The shard may start here with a cold dev server. Allow for compiling and
+  // capturing all 12 customer pages (13 for staff) in this single test.
+  test.slow();
   const routes = [
     ...(admin ? ['/wallets'] : []),
     '/wallets/w-0001',
