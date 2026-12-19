@@ -373,15 +373,20 @@ async function main() {
     process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   );
   const results = [];
-  // the mock zinc hooks this run sets, to lift when it ends (also after a failure)
-  const mocked = new Set();
+  // the mock zinc's test hooks this run sets: lifted when the run ends, also after a failure
   const zinc = `http://localhost:${process.env.ZINC_PORT ?? 9202}`;
-  const post = (path, body) =>
-    fetch(zinc + path, {
+  const mocked = new Set();
+  /** POSTs `body` to a test hook of the mock zinc; rejects with the status when the mock does not take it. */
+  const post = async (path, body) => {
+    const r = await fetch(zinc + path, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     });
+    if (!r.ok) throw new Error(`${path} on the mock zinc (${zinc}): HTTP ${r.status}`);
+  };
+  /** the error that ended the measuring, if any (so that the cleanup cannot hide it). */
+  let failure;
   try {
     const bases = { app: values.base, public: values['public-base'] ?? values.base };
     const wanted = Number(values.runs);
@@ -389,9 +394,9 @@ async function main() {
     for (const pageKey of new Set(cases.map(([page]) => page))) {
       const { mock } = PAGES[pageKey];
       if (!mock) continue;
-      const r = await post(mock.post, mock.body());
-      if (!r.ok) throw new Error(`${mock.post} on the mock zinc (${zinc}): HTTP ${r.status}`);
+      // noted first: the mock may have applied the hook when its answer is lost
       mocked.add(mock.post);
+      await post(mock.post, mock.body());
     }
     for (const [pageKey, network, viewport, cache] of cases) {
       // every configured run must be a valid sample; a failed load is retried, at most twice in all
@@ -425,12 +430,18 @@ async function main() {
           (row.cls >= 0.05 ? ` | shifts: ${JSON.stringify(row.shifts)}` : ''),
       );
     }
+  } catch (e) {
+    failure = e;
+    throw e;
   } finally {
-    await browser.close();
     // a mock zinc that stays up after the run (a local one) must not keep answering with that state
     for (const path of mocked) {
-      await post(path, {}).catch(e => console.error(`! could not reset ${path}: ${e.message}`));
+      await post(path, {}).catch(e => console.error(`! not reset, ${e.message}`));
     }
+    await browser.close().catch(e => {
+      if (failure === undefined) throw e;
+      console.error(`! closing the browser: ${e.message}`);
+    });
   }
   mkdirSync(dirname(values.out), { recursive: true });
   writeFileSync(values.out, JSON.stringify(results, null, 2));
