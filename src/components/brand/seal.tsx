@@ -1,6 +1,7 @@
 'use client';
-/* eslint-disable @next/next/no-img-element -- static, pre-optimised WebP layers with srcset (public/brand/seal); next/image would need sharp at runtime */
+/* eslint-disable @next/next/no-img-element -- static, pre-optimised AVIF layers with srcset (public/brand/seal); next/image would need sharp at runtime */
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { watchArtMotion } from '@/lib/art-motion';
 import { cn } from '@/lib/utils';
 import { DURATION, EASE, SPRING, lookToward, nextBlink, shouldAnimate, type SealMood } from '@/lib/motion';
 export type { SealMood };
@@ -32,7 +33,7 @@ export function Seal({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const pose = mood === 'sleepy' || mood === 'worried' ? mood : mood === 'wave' || mood === 'cheer' ? 'wave' : 'idle';
-  const asset = (w: number) => `/brand/seal/${pose}-${w}.webp`;
+  const asset = (w: number) => `/brand/seal/${pose}-v2-${w}.avif`;
   useSealMotion(ref, mood);
   return (
     <div
@@ -180,9 +181,10 @@ function useSealMotion(ref: React.RefObject<HTMLDivElement | null>, mood: SealMo
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let allowed = false;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     let inView = false;
+    let startedOffscreen = false;
     let seen = false;
     let live = false;
     let blinkTimer: ReturnType<typeof setTimeout> | undefined;
@@ -204,7 +206,7 @@ function useSealMotion(ref: React.RefObject<HTMLDivElement | null>, mood: SealMo
     };
 
     const update = () => {
-      const next = shouldAnimate({ reduced: reduce.matches, inView, hidden: document.hidden });
+      const next = shouldAnimate({ reduced: !allowed, inView, hidden: document.hidden });
       if (next === live) return;
       live = next;
       root.toggleAttribute('data-live', live);
@@ -224,12 +226,21 @@ function useSealMotion(ref: React.RefObject<HTMLDivElement | null>, mood: SealMo
 
     const unwatch = watchInView(root, isIn => {
       // a seal that starts off screen gets an entrance when it scrolls in; one already painted does not pop
-      if (!seen && !isIn && !reduce.matches) root.setAttribute('data-enter', '');
+      if (!seen) {
+        startedOffscreen = !isIn;
+        root.toggleAttribute('data-enter', allowed && startedOffscreen);
+      }
       seen = true;
       inView = isIn;
       update();
     });
-    const onEnter = () => finePointer.matches && root.toggleAttribute('data-hover', true);
+    const unwatchMotion = watchArtMotion(value => {
+      allowed = value;
+      root.toggleAttribute('data-enter', allowed && startedOffscreen);
+      if (!allowed) root.removeAttribute('data-hover');
+      update();
+    });
+    const onEnter = () => live && finePointer.matches && root.toggleAttribute('data-hover', true);
     const onLeave = () => root.toggleAttribute('data-hover', false);
     const onDown = () => {
       if (!live) return;
@@ -240,7 +251,7 @@ function useSealMotion(ref: React.RefObject<HTMLDivElement | null>, mood: SealMo
     root.addEventListener('pointerleave', onLeave);
     root.addEventListener('pointerdown', onDown);
     document.addEventListener('visibilitychange', update);
-    reduce.addEventListener('change', update);
+
     return () => {
       unwatch();
       clearTimeout(blinkTimer);
@@ -249,7 +260,8 @@ function useSealMotion(ref: React.RefObject<HTMLDivElement | null>, mood: SealMo
       root.removeEventListener('pointerleave', onLeave);
       root.removeEventListener('pointerdown', onDown);
       document.removeEventListener('visibilitychange', update);
-      reduce.removeEventListener('change', update);
+      unwatchMotion();
+      root.removeAttribute('data-enter');
       root.removeAttribute('data-live');
       root.style.removeProperty('--look-x');
       root.style.removeProperty('--look-y');

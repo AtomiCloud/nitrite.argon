@@ -251,36 +251,32 @@ Google's "good". To move a budget, change `budgets.json` in the same PR and say 
 
 ## Art budgets
 
-For the paintings work (`feat/painted-everywhere`). Phones are the tight case: at 3x density they take the
-**largest** `srcset` file, and on a slow connection Chrome starts every lazy image within ~2500 px of the screen
-together with the page's JS. Sizes are the file on the wire.
+A cold Slow 4G landing visit has **300,000 bytes for images**, including the favicon and any motion layers fetched
+during the measurement. Chromium reports the favicon as `Other`, so the gate counts it explicitly. The harness divides
+bytes by 1024, making the limit 292.96875 KiB in `scripts/perf/budgets.json`. Each file budget below uses 1 KB = 1,000 bytes.
 
-| Asset                                                        | Budget (each)                                | Today                                                |
-| ------------------------------------------------------------ | -------------------------------------------- | ---------------------------------------------------- |
-| `src/app/icon.png` (favicon, every cold visit)               | **96×96 palette PNG ≤ 6 KB**                 | 512 px, 355 KB since #77 ✗                           |
-| `src/app/apple-icon.png` (opaque RGB, 180×180)               | ≤ 20 KB                                      | 50 KB since #77 ✗                                    |
-| Hero poster (the landing LCP) `landing/hero/poster-*.avif`   | 480w ≤ 12 KB · 1008w ≤ 25 KB · 1200w ≤ 35 KB | 10 / 22 / 34 KB ✓                                    |
-| Scene posters below the fold `landing/{scene}/poster-*.avif` | 480w ≤ 12 KB · 960w ≤ 25 KB · 1088w ≤ 30 KB  | ~20 / 45–51 / 52–61 KB ✗                             |
-| Motion layers, per scene, all files together                 | **≤ 120 KB**, no single layer > 40 KB        | hero 226 KB; `seal.webp` 122 KB, `why.webp` 123 KB ✗ |
-| Seal poses `seal/{pose}-*.webp`                              | 360w ≤ 20 KB · 720w ≤ 40 KB · 1080w ≤ 60 KB  | 60 / 132 / 233 KB since #77 (was 37 / 78 / 122) ✗    |
-| Step art `step{n}-*.webp`                                    | 480w ≤ 25 KB · 960w ≤ 60 KB                  | 51–57 / 140–160 KB ✗                                 |
-| FAQ illustrations (WIP `public/brand/faq/*.webp`)            | ≤ 12 KB, lazy                                | 9–12 KB ✓                                            |
-| **All images fetched by a cold Slow 4G phone landing load**  | **≤ 300 KB**                                 | ~530 KB                                              |
+| Asset                        | Budget                                       |
+| ---------------------------- | -------------------------------------------- |
+| `src/app/icon.png`           | 96×96 palette PNG ≤ 6 KB                     |
+| `src/app/apple-icon.png`     | Opaque RGB, 180×180 ≤ 20 KB                  |
+| Hero poster (landing LCP)    | 480w ≤ 12 KB · 1008w ≤ 25 KB · 1200w ≤ 35 KB |
+| Scene posters below the fold | 480w ≤ 12 KB · 960w ≤ 25 KB · 1088w ≤ 30 KB  |
+| Motion layers                | ≤ 40 KB each and ≤ 120 KB total per scene    |
+| Seal poses                   | 360w ≤ 20 KB · 720w ≤ 40 KB · 1080w ≤ 60 KB  |
+| Step art                     | 480w ≤ 25 KB · 960w ≤ 60 KB                  |
+| Lazy FAQ illustrations       | ≤ 12 KB                                      |
 
-And three loading rules for `landing-scene.tsx` (scene components are the paintings work's, so not changed here):
+Keep the eager hero poster in the HTML. Chrome can fetch native lazy images about 2,500 pixels ahead on slow
+connections. An IntersectionObserver gives the remaining scenes their responsive images within one viewport height.
+A `noscript` fallback keeps the stills available without JavaScript.
 
-1. Start the motion layers only after the `load` event and an idle callback, never during the first load.
-2. Skip motion entirely (keep the poster) when `navigator.connection?.saveData` is on or `effectiveType` is
-   `slow-2g` / `2g` / `3g`.
-3. Give below-the-fold posters their `src` only when they come within ~1 screen (an IntersectionObserver), instead of
-   native `loading="lazy"` (whose slow-network margin is ~2500 px, which pulls all six in during the first load).
+Start motion only after load and an idle callback. Browsers without idle callbacks get a short delay after load.
+Reduced motion, Save-Data, slow-2g, 2g and 3g keep the poster. A change to any of these while playing restores it.
 
-A repainted file under `public/brand` keeps its name, so browsers may keep the old one for up to an hour (then they
-refresh it in the background); give a repaint a new file name when it must show at once.
+Use a new filename for every changed painting because browsers can cache `/brand` for an hour.
+See [the byte counts and side-by-side crops](../screens/art-budgets/README.md) for the comparison and export process.
 
 ## Next steps (not in this PR)
 
-- **Brotli at the ingress**: Next only gzips; Brotli would cut JS/HTML another ~15–20 %. Infra change.
-- **Landing motion**: start the painted layers only after `load` + idle, and skip them on Save-Data / 2g / 3g
-  (`landing-scene.tsx`, owned by the paintings work).
-- **Logto sign-in page**: 396 KB of JS on the hosted page; a lighter Logto theme would help the sign-in step most.
+- **Brotli at the ingress** could cut JS and HTML by a further 15–20 %.
+- **Logto sign-in page** loads 396 KB of JS on the hosted page. A lighter Logto theme would help that step.

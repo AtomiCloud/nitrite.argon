@@ -31,6 +31,7 @@ test('landing illustrations load distinct responsive assets inside stable boxes'
     const image = scene.locator('img').first();
     const before = (await scene.boundingBox())!;
     await expect(image).toHaveJSProperty('complete', true);
+    await image.evaluate((img: HTMLImageElement) => img.decode());
     const asset = await image.evaluate((el: HTMLImageElement) => ({
       src: el.currentSrc,
       loaded: el.naturalWidth > 0,
@@ -186,7 +187,7 @@ test('the complete poster remains visible until every layer decodes', async ({ p
     release = resolve;
   });
   let requested = false;
-  await page.route('**/brand/landing/layers/seal.webp', async route => {
+  await page.route('**/brand/landing/layers/seal-v2.avif', async route => {
     requested = true;
     await gate;
     await route.continue();
@@ -210,7 +211,7 @@ test('the complete poster remains visible until every layer decodes', async ({ p
 test('a missing physical layer keeps the still instead of revealing an incomplete seal', async ({ page }) => {
   // arrange
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.route('**/brand/landing/layers/seal.webp', route => route.fulfill({ status: 404, body: '' }));
+  await page.route('**/brand/landing/layers/seal-v2.avif', route => route.fulfill({ status: 404, body: '' }));
   // act
   await page.goto('/');
   const hero = page.locator('.landing-art[data-scene="hero"]:visible');
@@ -251,7 +252,7 @@ test('a failed first draw never reveals an empty canvas', async ({ page }) => {
       this: CanvasRenderingContext2D,
       ...args: Parameters<typeof draw>
     ) {
-      if (args[0] instanceof HTMLImageElement && args[0].src.endsWith('/sky.webp'))
+      if (args[0] instanceof HTMLImageElement && args[0].src.endsWith('/sky-v2.avif'))
         throw new Error('Injected image error');
       draw.apply(this, args);
     } as typeof draw;
@@ -263,7 +264,7 @@ test('a failed first draw never reveals an empty canvas', async ({ page }) => {
   await expect(hero.locator('.landing-art-image')).toBeVisible();
 });
 
-test('a motion preference change while the poster decodes cancels the animation download', async ({ page }) => {
+test('holding the hero poster prevents motion before load', async ({ page }) => {
   // arrange
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   let release!: () => void;
@@ -282,7 +283,8 @@ test('a motion preference change while the poster decodes cancels the animation 
     // act
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const hero = page.locator('.landing-art[data-scene="hero"]:visible');
-    await expect(hero).toHaveAttribute('data-motion', 'loading', { timeout: 15000 });
+    await expect(hero).toHaveAttribute('data-motion', 'static');
+    expect(await page.evaluate(() => document.readyState)).not.toBe('complete');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     release();
     // assert
@@ -293,4 +295,97 @@ test('a motion preference change while the poster decodes cancels the animation 
   } finally {
     release();
   }
+});
+
+test('the hero waits for idle after load and distant posters wait for a scroll', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const idle = window.requestIdleCallback.bind(window);
+    window.requestIdleCallback = (callback, options) =>
+      idle(deadline => {
+        if (document.documentElement.hasAttribute('data-idle-released')) callback(deadline);
+        else window.addEventListener('release-idle', () => callback(deadline), { once: true });
+      }, options);
+  });
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/brand/landing/')) requests.push(request.url());
+  });
+  await page.goto('/');
+  const hero = page.locator('.landing-art[data-scene="hero"]:visible');
+  const far = page.getByTestId('step-scene-5');
+  await expect(page.getByTestId('step-scene-1').locator('img')).toBeVisible();
+  await expect(far.locator('img')).toHaveCount(0);
+  await page.waitForTimeout(650);
+  expect(requests.some(url => url.includes('/layers/') || url.includes('/inbox/'))).toBe(false);
+  await page.evaluate(() => {
+    document.documentElement.setAttribute('data-idle-released', '');
+    window.dispatchEvent(new Event('release-idle'));
+  });
+  await expect(hero).toHaveAttribute('data-motion', 'playing');
+  await far.scrollIntoViewIfNeeded();
+  await expect(far.locator('img')).toHaveAttribute('srcset', /poster-v2-1088/);
+});
+
+for (const mode of ['saveData', 'slow-2g', '2g', '3g']) {
+  test(`keeps the poster on ${mode} and responds to connection changes`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(mode => {
+      const connection = Object.assign(new EventTarget(), {
+        saveData: mode === 'saveData',
+        effectiveType: mode === 'saveData' ? '4g' : mode,
+      });
+      Object.defineProperty(navigator, 'connection', { value: connection });
+    }, mode);
+    const layers: string[] = [];
+    page.on('request', request => {
+      if (request.url().includes('/landing/layers/')) layers.push(request.url());
+    });
+    await page.goto('/');
+    const hero = page.locator('.landing-art[data-scene="hero"]:visible');
+    await hero.locator('img').evaluate((image: HTMLImageElement) => image.decode());
+    await page.waitForTimeout(800);
+    expect(layers).toEqual([]);
+    await expect(hero).toHaveAttribute('data-motion', 'static');
+    const change = (effectiveType: string) =>
+      page.evaluate(type => {
+        const connection = (navigator as Navigator & { connection: EventTarget }).connection;
+        Object.assign(connection, { saveData: false, effectiveType: type });
+        connection.dispatchEvent(new Event('change'));
+      }, effectiveType);
+    await change('4g');
+    await expect(hero).toHaveAttribute('data-motion', 'playing');
+    await change('3g');
+    await expect(hero.locator('canvas')).toHaveCount(0);
+    await expect(hero.locator('img')).toBeVisible();
+  });
+}
+
+test('a motion preference change during poster decode cancels the layer download', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = async function () {
+      if (this.classList.contains('landing-art-image')) {
+        this.dataset.decoding = 'true';
+        await new Promise<void>(resolve => window.addEventListener('resume-decode', () => resolve(), { once: true }));
+      }
+      return decode.call(this);
+    };
+  });
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/landing/layers/')) requests.push(request.url());
+  });
+  await page.goto('/');
+  const hero = page.locator('.landing-art[data-scene="hero"]:visible');
+  await expect(hero.locator('img')).toHaveAttribute('data-decoding', 'true');
+  await expect(hero).toHaveAttribute('data-motion', 'loading');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(hero).toHaveAttribute('data-motion', 'static');
+  await page.evaluate(() => window.dispatchEvent(new Event('resume-decode')));
+  await expect(hero.locator('img')).toBeVisible();
+  await page.waitForTimeout(250);
+  expect(requests).toEqual([]);
 });

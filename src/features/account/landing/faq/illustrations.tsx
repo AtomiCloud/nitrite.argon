@@ -25,7 +25,7 @@ export function Painting({ name, className }: { name: ObjectName; className: str
   return (
     // eslint-disable-next-line @next/next/no-img-element -- pre-sized transparent WebP
     <img
-      src={`/brand/faq/${name}.webp`}
+      src={`/brand/faq/${name === 'wait' ? 'wait-v2' : name}.webp`}
       alt=""
       width={192}
       height={192}

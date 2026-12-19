@@ -32,7 +32,7 @@ export async function loadLayers(scene: Scene) {
     layers[scene].map(async name => {
       const image = new Image();
       image.fetchPriority = 'low';
-      image.src = '/brand/landing/layers/' + name + '.webp';
+      image.src = '/brand/landing/layers/' + name + '-v2.avif';
       await image.decode();
       return image;
     }),
