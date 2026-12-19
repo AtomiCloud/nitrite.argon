@@ -711,3 +711,47 @@ test('signed in: the landing hero CTA shows its loader on the press', async ({ p
   expect(snap.shown).toBe(true);
   expect(snap.after).toBeLessThan(300);
 });
+
+test.describe('page placeholder minimum without the Navigation API (Back/Forward via popstate)', () => {
+  test.beforeEach(async ({ page }) => {
+    // the fallback path: a browser with no window.navigation
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'navigation', { value: undefined, configurable: true });
+    });
+    await page.goto('/ui-gallery');
+    await page.getByTestId('g-placeholder').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500); // hydrated
+    // an in-app navigation happened before (the URL moved on without a popstate)
+    await page.evaluate(() => history.pushState(history.state, '', '/ui-gallery?from=spa'));
+  });
+  const held = (page: Page) => page.evaluate(() => !!document.querySelector('[data-route-hold-layer][data-holding]'));
+  const startHold = async (page: Page) => {
+    await page.evaluate(() => document.querySelector<HTMLElement>('[data-testid="g-placeholder"]')!.click());
+    await page.waitForFunction(() => !!document.querySelector('[data-route-hold-layer][data-holding]'), null, {
+      polling: 'raf',
+    });
+  };
+
+  test('a #hash-only Back/Forward keeps the hold', async ({ page }) => {
+    // Arrange
+    await startHold(page);
+    // Act: a #hash jump, then Back to the same page without it (hash-only popstate)
+    await page.evaluate(() => {
+      location.hash = 'main';
+    });
+    await page.evaluate(() => history.back());
+    await page.waitForTimeout(50);
+    // Assert
+    expect(await held(page)).toBe(true);
+  });
+
+  test('Back to another page ends the hold', async ({ page }) => {
+    // Arrange
+    await startHold(page);
+    // Act: Back, to /ui-gallery without the query
+    await page.evaluate(() => history.back());
+    await page.waitForFunction(() => location.search === '');
+    // Assert
+    expect(await held(page)).toBe(false);
+  });
+});

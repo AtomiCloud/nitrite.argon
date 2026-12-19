@@ -81,6 +81,7 @@ function startedAt(root) {
   return null;
 }
 function track(root, inherit) {
+  place = placeOf(location); // a placeholder means the URL of this wait is current: Back/Forward compares against it
   if (tracked.has(root) || host.contains(root)) return;
   tracked.set(root, { shownAt: null, box: null, seq: navSeq });
   if (ro) ro.observe(root);
@@ -104,6 +105,7 @@ function release() {
 }
 function startHold(root, box, ms) {
   release();
+  place = placeOf(location);
   var m = pageBox(main), h = Math.max(mainH, box.y + box.h - m.y);
   hold = { wrap: document.createElement('div'), timer: 0 };
   host.style.cssText = 'position:absolute;z-index:30;pointer-events:none;left:' + m.x + 'px;top:' + m.y + 'px;width:' + m.w + 'px;height:' + h + 'px';
@@ -117,6 +119,7 @@ function startHold(root, box, ms) {
 function moveOn() { navSeq++; release(); }
 // a navigation = another path or query on this site; a #hash jump (Skip to content) stays on the page
 function placeOf(u) { return u.pathname + u.search; }
+// where this document is (path + query), kept current at every placeholder and hold, for the popstate fallback
 var place = placeOf(location);
 document.addEventListener('click', function (ev) {
   if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
