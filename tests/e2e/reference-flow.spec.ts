@@ -3,7 +3,9 @@ import { test } from './coverage';
 import { sgtDate } from './helpers';
 
 test.describe('schedules', () => {
-  test('canonicalises a bare /schedules to today + WToJ (argon redirect)', async ({ page }) => {
+  test('canonicalises a bare /schedules to today + WToJ (in place: the address bar, no redirect hop)', async ({
+    page,
+  }) => {
     await page.goto('/schedules');
     await expect(page).toHaveURL(new RegExp(`/schedules\\?date=${sgtDate(0)}&direction=WToJ`));
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
