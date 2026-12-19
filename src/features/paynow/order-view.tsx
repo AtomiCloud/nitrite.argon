@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { useFormat } from '@/hooks/use-format';
 import { payNowApi, type PayNowPort } from './api';
-import { settleHeld } from './held';
+import { discardHeld, readHeld, settleHeld } from './held';
 import type { PayNowOrder } from './model';
 import { formatPhone } from './profile';
 
@@ -41,11 +41,14 @@ export const clockText = (ms: number): string => {
 export function PayNowOrderView({
   userId,
   orderId,
+  cartOn = true,
   port: portOverride,
   pollMs = POLL_MS,
 }: {
   userId: string;
   orderId: string;
+  /** the cart page exists (zinc has several trips in one checkout on): "back to cart" is only offered then */
+  cartOn?: boolean;
   port?: PayNowPort;
   pollMs?: number;
 }) {
@@ -60,20 +63,39 @@ export function PayNowOrderView({
   const [cancelling, setCancelling] = useState(false);
   const failure = t('connection');
   const order = read.phase === 'ok' ? read.order : null;
-  const waiting = read.phase === 'loading' || order?.status === 'AwaitingPayment';
+  // an Unknown status (one this version does not know) is read again, never acted on
+  const waiting = read.phase === 'loading' || order?.status === 'AwaitingPayment' || order?.status === 'Unknown';
+  // statuses only move forward: a slow answer that still says "waiting" cannot undo what a faster one settled
+  const accept = useCallback((next: PayNowOrder) => {
+    setRead(prev =>
+      prev.phase === 'ok' && prev.order.status !== 'AwaitingPayment' && next.status === 'AwaitingPayment'
+        ? prev
+        : { phase: 'ok', order: next },
+    );
+  }, []);
 
   const pollNow = useRef<() => void>(() => undefined);
   useEffect(() => {
     if (!waiting) return;
     let live = true;
+    // per effect run (a re-run, e.g. React's dev double mount, starts clean): one read at a time, so a
+    // countdown-triggered read never overlaps one already on its way
+    let busy = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = async () => {
-      const r = await port.getOrder(userId, orderId, failure);
+      if (busy) return;
+      busy = true;
+      let r: Awaited<ReturnType<typeof port.getOrder>>;
+      try {
+        r = await port.getOrder(userId, orderId, failure);
+      } finally {
+        busy = false;
+      }
       if (!live) return;
       if (r.ok) {
         setMisses(0);
-        setRead({ phase: 'ok', order: r.data });
-        if (r.data.status !== 'AwaitingPayment') return;
+        accept(r.data);
+        if (r.data.status !== 'AwaitingPayment' && r.data.status !== 'Unknown') return;
       } else if (r.problem.status === 404) {
         setRead({ phase: 'missing' });
         return;
@@ -91,7 +113,7 @@ export function PayNowOrderView({
       live = false;
       if (timer) clearTimeout(timer);
     };
-  }, [waiting, port, userId, orderId, failure, pollMs]);
+  }, [waiting, port, userId, orderId, failure, pollMs, accept]);
 
   // the countdown: one tick a second while the QR waits
   useEffect(() => {
@@ -107,11 +129,21 @@ export function PayNowOrderView({
     if (overdue) pollNow.current();
   }, [overdue]);
 
-  // paid: the trips that were paid for leave the cart (once)
-  const paid = order?.status === 'Paid';
+  // paid: the trips that were paid for leave the cart (the note stays until that worked); ended without a payment: the
+  // note goes and the trips stay in the cart
+  const status = order?.status;
   useEffect(() => {
-    if (paid) settleHeld(userId, orderId);
-  }, [paid, userId, orderId]);
+    if (status === 'Paid') settleHeld(userId, orderId);
+    else if (
+      status === 'Expired' ||
+      status === 'Cancelled' ||
+      status === 'LatePaid' ||
+      status === 'RequireManualIntervention'
+    )
+      discardHeld(userId, orderId);
+  }, [status, userId, orderId]);
+  // the trips this order was made for (still there until it is paid): where "try again" leads
+  const heldHere = useMemo(() => readHeld(userId, orderId), [userId, orderId]);
 
   const cancel = useCallback(async () => {
     if (cancelling) return;
@@ -124,8 +156,8 @@ export function PayNowOrderView({
     }
     // Cancelled, or Paid when the payment won the race: either way this is what zinc says now
     setCancelOpen(false);
-    setRead({ phase: 'ok', order: r.data });
-  }, [cancelling, port, userId, orderId, t]);
+    accept(r.data);
+  }, [cancelling, port, userId, orderId, t, accept]);
 
   const bookings = `/bookings?${new URLSearchParams({ userId })}`;
   const shell = 'page-enter mx-auto flex w-full max-w-lg flex-col gap-6 px-4 pt-6 pb-16 md:pt-10';
@@ -137,6 +169,15 @@ export function PayNowOrderView({
         <p className="text-muted-foreground" role="status">
           {t('waiting')}
         </p>
+        {misses >= 2 ? (
+          <p
+            role="alert"
+            className="bg-warning-soft text-warning-soft-foreground rounded-xl p-3 text-sm"
+            data-testid="paynow-trouble"
+          >
+            {t('connection')}
+          </p>
+        ) : null}
       </div>
     );
   }
@@ -160,7 +201,7 @@ export function PayNowOrderView({
         icon={<CheckCircle2 className="text-success-soft-foreground size-12" aria-hidden="true" />}
         title={t('paid.title')}
         body={t('paid.body', { count: Math.max(order.lineCount, order.bookingIds.length) })}
-        href={`/cart/success?${new URLSearchParams({ ids: order.bookingIds.join(',') })}`}
+        href={`/cart/success?${new URLSearchParams({ ids: order.bookingIds.join(','), method: 'paynow' })}`}
         cta={t('paid.cta')}
         testId="paynow-paid"
       />
@@ -168,13 +209,15 @@ export function PayNowOrderView({
   }
   if (order.status === 'Expired' || order.status === 'Cancelled') {
     const key = order.status === 'Expired' ? 'expired' : 'cancelled';
+    // the trips are in the cart only when this order was made from it (and the cart exists)
+    const inCart = cartOn && heldHere.length > 0;
     return (
       <Outcome
         icon={<XCircle className="text-muted-foreground size-12" aria-hidden="true" />}
         title={t(`${key}.title`)}
-        body={t(`${key}.body`)}
-        href="/cart"
-        cta={t(`${key}.cta`)}
+        body={inCart ? t(`${key}.body`) : t(`${key}.bodyAgain`)}
+        href={inCart ? '/cart' : '/schedules'}
+        cta={inCart ? t(`${key}.cta`) : t(`${key}.ctaAgain`)}
         testId={`paynow-${key}`}
       />
     );
@@ -188,6 +231,18 @@ export function PayNowOrderView({
         href={bookings}
         cta={t('latePaid.cta')}
         testId="paynow-late"
+      />
+    );
+  }
+  if (order.status === 'Unknown') {
+    return (
+      <Outcome
+        icon={<Clock className="text-muted-foreground size-12" aria-hidden="true" />}
+        title={t('unknown.title')}
+        body={t('unknown.body')}
+        href={bookings}
+        cta={t('unknown.cta')}
+        testId="paynow-unknown"
       />
     );
   }

@@ -82,7 +82,9 @@ export default async function CartSuccessPage({ searchParams }: { searchParams: 
       <div className="flex flex-col gap-2">
         <h1 className="text-4xl leading-none font-extrabold md:text-5xl">{t('title')}</h1>
         <p className="text-muted-foreground" data-testid="cart-success-message">
-          {t('message', { count: booked.length })}
+          {one(sp.method) === 'paynow'
+            ? t('messagePayNow', { count: booked.length })
+            : t('message', { count: booked.length })}
         </p>
       </div>
 

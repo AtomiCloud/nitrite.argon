@@ -101,7 +101,8 @@
       "unverifiedTitle": "我们无法确认这些预订",
       "unverifiedBody": "请打开“我的预订”查看。",
       "viewBookings": "查看我的预订",
-      "another": "预订更多行程"
+      "another": "预订更多行程",
+      "messagePayNow": "{count, plural, other {# 个行程}}已付款并进入队列。若没抢到座位，该座位的钱会退回您的 PayNow 号码。"
     }
   }
 }

@@ -101,7 +101,8 @@
       "unverifiedTitle": "Kami tidak dapat mengesahkan tempahan ini",
       "unverifiedBody": "Buka Tempahan saya untuk melihatnya.",
       "viewBookings": "Lihat tempahan saya",
-      "another": "Tempah lebih banyak perjalanan"
+      "another": "Tempah lebih banyak perjalanan",
+      "messagePayNow": "{count, plural, other {# perjalanan}} dalam giliran, telah dibayar. Jika kami tidak dapat tempat duduk, wangnya dikembalikan ke nombor PayNow anda."
     }
   }
 }

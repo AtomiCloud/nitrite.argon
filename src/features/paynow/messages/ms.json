@@ -48,12 +48,16 @@
       "expired": {
         "title": "QR ini telah tamat tempoh",
         "body": "Tiada apa-apa yang dicaj. Perjalanan anda masih dalam troli jika anda mahu cuba lagi.",
-        "cta": "Kembali ke troli"
+        "cta": "Kembali ke troli",
+        "bodyAgain": "Tiada apa-apa yang dicaj. Anda boleh menempah semula.",
+        "ctaAgain": "Cari perjalanan"
       },
       "cancelled": {
         "title": "Pembayaran dibatalkan",
         "body": "Tiada apa-apa yang dicaj. Perjalanan anda masih dalam troli.",
-        "cta": "Kembali ke troli"
+        "cta": "Kembali ke troli",
+        "bodyAgain": "Tiada apa-apa yang dicaj. Anda boleh menempah semula.",
+        "ctaAgain": "Cari perjalanan"
       },
       "latePaid": {
         "title": "Pembayaran anda tiba selepas QR tamat tempoh",
@@ -69,7 +73,17 @@
         "title": "Kami tidak menjumpai pembayaran ini",
         "body": "Pautan mungkin salah, atau pembayaran ini milik akaun lain.",
         "cta": "Lihat tempahan saya"
+      },
+      "unknown": {
+        "title": "Kami belum dapat membaca pembayaran ini",
+        "body": "Kami terus mencuba. Jika anda sudah bayar, jangan bayar lagi: semak Tempahan saya sebentar lagi.",
+        "cta": "Lihat tempahan saya"
       }
+    },
+    "resume": {
+      "title": "Ada pembayaran PayNow menunggu",
+      "body": "Anda telah mula membayar dengan PayNow. Buka untuk mengimbas QR atau menyemak jika sudah dibayar.",
+      "cta": "Sambung pembayaran"
     }
   }
 }

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- a fake HTTP layer over untyped mock plugins (.mjs) */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeRoutes as cardsRoutes } from './cards.mjs';
 import { makeRoutes as cartRoutes } from './cart.mjs';

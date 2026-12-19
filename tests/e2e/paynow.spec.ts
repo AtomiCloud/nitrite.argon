@@ -79,6 +79,20 @@ async function addTrip(page: Page, time: string, passenger = 'TAN AH KOW') {
 
 const reviewCart = (page: Page) => page.getByTestId('cart-review').filter({ visible: true });
 
+/** One-trip checkout: Review, retried until the confirmation is up (a press before hydration does nothing). */
+async function reviewTrip(page: Page) {
+  // a press before hydration does nothing (no quote is asked): press again until the quote is on its way, then wait
+  for (let i = 0; i < 4; i++) {
+    const asked = page
+      .waitForRequest(r => r.url().includes('quote-lines'), { timeout: 8000 })
+      .then(() => true)
+      .catch(() => false);
+    await page.getByTestId('review').filter({ visible: true }).click();
+    if (await asked) break;
+  }
+  await expect(page.getByTestId('cart-confirm')).toBeVisible({ timeout: 60_000 });
+}
+
 /** Two trips in the cart, PayNow picked, ready to review. */
 async function cartWithPayNow(page: Page) {
   await addTrip(page, EARLY);
@@ -276,7 +290,7 @@ test('one trip pays with PayNow from the checkout, with no cart', async ({ page,
   await noOverflow(page);
   await shot(page, info, 'checkout-paynow');
 
-  await page.getByTestId('review').filter({ visible: true }).click();
+  await reviewTrip(page);
   await expect(page.getByTestId('cart-confirm-total')).toHaveText('$10.80');
   await page.getByTestId('cart-pay').click();
   await expect(page).toHaveURL(/\/paynow\//);
@@ -288,4 +302,91 @@ test('one trip pays with PayNow from the checkout, with no cart', async ({ page,
 test('an order that is not this customer’s is "not found"', async ({ page }) => {
   await page.goto('/paynow/00000000-0000-4000-8000-000000000000');
   await expect(page.getByTestId('paynow-missing')).toBeVisible();
+});
+
+test('leaving the QR page never strands the order: the cart offers to resume it, and it goes away once paid', async ({
+  page,
+}) => {
+  await cartWithPayNow(page);
+  await reviewCart(page).click();
+  await page.getByTestId('cart-pay').click();
+  await expect(page.getByTestId('paynow-qr')).toBeVisible();
+
+  // the customer closes the page and comes back through the cart
+  await page.goto('/cart');
+  await expect(page.getByTestId('paynow-resume')).toBeVisible();
+  await expect(page.getByTestId('cart-line')).toHaveCount(2);
+  await page.getByRole('link', { name: 'Resume payment' }).click();
+  await expect(page.getByTestId('paynow-qr')).toBeVisible();
+
+  await payNow(page, 'pay');
+  await expect(page.getByTestId('paynow-paid')).toBeVisible({ timeout: 10_000 });
+  await page.goto('/cart');
+  await expect(page.getByTestId('cart-empty')).toBeVisible();
+  await expect(page.getByTestId('paynow-resume')).toHaveCount(0);
+});
+
+test('an order that ended unpaid is no longer offered for resuming, and its trips stay in the cart', async ({
+  page,
+  request,
+}) => {
+  await reset(request, { profile: PROFILE, ttlSeconds: 3 });
+  await cartWithPayNow(page);
+  await reviewCart(page).click();
+  await page.getByTestId('cart-pay').click();
+  await expect(page.getByTestId('paynow-expired')).toBeVisible({ timeout: 20_000 });
+  await page.goto('/cart');
+  await expect(page.getByTestId('paynow-resume')).toHaveCount(0);
+  await expect(page.getByTestId('cart-line')).toHaveCount(2);
+});
+
+test('while refund details are being edited nothing can be confirmed', async ({ page }) => {
+  await cartWithPayNow(page);
+  await page.getByTestId('paynow-edit').click();
+  await reviewCart(page).click();
+  await expect(page.getByTestId('cart-confirm')).toHaveCount(0);
+  await page.getByTestId('paynow-phone').fill('81234567');
+  await page.getByTestId('paynow-save').click();
+  await expect(page.getByTestId('paynow-profile-phone')).toHaveText('+65 8123 4567');
+  await reviewCart(page).click();
+  await expect(page.getByTestId('cart-confirm')).toBeVisible();
+});
+
+test('one trip, a lost answer, a reload: the checkout offers to check the payment and replays the same order', async ({
+  page,
+  request,
+}) => {
+  await reset(request, { profile: PROFILE, loseAnswer: true }, { ...FEATURES, multiTripSubmit: false });
+  await page.goto(trip(EARLY));
+  await pickSavedPassenger(page, 'TAN AH KOW');
+  await page.getByTestId('method-paynow').click();
+  await reviewTrip(page);
+  await page.getByTestId('cart-pay').click();
+  await expect(page.getByTestId('cart-unconfirmed')).toBeVisible();
+
+  await page.goto(trip(EARLY));
+  await expect(page.getByTestId('cart-unresolved')).toBeVisible();
+  await page.getByTestId('cart-resume').click();
+  await page.getByTestId('cart-retry').click();
+  await expect(page).toHaveURL(/\/paynow\//);
+  const l = await log(page);
+  expect(l.orders).toHaveLength(1);
+  const keys = l.requests.filter(r => r.method === 'POST' && r.path.endsWith('/paynow-orders')).map(r => r.key);
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toBe(keys[1]);
+});
+
+test('a one-trip order that ends unpaid sends the customer back to find a trip (there is no cart)', async ({
+  page,
+  request,
+}) => {
+  await reset(request, { profile: PROFILE, ttlSeconds: 3 }, { ...FEATURES, multiTripSubmit: false });
+  await page.goto(trip(EARLY));
+  await pickSavedPassenger(page, 'TAN AH KOW');
+  await page.getByTestId('method-paynow').click();
+  await reviewTrip(page);
+  await page.getByTestId('cart-pay').click();
+  await expect(page.getByTestId('paynow-expired')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('link', { name: 'Find a trip' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to cart' })).toHaveCount(0);
 });

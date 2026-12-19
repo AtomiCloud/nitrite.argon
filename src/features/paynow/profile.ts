@@ -12,11 +12,12 @@ export function normalisePhone(raw: string): string | null {
   return m ? `+65${m[1]}` : null;
 }
 
+// zinc validates the NFC form of the name (a letter and its combining mark count once)
 const NAME_CHARS = /^[\p{L}\p{M} .,'\-/@()]+$/u;
 
 /** The legal name trimmed and with runs of spaces collapsed, or null when zinc would refuse it. */
 export function normaliseLegalName(raw: string): string | null {
-  const s = raw.trim().replace(/\s+/g, ' ');
+  const s = raw.normalize('NFC').trim().replace(/\s+/g, ' ');
   const len = [...s].length;
   if (len < 2 || len > 140) return null;
   if (!NAME_CHARS.test(s) || !/\p{L}/u.test(s)) return null;

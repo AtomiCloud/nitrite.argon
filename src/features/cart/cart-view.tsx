@@ -32,6 +32,7 @@ import type { ConfirmedCart } from './attempt';
 import { removeLine, updateLine, writeCart } from './store';
 import { useCart, useUnresolved } from './use-cart';
 import { PayNowPanel } from '@/features/paynow/paynow-panel';
+import { PayNowResumeBanner } from '@/features/paynow/resume-banner';
 import type { PayNowPort } from '@/features/paynow/api';
 import type { PayNowProfile } from '@/features/paynow/model';
 
@@ -221,7 +222,7 @@ export function CartView({
   const canPay = method != null && quote != null && !problemsAny && lines.length > 0 && unresolved == null;
 
   // an unresolved payment stays reachable whatever the cart holds (even an emptied one)
-  const recovery =
+  const unresolvedBanner =
     unresolved != null && confirming == null ? (
       <section
         role="alert"
@@ -235,6 +236,13 @@ export function CartView({
         </Button>
       </section>
     ) : null;
+
+  const recovery = (
+    <>
+      {unresolvedBanner}
+      <PayNowResumeBanner userId={userId} />
+    </>
+  );
 
   const confirmDialog = (
     <CartConfirmDialog

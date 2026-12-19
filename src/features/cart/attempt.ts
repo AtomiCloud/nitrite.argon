@@ -96,6 +96,8 @@ export function markUnresolved(
   s: Store | null = browserStore(),
 ): PendingAttempt | null {
   const slot = cartAttemptSlot(userId);
+  // the slot is claimed only while it is empty: a second view (or tab) cannot replace an unresolved attempt
+  if (readPending(slot, s) != null) return null;
   const attempt = markPending(slot, s, Date.now(), encodeConfirmed(confirmed));
   const saved = readPending(slot, s);
   announce();

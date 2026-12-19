@@ -144,6 +144,8 @@ export function PayNowPanel({
               setPhone(profile.phone);
               setErrors({});
               setEditing(true);
+              // paying waits for the edit: the old details must not be used while new ones are being typed
+              report.current(null);
             }}
           >
             {t('edit')}
@@ -207,7 +209,15 @@ export function PayNowPanel({
               {saving ? t('saving') : t('save')}
             </Button>
             {profile != null ? (
-              <Button type="button" size="lg" variant="outline" onClick={() => setEditing(false)}>
+              <Button
+                type="button"
+                size="lg"
+                variant="outline"
+                onClick={() => {
+                  setEditing(false);
+                  report.current(profile);
+                }}
+              >
                 {t('cancel')}
               </Button>
             ) : null}

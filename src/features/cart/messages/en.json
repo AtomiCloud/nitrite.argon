@@ -101,7 +101,8 @@
       "unverifiedTitle": "We could not confirm these bookings",
       "unverifiedBody": "Open My bookings to see them.",
       "viewBookings": "View my bookings",
-      "another": "Book more trips"
+      "another": "Book more trips",
+      "messagePayNow": "{count, plural, one {# trip is} other {# trips are}} in the queue, paid. If we cannot get a seat, that seat is refunded to your PayNow number."
     }
   }
 }

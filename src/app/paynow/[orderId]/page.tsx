@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { paymentFeatures } from '@/features/cards/gateway';
+import { cartMethods } from '@/features/cart/methods';
 import { PayNowOrderView } from '@/features/paynow/order-view';
 import { requireViewer } from '@/lib/auth/viewer';
 
@@ -15,7 +17,7 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default async function PayNowOrderPage({ params }: { params: Promise<{ orderId: string }> }) {
   const { orderId } = await params;
   if (!ID.test(orderId)) notFound();
-  const viewer = await requireViewer(`/paynow/${orderId}`);
+  const [viewer, features] = await Promise.all([requireViewer(`/paynow/${orderId}`), paymentFeatures()]);
   const userId = viewer.user.principal.id ?? viewer.session.userId;
-  return <PayNowOrderView userId={userId} orderId={orderId} />;
+  return <PayNowOrderView userId={userId} orderId={orderId} cartOn={cartMethods(features).initial != null} />;
 }

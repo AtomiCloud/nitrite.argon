@@ -29,6 +29,8 @@ import { addLine, newLineId, readCart, writeCart } from '@/features/cart/store';
 import { cartApi } from '@/features/cart/api';
 import { CartConfirmDialog, type CartConfirming } from '@/features/cart/confirm-dialog';
 import { PayNowPanel } from '@/features/paynow/paynow-panel';
+import { PayNowResumeBanner } from '@/features/paynow/resume-banner';
+import { useUnresolved } from '@/features/cart/use-cart';
 import type { PayNowProfile } from '@/features/paynow/model';
 import { ConfirmDialog } from './confirm-dialog';
 import { MethodChip } from './method-chip';
@@ -102,6 +104,7 @@ export function Checkout({
   const tx = useTranslations('purchaseFlow');
   const tcart = useTranslations('cart');
   const tpn = useTranslations('paynow.panel');
+  const tu = useTranslations('cart.unconfirmed');
   const f = useFormat();
   const router = useRouter();
   const ids = useId();
@@ -138,6 +141,10 @@ export function Checkout({
   const [profileRefresh, setProfileRefresh] = useState(0);
   const [payConfirming, setPayConfirming] = useState<CartConfirming | null>(null);
   const [quotingPayNow, setQuotingPayNow] = useState(false);
+  // a payment whose outcome nobody saw (this page, another tab, or before a reload): nothing new may start until it is resolved
+  const unresolved = useUnresolved(query.userId);
+  const recoverable = options.paynow || cart != null;
+  const [resumed, setResumed] = useState(false);
   const payNowRef = useRef<HTMLDivElement>(null);
   // the server can change what is allowed (a flag switched off, ...) while this page stays open: follow it
   const method = effectiveMethod(picked, options);
@@ -277,9 +284,23 @@ export function Checkout({
     setConfirming({ passenger: validation.value, cost: cost.final, quote, method });
   }
 
+  function resume() {
+    const c = unresolved?.confirmed ?? null;
+    setResumed(true);
+    setPayConfirming(
+      c == null
+        ? { method: 'card', lines: [], costs: [], total: '0', totalAmount: 0 }
+        : { ...c, totalAmount: Number(c.total) || 0 },
+    );
+  }
+
   // PayNow for ONE trip is an order of one line: the same quote-lines (for PayNow) and the same confirmation as the cart
   async function reviewPayNow() {
     if (quotingPayNow || !validation.ok) return;
+    if (unresolved != null) {
+      toast.warning(tu('title'));
+      return;
+    }
     if (payNowProfile == null) {
       payNowRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       toast.warning(tpn('needDetails'));
@@ -313,6 +334,7 @@ export function Checkout({
       return;
     }
     // freeze exactly what the customer approves
+    setResumed(false);
     setPayConfirming({
       method: 'paynow',
       lines: [line],
@@ -402,6 +424,25 @@ export function Checkout({
       </Link>
       <h1 className="page-enter mt-1 mb-7 text-4xl leading-none font-extrabold md:text-6xl">{tf('checkout')}</h1>
 
+      {recoverable ? (
+        <>
+          {unresolved != null && payConfirming == null ? (
+            <section
+              role="alert"
+              className="bg-warning-soft text-warning-soft-foreground mb-4 flex flex-col gap-2 rounded-xl p-4 text-sm"
+              data-testid="cart-unresolved"
+            >
+              <p className="font-semibold">{tu('title')}</p>
+              <p>{tu('body')}</p>
+              <Button size="sm" className="w-fit" onClick={resume} data-testid="cart-resume">
+                {tu('resume')}
+              </Button>
+            </section>
+          ) : null}
+          <PayNowResumeBanner userId={query.userId} />
+        </>
+      ) : null}
+
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_22rem] md:items-start">
         <div className="flex min-w-0 flex-col gap-6">
           {/* trip */}
@@ -455,7 +496,7 @@ export function Checkout({
                 fieldRefs.current[k] = el;
               }}
               travelDate={travelDate}
-              save={canSave ? { checked: save, onChange: setSave } : undefined}
+              save={canSave && !byPayNow ? { checked: save, onChange: setSave } : undefined}
             />
           </section>
 
@@ -711,7 +752,7 @@ export function Checkout({
         }}
         confirming={payConfirming}
         userId={query.userId}
-        valid={payConfirming == null || (method === 'paynow' && payNowProfile != null)}
+        valid={payConfirming == null || resumed || (method === 'paynow' && payNowProfile != null)}
         onChanged={() => {
           setPayConfirming(null);
           router.refresh();

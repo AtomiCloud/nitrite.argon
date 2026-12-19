@@ -88,6 +88,12 @@ export function CartConfirmDialog({
   // a stored body that cannot be read back cannot be re-sent exactly: the customer has to look and start over
   const conflict = keyConflict || (pending != null && decodeConfirmed(pending.quote) == null);
   const blocked = unconfirmed || (pending != null && !submitting && !done);
+  // what the screen describes is what a retry would SEND: the stored attempt when there is one, else this confirmation
+  const stored = pending == null ? null : decodeConfirmed(pending.quote);
+  const view =
+    stored != null
+      ? { method: stored.method, lines: stored.lines, totalAmount: Number(stored.total) || 0 }
+      : confirming;
 
   // the outcome is known (booked, or definitely refused): nothing of the attempt may linger in this dialog
   function settled() {
@@ -101,6 +107,11 @@ export function CartConfirmDialog({
   async function run(mode: 'fresh' | 'again') {
     if (confirming == null || inFlight.current) return;
     if (mode === 'fresh' && (blocked || !valid)) return;
+    if (mode === 'fresh' && readUnresolved(userId) != null) {
+      // another view (or tab) holds an unresolved payment: nothing new may start until that one is resolved
+      setUnconfirmed(true);
+      return;
+    }
     const earlier = mode === 'again' ? (readUnresolved(userId)?.attempt ?? attemptRef.current) : null;
     if (mode === 'again' && earlier == null) return;
     // a re-send carries the EXACT body of the first call (its lines, costs and total), whatever the cart looks like now
@@ -177,8 +188,8 @@ export function CartConfirmDialog({
       }
       case 'order': {
         // the bookings wait for the QR: the order page takes over, and the trips stay in the cart until it is PAID
-        if (!clearUnresolved(userId)) toast.warning(t('clearFailed'));
         holdLines(userId, r.order.orderId, sent.lines);
+        if (!clearUnresolved(userId)) toast.warning(t('clearFailed'));
         setDone(true);
         startNavProgress();
         router.push(`/paynow/${encodeURIComponent(r.order.orderId)}`);
@@ -229,7 +240,7 @@ export function CartConfirmDialog({
     onResolved();
   }
 
-  const lines = confirming?.lines ?? [];
+  const lines = view?.lines ?? [];
   return (
     <Dialog open={open} onOpenChange={o => !submitting && !done && onOpenChange(o)}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md" data-testid="cart-confirm">
@@ -254,7 +265,7 @@ export function CartConfirmDialog({
           ))}
         </ul>
 
-        {confirming?.method === 'card' ? (
+        {view?.method === 'card' ? (
           <p
             className="bg-success-soft text-success-soft-foreground rounded-xl p-3 text-sm font-medium"
             data-testid="cart-confirm-card-notice"
@@ -262,7 +273,7 @@ export function CartConfirmDialog({
             {t('cardNotice')}
           </p>
         ) : null}
-        {confirming?.method === 'paynow' ? (
+        {view?.method === 'paynow' ? (
           <p
             className="bg-warning-soft text-warning-soft-foreground rounded-xl p-3 text-sm font-medium"
             data-testid="cart-confirm-paynow-notice"
@@ -274,10 +285,10 @@ export function CartConfirmDialog({
         <dl className="tabular flex flex-col gap-1 text-sm">
           <div className="font-display flex items-baseline justify-between border-t pt-3 text-2xl font-extrabold">
             <dt>{ts('total')}</dt>
-            <dd data-testid="cart-confirm-total">{f.money(confirming?.totalAmount ?? 0)}</dd>
+            <dd data-testid="cart-confirm-total">{f.money(view?.totalAmount ?? 0)}</dd>
           </div>
           <p className="text-muted-foreground text-xs">
-            {confirming?.method === 'paynow' ? t('paynowTotal') : t('cardTotal')}
+            {view?.method === 'paynow' ? t('paynowTotal') : t('cardTotal')}
           </p>
         </dl>
 
@@ -341,9 +352,7 @@ export function CartConfirmDialog({
             disabled={blocked || !valid}
             data-testid="cart-pay"
           >
-            {confirming?.method === 'paynow'
-              ? t('payNow', { count: lines.length })
-              : t('book', { count: lines.length })}
+            {view?.method === 'paynow' ? t('payNow', { count: lines.length }) : t('book', { count: lines.length })}
           </Button>
         </DialogFooter>
       </DialogContent>

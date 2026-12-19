@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CartLine } from '@/features/cart/model';
 import { readCart, writeCart } from '@/features/cart/store';
-import { holdLines, readHeld, settleHeld } from './held';
+import { discardHeld, heldOrders, holdLines, readHeld, settleHeld } from './held';
 
 const memory = () => {
   const m = new Map<string, string>();
@@ -9,6 +9,10 @@ const memory = () => {
     getItem: (k: string) => m.get(k) ?? null,
     setItem: (k: string, v: string) => void m.set(k, v),
     removeItem: (k: string) => void m.delete(k),
+    get length() {
+      return m.size;
+    },
+    key: (i: number) => [...m.keys()][i] ?? null,
   };
 };
 const line = (over: Partial<CartLine> = {}): CartLine => ({
@@ -44,6 +48,39 @@ describe('held PayNow trips', () => {
     // Assert
     expect(readCart('u1', s).map(l => l.id)).toEqual(['later']);
     expect(readHeld('u1', 'o1', s)).toEqual([]);
+  });
+
+  it('lists the orders still waiting, per user, and forgets one once it ended without a payment', () => {
+    // Arrange
+    const s = memory();
+    holdLines('u1', 'o1', [line()], s);
+    holdLines('u1', 'o2', [line({ id: 'b' })], s);
+    holdLines('u2', 'o3', [line()], s);
+    // Act
+    discardHeld('u1', 'o1', s);
+    // Assert
+    expect(heldOrders('u1', s)).toEqual(['o2']);
+    expect(heldOrders('u2', s)).toEqual(['o3']);
+    // the trips themselves are not touched by an order that ended unpaid
+    expect(readHeld('u1', 'o2', s)).toHaveLength(1);
+  });
+
+  it('keeps the note when the cart cleanup failed, so it is retried', () => {
+    // Arrange
+    const s = memory();
+    writeCart('u1', [line()], s);
+    holdLines('u1', 'o1', [line()], s);
+    const stuck = {
+      ...s,
+      removeItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    // Act
+    const ok = settleHeld('u1', 'o1', stuck);
+    // Assert
+    expect(ok).toBe(false);
+    expect(readHeld('u1', 'o1', s)).toHaveLength(1);
   });
 
   it('does nothing for an order it never held (a one-trip checkout outside the cart)', () => {

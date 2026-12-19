@@ -48,12 +48,16 @@
       "expired": {
         "title": "This QR expired",
         "body": "Nothing was charged. Your trips are still in your cart if you want to try again.",
-        "cta": "Back to cart"
+        "cta": "Back to cart",
+        "bodyAgain": "Nothing was charged. You can book again.",
+        "ctaAgain": "Find a trip"
       },
       "cancelled": {
         "title": "Payment cancelled",
         "body": "Nothing was charged. Your trips are still in your cart.",
-        "cta": "Back to cart"
+        "cta": "Back to cart",
+        "bodyAgain": "Nothing was charged. You can book again.",
+        "ctaAgain": "Find a trip"
       },
       "latePaid": {
         "title": "Your payment arrived after the QR expired",
@@ -69,7 +73,17 @@
         "title": "We could not find this payment",
         "body": "The link may be wrong, or the payment belongs to another account.",
         "cta": "See my bookings"
+      },
+      "unknown": {
+        "title": "We could not read this payment yet",
+        "body": "We keep trying. If you already paid, do not pay again: check My bookings in a moment.",
+        "cta": "See my bookings"
       }
+    },
+    "resume": {
+      "title": "A PayNow payment is waiting",
+      "body": "You started paying with PayNow. Open it to scan the QR or check if it was paid.",
+      "cta": "Resume payment"
     }
   }
 }
