@@ -104,5 +104,10 @@ export function markUnresolved(
 export function clearUnresolved(userId: string, s: Store | null = browserStore()): boolean {
   clearPending(cartAttemptSlot(userId), s);
   announce();
-  return readPending(cartAttemptSlot(userId), s) == null;
+  try {
+    // the raw key, not readPending (which reports an unreadable store as "nothing there")
+    return s != null && s.getItem(unresolvedKey(userId)) == null;
+  } catch {
+    return false;
+  }
 }

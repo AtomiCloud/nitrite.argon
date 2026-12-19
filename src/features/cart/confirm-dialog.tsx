@@ -247,19 +247,7 @@ export function CartConfirmDialog({
               >
                 {tu('link')}
               </Link>
-              {conflict ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="mt-3 block"
-                  onClick={startOver}
-                  disabled={submitting}
-                  data-testid="cart-unconfirmed-reset"
-                >
-                  {tu('reset')}
-                </Button>
-              ) : (
+              {conflict ? null : (
                 <Button
                   type="button"
                   size="sm"
@@ -272,6 +260,18 @@ export function CartConfirmDialog({
                   {tu('retry')}
                 </Button>
               )}
+              {/* always offered: a record that outlived a known outcome (storage that would not let go) can be dropped */}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-3 block"
+                onClick={startOver}
+                disabled={submitting}
+                data-testid="cart-unconfirmed-reset"
+              >
+                {tu('reset')}
+              </Button>
             </AlertDescription>
           </Alert>
         ) : null}

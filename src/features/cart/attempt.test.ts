@@ -121,3 +121,21 @@ describe('clearUnresolved', () => {
     expect(readUnresolved('u1', shared)).toBeNull();
   });
 });
+
+describe('clearUnresolved with unreadable storage', () => {
+  it('is not trusted as cleared when the record cannot be read back', () => {
+    // Arrange
+    const broken = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => undefined,
+      removeItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    // Act + Assert
+    expect(clearUnresolved('u1', broken)).toBe(false);
+    expect(clearUnresolved('u1', null)).toBe(false);
+  });
+});
