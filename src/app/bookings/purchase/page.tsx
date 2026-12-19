@@ -67,7 +67,9 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
           eligibility={data.eligibility}
           awaitingRelease={data.awaitingRelease}
           wallet={walletUsable}
-          canDeposit={features.walletTopUp}
+          // a deposit funds the SIGNED-IN account, so it is never offered on an assisted purchase for someone else
+          canDeposit={features.walletTopUp && forSelf}
+          walletOwner={forSelf ? 'self' : 'customer'}
           options={options}
           card={saved.ok ? saved.data : null}
           airwallexEnv={airwallexEnv()}

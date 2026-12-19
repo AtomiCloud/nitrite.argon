@@ -17,6 +17,7 @@ import { createServer } from 'node:http';
 import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { users } from './_shared.mjs';
 
 const PORT = Number(process.env.PORT ?? 9002);
 const USER_ID = 'mock-user-0001';
@@ -318,6 +319,12 @@ const routes = [
       if (byCard) {
         const e = hooks.card();
         if (!e.ok) return problem(res, e.status, e.title, e.detail);
+      } else if (userId !== USER_ID) {
+        // an admin's assisted purchase: zinc books it against the CUSTOMER's wallet, never the viewer's
+        const customer = users.find(u => u.id === userId);
+        if (!customer) return problem(res, 404, 'Not Found', 'user not found');
+        if (customer.usable < current.final) return problem(res, 400, 'Insufficient Balance', 'Insufficient balance');
+        customer.usable = Math.round((customer.usable - current.final) * 100) / 100;
       } else {
         if (balance < current.final) return problem(res, 400, 'Insufficient Balance', 'Insufficient balance');
         balance = Math.round((balance - current.final) * 100) / 100;

@@ -80,7 +80,8 @@ export default async function PurchaseSuccessPage({ searchParams }: { searchPara
   const byCard = booking.paymentMethod === 'card';
   // the balance shown is the VIEWER's wallet, so it only makes sense on their own booking (an admin's assisted
   // purchase is paid from the customer's wallet, not theirs)
-  const ownBooking = userId === (viewer.user.principal.id ?? viewer.session.userId);
+  const bookingOwner = booking.userId ?? (found?.ok ? found.booking.user?.id : undefined);
+  const ownBooking = bookingOwner != null && bookingOwner === (viewer.user.principal.id ?? viewer.session.userId);
   const showBalance = !byCard && ownBooking && walletVisible(await paymentFeatures());
 
   return (

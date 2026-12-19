@@ -255,7 +255,7 @@ export function BookingDetail({
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             {b.status === 'Pending' ? (
               <>
-                <PrioritizeDialog booking={b} actor={actor} triggerClassName="w-full sm:w-auto" />
+                <PrioritizeDialog booking={b} actor={actor} ownerId={ownerId} triggerClassName="w-full sm:w-auto" />
                 <CancelDialog
                   key={revealed ? 'revealed' : 'masked'}
                   booking={data.booking}

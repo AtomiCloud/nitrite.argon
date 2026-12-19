@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
-import { ADMIN_RUN, pickSavedPassenger, sgtDate } from './helpers';
+import { ADMIN_RUN, pickDay, pickSavedPassenger, sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -226,22 +226,45 @@ test("admin assisted purchase: gated on and paid from the CUSTOMER's wallet, com
   page,
 }) => {
   test.skip(!ADMIN_RUN, 'needs AUTH_MOCK_ROLES=admin');
-  await reset(page.request, { features: { ...CARD_ONLY, cardBookings: false } });
-  // u-0002 has $0.00 usable: the gate is theirs (not the admin's $48.50), so it says short
+  // every wallet flag stays ON (top-up too): only card bookings are off
+  await reset(page.request, { features: { cardBookings: false } });
+  await page.request.post(`${ZINC_URL}/__mock/admin-ops-users/reset`);
+  const usable = async (id: string) =>
+    ((await (await page.request.get(`${ZINC_URL}/api/v1/User/${id}`)).json()) as { wallet: { usable: number } }).wallet
+      .usable;
+  const adminBefore = await usable('mock-user-0001');
+  // u-0002 has $0.00 usable: the gate is theirs (not the admin's), so it says short, with no Deposit (that would fund the admin)
   await page.goto(checkoutUrl.replace('userId=mock-user-0001', 'userId=u-0002-aaaa-bbbb-cccc'));
   const wallet = page.getByTestId('wallet-card');
   await expect(wallet).toContainText('$0.00', { timeout: 15_000 });
+  await expect(wallet).toContainText("Customer's Balance");
+  await expect(wallet).toContainText("Paid from the customer's wallet balance");
   await expect(wallet.getByRole('alert')).toBeVisible();
+  await expect(wallet.getByRole('link', { name: /deposit/i })).toHaveCount(0);
   // u-0003 has $12.50 usable: enough for the $10.80 fare
   await page.goto(checkoutUrl.replace('userId=mock-user-0001', 'userId=u-0003-aaaa-bbbb-cccc'));
   await expect(wallet).toContainText('$12.50', { timeout: 15_000 });
   await expect(wallet.getByRole('alert')).toHaveCount(0);
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  // staff see another user's saved passengers masked (never bookable), so the admin types the traveller in
+  await page.getByLabel('Full Name').fill('ASSIST CUSTOMER');
+  await page.getByLabel('Passport Number').fill('K7654321C');
+  await page.getByRole('radio', { name: 'Female', exact: true }).click();
+  const now = new Date();
+  await pickDay(
+    page,
+    page.getByRole('button', { name: /Passport Expiry Date|Passport expiry date/ }),
+    `15-${String(now.getMonth() + 1).padStart(2, '0')}-${now.getFullYear() + 5}`,
+  );
   await review(page).click();
   await page.getByRole('dialog').getByTestId('pay').click();
   await expect(page).toHaveURL(/\/bookings\/purchase\/success\?.*userId=u-0003-aaaa-bbbb-cccc/);
   await expect(page.getByTestId('success-message')).toBeVisible();
+  // the wallet is visible (flags on) but this is not the admin's booking: no balance line
   await expect(page.getByTestId('success-balance')).toHaveCount(0);
+  // zinc debited the customer, not the admin
+  expect(await usable('u-0003-aaaa-bbbb-cccc')).toBeCloseTo(1.7, 2);
+  expect(await usable('mock-user-0001')).toBe(adminBefore);
+  await page.request.post(`${ZINC_URL}/__mock/admin-ops-users/reset`);
 });
 
 /**
