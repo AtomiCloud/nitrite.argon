@@ -33,6 +33,10 @@ export type WireFeatures = {
   walletWithdrawal?: boolean;
   walletPurchase?: boolean;
   cardBookings?: boolean;
+  multiTripSubmit?: boolean;
+  maxLinesPerSubmit?: number;
+  payNowEnabled?: boolean;
+  payNowBookings?: boolean;
 };
 
 const STATUSES: readonly CardStatus[] = ['Pending', 'Active', 'Invalid', 'Removed'];
@@ -72,6 +76,12 @@ export function toPaymentFeatures(r: WireFeatures): PaymentFeatures {
     walletTopUp: r.walletTopUp === true,
     walletWithdrawal: r.walletWithdrawal === true,
     walletPurchase: r.walletPurchase === true,
+    multiTripSubmit: r.multiTripSubmit === true,
+    maxLinesPerSubmit:
+      r.multiTripSubmit === true && Number.isInteger(r.maxLinesPerSubmit)
+        ? Math.min(10, Math.max(1, r.maxLinesPerSubmit as number))
+        : 0,
+    payNowBookings: r.payNowBookings === true,
   };
 }
 

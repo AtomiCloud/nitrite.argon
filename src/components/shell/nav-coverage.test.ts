@@ -22,6 +22,9 @@ const ALL_ON: PaymentFeatures = {
   walletTopUp: true,
   walletWithdrawal: true,
   walletPurchase: true,
+  multiTripSubmit: true,
+  maxLinesPerSubmit: 10,
+  payNowBookings: false,
 };
 
 const viewer: ViewerState = {
@@ -43,6 +46,7 @@ const REACHED_FROM_ELSEWHERE: Record<string, string> = {
   '/register': 'redirect for signed-in viewers with no zinc user',
   '/bookings/purchase': 'schedules page "Book" button',
   '/bookings/purchase/success': 'checkout redirect after purchase',
+  '/cart/success': 'cart checkout redirect after the payment',
   '/wallets/deposit': 'wallet page "Deposit" button',
   '/wallets/deposit/success': 'payment gateway return URL',
   '/wallets/deposit/cancel': 'payment gateway return URL',

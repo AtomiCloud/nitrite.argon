@@ -64,6 +64,41 @@ describe('callApi', () => {
     });
   });
 
+  it("reads the code from zinc's real envelope, where the domain problem is the body's `data`", async () => {
+    // Arrange: BookingSubmissionProblem serialises as { detail, code, lines } under `data`
+    const body = {
+      type: `${base}/booking_submission_problem`,
+      title: 'Separate bookings could not be submitted',
+      status: 422,
+      detail: 'The total for these separate bookings has changed',
+      data: { detail: 'x', code: 'price_changed', lines: [] },
+    };
+    const call = async () => {
+      throw response(false, null, body, 422);
+    };
+    // Act
+    const r = await callApi(call, 'fallback');
+    // Assert
+    expect(r).toMatchObject({ ok: false, problem: { status: 422, reason: 'price_changed' } });
+  });
+
+  it('does not read data.code of another problem as its reason (a card refusal keeps its own payload)', async () => {
+    // Arrange
+    const body = {
+      type: `${base}/card_problem`,
+      title: 'Card',
+      status: 409,
+      data: { kind: 'declined', code: 'issuer_declined' },
+    };
+    const call = async () => {
+      throw response(false, null, body, 409);
+    };
+    // Act
+    const r = await callApi(call, 'fallback');
+    // Assert
+    expect(r.ok === false && r.problem.reason).toBeUndefined();
+  });
+
   it('has no reason when the body carries no code', async () => {
     // Arrange
     const call = async () => {

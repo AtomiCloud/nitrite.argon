@@ -1,0 +1,29 @@
+---
+title: 'Cart (several trips, one checkout)'
+description: 'Add trips to a browser cart, price them with zinc quote-lines, check them all out with one card submit-lines.'
+date: 2026-12-19
+status: stable
+tags: [purchase, cart]
+surfaces:
+  - ../surfaces/index.mdx
+---
+
+# Cart
+
+Code: `src/features/cart`. Page: `/cart` (+ `/cart/success`). Entry: "Add to cart" on the checkout (`/bookings/purchase`).
+
+- **When it exists.** Only while zinc's `GET Payment/features` says `multiTripSubmit` (zinc: `Booking:MultiTripSubmitEnabled` and card
+  bookings). Off: no cart link, no "Add to cart", and `/cart` is a 404. `maxLinesPerSubmit` is the cart size limit.
+- **The cart.** One per signed-in user in `localStorage` (`cart:v1:<userId>`), the paid trips are removed when the payment succeeds (a trip added meanwhile stays). Each line is date, time,
+  direction, passenger, priority. The same passenger on the same train is refused (zinc would too).
+- **The price.** Never computed in the browser: `POST Booking/{userId}/quote-lines` is asked again on every change; zinc's per-line `problems`
+  codes (`past_cutoff`, `not_running`, `already_booked`, ...) are shown on the line and block paying.
+- **The payment.** The payment step is a method picker (`methods.ts`): Card now, PayNow slots in beside it and stays hidden until zinc
+  says `payNowBookings`. Card: `POST Booking/{userId}/submit-lines` with an `Idempotency-Key`, the confirmed per-line `expectedCost` and
+  `expectedTotal`. One call creates every booking or none.
+- **Safety.** As the single-trip dialog: the attempt (key + confirmed quote) is stored in `localStorage` (one slot per user, shared by every tab) BEFORE the request leaves, an
+  answer-less failure only offers a re-send with the SAME key (zinc replays), `idempotency_conflict` asks the customer to look, and
+  `price_changed` / `line_problems` book nothing and re-quote.
+- **Shared pieces.** `purchase/passenger-fields.tsx`, `purchase/card-payment-panel.tsx` and `purchase/method-chip.tsx` are used by both the
+  checkout and the cart.
+- **Mock zinc.** `tests/mock-zinc/cart.mjs` (hooks: `GET /__mock/cart`, `POST /__mock/cart/reset {bump, loseAnswer, maxLines}`).

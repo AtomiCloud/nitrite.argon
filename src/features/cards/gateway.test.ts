@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { NO_FEATURES } from './model';
 
 vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({
@@ -42,7 +43,7 @@ describe('zincCardGatewayFor', () => {
     // Act
     const f = await g.features();
     // Assert
-    expect(Object.values(f).every(v => v === false)).toBe(true);
+    expect(f).toEqual(NO_FEATURES);
   });
 
   it('reads the current card, and null for a 404', async () => {

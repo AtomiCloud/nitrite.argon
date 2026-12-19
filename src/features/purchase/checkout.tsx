@@ -1,28 +1,21 @@
 'use client';
-import { ArrowLeft, CircleCheck, CreditCard, ShieldCheck, TrainFront, Wallet, Zap } from 'lucide-react';
+import { ArrowLeft, CreditCard, ShieldCheck, ShoppingCart, TrainFront, Wallet, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { DatePicker } from '@/components/ui/date-picker';
-import { Checkbox } from '@/components/ui/checkbox';
-import { FieldError } from '@/components/ui/field-error';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useFormat } from '@/hooks/use-format';
-import { fromPickerDate, toPickerDate } from '@/lib/time/date-picker';
 import { track } from '@/lib/analytics';
 import type { CostSummary, PassengerSummary, PriorityEligibility } from './model';
 import { priceQuote } from './quote';
 import { brand } from '@/lib/brand';
 import { cn } from '@/lib/utils';
-import { CardEntryPanel } from '@/features/cards/card-entry-panel';
 import { CardBrand, MaskedNumber } from '@/features/cards/card-brand';
-import { brandLabel, cardExpiresBefore, expiryLabel, isOnFile } from '@/features/cards/display';
+import { brandLabel, cardExpiresBefore, isOnFile } from '@/features/cards/display';
 import type { SavedCard } from '@/features/cards/model';
 import { pathHere, useCardSave } from '@/features/cards/use-card-save';
 import type { CardApi } from '@/features/cards/api';
@@ -31,12 +24,16 @@ import { problemMessage } from '@/lib/api/problem';
 import { startNavProgress } from '@/lib/loading';
 import { ReleaseNotice } from '@/features/schedules/release-badge';
 import { schedulesHref, type Direction } from '@/features/schedules/query';
+import { AddedToCartDialog } from '@/features/cart/added-dialog';
+import { addLine, newLineId, readCart, writeCart } from '@/features/cart/store';
 import { ConfirmDialog } from './confirm-dialog';
-import { PassengerPicker } from './passenger-picker';
+import { MethodChip } from './method-chip';
+import { CardPaymentPanel } from './card-payment-panel';
+import { PASSENGER_FIELDS, PassengerFields } from './passenger-fields';
 import { PriceSummary, PriceSummarySheet } from './price-summary-sheet';
 import {
   fromZincDateString,
-  minPassportExpiry,
+  toZincDateString,
   validatePassenger,
   type PassengerDraft,
   type PassengerField,
@@ -61,6 +58,8 @@ export interface CheckoutProps {
   card?: SavedCard | null;
   /** Airwallex env for the inline save-card form ('fake' shows the test form) */
   airwallexEnv?: AirwallexEnv;
+  /** several trips in one checkout: set when zinc has it on and this booking is for the signed-in user */
+  cart?: { userId: string; max: number } | null;
   /** injectable for tests */
   cardApi?: CardApi;
   /** when the server rendered this (changes on every refresh): the server's card then wins over the local one */
@@ -68,7 +67,7 @@ export interface CheckoutProps {
 }
 
 const EMPTY: PassengerDraft = { fullName: '', gender: '', passportNumber: '', passportExpiry: null };
-const FIELDS: PassengerField[] = ['fullName', 'passportNumber', 'passportExpiry', 'gender'];
+const FIELDS = PASSENGER_FIELDS;
 
 /**
  * Checkout for one departure (Mobbin refs: Klook "Complete booking" with
@@ -87,16 +86,17 @@ export function Checkout({
   canDeposit = true,
   options,
   card: initialCard = null,
+  cart = null,
   airwallexEnv = 'demo',
   cardApi,
   loadedAt = 0,
 }: CheckoutProps) {
   const t = useTranslations('bookings.purchase');
   const tf = useTranslations('flow');
-  const tfields = useTranslations('fields');
   const tp = useTranslations('bookingActions.priority');
   const tc = useTranslations('cards');
   const tx = useTranslations('purchaseFlow');
+  const tcart = useTranslations('cart');
   const f = useFormat();
   const router = useRouter();
   const ids = useId();
@@ -261,6 +261,48 @@ export function Checkout({
     setConfirming({ passenger: validation.value, cost: cost.final, quote, method });
   }
 
+  // how many trips the cart holds right after this one was added (opens the "added" sheet)
+  const [added, setAdded] = useState<number | null>(null);
+
+  function addToCart() {
+    if (cart == null) return;
+    if (!validation.ok) {
+      setTouched({ fullName: true, gender: true, passportNumber: true, passportExpiry: true });
+      const first = FIELDS.find(k => errors[k]);
+      if (first) fieldRefs.current[first]?.focus();
+      return;
+    }
+    const v = validation.value;
+    const r = addLine(
+      readCart(cart.userId),
+      {
+        date: query.date,
+        time: query.time,
+        direction: query.direction,
+        passenger: {
+          fullName: v.fullName,
+          gender: v.gender,
+          passportNumber: v.passportNumber,
+          passportExpiry: toZincDateString(v.passportExpiry),
+        },
+        priority: priorityOptIn && priorityOffered,
+        canBoost: priorityOffered,
+      },
+      cart.max,
+      newLineId(),
+    );
+    if (!r.ok) {
+      toast.error(r.reason === 'duplicate' ? tcart('add.duplicate') : tcart('add.full', { max: cart.max }));
+      return;
+    }
+    if (!writeCart(cart.userId, r.lines)) {
+      toast.error(tcart('add.saveFailed'));
+      return;
+    }
+    track('Add To Cart');
+    setAdded(r.lines.length);
+  }
+
   async function reactivate() {
     if (reactivating) return;
     setReactivating(true);
@@ -339,117 +381,21 @@ export function Checkout({
               {t('passengerDetails')}
             </h2>
 
-            {passengers.length > 0 ? (
-              <div className="flex flex-col gap-1.5">
-                <Label id={`${ids}-saved-label`} htmlFor={`${ids}-saved`} className="text-sm font-medium">
-                  {tf('savedPassengers')}
-                </Label>
-                <PassengerPicker
-                  id={`${ids}-saved`}
-                  labelId={`${ids}-saved-label`}
-                  passengers={passengers}
-                  selected={selected}
-                  onSelect={choose}
-                />
-              </div>
-            ) : null}
-
-            <Field id={`${ids}-name`} label={tfields('fullName')} error={shownError('fullName')}>
-              <div className="relative">
-                <Input
-                  id={`${ids}-name`}
-                  ref={el => {
-                    fieldRefs.current.fullName = el;
-                  }}
-                  autoComplete="name"
-                  autoCapitalize="characters"
-                  enterKeyHint="next"
-                  placeholder={t('fullNamePlaceholder')}
-                  value={draft.fullName}
-                  aria-invalid={shownError('fullName') ? true : undefined}
-                  aria-describedby={shownError('fullName') ? `${ids}-name-err` : undefined}
-                  onChange={e => update('fullName', e.target.value)}
-                  className="h-12 pr-10 text-base"
-                />
-                <ValidMark show={isValid('fullName')} label={tx('fieldOk')} />
-              </div>
-            </Field>
-
-            <Field id={`${ids}-pp`} label={tfields('passportNumber')} error={shownError('passportNumber')}>
-              <div className="relative">
-                <Input
-                  id={`${ids}-pp`}
-                  ref={el => {
-                    fieldRefs.current.passportNumber = el;
-                  }}
-                  autoCapitalize="characters"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  enterKeyHint="next"
-                  placeholder={t('passportNumberPlaceholder')}
-                  value={draft.passportNumber}
-                  aria-invalid={shownError('passportNumber') ? true : undefined}
-                  aria-describedby={shownError('passportNumber') ? `${ids}-pp-err` : undefined}
-                  onChange={e => update('passportNumber', e.target.value.trim())}
-                  className="h-12 pr-10 text-base uppercase"
-                />
-                <ValidMark show={isValid('passportNumber')} label={tx('fieldOk')} />
-              </div>
-            </Field>
-
-            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <Field
-                id={`${ids}-exp`}
-                label={t('passportExpiry')}
-                hint={tf('passportExpiryHelp')}
-                error={shownError('passportExpiry')}
-              >
-                <DatePicker
-                  id={`${ids}-exp`}
-                  labelId={`${ids}-exp-label`}
-                  ref={el => {
-                    fieldRefs.current.passportExpiry = el;
-                  }}
-                  size="lg"
-                  value={draft.passportExpiry ? fromPickerDate(draft.passportExpiry) : undefined}
-                  placeholder={tf('passportExpiryPick')}
-                  min={fromPickerDate(minPassportExpiry(travelDate))}
-                  max={fromPickerDate(new Date(travelDate.getFullYear() + 30, 11, 31))}
-                  aria-invalid={shownError('passportExpiry') ? true : undefined}
-                  aria-describedby={shownError('passportExpiry') ? `${ids}-exp-err` : `${ids}-exp-hint`}
-                  onChange={d => update('passportExpiry', d ? toPickerDate(d) : null)}
-                />
-              </Field>
-
-              <Field id={`${ids}-gender`} label={tfields('gender')} error={shownError('gender')}>
-                <ToggleGroup
-                  id={`${ids}-gender`}
-                  type="single"
-                  variant="outline"
-                  value={draft.gender}
-                  onValueChange={v => update('gender', v)}
-                  aria-invalid={shownError('gender') ? true : undefined}
-                  className="h-12"
-                  ref={el => {
-                    fieldRefs.current.gender = el;
-                  }}
-                >
-                  <ToggleGroupItem value="M" aria-label={t('male')} className="h-12 w-16 text-base">
-                    M
-                  </ToggleGroupItem>
-                  <ToggleGroupItem value="F" aria-label={t('female')} className="h-12 w-16 text-base">
-                    F
-                  </ToggleGroupItem>
-                </ToggleGroup>
-              </Field>
-            </div>
-
-            {canSave ? (
-              <label htmlFor={`${ids}-save`} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-                <Checkbox id={`${ids}-save`} checked={save} onCheckedChange={v => setSave(v === true)} />
-                {t('savePassenger')}
-              </label>
-            ) : null}
+            <PassengerFields
+              ids={ids}
+              passengers={passengers}
+              selected={selected}
+              onChoose={choose}
+              draft={draft}
+              onUpdate={update}
+              shownError={shownError}
+              isValid={isValid}
+              fieldRef={k => el => {
+                fieldRefs.current[k] = el;
+              }}
+              travelDate={travelDate}
+              save={canSave ? { checked: save, onChange: setSave } : undefined}
+            />
           </section>
 
           {priorityOffered ? (
@@ -477,6 +423,15 @@ export function Checkout({
                 </div>
                 <Switch id={`${ids}-prio`} checked={priorityOptIn} onCheckedChange={setPriorityOptIn} />
               </div>
+            </section>
+          ) : null}
+          {cart != null ? (
+            <section className="surface flex flex-col gap-3 p-5" data-testid="cart-offer">
+              <p className="text-muted-foreground text-sm">{tcart('add.hint')}</p>
+              <Button size="lg" variant="outline" className="w-full" onClick={addToCart} data-testid="add-to-cart">
+                <ShoppingCart aria-hidden="true" />
+                {tcart('add.button')}
+              </Button>
             </section>
           ) : null}
         </div>
@@ -545,118 +500,21 @@ export function Checkout({
           ) : null}
 
           {method === 'card' ? (
-            <section
-              ref={cardRef}
-              aria-labelledby={`${ids}-card`}
-              className="surface flex flex-col gap-3 p-5"
-              data-testid="card-payment"
-            >
-              <h2 id={`${ids}-card`} className="border-catch border-l-4 pl-3 text-xl font-extrabold">
-                {t('payHow')}
-              </h2>
-
-              {cardDeclined && onFile ? (
-                <div
-                  role="alert"
-                  data-testid="checkout-card-declined"
-                  className="bg-danger-soft text-danger-soft-foreground flex flex-col gap-2 rounded-xl p-3 text-sm font-medium"
-                >
-                  <p>{t('cardDeclined')}</p>
-                  {onFile.canReactivate ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="bg-card text-foreground w-fit"
-                      loading={reactivating}
-                      loadingLabel={tc('invalid.reactivating')}
-                      onClick={reactivate}
-                    >
-                      {tc('invalid.reactivate')}
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
-
-              {cardExpiring ? (
-                <p
-                  role="alert"
-                  data-testid="checkout-card-expiring"
-                  className="bg-danger-soft text-danger-soft-foreground rounded-xl p-3 text-sm font-medium"
-                >
-                  {t('cardExpiresBeforeTrip')}
-                </p>
-              ) : null}
-
-              {onFile ? (
-                <div
-                  className="bg-secondary flex items-center gap-3 rounded-xl py-1.5 pr-1.5 pl-3"
-                  data-testid="checkout-card"
-                  role="group"
-                  aria-label={tx('cardRowLabel')}
-                >
-                  <CardBrand brand={onFile.brand} />
-                  <span className="flex min-w-0 flex-1 flex-col text-sm font-medium">
-                    <span className="truncate">
-                      {brandLabel(onFile.brand) ?? tc('card.fallbackBrand')} <MaskedNumber last4={onFile.last4} />
-                    </span>
-                    {expiryLabel(onFile.expMonth, onFile.expYear) ? (
-                      <span className="text-muted-foreground text-xs font-normal">
-                        {tc('card.expires', { date: expiryLabel(onFile.expMonth, onFile.expYear) ?? '' })}
-                      </span>
-                    ) : null}
-                  </span>
-                  {cardSave.phase === 'idle' ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-11 shrink-0 md:h-9"
-                      aria-label={t('changeCard')}
-                      onClick={() => {
-                        setCardError('');
-                        void cardSave.begin(pathHere());
-                      }}
-                      data-testid="checkout-add-card"
-                    >
-                      {tx('change')}
-                    </Button>
-                  ) : null}
-                </div>
-              ) : (
-                <p className="text-muted-foreground text-sm" data-testid="checkout-card-needed">
-                  {t('cardNeeded')}
-                </p>
-              )}
-
-              <CardEntryPanel save={cardSave} bare />
-
-              {cardSave.phase === 'idle' && onFile == null ? (
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    size="sm"
-                    variant="catch"
-                    onClick={() => {
-                      setCardError('');
-                      void cardSave.begin(pathHere());
-                    }}
-                    data-testid="checkout-add-card"
-                  >
-                    {tc('actions.add')}
-                  </Button>
-                </div>
-              ) : null}
-
-              {cardSave.error || cardError ? (
-                <p role="alert" className="text-destructive text-sm" data-testid="checkout-card-error">
-                  {cardSave.error || cardError}
-                </p>
-              ) : null}
-
-              <p className="flex items-start gap-1.5 text-sm font-semibold" data-testid="nothing-charged-now">
-                <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                {t('cardNothingNow')}
-              </p>
-              <p className="text-muted-foreground text-xs">{t('cardWhen')}</p>
-            </section>
+            <CardPaymentPanel
+              sectionRef={cardRef}
+              ids={ids}
+              onFile={onFile}
+              cardDeclined={cardDeclined}
+              cardExpiring={cardExpiring}
+              reactivating={reactivating}
+              onReactivate={reactivate}
+              cardSave={cardSave}
+              cardError={cardError}
+              onBegin={() => {
+                setCardError('');
+                void cardSave.begin(pathHere());
+              }}
+            />
           ) : null}
 
           {method === 'wallet' ? (
@@ -719,6 +577,12 @@ export function Checkout({
         </div>
       </div>
 
+      <AddedToCartDialog
+        count={added}
+        onClose={() => setAdded(null)}
+        anotherHref={schedulesHref(query.date, query.direction)}
+      />
+
       <ConfirmDialog
         open={confirming != null}
         onOpenChange={open => {
@@ -755,102 +619,4 @@ export function Checkout({
       />
     </div>
   );
-}
-
-function Field({
-  id,
-  label,
-  hint,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label id={`${id}-label`} htmlFor={id} className="text-sm font-medium">
-        {label}
-      </Label>
-      {children}
-      {error ? (
-        <FieldError id={`${id}-err`}>{error}</FieldError>
-      ) : hint ? (
-        <p id={`${id}-hint`} className="text-muted-foreground text-xs">
-          {hint}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-/** Card / Wallet as a radio chip: a 20px radio, the label, and a second line saying what it means (Mobbin refs: Airbnb method sheet, Gojek payment picker). */
-function MethodChip({
-  active,
-  onPick,
-  testId,
-  icon,
-  label,
-  detail,
-  warn = false,
-}: {
-  active: boolean;
-  onPick: () => void;
-  testId: string;
-  icon: React.ReactNode;
-  label: string;
-  detail: React.ReactNode;
-  /** the detail line is a problem (a short wallet) */
-  warn?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={active}
-      tabIndex={active ? 0 : -1}
-      onClick={onPick}
-      data-testid={testId}
-      className={cn(
-        'focus-visible:outline-ink flex min-h-14 min-w-0 items-center gap-3 rounded-2xl border-2 px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
-        active ? 'border-ink bg-sun text-sun-foreground shadow-pop-sm' : 'bg-card hover:bg-secondary',
-      )}
-    >
-      <span
-        aria-hidden="true"
-        data-testid={`${testId}-radio`}
-        className="border-ink flex size-5 shrink-0 items-center justify-center rounded-full border-2 bg-white"
-      >
-        {active ? <span className="bg-ink size-2.5 rounded-full" /> : null}
-      </span>
-      <span className="flex min-w-0 flex-col">
-        <span className="flex items-center gap-1.5 text-sm font-bold">
-          {icon}
-          {label}
-        </span>
-        <span
-          className={cn('text-xs break-words', warn ? 'text-destructive font-semibold' : 'text-muted-foreground')}
-          data-testid={`${testId}-detail`}
-        >
-          {detail}
-        </span>
-      </span>
-    </button>
-  );
-}
-
-/** A green check inside a field whose value passes the rules; the word is for screen readers. */
-function ValidMark({ show, label }: { show: boolean; label: string }) {
-  return show ? (
-    <span
-      className="text-success pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
-      data-testid="field-valid"
-    >
-      <CircleCheck className="size-4" aria-hidden="true" />
-      <span className="sr-only">{label}</span>
-    </span>
-  ) : null;
 }

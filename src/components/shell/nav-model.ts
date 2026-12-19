@@ -1,5 +1,6 @@
 import type { ViewerState } from '@/lib/auth/viewer';
 import { walletVisible, type PaymentFeatures } from '@/features/cards/model';
+import { cartMethods } from '@/features/cart/methods';
 
 /**
  * Serializable nav for the header, the mobile tab bar and the account sheet.
@@ -12,7 +13,9 @@ import { walletVisible, type PaymentFeatures } from '@/features/cards/model';
  */
 export interface NavLink {
   /** stable id for the few links other shell parts look up (the balance chip finds the wallet link) */
-  id?: 'wallet';
+  id?: 'wallet' | 'cart';
+  /** the cart link: whose browser cart the count badge reads */
+  cartUserId?: string;
   href: string;
   /** key under the `shell` or `account` catalog namespace */
   label: { ns: 'shell' | 'account'; key: string };
@@ -27,6 +30,7 @@ export type NavIcon =
   | 'book'
   | 'trips'
   | 'wallet'
+  | 'cart'
   | 'account'
   | 'passengers'
   | 'withdrawals'
@@ -92,6 +96,18 @@ export function navModel(viewer: ViewerState, features: PaymentFeatures): NavMod
     primary: [
       { href: '/schedules', label: { ns: 'shell', key: 'book' }, icon: 'book', match: ['/bookings/purchase'] },
       { href: mine('/bookings'), label: { ns: 'shell', key: 'trips' }, icon: 'trips', exclude: ['/bookings/purchase'] },
+      // several trips, one payment: only while zinc accepts it (and something can pay it)
+      ...(cartMethods(features).initial != null
+        ? [
+            {
+              id: 'cart' as const,
+              href: '/cart',
+              label: { ns: 'shell' as const, key: 'cart' },
+              icon: 'cart' as const,
+              cartUserId: uid,
+            },
+          ]
+        : []),
       ...(showWallet
         ? [
             {

@@ -1,3 +1,4 @@
+import { cartMethods } from '@/features/cart/methods';
 import { paymentOptions } from '@/features/purchase/payment-options';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
@@ -38,6 +39,11 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
   };
   // card-only fork: the card is the way to pay unless zinc still has the wallet on (or an admin buys for a user)
   const options = paymentOptions({ features, isAdmin: viewer.isAdmin, forSelf: query.userId === ownUserId });
+  // several trips in one payment (the cart): only when zinc accepts it, and only for the signed-in user's own booking
+  const cart =
+    query.userId === ownUserId && cartMethods(features).initial != null
+      ? { userId: ownUserId, max: features.maxLinesPerSubmit }
+      : null;
   // the checkout data and the saved card are independent: one round trip to zinc, not two in a row
   const [data, saved] = await Promise.all([
     loadPurchase(viewer.session.accessToken, query, { isAdmin: viewer.isAdmin, ownUserId }),
@@ -59,6 +65,7 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
           wallet={viewer.user.wallet?.usable ?? 0}
           canDeposit={features.walletTopUp}
           options={options}
+          cart={cart}
           card={saved.ok ? saved.data : null}
           airwallexEnv={airwallexEnv()}
           loadedAt={renderStamp()}
