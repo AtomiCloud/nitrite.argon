@@ -70,7 +70,7 @@ export function makeRoutes({ json, problem, zincProblem }) {
     ],
     [
       'GET',
-      /^\/api\/v1\/User\/(?!mock-user-0001$|mock-auto-)([^/]+)$/,
+      /^\/api\/v1\/User\/(?!mock-user-0001$|mock-auto-|mock-anon)([^/]+)$/,
       (res, [id]) => {
         const u = find(id);
         return u ? json(res, 200, detail(u)) : problem(res, 404, 'Not Found', 'user not found');

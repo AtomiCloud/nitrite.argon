@@ -4,9 +4,14 @@ import { CalendarDate } from '@internationalized/date';
 import { Bold, Plus, Trash2 } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import * as React from 'react';
+import { createPortal } from 'react-dom';
+import { toast } from 'sonner';
 import { StatusBadge, type Tone } from '@/components/data/status-badge';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { BrandLoader, LoaderBlock } from '@/components/brand/brand-loader';
+import { LoadingSeal } from '@/components/brand/loading-seal';
+import { PendingLink } from '@/components/shell/pending-link';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CopyButton } from '@/components/ui/copy-button';
 import { DatePicker, DateRangePicker } from '@/components/ui/date-picker';
@@ -14,6 +19,7 @@ import { FieldError, fieldErrorProps } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Toggle } from '@/components/ui/toggle';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -172,6 +178,123 @@ function LoadDemo({ c }: { c: Copy }) {
   );
 }
 
+/** A save that takes `ms`: shows the debounce (no loader for a quick one; at least ~400ms once it shows). */
+function TimedSave({ ms, label, testId }: { ms: number; label: string; testId: string }) {
+  const [busy, setBusy] = React.useState(false);
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      data-testid={testId}
+      loading={busy}
+      onClick={() => {
+        setBusy(true);
+        window.setTimeout(() => setBusy(false), ms);
+      }}
+    >
+      {label}
+    </Button>
+  );
+}
+
+/** A page placeholder as a route shows one: the skeleton with the seal (keyed, so React swaps it out whole). */
+function DemoPlaceholder({ testId }: { testId: string }) {
+  return (
+    <div key={testId} className="flex h-64 flex-col gap-3" data-testid={testId}>
+      <Skeleton className="h-8 w-48 rounded-lg" />
+      <Skeleton className="h-40 w-full rounded-2xl" />
+      <LoadingSeal className="top-4" />
+    </div>
+  );
+}
+
+/**
+ * A section that loads for `ms` behind a page placeholder, then swaps to its content the way React swaps a route's
+ * loading fallback: shows the page-loader debounce and its minimum (src/lib/route-hold.ts). With `nestedMs` the
+ * content first arrives with its own nested placeholder (a Suspense fallback of the same navigation) for that long.
+ */
+function PlaceholderDemo({
+  ms,
+  nestedMs,
+  overlayMs,
+  testId,
+}: {
+  ms: number;
+  nestedMs?: number;
+  /** the loaded content opens a full-screen layer of its own (a portal into <body>, like the card-saving screen) */
+  overlayMs?: number;
+  testId: string;
+}) {
+  const [phase, setPhase] = React.useState<'idle' | 'loading' | 'nested' | 'done'>('idle');
+  const [overlay, setOverlay] = React.useState(false);
+  return (
+    <div className="flex flex-col gap-3">
+      <Button
+        variant="outline"
+        size="sm"
+        className="self-start"
+        data-testid={testId}
+        onClick={() => {
+          setPhase('loading');
+          const done = ms + (nestedMs ?? 0);
+          if (nestedMs) window.setTimeout(() => setPhase('nested'), ms);
+          window.setTimeout(() => setPhase('done'), done);
+          if (overlayMs) {
+            window.setTimeout(() => setOverlay(true), done);
+            window.setTimeout(() => setOverlay(false), done + overlayMs);
+          }
+          window.setTimeout(() => setPhase('idle'), done + 2500); // tidy up the demo's fixed bar
+        }}
+      >
+        Load a section ({(ms + (nestedMs ?? 0)) / 1000}s{nestedMs ? ', nested' : ''}
+        {overlayMs ? ', opens a full-screen layer' : ''})
+      </Button>
+      {overlay &&
+        createPortal(
+          <div
+            className="bg-background fixed inset-0 z-[100] flex items-center justify-center text-lg font-bold"
+            data-testid={`${testId}-overlay`}
+          >
+            Saving your card…
+          </div>,
+          document.body,
+        )}
+      {phase === 'loading' ? (
+        <DemoPlaceholder key="placeholder" testId={`${testId}-placeholder`} />
+      ) : phase === 'nested' ? (
+        <div key="nested" className="flex flex-col gap-3" data-testid={`${testId}-partial`}>
+          <p className="font-bold">Part of the section</p>
+          <DemoPlaceholder testId={`${testId}-nested`} />
+        </div>
+      ) : phase === 'done' ? (
+        <div
+          key="content"
+          className="flex h-64 items-center justify-center rounded-2xl border-2"
+          data-testid={`${testId}-content`}
+        >
+          <Button
+            variant="outline"
+            data-testid={`${testId}-action`}
+            onClick={() => {
+              const w = window as unknown as { __demoClicks?: number };
+              w.__demoClicks = (w.__demoClicks ?? 0) + 1;
+            }}
+          >
+            Loaded: an action
+          </Button>
+          {/* like checkout's mobile total bar: fixed, above the page (z-40); must stay hidden during a hold too */}
+          <div
+            className="bg-primary text-primary-foreground fixed inset-x-0 bottom-0 z-40 p-3 text-center"
+            data-testid={`${testId}-bar`}
+          >
+            Fixed bar of the loaded section
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /** Design-review content (AUTH_MOCK only): one of everything in every state, inside the app layout's <main>. */
 export function Gallery() {
   const locale = useLocale();
@@ -238,6 +361,66 @@ export function Gallery() {
             <Plus aria-hidden="true" />
           </Button>
         </div>
+      </Section>
+
+      <Section id="g-loaders" title="Loaders">
+        <p className="text-muted-foreground text-sm">
+          The SnatcherSeal loader: the seal&apos;s ball bobbing on the sea. Nothing spins, and the pointer never
+          changes. Inline at 14, 16 and 20px; the section size for a list still loading.
+        </p>
+        <div className="flex flex-wrap items-center gap-5" data-testid="g-loader-sizes">
+          <BrandLoader className="size-3.5" />
+          <BrandLoader className="size-4" />
+          <BrandLoader className="size-5" />
+          <span className="bg-primary text-primary-foreground inline-flex rounded-lg p-2">
+            <BrandLoader className="size-5" />
+          </span>
+          <span className="bg-catch text-catch-foreground inline-flex rounded-lg p-2">
+            <BrandLoader className="size-5" />
+          </span>
+          <span className="bg-block text-block-foreground inline-flex rounded-lg p-2">
+            <BrandLoader className="size-5" />
+          </span>
+          <span className="text-muted-foreground inline-flex items-center gap-2 text-sm">
+            <BrandLoader className="size-4" />
+            Loading latest check…
+          </span>
+        </div>
+        <LoaderBlock label="Loading payments…" className="bg-secondary rounded-xl" />
+        <div className="flex flex-wrap items-center gap-3">
+          <PendingLink
+            href="/sign-in?returnTo=/ui-gallery"
+            data-slot="button"
+            data-variant="catch"
+            data-testid="g-sign-in"
+            className={buttonVariants({ variant: 'catch', size: 'sm' })}
+          >
+            Sign in
+          </PendingLink>
+          <Button
+            variant="outline"
+            size="sm"
+            data-testid="g-toast-loading"
+            onClick={() => toast.loading('Snatching your ticket…', { id: 'g-loading' })}
+          >
+            Show a loading toast
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => toast.dismiss('g-loading')}>
+            Hide it
+          </Button>
+        </div>
+        <p className="text-muted-foreground text-sm">
+          Debounced: a button goes busy at once, but shows the loader only if the wait lasts ~300ms, then keeps it at
+          least ~400ms.
+        </p>
+        <div className="flex flex-wrap items-center gap-3" data-testid="g-debounce">
+          <TimedSave ms={150} label="Quick save (0.15s)" testId="g-debounce-quick" />
+          <TimedSave ms={380} label="Just over (0.38s)" testId="g-debounce-edge" />
+          <TimedSave ms={1500} label="Slow save (1.5s)" testId="g-debounce-slow" />
+        </div>
+        <PlaceholderDemo ms={450} testId="g-placeholder" />
+        <PlaceholderDemo ms={450} nestedMs={1000} testId="g-placeholder-nested" />
+        <PlaceholderDemo ms={450} overlayMs={150} testId="g-placeholder-overlay" />
       </Section>
 
       <Section id="g-states" title={c.states}>

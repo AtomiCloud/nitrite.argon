@@ -16,7 +16,8 @@ export default function Loading() {
       <div className="mx-auto w-full max-w-3xl px-4">
         <RowSkeleton rows={5} />
       </div>
-      <LoadingSeal />
+      {/* below the navy header block, on the paper of the list (the seal reads on paper, not on navy) */}
+      <LoadingSeal className="top-[300px] md:top-[330px]" />
     </div>
   );
 }

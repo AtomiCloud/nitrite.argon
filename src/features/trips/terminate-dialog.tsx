@@ -1,5 +1,5 @@
 'use client';
-import { AlertTriangle, Loader2, Trash2 } from 'lucide-react';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
@@ -24,6 +24,7 @@ import { describeFee } from './fee';
 import { NameChip, NameConfirm } from './name-confirm';
 import { STICKY_FOOTER } from './trip-bits';
 import { ownerScope, type Actor } from './types';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 /**
  * Terminate a Completed booking (argon TerminateBooking). The configurable
@@ -127,7 +128,7 @@ export function TerminateDialog({
           <AlertDescription>
             {feeLoading && !feeRetrying ? (
               <span className="inline-flex items-center gap-2" role="status">
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <BrandLoader className="size-4" />
                 {t('feeLoading')}
               </span>
             ) : feeFailed || fee == null ? (

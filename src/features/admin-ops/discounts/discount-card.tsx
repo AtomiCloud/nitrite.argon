@@ -1,5 +1,4 @@
 'use client';
-import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -14,6 +13,7 @@ import { callApi, problemMessage } from '@/lib/api/problem';
 import { DeleteDiscountDialog } from './delete-dialog';
 import { DiscountFormDialog } from './discount-form-dialog';
 import { buildToggleReq, displayDiscount, matcherChips } from './logic';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 export function DiscountCard({ discount: d }: { discount: DiscountPrincipalRes }) {
   const t = useTranslations('discounts.list');
@@ -121,12 +121,13 @@ export function DiscountCard({ discount: d }: { discount: DiscountPrincipalRes }
           <Switch
             checked={enabled}
             disabled={busy}
+            aria-busy={busy || undefined}
             onCheckedChange={toggle}
             aria-label={to('enableSwitch', { name })}
             data-testid="discount-switch"
           />
           {ts(`discountEnabled.${String(!enabled)}`)}
-          {busy ? <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
+          {busy ? <BrandLoader className="size-3.5" /> : null}
         </label>
       </RowCell>
 

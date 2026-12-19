@@ -3,7 +3,7 @@
 import { useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { FileText, RotateCw, LoaderCircle, AlertTriangle } from 'lucide-react';
+import { FileText, RotateCw, AlertTriangle } from 'lucide-react';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { DataTable } from '@/components/data/data-table';
 import { EmptyState } from '@/components/data/empty-state';
@@ -28,6 +28,7 @@ import { useInvoices } from './use-invoices';
 import { InvoiceSettings } from './invoice-settings';
 import { ManualPricing } from './manual-pricing';
 import { Button, Field, Hint, Kpis, Section, selectClass } from './invoice-ui';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 export function InvoicesView({
   data,
@@ -102,7 +103,12 @@ export function InvoicesView({
             </option>
           ))}
         </select>
-        {navigating && <LoaderCircle className="size-4 animate-spin" aria-label={all('actions.loading')} />}
+        {navigating && (
+          <span role="status" className="inline-flex">
+            <BrandLoader className="size-4" />
+            <span className="sr-only">{all('actions.loading')}</span>
+          </span>
+        )}
       </div>
       {c.blocked.length > 0 && !c.loading && (
         <Alert variant="destructive">

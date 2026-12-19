@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Slot } from 'radix-ui';
+import { BusyLayers } from './busy-layers';
 
 /*
  * Chunky buttons with a solid "3D" bottom edge that presses in (Duolingo ref).
@@ -69,28 +69,25 @@ type ButtonProps = React.ComponentProps<'button'> &
     /**
      * Pass a boolean (even `false`) to make the button loading-capable: it renders its idle AND busy content
      * stacked in one grid cell, so the button is as wide as the wider of the two before anything is tapped and
-     * never moves its neighbours. Busy shows a spinner in place of the leading icon (a trailing icon stays), sets
+     * never moves its neighbours. Busy shows the brand loader in place of the leading icon (a trailing icon stays), sets
      * `disabled` + `aria-busy`, and hides the idle content from assistive tech (and the other way round).
      * Ignored with `asChild` (a Slot takes exactly one child). Leave it undefined for a plain button.
      */
     loading?: boolean;
     /** What the busy state says instead of the label ("Saving…"). Defaults to the idle label. */
     loadingLabel?: React.ReactNode;
+    /**
+     * Busy normally disables the button. A full-page hop (log out) passes `false` once its double-press guard is over,
+     * so it stays visibly busy but can retry a navigation the user stopped (see `useLeaving`).
+     */
+    busyDisables?: boolean;
+    /**
+     * Show the loader on the press instead of debouncing it (only for a control that leaves the page: log out). Every
+     * other button goes busy (`disabled`, `aria-busy`) at once but shows its loader only if the wait lasts ~300ms,
+     * and then for at least ~400ms (src/lib/loading.ts), so a fast save never flickers.
+     */
+    instantLoader?: boolean;
   };
-
-/**
- * The busy content: the spinner takes the leading icon's place, so a first child that is an icon (an <svg> or a
- * component such as a lucide icon) is dropped; a trailing icon stays.
- */
-function withoutLeadingIcon(children: React.ReactNode): React.ReactNode {
-  const kids = React.Children.toArray(children);
-  const first = kids[0];
-  const isIcon = React.isValidElement(first) && (first.type === 'svg' || typeof first.type !== 'string');
-  return isIcon ? kids.slice(1) : kids;
-}
-
-/** One of the two stacked states of a loading-capable button. */
-const LAYER = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-[inherit]';
 
 function Button({
   className,
@@ -99,6 +96,8 @@ function Button({
   asChild = false,
   loading,
   loadingLabel,
+  busyDisables = true,
+  instantLoader = false,
   disabled,
   children,
   ...props
@@ -114,30 +113,14 @@ function Button({
       data-size={size}
       data-loading={busy ? 'true' : undefined}
       aria-busy={busy ? true : undefined}
-      disabled={disabled || busy}
+      disabled={disabled || (busy && busyDisables)}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     >
       {capable ? (
-        <span className="inline-grid items-center justify-items-center gap-[inherit]">
-          <span
-            data-slot="button-idle"
-            aria-hidden={busy || undefined}
-            inert={busy}
-            className={cn(LAYER, busy && 'invisible')}
-          >
-            {children}
-          </span>
-          <span
-            data-slot="button-busy"
-            aria-hidden={!busy || undefined}
-            inert={!busy}
-            className={cn(LAYER, !busy && 'invisible')}
-          >
-            <Loader2 data-slot="button-spinner" aria-hidden="true" className="animate-spin" />
-            {loadingLabel ?? withoutLeadingIcon(children)}
-          </span>
-        </span>
+        <BusyLayers busy={busy} loadingLabel={loadingLabel} delay={instantLoader ? 0 : undefined}>
+          {children}
+        </BusyLayers>
       ) : (
         children
       )}

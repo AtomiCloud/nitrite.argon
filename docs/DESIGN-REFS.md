@@ -187,6 +187,22 @@ with the caller's through `cn()`, never an unlayered CSS rule (that would beat `
 perched seals into the flow). `seal-motion.spec.ts` checks the computed position and that every seal stays in the
 viewport on the landing, register, profile, a footer page and the 404.
 
+**The brand loader** (`src/components/brand/brand-loader.tsx`) is the only "busy" mark: the seal's coral ball
+bobbing on a rolling sea wave, never a spinning ring. Inline it is icon-sized (14–20px; a 2px wave line and an
+ink-edged ball in `currentColor`, so it reads on navy, coral and cream); `LoaderBlock` is the section size with a
+sky-blue sea for a list still loading. It is always `aria-hidden` beside its busy words. Controls that leave the page
+(sign-in, the landing CTA, log out) show it from the press until the next page takes over (`PendingLink`,
+`useLeaving`). The pointer never changes: no `progress` / `wait` cursor anywhere (a unit test guards it). With
+reduced motion it is a still pose. Screens: `docs/screens/brand-loader/`.
+
+**Loaders are debounced** (`LOADER_DELAY_MS` / `LOADER_MIN_MS` in `src/lib/loading.ts`, mirrored as CSS vars in
+`loading.css`): a loader shows only once a wait has lasted ~300ms, so a fast connection never flashes one, and once
+shown it stays at least ~400ms so it never blinks. Page loads REPLACE the content area in place (the page skeleton with
+the seal on a soft paper glow: no card, no scrim; header and nav stay, like a native app); `src/lib/route-hold.ts` (an inline script, so it also covers hard loads before hydration) keeps a
+just-shown placeholder up for its minimum. Buttons go busy (`disabled`, `aria-busy`) on the press, but swap to the
+loader only after the delay (`useLoaderGate`). Sign in, Log out and the landing CTA show it on the press.
+The seal in the page loaders is the shared `Mascot` (`src/components/brand/seal.tsx`, art in `public/brand/seal/`).
+
 **Full-page states** get one large centred seal and one message (BunnyBooker's pattern): `SealLoader` (loading),
 the error page and `ProblemState` (worried).
 
@@ -195,6 +211,7 @@ The [motion tests](../tests/e2e/seal-motion.spec.ts) sample the blink between ke
 | Animation                     | Where                                                 | Trigger          | Feel                                                |
 | ----------------------------- | ----------------------------------------------------- | ---------------- | --------------------------------------------------- |
 | `wave-drift`                  | every wave edge                                       | always           | 22–34s seamless drift; back wave runs the other way |
+| `loader-bob` + `loader-roll`  | brand loader: buttons, toasts, lists, pickers, admin  | while busy       | ball bobs on a rolling wave, 1.4s; nothing rotates  |
 | `reveal`, `reveal-left/right` | landing steps, facts, why list                        | scroll into view | rise / slide in                                     |
 | `step-float`                  | step illustrations                                    | always           | 8px bob, 6s                                         |
 | `sticker-float`               | hero stickers                                         | always           | gentle bob keeping the tilt                         |

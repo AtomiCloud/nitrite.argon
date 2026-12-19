@@ -121,6 +121,8 @@ export function HeroSearch({ todayIso, signedIn }: { todayIso: string; signedIn:
           size="lg"
           className="h-12 self-end px-6 text-base"
           loading={pending || leaving}
+          // the landing's entry points answer on the press, signed in (router push) or out (sign-in hop)
+          instantLoader
         >
           {tc('cta')}
           <ArrowRight className="transition-transform group-hover:translate-x-0.5" />

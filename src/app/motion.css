@@ -29,6 +29,7 @@
   --loop-wave: 5200ms;
   --loop-watch: 5600ms;
   --loop-fret: 3400ms;
+  --loop-loader: 1400ms; /* brand loader beat: fast enough to read as "busy", calm enough not to nag */
   /* easings */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -364,6 +365,20 @@
     animation-direction: reverse;
   }
 
+  /* ── Brand loader (src/components/brand/brand-loader.tsx) ─────────────────
+   * The ball bobs (a small squash as it lands), the sea rolls one wavelength per beat; the back wave runs the other
+   * way, slower. Nothing rotates. Reduced motion: the still rest pose. */
+  .brand-loader-ball {
+    animation: loader-bob var(--loop-loader) var(--ease-sine) infinite;
+  }
+  .brand-loader-sea {
+    animation: loader-roll var(--loop-loader) linear infinite;
+  }
+  .brand-loader-sea-back {
+    animation-duration: calc(var(--loop-loader) * 1.5);
+    animation-direction: reverse;
+  }
+
   /* ── Live / status ─────────────────────────────────────────────────────── */
   .live-dot::after {
     content: '';
@@ -443,6 +458,34 @@
   }
   to {
     transform: translateX(-50%);
+  }
+}
+/* brand loader: geometry the rest pose and the motion share */
+.brand-loader-ball {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes loader-bob {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.1, 0.88);
+  }
+  18% {
+    transform: translateY(-1px) scale(0.96, 1.05);
+  }
+  50% {
+    transform: translateY(-4.5px) scale(1);
+  }
+  82% {
+    transform: translateY(-1px) scale(0.98, 1.03);
+  }
+}
+@keyframes loader-roll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-12px);
   }
 }
 @keyframes live-ring {

@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { signInEnabled } from '@/lib/env.server';
 import { formatMoney } from '@/lib/i18n/format';
 import type { SupportedLocale } from '@/lib/i18n/resolve';
 import { AccountMenu } from './account-menu';
 import { Logo } from './logo';
+import { PendingLink } from './pending-link';
 import { NavIcon } from './nav-icon';
 import type { NavModel } from './nav-model';
 import { NavLinkItem } from './nav-link-item';
@@ -52,9 +53,16 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
               <PreferencesMenu />
               {/* no Logto app yet: nothing to sign in to, so no button (see signInEnabled) */}
               {signInEnabled() ? (
-                <Button asChild variant="catch" size="sm">
-                  <a href="/sign-in">{ta('signIn')}</a>
-                </Button>
+                // a full-page hop to Logto: the loader shows in the button from the press until the page leaves
+                <PendingLink
+                  href="/sign-in"
+                  data-slot="button"
+                  data-variant="catch"
+                  data-testid="header-sign-in"
+                  className={buttonVariants({ variant: 'catch', size: 'sm' })}
+                >
+                  {ta('signIn')}
+                </PendingLink>
               ) : null}
             </>
           )}

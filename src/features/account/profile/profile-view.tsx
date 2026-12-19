@@ -1,5 +1,5 @@
 'use client';
-import { BellRing, Info, Loader2, Megaphone, ShieldCheck, SlidersHorizontal, UserRound } from 'lucide-react';
+import { BellRing, Info, Megaphone, ShieldCheck, SlidersHorizontal, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
@@ -19,6 +19,7 @@ import { marketingConsentDate, marketingConsentOn } from '../marketing-consent';
 import { signInAgain } from '../sign-in-again';
 import { emailNotificationsOn } from './email-notifications';
 import { initials } from './initials';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 export interface ProfileData {
   userId: string;
@@ -327,7 +328,7 @@ function MarketingConsentRow({
           aria-labelledby={labelId}
           aria-describedby={`${descId} ${storedId}`}
           onCheckedChange={v => void change(v === true)}
-          className="data-[state=unchecked]:bg-muted-foreground/70 relative shrink-0 after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] aria-disabled:cursor-progress aria-disabled:opacity-70"
+          className="data-[state=unchecked]:bg-muted-foreground/70 relative shrink-0 after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] aria-disabled:opacity-70"
           data-testid="marketing-consent-switch"
         />
       </div>
@@ -335,7 +336,7 @@ function MarketingConsentRow({
         <p role="status" className="text-muted-foreground flex items-center gap-2">
           {saving ? (
             <>
-              <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              <BrandLoader className="size-4" />
               {t('marketingSaving')}
             </>
           ) : null}

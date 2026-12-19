@@ -39,22 +39,60 @@
 a[href]:not([data-slot='button']):active {
   opacity: 0.7;
 }
-a[data-nav-pending] {
+/* (never a progress/wait cursor: the pointer must not spin; the link, the bar and the brand loader say "busy") */
+a[data-nav-pending]:not([data-loading]) {
   opacity: 0.65;
-  cursor: progress;
 }
 
-/* ── loading seal ticket (loading-seal.tsx, seal-loader.tsx) ──────────────
-   The ~100ms debounce is PURE CSS (LOADER_DELAY_MS in src/lib/loading.ts): the loader is server-rendered invisible and
-   a delayed animation fades it in, so it still appears on a hard load whose streamed fallback never hydrates. */
+/* ── brand loader colours (brand-loader.tsx; motion in motion.css) ────────
+   The ball is coral with an ink edge in currentColor. On surfaces that are coral or red themselves it turns a near-white
+   cream so it still stands out (the ink edge stays). */
+:is([data-variant='catch'], [data-variant='destructive'], .bg-catch) .brand-loader {
+  --loader-ball: color-mix(in oklab, white 90%, var(--catch));
+}
+
+/* ── debounced loaders (numbers: LOADER_DELAY_MS / LOADER_MIN_MS in src/lib/loading.ts; loading.test.ts checks) ──
+   A loader shows only once a wait has lasted --loader-delay, so a fast connection never flashes one; once shown it
+   stays at least --loader-min (route-loader-hold.tsx for pages, useLoaderGate for buttons and pills). */
+:root {
+  --loader-delay: 300ms;
+  --loader-min: 400ms;
+}
+
+/* The route placeholder (a loading.tsx page skeleton holding <LoadingSeal/>) REPLACES the page content in place: no
+   card, no scrim, header and nav stay. The whole placeholder fades in after the delay. PURE CSS, so it also shows on a
+   hard load whose streamed fallback is never hydrated. */
+:where(:has(> [data-testid='loading-seal'])) {
+  position: relative;
+  opacity: 0;
+  animation: loading-seal-in 180ms var(--ease-out) var(--loader-delay) both;
+}
+/* the full-page seal (seal-loader.tsx) and other one-piece loaders */
 .loading-seal-delayed {
   opacity: 0;
-  animation: loading-seal-in 180ms var(--ease-out) 100ms both;
+  animation: loading-seal-in 180ms var(--ease-out) var(--loader-delay) both;
 }
 @media (prefers-reduced-motion: reduce) {
+  :where(:has(> [data-testid='loading-seal'])),
   .loading-seal-delayed {
-    animation-duration: 1ms; /* same 100ms delay, no fade */
+    animation-duration: 1ms; /* same delay, no fade */
   }
+}
+/* a placeholder kept on screen for the rest of its minimum after the page arrived (src/lib/route-hold.ts): already
+   shown, so no second fade. The arrived page waits underneath at opacity 0 (set by the script's own <style>). Opacity,
+   not visibility: opacity is not inherited, so no transition anywhere inside the page can let it show through
+   (Tailwind's `transition` animates visibility), and fixed bars inside the page hide with it. */
+[data-route-hold-layer] :where(:has(> [data-testid='loading-seal'])),
+[data-route-hold-layer] .loading-seal-delayed {
+  animation: none;
+  opacity: 1;
+}
+/* a nested placeholder that takes over from a shown one in the same navigation (route-hold.ts): one wait, so it is
+   already shown, with no second delay or fade */
+[data-loader-continue],
+[data-loader-continue] .loading-seal-delayed {
+  animation: none !important;
+  opacity: 1 !important;
 }
 .loading-seal-in {
   animation: loading-seal-in 180ms var(--ease-out) both;
@@ -78,5 +116,16 @@ a[data-nav-pending] {
   }
   to {
     transform: none;
+  }
+}
+
+/* ── busy / idle swap of a loading-capable control (BusyLayers in busy-layers.tsx) ──
+   The swap is instant. Nothing inside it transitions by default, so the reduced-motion catch-all (a 0.01ms transition
+   on every property) can never leave the busy layer, loader included, stuck hidden while the page is leaving. In the
+   base layer, so a utility on a child (`transition-transform`...) still wins for its own properties. */
+@layer base {
+  :where([data-slot='button-idle'], [data-slot='button-busy']),
+  :where([data-slot='button-idle'], [data-slot='button-busy']) * {
+    transition-property: none;
   }
 }

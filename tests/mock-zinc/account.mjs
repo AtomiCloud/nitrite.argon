@@ -185,18 +185,22 @@ export function makeRoutes({ json, problem, body, USER_ID }) {
       'GET',
       /^\/api\/v1\/User\/([^/]+)$/,
       (res, [id]) =>
-        known(id)
-          ? json(res, 200, {
-              principal: principal(id),
-              wallet: {
-                id: 'w-0001',
-                userId: id,
-                usable: Number(process.env.MOCK_BALANCE ?? 48.5),
-                withdrawReserve: 0,
-                bookingReserve: 0,
-              },
-            })
-          : problem(res, 404, 'Not Found', 'user not found'),
+        // "mock-anon*": the session is no longer accepted (zinc 401), so argon treats the viewer as signed out and
+        // shows Sign in (tests/e2e/brand-loader.spec.ts)
+        id.startsWith('mock-anon')
+          ? problem(res, 401, 'Unauthorized', 'session not accepted')
+          : known(id)
+            ? json(res, 200, {
+                principal: principal(id),
+                wallet: {
+                  id: 'w-0001',
+                  userId: id,
+                  usable: Number(process.env.MOCK_BALANCE ?? 48.5),
+                  withdrawReserve: 0,
+                  bookingReserve: 0,
+                },
+              })
+            : problem(res, 404, 'Not Found', 'user not found'),
     ],
   ];
 }

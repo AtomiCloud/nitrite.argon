@@ -1,10 +1,11 @@
 'use client';
 
-import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from 'lucide-react';
+import { CircleCheckIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useSyncExternalStore } from 'react';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
+import { BrandLoader } from '@/components/brand/brand-loader';
 
 const DESKTOP = '(min-width: 768px)';
 /** An open dialog or sheet: its actions sit in the bottom thumb zone, so toasts must stay out of it. */
@@ -74,7 +75,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         info: <InfoIcon className="text-info-soft-foreground size-5" />,
         warning: <TriangleAlertIcon className="text-warning-soft-foreground size-5" />,
         error: <OctagonXIcon className="text-destructive size-5" />,
-        loading: <Loader2Icon className="size-5 animate-spin" />,
+        loading: <BrandLoader className="size-5" />,
       }}
       toastOptions={{
         closeButtonAriaLabel: ta('close'),
