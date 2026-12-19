@@ -174,7 +174,10 @@ async function loadOnce(page, cdp, url, { timeout, expect, ready, healthy }) {
   const onCache = () => fromCache++;
   const onFail = e => {
     const r = reqs.get(e.requestId);
-    if (r) r.end = Date.now() - t0;
+    if (!r) return;
+    // a failed or cancelled request still cost what it downloaded
+    r.bytes = r.got;
+    r.end = Date.now() - t0;
   };
   cdp.on('Network.loadingFailed', onFail);
   cdp.on('Network.dataReceived', onData);

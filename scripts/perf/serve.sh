@@ -41,7 +41,8 @@ pids+=($!)
 # signed out for sure: no mock sign-in and no Logto app, whatever the caller's environment holds
 unset_logto=()
 while IFS= read -r name; do unset_logto+=(-u "$name"); done < <(env | sed -n 's/^\(LOGTO_[A-Z_]*\)=.*/\1/p')
-env "${unset_logto[@]}" AUTH_MOCK=0 \
+# (and empty, not just unset: the standalone server would otherwise read them back from a local .env file)
+env "${unset_logto[@]}" AUTH_MOCK=0 LOGTO_APP_ID= LOGTO_APP_SECRET= \
   PORT="$PUBLIC_PORT" HOSTNAME=127.0.0.1 NODE_ENV=production \
   ERROR_PORTAL_URL=https://errors.atomi.cloud LANDSCAPE=lapras \
   ZINC_API_URL="http://localhost:${ZINC_PORT}" APP_BASE_URL="http://localhost:${PUBLIC_PORT}" \
