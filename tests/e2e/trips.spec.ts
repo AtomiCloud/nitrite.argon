@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
 import { pickDay } from './helpers';
 import { ZINC_URL } from './ports';
@@ -398,6 +399,35 @@ test.describe('booking actions (change mock data)', () => {
     await confirm.click();
     await expect(page.getByTestId('status-on')).toContainText('Cancelled on');
     await expect(page.getByTestId('cancel-booking')).toHaveCount(0);
+  });
+
+  test('cancelling a card booking says nothing was charged, not that money will be refunded', async ({
+    page,
+  }, info) => {
+    // b2 is a Pending card booking: the card is only charged when the robot buys the ticket
+    await page.goto(`/bookings/${id(2)}`);
+    await page.getByTestId('cancel-booking').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Still Cancel' }).click();
+    await expect(dialog).toContainText('Nothing has been charged to your card, so there is nothing to refund.');
+    await expect(dialog).not.toContainText('All money paid will be refunded');
+    await mkdir('docs/screens/setup-limit', { recursive: true });
+    await page.waitForTimeout(300);
+    await page.screenshot({
+      path: `docs/screens/setup-limit/cancel-card-booking-${info.project.name === 'mobile' ? 'phone' : 'desktop'}.png`,
+      animations: 'disabled',
+    });
+    // nothing is cancelled: close the dialog
+    await dialog.getByRole('button', { name: 'Close' }).click();
+  });
+
+  test('cancelling a wallet booking still promises the refund', async ({ page }) => {
+    await page.goto(`/bookings/${id(1)}`);
+    await page.getByTestId('cancel-booking').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Still Cancel' }).click();
+    await expect(dialog).toContainText('All money paid will be refunded');
+    await dialog.getByRole('button', { name: 'Close' }).click();
   });
 
   test('terminate discloses the fee first and needs the exact name', async ({ page }, info) => {

@@ -1,7 +1,7 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { problemMessage } from '@/lib/api/problem';
+import { problemMessage, type Failure } from '@/lib/api/problem';
 import { sdkEnv, type AirwallexEnv } from '@/lib/env.shared';
 import { cardApi, type CardApi } from './api';
 import {
@@ -14,6 +14,7 @@ import {
   type HostedLocale,
 } from './hosted';
 import type { CardSetup } from './model';
+import { formatRetryAt, isSetupLimit, setupLimitRetryAt } from './setup-limit';
 import { canPress, nextPhase, showsOpeningScreen, type SaveEvent, type SavePhase } from './save-phase';
 
 export type { SavePhase } from './save-phase';
@@ -101,6 +102,13 @@ export function useCardSave({
     return () => clearTimeout(timer);
   }, [phase, t]);
 
+  /** zinc's own English line, except for the daily card-try limit: that one says WHEN to come back, in local time. */
+  function setupMessage(p: Failure): string {
+    if (!isSetupLimit(p)) return problemMessage(p);
+    const at = setupLimitRetryAt(p);
+    return at ? t('errors.setupLimit', { when: formatRetryAt(at, locale) }) : t('errors.setupLimitSoon');
+  }
+
   /** `back`: the same-site path to offer on the return page ("continue booking"). */
   async function begin(back?: string) {
     if (!canPress(phaseRef.current)) return;
@@ -111,7 +119,7 @@ export function useCardSave({
     const r = await client.setup(t('errors.setup'));
     if (mine !== generation.current) return;
     if (!r.ok) {
-      setError(problemMessage(r.problem));
+      setError(setupMessage(r.problem));
       go('failed');
       return;
     }

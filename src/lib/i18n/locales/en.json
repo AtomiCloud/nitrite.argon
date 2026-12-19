@@ -427,6 +427,7 @@
       "keepWait": "Keep My Booking & Wait",
       "stillCancel": "Still Cancel",
       "intro": "Cancel this booking for {name}. All money paid will be refunded. This action cannot be undone.",
+      "introCard": "Cancel this booking for {name}. Nothing has been charged to your card, so there is nothing to refund. This action cannot be undone.",
       "takeNoteTitle": "Take Note!",
       "takeNoteBody": "Cancelling a booking will invalid all discounts applied to it. If you were to rebook, you will have to reapply the discounts, and you will be pushed to the back of the queue.",
       "typeNameBefore": "Please type the name of the passenger,",

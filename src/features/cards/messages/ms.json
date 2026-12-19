@@ -88,6 +88,8 @@
     "errors": {
       "load": "Kami tidak dapat memuatkan kad anda.",
       "setup": "Kami tidak dapat memulakan penyediaan kad. Cuba lagi.",
+      "setupLimit": "Anda telah mencapai had menambah kad untuk hari ini. Anda boleh cuba lagi pada {when}.",
+      "setupLimitSoon": "Anda telah mencapai had menambah kad untuk hari ini. Sila cuba lagi nanti.",
       "sdk": "Kami tidak dapat membuka halaman kad selamat. Semak sambungan anda dan cuba lagi.",
       "returned": "Anda kembali sebelum kad disimpan. Tekan Tambah kad untuk cuba lagi.",
       "create": "Kad ujian tidak dapat disimpan. Cuba lagi.",

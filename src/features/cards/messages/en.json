@@ -88,6 +88,8 @@
     "errors": {
       "load": "We couldn’t load your card.",
       "setup": "We couldn’t start card setup. Try again.",
+      "setupLimit": "You’ve reached today’s limit for adding cards. You can try again at {when}.",
+      "setupLimitSoon": "You’ve reached today’s limit for adding cards. Please try again later.",
       "sdk": "We couldn’t open the secure card page. Check your connection and try again.",
       "returned": "You came back before the card was saved. Press Add a card to try again.",
       "create": "The test card couldn’t be saved. Try again.",

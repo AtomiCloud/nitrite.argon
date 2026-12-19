@@ -443,6 +443,41 @@ describe('card_problem decoding (ARGON-R9-01)', () => {
     });
   });
 
+  it('reads the setup limit with the time a new setup is allowed again', () => {
+    // Arrange
+    const body = {
+      type,
+      title: 'Card Problem',
+      status: 429,
+      data: {
+        detail: 'At most 5 card setups per day',
+        kind: 'TooManyRequests',
+        code: 'setup_limit',
+        retryAfter: '2026-12-20T06:41:00+00:00',
+      },
+    };
+    // Act
+    const f = parseFailure(body);
+    // Assert
+    expect(f?.payload).toEqual({
+      type: 'cardRefusal',
+      refusal: 'TooManyRequests',
+      code: 'setup_limit',
+      retryAt: '2026-12-20T06:41:00+00:00',
+    });
+  });
+
+  it('has no retry time when zinc sends none (an older zinc, or a null)', () => {
+    // Arrange
+    const data = { detail: 'x', kind: 'TooManyRequests', code: 'setup_limit' };
+    // Act
+    const absent = parseFailure({ type, title: 'Card Problem', status: 429, data });
+    const nulled = parseFailure({ type, title: 'Card Problem', status: 429, data: { ...data, retryAfter: null } });
+    // Assert
+    expect(absent?.payload).toEqual({ type: 'cardRefusal', refusal: 'TooManyRequests', code: 'setup_limit' });
+    expect(nulled?.payload).toEqual({ type: 'cardRefusal', refusal: 'TooManyRequests', code: 'setup_limit' });
+  });
+
   it('keeps the Problem known but untyped when its data is malformed', () => {
     // Arrange
     const body = { type, title: 'Card Problem', status: 409, data: { kind: 1 } };
