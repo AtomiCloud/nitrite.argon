@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Failure } from '@/lib/api/problem';
+import type { PayNowPort } from '@/features/paynow/api';
 import type { CartPort } from './api';
 import { classifySubmit, submitCart } from './submit';
 
@@ -11,13 +12,16 @@ const failure = (status: number, reason?: string, kind: Failure['kind'] = 'inval
   message: 'm',
   reason,
 });
-const req = { userId: 'u1', lines: [], costs: ['12'], total: '12', idempotencyKey: 'k' };
+const req = { userId: 'u1', method: 'card' as const, lines: [], costs: ['12'], total: '12', idempotencyKey: 'k' };
 
 describe('classifySubmit', () => {
   it.each([
     [failure(422, 'price_changed'), 'price-changed'],
     [failure(422, 'line_problems'), 'line-problems'],
     [failure(422, 'card_required'), 'card-required'],
+    [failure(422, 'paynow_profile_required'), 'profile-required'],
+    [failure(502, 'paynow_unavailable', 'server'), 'paynow-unavailable'],
+    [failure(502, 'something_else', 'server'), 'unconfirmed'],
     [failure(409, 'idempotency_conflict', 'conflict'), 'key-conflict'],
     [failure(404, undefined, 'notFound'), 'unavailable'],
     [failure(400, 'invalid_quote'), 'failed'],
@@ -48,7 +52,7 @@ describe('submitCart', () => {
       }),
     );
     // Act
-    const out = await submitCart({ submit } as unknown as CartPort, req, 'fail');
+    const out = await submitCart({ submit } as unknown as CartPort, {} as PayNowPort, req, 'fail');
     // Assert
     expect(out).toEqual({
       kind: 'ok',
@@ -62,8 +66,57 @@ describe('submitCart', () => {
     // Arrange
     const submit = vi.fn(() => Promise.resolve({ ok: false as const, problem: failure(422, 'price_changed') }));
     // Act
-    const out = await submitCart({ submit } as unknown as CartPort, req, 'fail');
+    const out = await submitCart({ submit } as unknown as CartPort, {} as PayNowPort, req, 'fail');
     // Assert
     expect(out).toEqual({ kind: 'price-changed' });
+  });
+});
+
+describe('submitCart with PayNow', () => {
+  const order = {
+    orderId: 'o1',
+    status: 'AwaitingPayment' as const,
+    bookingIds: ['b1'],
+    lineCount: 1,
+    total: '12.00',
+    totalAmount: 12,
+    currency: 'SGD',
+    expiresAt: 1,
+    qrCode: 'QR',
+    qrPageUrl: null,
+    payee: null,
+  };
+
+  it('creates ONE order (not a card submission) with the same body and the key', async () => {
+    // Arrange
+    const createOrder = vi.fn(() => Promise.resolve({ ok: true as const, data: order }));
+    const submit = vi.fn();
+    // Act
+    const out = await submitCart(
+      { submit } as unknown as CartPort,
+      { createOrder } as unknown as PayNowPort,
+      { ...req, method: 'paynow' },
+      'fail',
+    );
+    // Assert
+    expect(out).toEqual({ kind: 'order', order });
+    expect(createOrder).toHaveBeenCalledWith('u1', [], ['12'], '12', 'k', 'fail');
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('sorts a PayNow refusal', async () => {
+    // Arrange
+    const createOrder = vi.fn(() =>
+      Promise.resolve({ ok: false as const, problem: failure(422, 'paynow_profile_required') }),
+    );
+    // Act
+    const out = await submitCart(
+      {} as CartPort,
+      { createOrder } as unknown as PayNowPort,
+      { ...req, method: 'paynow' },
+      'fail',
+    );
+    // Assert
+    expect(out).toEqual({ kind: 'profile-required' });
   });
 });

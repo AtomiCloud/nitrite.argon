@@ -42,7 +42,7 @@ export function ConfirmDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  confirming: { passenger: PassengerInput; cost: number; quote: string; method: PayMethod } | null;
+  confirming: { passenger: PassengerInput; cost: number; quote: string; method: Exclude<PayMethod, 'paynow'> } | null;
   query: { date: string; time: string; direction: string; userId: string };
   travelDate: Date;
   from: string;

@@ -1,0 +1,91 @@
+{
+  "paynow": {
+    "panel": {
+      "title": "Bayar dengan PayNow",
+      "intro": "Anda bayar sekarang dengan mengimbas kod QR dalam aplikasi bank. Jika kami tidak dapat tempat duduk, wang tempat duduk itu dikembalikan ke nombor PayNow anda.",
+      "refundTo": "Bayaran balik ke",
+      "edit": "Tukar",
+      "detailsTitle": "Ke mana kami patut hantar bayaran balik?",
+      "detailsBody": "Hanya digunakan untuk memulangkan wang tempat duduk yang tidak kami dapat. Guna nama pada akaun bank anda dan nombor mudah alih Singapura anda.",
+      "legalName": "Nama pada akaun bank anda",
+      "legalNameHint": "Seperti pada akaun bank anda",
+      "legalNameError": "Masukkan nama penuh anda seperti pada akaun bank.",
+      "phone": "Nombor mudah alih PayNow",
+      "phoneHint": "8 digit, bermula dengan 8 atau 9",
+      "phoneError": "Masukkan nombor mudah alih Singapura: 8 digit, bermula dengan 8 atau 9.",
+      "save": "Simpan butiran bayaran balik",
+      "saving": "Menyimpan…",
+      "cancel": "Batal",
+      "loading": "Menyemak butiran bayaran balik anda…",
+      "loadFailed": "Kami tidak dapat memuatkan butiran bayaran balik anda.",
+      "retry": "Cuba lagi",
+      "saveFailed": "Kami tidak dapat menyimpan butiran bayaran balik anda.",
+      "saved": "Butiran bayaran balik disimpan.",
+      "needDetails": "Tambah dahulu ke mana bayaran balik dihantar."
+    },
+    "order": {
+      "title": "Bayar dengan PayNow",
+      "amount": "Jumlah untuk dibayar",
+      "scan": "Buka aplikasi bank anda, imbas kod QR ini dan bayar tepat jumlah ini.",
+      "qrLabel": "Kod QR PayNow untuk {amount}",
+      "timeLeft": "Masa berbaki",
+      "save": "Simpan QR",
+      "saveFailed": "Kami tidak dapat menyimpan QR. Ambil tangkapan skrin sahaja.",
+      "openPage": "Buka halaman pembayaran",
+      "waiting": "Menunggu pembayaran anda…",
+      "cancel": "Batalkan pembayaran",
+      "cancelTitle": "Batalkan pembayaran ini?",
+      "cancelBody": "Tiada apa-apa yang dicaj. Perjalanan anda kembali ke troli.",
+      "cancelKeep": "Terus menunggu",
+      "cancelYes": "Batalkan pembayaran",
+      "refundTo": "Bayaran balik bagi tempat duduk yang tidak kami dapat dihantar ke {name}, {phone}.",
+      "connection": "Kami menghadapi masalah menyemak pembayaran anda. Kami terus mencuba; jika anda sudah bayar, jangan bayar lagi.",
+      "paid": {
+        "title": "Dibayar. Perjalanan anda telah ditempah",
+        "body": "{count, plural, other {# perjalanan}} dalam giliran. Jika kami tidak dapat tempat duduk, wangnya dikembalikan ke nombor PayNow anda.",
+        "cta": "Lihat tempahan saya"
+      },
+      "expired": {
+        "title": "QR ini telah tamat tempoh",
+        "body": "Tiada apa-apa yang dicaj. Perjalanan anda masih dalam troli jika anda mahu cuba lagi.",
+        "cta": "Kembali ke troli",
+        "bodyAgain": "Tiada apa-apa yang dicaj. Anda boleh menempah semula.",
+        "ctaAgain": "Cari perjalanan"
+      },
+      "cancelled": {
+        "title": "Pembayaran dibatalkan",
+        "body": "Tiada apa-apa yang dicaj. Perjalanan anda masih dalam troli.",
+        "cta": "Kembali ke troli",
+        "bodyAgain": "Tiada apa-apa yang dicaj. Anda boleh menempah semula.",
+        "ctaAgain": "Cari perjalanan"
+      },
+      "latePaid": {
+        "title": "Pembayaran anda tiba selepas QR tamat tempoh",
+        "body": "Kami tidak dapat menahan tempat duduk anda, jadi jumlah penuh dikembalikan ke nombor PayNow anda. Anda tidak rugi apa-apa.",
+        "cta": "Lihat tempahan saya"
+      },
+      "review": {
+        "title": "Kami sedang menyemak pembayaran anda",
+        "body": "Jumlah yang kami terima bukan seperti yang diminta. Pasukan kami akan menyemaknya dan menghubungi anda. Sila jangan bayar lagi.",
+        "cta": "Lihat tempahan saya"
+      },
+      "notFound": {
+        "title": "Kami tidak menjumpai pembayaran ini",
+        "body": "Pautan mungkin salah, atau pembayaran ini milik akaun lain.",
+        "cta": "Lihat tempahan saya",
+        "forget": "Berhenti mengingatkan saya tentang pembayaran ini"
+      },
+      "unknown": {
+        "title": "Kami belum dapat membaca pembayaran ini",
+        "body": "Kami terus mencuba. Jika anda sudah bayar, jangan bayar lagi: semak Tempahan saya sebentar lagi.",
+        "cta": "Lihat tempahan saya"
+      }
+    },
+    "resume": {
+      "title": "Ada pembayaran PayNow menunggu",
+      "body": "Anda telah mula membayar dengan PayNow. Buka untuk mengimbas QR atau menyemak jika sudah dibayar.",
+      "cta": "Sambung pembayaran",
+      "ctaN": "Sambung pembayaran {n}"
+    }
+  }
+}

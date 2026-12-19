@@ -1,5 +1,5 @@
 import { clearPending, markPending, readPending, type PendingAttempt } from '@/features/purchase/attempt';
-import type { CartLine } from './model';
+import type { CartLine, CartMethod } from './model';
 import { CART_EVENT, parseCart } from './store';
 
 /**
@@ -37,6 +37,8 @@ function announce(): void {
 
 /** What the customer confirmed, and what was therefore sent. */
 export interface ConfirmedCart {
+  /** how it is paid: picks the endpoint (submit-lines or paynow-orders); the body is the same */
+  method: CartMethod;
   lines: CartLine[];
   /** zinc's canonical cost of each line, in line order */
   costs: string[];
@@ -59,7 +61,7 @@ export function decodeConfirmed(raw: string | undefined): ConfirmedCart | null {
       lines.length === v.lines.length &&
       lines.length === costs.length &&
       lines.length > 0
-      ? { lines, costs, total: v.total }
+      ? { method: v.method === 'paynow' ? 'paynow' : 'card', lines, costs, total: v.total }
       : null;
   } catch {
     return null;
@@ -94,6 +96,8 @@ export function markUnresolved(
   s: Store | null = browserStore(),
 ): PendingAttempt | null {
   const slot = cartAttemptSlot(userId);
+  // the slot is claimed only while it is empty: a second view (or tab) cannot replace an unresolved attempt
+  if (readPending(slot, s) != null) return null;
   const attempt = markPending(slot, s, Date.now(), encodeConfirmed(confirmed));
   const saved = readPending(slot, s);
   announce();
@@ -101,7 +105,12 @@ export function markUnresolved(
 }
 
 /** Remove the record; false when it is STILL there afterwards (storage that would not let go), so no one trusts a stale one silently. */
-export function clearUnresolved(userId: string, s: Store | null = browserStore()): boolean {
+export function clearUnresolved(userId: string, s: Store | null = browserStore(), onlyKey?: string): boolean {
+  // with a key: only release the attempt that is still ours (a delayed finish must not clear a newer attempt)
+  if (onlyKey != null) {
+    const stored = readPending(cartAttemptSlot(userId), s);
+    if (stored != null && stored.key !== onlyKey) return true;
+  }
   clearPending(cartAttemptSlot(userId), s);
   announce();
   try {

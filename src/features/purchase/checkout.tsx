@@ -1,5 +1,5 @@
 'use client';
-import { ArrowLeft, CreditCard, ShieldCheck, ShoppingCart, TrainFront, Wallet, Zap } from 'lucide-react';
+import { ArrowLeft, CreditCard, QrCode, ShieldCheck, ShoppingCart, TrainFront, Wallet, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -26,6 +26,12 @@ import { ReleaseNotice } from '@/features/schedules/release-badge';
 import { schedulesHref, type Direction } from '@/features/schedules/query';
 import { AddedToCartDialog } from '@/features/cart/added-dialog';
 import { addLine, newLineId, readCart, writeCart } from '@/features/cart/store';
+import { cartApi } from '@/features/cart/api';
+import { CartConfirmDialog, type CartConfirming } from '@/features/cart/confirm-dialog';
+import { PayNowPanel } from '@/features/paynow/paynow-panel';
+import { PayNowResumeBanner } from '@/features/paynow/resume-banner';
+import { useUnresolved } from '@/features/cart/use-cart';
+import type { PayNowProfile } from '@/features/paynow/model';
 import { ConfirmDialog } from './confirm-dialog';
 import { MethodChip } from './method-chip';
 import { CardPaymentPanel } from './card-payment-panel';
@@ -97,6 +103,8 @@ export function Checkout({
   const tc = useTranslations('cards');
   const tx = useTranslations('purchaseFlow');
   const tcart = useTranslations('cart');
+  const tpn = useTranslations('paynow.panel');
+  const tu = useTranslations('cart.unconfirmed');
   const f = useFormat();
   const router = useRouter();
   const ids = useId();
@@ -122,12 +130,24 @@ export function Checkout({
     passenger: PassengerInput;
     cost: number;
     quote: string;
-    method: PayMethod;
+    method: 'card' | 'wallet';
   } | null>(null);
   const fieldRefs = useRef<Partial<Record<PassengerField, HTMLElement | null>>>({});
   const walletRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<PayMethod | null>(options.initial);
+  // PayNow: where refunds go (null until saved), the confirmation of the one-trip order, and the quote on its way
+  const [payNowProfile, setPayNowProfile] = useState<PayNowProfile | null>(null);
+  const [profileRefresh, setProfileRefresh] = useState(0);
+  const [payConfirming, setPayConfirming] = useState<CartConfirming | null>(null);
+  const [quotingPayNow, setQuotingPayNow] = useState(false);
+  // a payment whose outcome nobody saw (this page, another tab, or before a reload): nothing new may start until it is resolved
+  const unresolved = useUnresolved(query.userId);
+  // recovery never depends on what may be STARTED now: a payment already begun stays reachable when a flag goes off
+  const recoverable = true;
+  const [resumed, setResumed] = useState(false);
+  const [resumeKey, setResumeKey] = useState<string | null>(null);
+  const payNowRef = useRef<HTMLDivElement>(null);
   // the server can change what is allowed (a flag switched off, ...) while this page stays open: follow it
   const method = effectiveMethod(picked, options);
   const [card, setCard] = useState<SavedCard | null>(initialCard);
@@ -191,11 +211,12 @@ export function Checkout({
   // a boost is offered on a card checkout too: the purchase sends the fee the customer approved and zinc refuses the
   // boost (nothing charged) if the fee is different by then, e.g. a free boost that turned paid
   const byCard = method === 'card';
+  const byPayNow = method === 'paynow';
   const priorityOffered = eligibility.eligible && eligibility.fee != null;
   const priorityFee = priorityOptIn && priorityOffered ? (eligibility.fee ?? 0) : 0;
   const total = cost.final + priorityFee;
   // the wallet gate only applies to a wallet purchase: a card is charged later, when the seat is secured
-  const affordable = byCard || canAfford(wallet, cost.final, priorityFee);
+  const affordable = byCard || byPayNow || canAfford(wallet, cost.final, priorityFee);
   const quote = priceQuote(cost);
   const canSave = passengers.every(p => p.passportNumber !== draft.passportNumber);
   const saving = save && canSave;
@@ -252,6 +273,10 @@ export function Checkout({
       cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    if (byPayNow) {
+      void reviewPayNow();
+      return;
+    }
     if (!affordable || quote.length === 0) {
       walletRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
@@ -259,6 +284,67 @@ export function Checkout({
     // Freeze exactly what the customer is approving; a live refresh behind
     // the dialog must not silently replace it.
     setConfirming({ passenger: validation.value, cost: cost.final, quote, method });
+  }
+
+  function resume() {
+    const c = unresolved?.confirmed ?? null;
+    setResumed(true);
+    setResumeKey(unresolved?.key ?? null);
+    setPayConfirming(
+      c == null
+        ? { method: 'card', lines: [], costs: [], total: '0', totalAmount: 0 }
+        : { ...c, totalAmount: Number(c.total) || 0 },
+    );
+  }
+
+  // PayNow for ONE trip is an order of one line: the same quote-lines (for PayNow) and the same confirmation as the cart
+  async function reviewPayNow() {
+    if (quotingPayNow || !validation.ok) return;
+    if (unresolved != null) {
+      toast.warning(tu('title'));
+      return;
+    }
+    if (payNowProfile == null) {
+      payNowRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast.warning(tpn('needDetails'));
+      return;
+    }
+    const v = validation.value;
+    const line = {
+      id: newLineId(),
+      date: query.date,
+      time: query.time,
+      direction: query.direction,
+      passenger: {
+        fullName: v.fullName,
+        gender: v.gender,
+        passportNumber: v.passportNumber,
+        passportExpiry: toZincDateString(v.passportExpiry),
+      },
+      priority: priorityOptIn && priorityOffered,
+      canBoost: priorityOffered,
+    };
+    setQuotingPayNow(true);
+    const r = await cartApi().quote(query.userId, [line], tcart('summary.quoteFailed'), 'paynow');
+    setQuotingPayNow(false);
+    if (!r.ok) {
+      toast.error(problemMessage(r.problem));
+      return;
+    }
+    if (r.data.lines.some(l => l.problems.length > 0)) {
+      toast.error(tcart('confirm.problems'));
+      router.refresh();
+      return;
+    }
+    // freeze exactly what the customer approves
+    setResumed(false);
+    setPayConfirming({
+      method: 'paynow',
+      lines: [line],
+      costs: r.data.lines.map(l => l.cost),
+      total: r.data.total,
+      totalAmount: r.data.totalAmount,
+    });
   }
 
   // how many trips the cart holds right after this one was added (opens the "added" sheet)
@@ -324,9 +410,9 @@ export function Checkout({
       className="w-full md:w-full"
       onClick={review}
       data-testid="review"
-      disabled={method == null}
+      disabled={method == null || quotingPayNow}
     >
-      {byCard ? tf('reviewBook') : tf('review')}
+      {byCard || byPayNow ? tf('reviewBook') : tf('review')}
     </Button>
   );
 
@@ -340,6 +426,25 @@ export function Checkout({
         {tf('change')}
       </Link>
       <h1 className="page-enter mt-1 mb-7 text-4xl leading-none font-extrabold md:text-6xl">{tf('checkout')}</h1>
+
+      {recoverable ? (
+        <>
+          {unresolved != null && payConfirming == null ? (
+            <section
+              role="alert"
+              className="bg-warning-soft text-warning-soft-foreground mb-4 flex flex-col gap-2 rounded-xl p-4 text-sm"
+              data-testid="cart-unresolved"
+            >
+              <p className="font-semibold">{tu('title')}</p>
+              <p>{tu('body')}</p>
+              <Button size="sm" className="w-fit" onClick={resume} data-testid="cart-resume">
+                {tu('resume')}
+              </Button>
+            </section>
+          ) : null}
+          <PayNowResumeBanner userId={query.userId} />
+        </>
+      ) : null}
 
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_22rem] md:items-start">
         <div className="flex min-w-0 flex-col gap-6">
@@ -394,7 +499,7 @@ export function Checkout({
                 fieldRefs.current[k] = el;
               }}
               travelDate={travelDate}
-              save={canSave ? { checked: save, onChange: setSave } : undefined}
+              save={canSave && !byPayNow ? { checked: save, onChange: setSave } : undefined}
             />
           </section>
 
@@ -455,47 +560,66 @@ export function Checkout({
             </p>
           ) : null}
 
-          {options.card && options.wallet ? (
+          {[options.card, options.wallet, options.paynow].filter(Boolean).length > 1 ? (
             <div
               role="radiogroup"
               aria-label={t('payHow')}
-              className="grid grid-cols-2 gap-2"
+              className={cn(
+                'grid gap-2',
+                [options.card, options.wallet, options.paynow].filter(Boolean).length > 2
+                  ? 'grid-cols-1 sm:grid-cols-3'
+                  : 'grid-cols-2',
+              )}
               data-testid="pay-method"
               onKeyDown={radioGroupKeyDown}
             >
-              <MethodChip
-                active={method === 'card'}
-                onPick={() => pick('card')}
-                testId="method-card"
-                icon={
-                  onFile ? <CardBrand brand={onFile.brand} /> : <CreditCard className="size-5" aria-hidden="true" />
-                }
-                label={t('methodCard')}
-                detail={
-                  onFile ? (
-                    <>
-                      {brandLabel(onFile.brand) ?? tc('card.fallbackBrand')}{' '}
-                      {/* the digits that identify the card never wrap or clip: the brand name gives way instead */}
-                      <MaskedNumber last4={onFile.last4} className="whitespace-nowrap" />
-                    </>
-                  ) : (
-                    tx('cardNone')
-                  )
-                }
-              />
-              <MethodChip
-                active={method === 'wallet'}
-                onPick={() => pick('wallet')}
-                testId="method-wallet"
-                icon={<Wallet className="size-5" aria-hidden="true" />}
-                label={t('methodWallet')}
-                warn={walletShort}
-                detail={
-                  walletShort
-                    ? tx('walletShort', { amount: f.money(total - wallet) })
-                    : tx('walletBalance', { amount: f.money(wallet) })
-                }
-              />
+              {options.card ? (
+                <MethodChip
+                  active={method === 'card'}
+                  onPick={() => pick('card')}
+                  testId="method-card"
+                  icon={
+                    onFile ? <CardBrand brand={onFile.brand} /> : <CreditCard className="size-5" aria-hidden="true" />
+                  }
+                  label={t('methodCard')}
+                  detail={
+                    onFile ? (
+                      <>
+                        {brandLabel(onFile.brand) ?? tc('card.fallbackBrand')}{' '}
+                        {/* the digits that identify the card never wrap or clip: the brand name gives way instead */}
+                        <MaskedNumber last4={onFile.last4} className="whitespace-nowrap" />
+                      </>
+                    ) : (
+                      tx('cardNone')
+                    )
+                  }
+                />
+              ) : null}
+              {options.wallet ? (
+                <MethodChip
+                  active={method === 'wallet'}
+                  onPick={() => pick('wallet')}
+                  testId="method-wallet"
+                  icon={<Wallet className="size-5" aria-hidden="true" />}
+                  label={t('methodWallet')}
+                  warn={walletShort}
+                  detail={
+                    walletShort
+                      ? tx('walletShort', { amount: f.money(total - wallet) })
+                      : tx('walletBalance', { amount: f.money(wallet) })
+                  }
+                />
+              ) : null}
+              {options.paynow ? (
+                <MethodChip
+                  active={method === 'paynow'}
+                  onPick={() => pick('paynow')}
+                  testId="method-paynow"
+                  icon={<QrCode className="size-5" aria-hidden="true" />}
+                  label={tcart('pay.paynow')}
+                  detail={tcart('pay.paynowDetail')}
+                />
+              ) : null}
             </div>
           ) : null}
 
@@ -515,6 +639,12 @@ export function Checkout({
                 void cardSave.begin(pathHere());
               }}
             />
+          ) : null}
+
+          {method === 'paynow' ? (
+            <div ref={payNowRef}>
+              <PayNowPanel userId={query.userId} onProfile={setPayNowProfile} refreshKey={profileRefresh} />
+            </div>
           ) : null}
 
           {method === 'wallet' ? (
@@ -615,6 +745,26 @@ export function Checkout({
           const q = new URLSearchParams({ ...query, booking: bookingId, method: confirming?.method ?? 'wallet' });
           startNavProgress();
           router.push(`/bookings/purchase/success?${q}`);
+        }}
+      />
+
+      <CartConfirmDialog
+        open={payConfirming != null}
+        onOpenChange={o => {
+          if (!o) setPayConfirming(null);
+        }}
+        confirming={payConfirming}
+        userId={query.userId}
+        valid={payConfirming == null || resumed || (method === 'paynow' && payNowProfile != null)}
+        onChanged={() => {
+          setPayConfirming(null);
+          router.refresh();
+        }}
+        onResolved={() => setPayConfirming(null)}
+        boundKey={resumed ? resumeKey : null}
+        onProfileRequired={() => {
+          setPayConfirming(null);
+          setProfileRefresh(n => n + 1);
         }}
       />
     </div>

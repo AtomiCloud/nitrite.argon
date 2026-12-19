@@ -25,6 +25,9 @@ import moneyZh from '@/features/money/messages/zh.json';
 import cartEn from '@/features/cart/messages/en.json';
 import cartMs from '@/features/cart/messages/ms.json';
 import cartZh from '@/features/cart/messages/zh.json';
+import paynowEn from '@/features/paynow/messages/en.json';
+import paynowMs from '@/features/paynow/messages/ms.json';
+import paynowZh from '@/features/paynow/messages/zh.json';
 import purchaseEn from '@/features/purchase/messages/en.json';
 import purchaseMs from '@/features/purchase/messages/ms.json';
 import purchaseZh from '@/features/purchase/messages/zh.json';
@@ -39,9 +42,9 @@ export type Messages = typeof en;
 type Catalog = Record<string, unknown>;
 
 export const GROUP_CATALOGS: Record<SupportedLocale, Catalog[]> = {
-  en: [tripsEn, moneyEn, adminOpsEn, insightsEn, accountEn, cardsEn, purchaseEn, cartEn],
-  zh: [tripsZh, moneyZh, adminOpsZh, insightsZh, accountZh, cardsZh, purchaseZh, cartZh],
-  ms: [tripsMs, moneyMs, adminOpsMs, insightsMs, accountMs, cardsMs, purchaseMs, cartMs],
+  en: [tripsEn, moneyEn, adminOpsEn, insightsEn, accountEn, cardsEn, purchaseEn, cartEn, paynowEn],
+  zh: [tripsZh, moneyZh, adminOpsZh, insightsZh, accountZh, cardsZh, purchaseZh, cartZh, paynowZh],
+  ms: [tripsMs, moneyMs, adminOpsMs, insightsMs, accountMs, cardsMs, purchaseMs, cartMs, paynowMs],
 };
 
 const BASE: Record<SupportedLocale, Catalog> = { en, zh, ms };

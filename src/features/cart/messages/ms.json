@@ -59,12 +59,11 @@
       "title": "Bagaimana anda mahu membayar?",
       "card": "Kad",
       "paynow": "PayNow",
-      "paynowDetail": "Satu kod QR untuk seluruh troli",
+      "paynowDetail": "Satu QR, dibayar sekarang",
       "cardNone": "Belum ada kad",
       "off": "Menempah beberapa perjalanan sekali gus dimatikan buat masa ini.",
       "fixFirst": "Betulkan perjalanan yang ditanda merah dahulu, atau buangnya.",
-      "review": "Semak & tempah",
-      "paynowSoon": "PayNow untuk troli akan datang."
+      "review": "Semak & tempah"
     },
     "confirm": {
       "title": "Sahkan perjalanan anda",
@@ -79,7 +78,13 @@
       "failed": "Kami tidak dapat menempah perjalanan ini.",
       "storageFailed": "Pelayar anda tidak menyimpan rekod pembayaran ini, jadi kami tidak menghantarnya. Benarkan storan laman dan cuba lagi.",
       "cleanupFailed": "Telah ditempah! Pelayar anda tidak mengosongkan troli, jadi buang sendiri perjalanan yang baru ditempah.",
-      "clearFailed": "Pelayar anda tidak memadam nota pembayaran. Jika “Semak dan cuba lagi” masih ada, buka Tempahan saya dahulu, kemudian pilih “Saya sudah semak, mulakan semula”."
+      "clearFailed": "Pelayar anda tidak memadam nota pembayaran. Jika “Semak dan cuba lagi” masih ada, buka Tempahan saya dahulu, kemudian pilih “Saya sudah semak, mulakan semula”.",
+      "payNow": "Bayar dengan PayNow ({count, plural, other {# perjalanan}})",
+      "paynowNotice": "Anda bayar sekarang, dengan mengimbas satu QR. Jika kami tidak dapat tempat duduk, wangnya dikembalikan ke nombor PayNow anda.",
+      "paynowTotal": "Anda bayar jumlah penuh ini sekarang",
+      "profileRequired": "Beritahu kami ke mana bayaran balik dihantar dahulu, kemudian bayar.",
+      "paynowUnavailable": "PayNow tidak tersedia sekarang. Tiada apa-apa yang ditempah atau dicaj. Cuba lagi sebentar lagi.",
+      "holdFailed": "Kami tidak dapat mencatat pesanan ini dalam pelayar anda. Jika anda meninggalkan halaman ini, cari di bawah “Semak dan cuba lagi”."
     },
     "unconfirmed": {
       "title": "Kami tidak pasti perjalanan ini telah ditempah",
@@ -97,7 +102,8 @@
       "unverifiedTitle": "Kami tidak dapat mengesahkan tempahan ini",
       "unverifiedBody": "Buka Tempahan saya untuk melihatnya.",
       "viewBookings": "Lihat tempahan saya",
-      "another": "Tempah lebih banyak perjalanan"
+      "another": "Tempah lebih banyak perjalanan",
+      "messagePayNow": "{count, plural, other {# perjalanan}} dalam giliran, telah dibayar. Jika kami tidak dapat tempat duduk, wangnya dikembalikan ke nombor PayNow anda."
     }
   }
 }

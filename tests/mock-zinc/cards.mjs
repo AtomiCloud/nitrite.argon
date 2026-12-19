@@ -24,6 +24,9 @@ const DEFAULT_FEATURES = {
   walletWithdrawal: true,
   walletPurchase: true,
   cardBookings: true,
+  // off until a spec turns PayNow on (POST /__mock/cards/reset {features}), so the other specs keep their pickers
+  payNowEnabled: false,
+  payNowBookings: false,
 };
 
 const activeCard = (over = {}) => ({
