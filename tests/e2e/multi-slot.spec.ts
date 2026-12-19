@@ -536,6 +536,43 @@ test('a retry never sends an attempt another tab put in its place', async ({ pag
   expect(l.requests.map(r => r.names)).toEqual([['BRAVO TWO']]);
 });
 
+test("a second checkout tab never overwrites the first tab's unresolved attempt", async ({
+  page,
+  context,
+  request,
+}) => {
+  test.skip(ADMIN_RUN, 'customer view');
+  const slot = 'purchase-attempt:cart:mock-user-0001';
+  // the first payment books and the answer is lost
+  await request.post(`${ZINC_URL}/__mock/cart/reset`, { data: { loseAnswer: true } });
+  await fillMulti(page, 'DUAL TAB', 'P6660006F');
+  await page.getByTestId('review').filter({ visible: true }).click();
+  await expect(page.getByTestId('cart-pay')).toBeEnabled();
+  // the second tab reviews the same passenger and trip, and is still on a fresh confirmation
+  const other = await context.newPage();
+  await fillMulti(other, 'DUAL TAB', 'P6660006F');
+  await other.getByTestId('review').filter({ visible: true }).click();
+  await expect(other.getByTestId('cart-pay')).toBeEnabled();
+
+  await page.getByTestId('cart-pay').click();
+  await expect(page.getByTestId('cart-unconfirmed')).toBeVisible();
+  const first = await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).key as string, slot);
+
+  // the second tab's stale Book: no second submit under a new key, and the record stays
+  await other.getByTestId('cart-pay').click();
+  await expect(other.getByTestId('cart-unconfirmed')).toBeVisible();
+  expect((await log(page)).requests).toHaveLength(1);
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).key as string, slot)).toBe(first);
+
+  // the recovery it now shows is THAT attempt: retrying replays the first call
+  await other.getByTestId('cart-retry').click();
+  await expect(other).toHaveURL(/\/cart\/success\?ids=/);
+  const l = await log(page);
+  expect(l.submissions).toHaveLength(1);
+  expect(l.replays).toHaveLength(1);
+  expect(l.requests.map(r => r.key)).toEqual([first, first]);
+});
+
 test('a confirmation opened before several times were switched off cannot be paid', async ({ page, request }) => {
   const same = { alternativeTimes: ['10:45:00'] };
   await seedCart(page, [line('a', TAN, same)]);

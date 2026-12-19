@@ -100,6 +100,34 @@ export function markUnresolved(
   return saved != null && saved.key === attempt.key ? attempt : null;
 }
 
+export type Claim =
+  | { kind: 'claimed'; attempt: PendingAttempt }
+  /** another attempt (maybe from another tab) holds the slot: it is never overwritten */
+  | { kind: 'occupied' }
+  | { kind: 'unstorable' };
+
+/**
+ * Claim the per-user slot for a FRESH attempt: only if it is empty, as one step across every tab (the Web Locks API
+ * makes the read and the write one critical section; without it the check is still made right before the write).
+ * An occupied slot belongs to an attempt whose outcome nobody saw, so a second submit under a new key must not start
+ * and must not touch it.
+ */
+export async function claimUnresolved(
+  userId: string,
+  confirmed: ConfirmedCart,
+  s: Store | null = browserStore(),
+): Promise<Claim> {
+  const claim = (): Claim => {
+    // the raw key: an unreadable or damaged record still occupies the slot
+    if (readUnresolvedRaw(userId, s) !== '') return { kind: 'occupied' };
+    const attempt = markUnresolved(userId, confirmed, s);
+    return attempt == null ? { kind: 'unstorable' } : { kind: 'claimed', attempt };
+  };
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+  if (locks == null) return claim();
+  return locks.request(`cart-attempt:${userId}`, claim);
+}
+
 /** Remove the record; false when it is STILL there afterwards (storage that would not let go), so no one trusts a stale one silently. */
 /**
  * `onlyKey`: clear the record only if it is still THAT attempt's. Another tab may have replaced it since; that newer

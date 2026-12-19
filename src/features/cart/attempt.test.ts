@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CartLine } from './model';
 import {
   cartAttemptSlot,
+  claimUnresolved,
   clearUnresolved,
   decodeConfirmed,
   encodeConfirmed,
@@ -137,5 +138,62 @@ describe('clearUnresolved with unreadable storage', () => {
     // Act + Assert
     expect(clearUnresolved('u1', broken)).toBe(false);
     expect(clearUnresolved('u1', null)).toBe(false);
+  });
+});
+
+describe('claiming the slot for a fresh attempt', () => {
+  const mem = () => {
+    const m = new Map<string, string>();
+    return {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+      removeItem: (k: string) => void m.delete(k),
+    };
+  };
+  const body = (name: string) => ({
+    lines: [
+      line({ passenger: { fullName: name, gender: 'M', passportNumber: 'K1234567A', passportExpiry: '14-08-2031' } }),
+    ],
+    costs: ['12'],
+    total: '12',
+  });
+
+  it('claims an empty slot', async () => {
+    // Arrange
+    const s = mem();
+    // Act
+    const c = await claimUnresolved('u1', body('A'), s);
+    // Assert
+    expect(c.kind).toBe('claimed');
+    expect(readUnresolved('u1', s)?.attempt.key).toBe(c.kind === 'claimed' ? c.attempt.key : '');
+  });
+
+  it('never overwrites an attempt that is already there, whoever started it', async () => {
+    // Arrange: tab A's attempt, answer lost
+    const s = mem();
+    const first = await claimUnresolved('u1', body('A'), s);
+    // Act: tab B, same passenger and trip, tries a FRESH attempt
+    const second = await claimUnresolved('u1', body('A'), s);
+    // Assert
+    expect(second.kind).toBe('occupied');
+    expect(readUnresolved('u1', s)?.attempt.key).toBe(first.kind === 'claimed' ? first.attempt.key : '');
+  });
+
+  it('treats a damaged record as occupied, not as empty', async () => {
+    // Arrange
+    const s = mem();
+    s.setItem('purchase-attempt:cart:u1', '{not json');
+    // Act + Assert
+    expect((await claimUnresolved('u1', body('A'), s)).kind).toBe('occupied');
+    expect(s.getItem('purchase-attempt:cart:u1')).toBe('{not json');
+  });
+
+  it('claims again once the record was cleared', async () => {
+    // Arrange
+    const s = mem();
+    const first = await claimUnresolved('u1', body('A'), s);
+    clearUnresolved('u1', s, first.kind === 'claimed' ? first.attempt.key : undefined);
+    // Act + Assert
+    expect((await claimUnresolved('u1', body('B'), s)).kind).toBe('claimed');
   });
 });

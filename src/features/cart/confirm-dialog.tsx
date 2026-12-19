@@ -24,7 +24,7 @@ import type { PendingAttempt } from '@/features/purchase/attempt';
 import { SlotsSummary, TimesList } from '@/features/multislot/other-times';
 import { isMultiTime } from '@/features/multislot/times';
 import { cartApi, type CartPort } from './api';
-import { clearUnresolved, decodeConfirmed, markUnresolved, readUnresolved, type ConfirmedCart } from './attempt';
+import { claimUnresolved, clearUnresolved, decodeConfirmed, readUnresolved, type ConfirmedCart } from './attempt';
 import type { CartLine, CartMethod } from './model';
 import { lineDate } from './line-view';
 import { submitCart } from './submit';
@@ -130,10 +130,25 @@ export function CartConfirmDialog({
     }
     inFlight.current = true;
     setSubmitting(true);
-    track('Buy');
-    // written BEFORE the request leaves, so a reload mid-request is still an unresolved attempt
-    const attempt =
-      earlier ?? markUnresolved(userId, { lines: confirming.lines, costs: confirming.costs, total: confirming.total });
+    // written BEFORE the request leaves, so a reload mid-request is still an unresolved attempt. A fresh attempt only
+    // CLAIMS an empty slot: if another tab holds an unresolved attempt there, that one is shown and nothing is sent.
+    let attempt: PendingAttempt | null = earlier;
+    if (earlier == null) {
+      const claim = await claimUnresolved(userId, {
+        lines: confirming.lines,
+        costs: confirming.costs,
+        total: confirming.total,
+      });
+      if (claim.kind === 'occupied') {
+        setSubmitting(false);
+        inFlight.current = false;
+        toast.warning(t('attemptChanged'));
+        attemptRef.current = null;
+        setEpoch(n => n + 1);
+        return;
+      }
+      attempt = claim.kind === 'claimed' ? claim.attempt : null;
+    }
     if (attempt == null) {
       // the browser would not keep the attempt, so a lost answer could not be recovered: do not send
       setSubmitting(false);
@@ -141,6 +156,7 @@ export function CartConfirmDialog({
       toast.error(t('storageFailed'));
       return;
     }
+    track('Buy');
     attemptRef.current = attempt;
     if (earlier == null) own.current = { key: attempt.key, after: afterBooked };
     let r: Awaited<ReturnType<typeof submitCart>>;
