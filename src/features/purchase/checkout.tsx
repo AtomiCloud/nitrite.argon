@@ -1,15 +1,5 @@
 'use client';
-import {
-  ArrowLeft,
-  CircleCheck,
-  CreditCard,
-  Plus,
-  ShieldCheck,
-  TrainFront,
-  UserRound,
-  Wallet,
-  Zap,
-} from 'lucide-react';
+import { ArrowLeft, CircleCheck, CreditCard, ShieldCheck, TrainFront, Wallet, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -42,6 +32,7 @@ import { startNavProgress } from '@/lib/loading';
 import { ReleaseNotice } from '@/features/schedules/release-badge';
 import { schedulesHref, type Direction } from '@/features/schedules/query';
 import { ConfirmDialog } from './confirm-dialog';
+import { PassengerPicker } from './passenger-picker';
 import { PriceSummary, PriceSummarySheet } from './price-summary-sheet';
 import {
   fromZincDateString,
@@ -349,37 +340,17 @@ export function Checkout({
             </h2>
 
             {passengers.length > 0 ? (
-              <div className="flex flex-col gap-2">
-                <span className="text-muted-foreground text-sm font-medium">{tf('savedPassengers')}</span>
-                <div
-                  role="radiogroup"
-                  aria-label={tf('savedPassengers')}
-                  className="-mx-1 flex scrollbar-none gap-2 overflow-x-auto px-1 py-1"
-                >
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={selected == null}
-                    onClick={() => choose(null)}
-                    className={chip(selected == null)}
-                  >
-                    <Plus className="size-4" aria-hidden="true" />
-                    {tf('newPassenger')}
-                  </button>
-                  {passengers.map(p => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected === p.id}
-                      onClick={() => choose(p)}
-                      className={chip(selected === p.id)}
-                    >
-                      <UserRound className="size-4" aria-hidden="true" />
-                      <span className="max-w-[12rem] truncate">{p.fullName}</span>
-                    </button>
-                  ))}
-                </div>
+              <div className="flex flex-col gap-1.5">
+                <Label id={`${ids}-saved-label`} htmlFor={`${ids}-saved`} className="text-sm font-medium">
+                  {tf('savedPassengers')}
+                </Label>
+                <PassengerPicker
+                  id={`${ids}-saved`}
+                  labelId={`${ids}-saved-label`}
+                  passengers={passengers}
+                  selected={selected}
+                  onSelect={choose}
+                />
               </div>
             ) : null}
 
@@ -783,15 +754,6 @@ export function Checkout({
         }}
       />
     </div>
-  );
-}
-
-function chip(active: boolean) {
-  return cn(
-    'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border-2 px-4 text-sm font-bold transition-[transform,background-color] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-    active
-      ? 'border-ink bg-sun text-sun-foreground shadow-pop-sm -rotate-1'
-      : 'bg-card hover:bg-secondary hover:-translate-y-0.5',
   );
 }
 

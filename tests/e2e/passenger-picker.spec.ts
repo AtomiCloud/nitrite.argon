@@ -34,9 +34,9 @@ test.describe('saved passengers dropdown', () => {
     await page.goto(BUY());
     const picker = page.getByTestId('passenger-picker');
     await expect(picker).toBeVisible();
-    // a labelled combobox, not a row of chips
-    await expect(page.getByLabel('Saved passengers')).toBeVisible();
-    await expect(picker).toHaveAttribute('role', 'combobox');
+    // a labelled button that opens a named popup, not a row of chips
+    await expect(page.getByRole('button', { name: /Saved passengers/ })).toBeVisible();
+    await expect(picker).toHaveAttribute('aria-haspopup', 'dialog');
     await expect(page.getByRole('radio', { name: 'TAN AH KOW' })).toHaveCount(0);
 
     await pickSavedPassenger(page, 'LIM MEI LING');
@@ -46,6 +46,8 @@ test.describe('saved passengers dropdown', () => {
     // reopen: the list has the new-passenger row first, my two passengers, and nobody else's (not even masked)
     await openPassengerPicker(page);
     const list = page.getByTestId('passenger-list');
+    await expect(page.getByRole('dialog', { name: 'Saved passengers' })).toBeVisible();
+    await expect(picker).toHaveAttribute('aria-expanded', 'true');
     await expect(list.getByTestId('passenger-option-new')).toBeVisible();
     await expect(list.getByTestId('passenger-option')).toHaveCount(2);
     await expect(list).not.toContainText('WONG');
@@ -73,10 +75,11 @@ test.describe('saved passengers dropdown', () => {
       await page.keyboard.press('Enter');
       await expect(page.getByTestId('passenger-list')).toBeVisible({ timeout: 1000 });
     }).toPass({ timeout: 15_000 });
-    const list = page.getByRole('listbox', { name: 'Saved passengers' });
-    await list.focus();
-    await page.keyboard.press('ArrowDown'); // + New passenger
+    // focus has moved INTO the popup by itself (no programmatic focus here): arrows work straight away
+    await expect(page.getByRole('listbox', { name: 'Saved passengers' })).toBeFocused();
+    await expect(page.getByTestId('passenger-option-new')).toHaveAttribute('data-active', 'true');
     await page.keyboard.press('ArrowDown'); // first saved passenger
+    await expect(page.getByTestId('passenger-option').first()).toHaveAttribute('data-active', 'true');
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('passenger-list')).toHaveCount(0);
     await expect(page.getByLabel('Full Name')).not.toHaveValue('');
@@ -107,6 +110,19 @@ test.describe('saved passengers dropdown', () => {
       for (const id of ids) await request.delete(`${ZINC_URL}/api/v1/Passenger/${id}?userId=${USER}`);
     });
 
+    test('stays inside the screen however long the list is, and the search takes focus on desktop', async ({
+      page,
+    }, testInfo) => {
+      await page.goto(BUY());
+      await openPassengerPicker(page);
+      const list = page.getByRole('listbox', { name: 'Saved passengers' });
+      const box = await list.boundingBox();
+      const vh = page.viewportSize()!.height;
+      expect(box!.y + box!.height).toBeLessThanOrEqual(vh);
+      if (testInfo.project.name === 'desktop') await expect(page.getByTestId('passenger-search')).toBeFocused();
+      else await expect(list).toBeFocused();
+    });
+
     test('has a search box that narrows the list, says so when nothing matches, and Enter picks', async ({ page }) => {
       await page.goto(BUY());
       await openPassengerPicker(page);
@@ -123,8 +139,7 @@ test.describe('saved passengers dropdown', () => {
       await expect(page.getByText('No saved passenger matches')).toBeVisible();
 
       await search.fill('raj');
-      await page.keyboard.press('ArrowDown'); // + New passenger
-      await page.keyboard.press('ArrowDown'); // RAJ KUMAR
+      await page.keyboard.press('ArrowDown'); // RAJ KUMAR (the highlight starts on + New passenger)
       await page.keyboard.press('Enter');
       await expect(page.getByLabel('Full Name')).toHaveValue('RAJ KUMAR');
     });

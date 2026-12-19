@@ -85,3 +85,19 @@ export async function fillUsername(page: import('@playwright/test').Page, name: 
     await expect(page.getByTestId('username-status')).toHaveText(status, { timeout: 4000 });
   }).toPass({ timeout: 30_000 });
 }
+
+/** Open the "Saved passengers" dropdown (a bottom sheet on a phone, a popover on desktop). Retried: a click only works once React has hydrated. */
+export async function openPassengerPicker(page: import('@playwright/test').Page) {
+  const list = page.getByTestId('passenger-list');
+  await expect(async () => {
+    if (!(await list.isVisible())) await page.getByTestId('passenger-picker').click();
+    await expect(list).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+}
+
+/** Fill the booking form from a saved passenger: open the dropdown and pick the row. */
+export async function pickSavedPassenger(page: import('@playwright/test').Page, name: string) {
+  await openPassengerPicker(page);
+  await page.getByRole('option', { name: new RegExp(name) }).click();
+  await expect(page.getByTestId('passenger-picker')).toContainText(name);
+}

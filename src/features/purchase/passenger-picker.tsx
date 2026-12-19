@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, Plus, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Drawer,
@@ -30,10 +30,13 @@ type PassengerPickerProps = {
   id: string;
 };
 
+const NEW = 'new';
+
 /**
- * The saved-passenger dropdown. A phone gets a bottom sheet (big rows, search above the keyboard), a desktop a
- * popover under the field. Same list in both: "+ New passenger" first, then the saved ones, a search box once the list
- * is long. It is a combobox: arrows move, Enter picks, Esc closes and returns focus to the field.
+ * The saved-passenger dropdown. A button (named by the visible label + the chosen passenger) opens a named popup: a
+ * bottom sheet on a phone (big rows, search), a popover under the field on desktop. The popup holds the list:
+ * "+ New passenger" first, then the saved ones, and a search box once the list is long. Focus moves into the popup;
+ * arrows move, Enter picks, Esc closes and returns focus to the button.
  */
 export function PassengerPicker({ passengers, selected, onSelect, labelId, id }: PassengerPickerProps) {
   const t = useTranslations('flow');
@@ -46,9 +49,6 @@ export function PassengerPicker({ passengers, selected, onSelect, labelId, id }:
       id={id}
       type="button"
       variant="outline"
-      role="combobox"
-      aria-haspopup="listbox"
-      aria-expanded={open}
       aria-labelledby={`${labelId} ${id}`}
       data-testid="passenger-picker"
       data-empty={chosen ? undefined : 'true'}
@@ -80,14 +80,18 @@ export function PassengerPicker({ passengers, selected, onSelect, labelId, id }:
     return (
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-        <PopoverContent align="start" className="w-(--radix-popover-trigger-width) p-2">
+        <PopoverContent
+          align="start"
+          aria-label={t('savedPassengers')}
+          className="flex max-h-[min(24rem,var(--radix-popover-content-available-height))] w-(--radix-popover-trigger-width) flex-col p-2"
+        >
           {panel}
         </PopoverContent>
       </Popover>
     );
 
   return (
-    <Drawer open={open} onOpenChange={setOpen} repositionInputs={false}>
+    <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>{trigger}</DrawerTrigger>
       <DrawerContent className="max-h-[85dvh]">
         <DrawerHeader>
@@ -112,55 +116,64 @@ function PassengerList({
   const t = useTranslations('flow');
   const uid = useId();
   const [query, setQuery] = useState('');
-  const [active, setActive] = useState(-1);
+  // the highlighted option, by id (not position): a refresh that reorders or drops rows never retargets Enter
+  const [activeKey, setActiveKey] = useState<string>(selected ?? NEW);
   const listRef = useRef<HTMLUListElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const searchable = passengers.length >= SEARCH_FROM;
   const shown = filterPassengers(passengers, query);
   // option 0 is "+ New passenger", then the matches
-  const count = shown.length + 1;
-  const optionId = (i: number) => `${uid}-opt-${i}`;
+  const keys = [NEW, ...shown.map(p => p.id)];
+  const active = keys.indexOf(activeKey);
+  const optionId = (key: string) => `${uid}-opt-${key}`;
+
+  // focus moves into the popup. A phone keeps the soft keyboard down (the list takes focus, search is one tap away);
+  // a fine pointer (desktop) lands in the search box so typing starts at once.
+  useEffect(() => {
+    const typing = searchable && window.matchMedia('(pointer: fine)').matches;
+    (typing ? searchRef.current : listRef.current)?.focus({ preventScroll: true });
+  }, [searchable]);
 
   function key(e: React.KeyboardEvent) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
-      // Home / End belong to the text caret while searching
-      if (searchable && (e.key === 'Home' || e.key === 'End')) return;
+      // Home / End belong to the text caret while typing in the search box
+      if (e.target === searchRef.current && (e.key === 'Home' || e.key === 'End')) return;
       e.preventDefault();
-      const i = nextIndex(active, e.key, count);
-      setActive(i);
-      document.getElementById(optionId(i))?.scrollIntoView({ block: 'nearest' });
+      const next = keys[nextIndex(active, e.key, keys.length)] ?? NEW;
+      setActiveKey(next);
+      document.getElementById(optionId(next))?.scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter' && active >= 0) {
       e.preventDefault();
       onPick(active === 0 ? null : (shown[active - 1] ?? null));
     }
   }
 
-  const common = {
-    onKeyDown: key,
-    'aria-controls': `${uid}-list`,
-    'aria-activedescendant': active >= 0 ? optionId(active) : undefined,
-  };
+  const activeId = active >= 0 ? optionId(keys[active]!) : undefined;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2" data-testid="passenger-list">
       {searchable ? (
         <Input
+          ref={searchRef}
           type="search"
           role="combobox"
           aria-expanded="true"
           aria-autocomplete="list"
+          aria-controls={`${uid}-list`}
+          aria-activedescendant={activeId}
           aria-label={t('searchPassengers')}
           placeholder={t('searchPassengers')}
           enterKeyHint="search"
           autoComplete="off"
           autoCapitalize="none"
           value={query}
+          onKeyDown={key}
           onChange={e => {
             setQuery(e.target.value);
-            setActive(-1);
+            setActiveKey(NEW);
           }}
           data-testid="passenger-search"
           className="h-12 shrink-0"
-          {...common}
         />
       ) : null}
       <ul
@@ -168,29 +181,30 @@ function PassengerList({
         id={`${uid}-list`}
         role="listbox"
         aria-label={t('savedPassengers')}
-        tabIndex={searchable ? -1 : 0}
+        aria-activedescendant={activeId}
+        tabIndex={0}
+        onKeyDown={key}
         className="-mx-1 flex min-h-0 flex-col gap-1 overflow-y-auto px-1 py-1 focus-visible:outline-none"
-        {...(searchable ? {} : common)}
       >
         <Option
-          id={optionId(0)}
+          id={optionId(NEW)}
           active={active === 0}
           selected={false}
           onPick={() => onPick(null)}
-          onHover={() => setActive(0)}
+          onHover={() => setActiveKey(NEW)}
           testId="passenger-option-new"
         >
           <Plus className="size-4 shrink-0" aria-hidden="true" />
           <span className="truncate font-bold">{t('newPassenger')}</span>
         </Option>
-        {shown.map((p, i) => (
+        {shown.map(p => (
           <Option
             key={p.id}
-            id={optionId(i + 1)}
-            active={active === i + 1}
+            id={optionId(p.id)}
+            active={activeKey === p.id}
             selected={selected === p.id}
             onPick={() => onPick(p)}
-            onHover={() => setActive(i + 1)}
+            onHover={() => setActiveKey(p.id)}
             testId="passenger-option"
           >
             <UserRound className="size-4 shrink-0" aria-hidden="true" />
@@ -235,13 +249,15 @@ function Option({
       id={id}
       role="option"
       aria-selected={selected}
+      data-active={active ? 'true' : undefined}
       data-testid={testId}
       onClick={onPick}
       onPointerMove={onHover}
       className={cn(
         'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 px-3 text-base md:min-h-11 md:text-sm',
         selected ? 'border-ink bg-sun text-sun-foreground' : 'border-transparent',
-        active && !selected && 'bg-secondary',
+        // the keyboard / hover position: always visible, selected row included
+        active && (selected ? 'ring-ring ring-2 ring-offset-2' : 'bg-secondary border-ink/30'),
       )}
     >
       {children}

@@ -1,6 +1,6 @@
 import { type Page } from '@playwright/test';
 import { test } from './coverage';
-import { sgtDate } from './helpers';
+import { pickSavedPassenger, sgtDate } from './helpers';
 
 /**
  * Reference-page screenshots for the PR / plan (docs/screens). Phone shots
@@ -32,7 +32,7 @@ for (const s of sizes) {
     await page.keyboard.press('Escape');
 
     await page.goto(`/bookings/purchase?date=${date}&direction=WToJ&time=09:30:00&userId=mock-user-0001`);
-    await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+    await pickSavedPassenger(page, 'TAN AH KOW');
     await shot(page, `docs/screens/checkout-${s.name}.png`, s.full);
     if (!s.full) {
       // a card checkout offers only a free priority boost (a paid one is a wallet debit)

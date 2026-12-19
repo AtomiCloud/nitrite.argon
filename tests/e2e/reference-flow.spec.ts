@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from './coverage';
-import { sgtDate } from './helpers';
+import { pickSavedPassenger, sgtDate } from './helpers';
 
 test.describe('schedules', () => {
   test('canonicalises a bare /schedules to today + WToJ (in place: the address bar, no redirect hop)', async ({
@@ -80,7 +80,7 @@ test.describe('purchase', () => {
     await expect(page.getByTestId('trip-route')).toContainText('Woodlands CIQ');
     // the mock has both ways to pay on and the card is first: this is the wallet path
     await page.getByTestId('method-wallet').click();
-    await page.getByRole('radio', { name: 'LIM MEI LING' }).click();
+    await pickSavedPassenger(page, 'LIM MEI LING');
     await expect(page.getByLabel('Full Name')).toHaveValue('LIM MEI LING');
     await page.getByRole('switch', { name: /priority queue/i }).click();
     await page.getByTestId('review').filter({ visible: true }).click();

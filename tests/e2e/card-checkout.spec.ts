@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { test } from './coverage';
-import { ADMIN_RUN, sgtDate } from './helpers';
+import { ADMIN_RUN, pickSavedPassenger, sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -90,7 +90,7 @@ test('books by card: zinc gets paymentMethod card, nothing is charged, the succe
   page,
 }, info) => {
   await page.goto(checkoutUrl);
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   // the boost is offered on a card checkout too (it is not opted in here)
   await expect(page.getByRole('switch', { name: /priority queue/i })).toBeVisible();
   await review(page).click();
@@ -129,7 +129,7 @@ test('no card on file: Book points at the card step, adding one goes to the host
   await expect(page.getByTestId('nothing-charged-now')).toBeVisible();
   await shot(page, info, 'no-card');
 
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await review(page).click();
   // no Active card: no confirmation, and nothing leaves the site until the customer chooses to add a card
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -146,7 +146,7 @@ test('no card on file: Book points at the card step, adding one goes to the host
   await expect(page).toHaveURL(/\/bookings\/purchase\?.*direction=WToJ/);
   await expect(page.getByTestId('checkout-card')).toContainText('4242');
   expect((await state(page)).purchases).toHaveLength(0);
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
 
   await review(page).click();
   await page.getByRole('dialog').getByTestId('pay').click();
@@ -167,7 +167,7 @@ test('a declined card shows the banner and can be reactivated before booking', a
   await page.goto(checkoutUrl);
   await expect(page.getByTestId('checkout-card-declined')).toContainText('declined last time');
   await shot(page, info, 'declined');
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await review(page).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
@@ -179,7 +179,7 @@ test('a declined card shows the banner and can be reactivated before booking', a
 
 test('zinc refusing the card booking is shown and nothing is queued', async ({ page }) => {
   await page.goto(checkoutUrl);
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   // the card is removed behind the page's back (another tab): zinc answers 409
   await page.request.post(`${ZINC_URL}/__mock/cards/reset`, { data: { features: CARD_ONLY, card: null } });
   await review(page).click();
@@ -235,7 +235,7 @@ async function comeBack(page: Page, shown: () => Promise<void>) {
 
 async function openConfirm(page: Page) {
   await page.goto(checkoutUrl);
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await review(page).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -340,7 +340,7 @@ test('a card that expires before the trip cannot book it and asks for a new one'
   await reset(page.request, { features: CARD_ONLY, card: { expMonth: 1, expYear: 2020 } });
   await page.goto(checkoutUrl);
   await expect(page.getByTestId('checkout-card-expiring')).toContainText('expires before this trip');
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await review(page).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByTestId('checkout-add-card')).toBeVisible();
@@ -441,7 +441,7 @@ test('a different passenger is not blocked by an unresolved attempt for another'
   await page.unroute('**/api/zinc/**/purchase');
 
   await page.goto(checkoutUrl);
-  await page.getByRole('radio', { name: 'LIM MEI LING' }).click();
+  await pickSavedPassenger(page, 'LIM MEI LING');
   await review(page).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByTestId('purchase-unconfirmed')).toHaveCount(0);
@@ -484,7 +484,7 @@ test('a boost on a card checkout is booked after the card booking and carries th
     return route.continue();
   });
   await page.goto(checkoutUrl);
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await page.getByRole('switch', { name: /priority queue/i }).click();
   await review(page).click();
   const dialog = page.getByRole('dialog');
@@ -503,7 +503,7 @@ test('a free boost that turned paid after Review is refused by zinc: the booking
 }) => {
   await resetPurchase(request, { boostFee: 0 });
   await page.goto(checkoutUrl);
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await page.getByRole('switch', { name: /priority queue/i }).click();
   await review(page).click();
   const dialog = page.getByRole('dialog');
@@ -579,7 +579,7 @@ test('toggling the boost after a lost answer does not mint a new attempt: still 
     return keys.length === 1 ? route.abort('connectionreset') : route.continue();
   });
   await page.goto(checkoutUrl);
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await page.getByRole('switch', { name: /priority queue/i }).click();
   await review(page).click();
   await page.getByRole('dialog').getByTestId('pay').click();
@@ -587,7 +587,7 @@ test('toggling the boost after a lost answer does not mint a new attempt: still 
 
   // a reload, with the boost off this time: it is the same booking, so Book is still off and only the retry shows
   await page.goto(checkoutUrl);
-  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await pickSavedPassenger(page, 'TAN AH KOW');
   await review(page).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByTestId('purchase-unconfirmed')).toBeVisible();
