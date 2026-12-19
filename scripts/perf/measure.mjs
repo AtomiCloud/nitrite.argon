@@ -39,9 +39,13 @@ export const VIEWPORTS = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
 };
 
-/** A Singapore day n days ahead, in the dd-MM-yyyy form the app's URLs use. */
+/**
+ * A Singapore day n days ahead, in the dd-MM-yyyy form the app's URLs use. "Now" is read once per run, so a page's
+ * path and the mock state it needs always name the same day, also in a run that crosses Singapore midnight.
+ */
+const NOW = Date.now();
 const day = n => {
-  const [y, m, d] = new Date(Date.now() + 8 * 3600e3 + n * 86400e3).toISOString().slice(0, 10).split('-');
+  const [y, m, d] = new Date(NOW + 8 * 3600e3 + n * 86400e3).toISOString().slice(0, 10).split('-');
   return `${d}-${m}-${y}`;
 };
 
@@ -50,7 +54,8 @@ const day = n => {
  * on screen, enabled, not covered and hydrated = "usable". healthy: an extra marker that must be on the page. expect: the pathname the load must end on (no bounce to sign-in, Book or a 404).
  * anon: measured as a signed-out visitor (--public-base); the others need the mock viewer (AUTH_MOCK=1 on a
  * PERF_BUILD bundle). public: also measurable on staging without an account.
- * mock: a POST that puts the mock zinc in the state the page needs (sent once, before anything is measured).
+ * mock: a POST that puts the mock zinc in the state the page needs. It is sent once, before anything is measured;
+ * an empty body goes to the same path when the run ends, so a mock that stays up is back to normal.
  */
 export const PAGES = {
   landing: {
@@ -348,6 +353,10 @@ async function main() {
     },
   });
   const list = s => s.split(',').filter(Boolean);
+  // --budgeted measures the signed-in cases too, against a mock zinc: there is nothing a signed-out run can measure
+  if (values.budgeted && values['public-only']) {
+    throw new Error('--public-only lists the signed-out pages; --budgeted measures what the budgets file names');
+  }
   const pages = list(values.pages).filter(p => !values['public-only'] || PAGES[p]?.public);
   const budgets = values.budgets ? JSON.parse(readFileSync(values.budgets, 'utf8')) : null;
   // --budgeted: measure exactly the cases the budgets file names (the CI gate); otherwise every combination
@@ -364,20 +373,25 @@ async function main() {
     process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   );
   const results = [];
+  // the mock zinc hooks this run sets, to lift when it ends (also after a failure)
+  const mocked = new Set();
+  const zinc = `http://localhost:${process.env.ZINC_PORT ?? 9202}`;
+  const post = (path, body) =>
+    fetch(zinc + path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
   try {
     const bases = { app: values.base, public: values['public-base'] ?? values.base };
     const wanted = Number(values.runs);
     // pages that need the mock zinc in a state first: once, before anything is measured (the mock keeps it)
-    const zinc = `http://localhost:${process.env.ZINC_PORT ?? 9202}`;
     for (const pageKey of new Set(cases.map(([page]) => page))) {
       const { mock } = PAGES[pageKey];
       if (!mock) continue;
-      const r = await fetch(zinc + mock.post, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(mock.body()),
-      });
+      const r = await post(mock.post, mock.body());
       if (!r.ok) throw new Error(`${mock.post} on the mock zinc (${zinc}): HTTP ${r.status}`);
+      mocked.add(mock.post);
     }
     for (const [pageKey, network, viewport, cache] of cases) {
       // every configured run must be a valid sample; a failed load is retried, at most twice in all
@@ -413,6 +427,10 @@ async function main() {
     }
   } finally {
     await browser.close();
+    // a mock zinc that stays up after the run (a local one) must not keep answering with that state
+    for (const path of mocked) {
+      await post(path, {}).catch(e => console.error(`! could not reset ${path}: ${e.message}`));
+    }
   }
   mkdirSync(dirname(values.out), { recursive: true });
   writeFileSync(values.out, JSON.stringify(results, null, 2));

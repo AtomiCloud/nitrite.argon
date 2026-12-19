@@ -30,8 +30,8 @@ describe('EmptyState', () => {
     // Arrange: inputs are inline
     // Act
     const img = mascot(renderToStaticMarkup(createElement(EmptyState, { title: 'Nothing here' })));
-    // Assert: it used to say 160px on every screen, so phones with a 2.5x to 2.8x screen downloaded the 720px file for
-    // a 128px box
+    // Assert: it used to say 160px on every screen, so a phone with a 2.25x to 2.8x screen downloaded the 720px file
+    // for a 128px box
     expect(img).toContain('sizes="(min-width: 640px) 160px, 128px"');
   });
 });
