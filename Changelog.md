@@ -1,3 +1,10 @@
+## [1.20.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.20.0...v1.20.1) (2026-12-19)
+
+
+### 🚀 Performance Improvement 🚀
+
+* load fast on slow networks + slow-network budget gate ([#78](https://github.com/AtomiCloud/nitrite.argon/issues/78)) ([439cdb4](https://github.com/AtomiCloud/nitrite.argon/commit/439cdb4d14399541f6af46f8ac6c7099e7868b34)), closes [#77](https://github.com/AtomiCloud/nitrite.argon/issues/77) [#77](https://github.com/AtomiCloud/nitrite.argon/issues/77) [#77](https://github.com/AtomiCloud/nitrite.argon/issues/77) [#77](https://github.com/AtomiCloud/nitrite.argon/issues/77)
+
 ## [1.20.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.19.1...v1.20.0) (2026-12-19)
 
 
