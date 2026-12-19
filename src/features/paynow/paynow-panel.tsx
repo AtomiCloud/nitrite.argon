@@ -213,6 +213,7 @@ export function PayNowPanel({
                 type="button"
                 size="lg"
                 variant="outline"
+                disabled={saving}
                 onClick={() => {
                   setEditing(false);
                   report.current(profile);

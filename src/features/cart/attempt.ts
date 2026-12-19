@@ -105,7 +105,12 @@ export function markUnresolved(
 }
 
 /** Remove the record; false when it is STILL there afterwards (storage that would not let go), so no one trusts a stale one silently. */
-export function clearUnresolved(userId: string, s: Store | null = browserStore()): boolean {
+export function clearUnresolved(userId: string, s: Store | null = browserStore(), onlyKey?: string): boolean {
+  // with a key: only release the attempt that is still ours (a delayed finish must not clear a newer attempt)
+  if (onlyKey != null) {
+    const stored = readPending(cartAttemptSlot(userId), s);
+    if (stored != null && stored.key !== onlyKey) return true;
+  }
   clearPending(cartAttemptSlot(userId), s);
   announce();
   try {

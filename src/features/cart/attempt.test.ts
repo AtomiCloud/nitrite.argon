@@ -144,3 +144,37 @@ describe('clearUnresolved with unreadable storage', () => {
     expect(clearUnresolved('u1', null)).toBe(false);
   });
 });
+
+describe('clearUnresolved with a key', () => {
+  const memory = () => {
+    const m = new Map<string, string>();
+    return {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+      removeItem: (k: string) => void m.delete(k),
+    };
+  };
+
+  it('releases only the attempt that is still ours: a delayed finish never clears a newer one', () => {
+    // Arrange
+    const s = memory();
+    const mine = markUnresolved('u1', { method: 'card' as const, lines: [line()], costs: ['12'], total: '12' }, s);
+    clearUnresolved('u1', s);
+    const newer = markUnresolved('u1', { method: 'paynow' as const, lines: [line()], costs: ['12'], total: '12' }, s);
+    // Act: my finish arrives late
+    const released = clearUnresolved('u1', s, mine?.key);
+    // Assert: the newer attempt is untouched
+    expect(released).toBe(true);
+    expect(readUnresolved('u1', s)?.attempt.key).toBe(newer?.key);
+  });
+
+  it('refuses to claim a slot that already holds an attempt', () => {
+    // Arrange
+    const s = memory();
+    markUnresolved('u1', { method: 'card' as const, lines: [line()], costs: ['12'], total: '12' }, s);
+    // Act
+    const second = markUnresolved('u1', { method: 'paynow' as const, lines: [line()], costs: ['12'], total: '12' }, s);
+    // Assert
+    expect(second).toBeNull();
+  });
+});

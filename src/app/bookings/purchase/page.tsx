@@ -1,4 +1,5 @@
 import { cartMethods } from '@/features/cart/methods';
+import { PayNowResumeBanner } from '@/features/paynow/resume-banner';
 import { paymentOptions } from '@/features/purchase/payment-options';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
@@ -71,7 +72,15 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
           loadedAt={renderStamp()}
         />
       ) : (
-        <ProblemState problem={data.problem} />
+        <>
+          {/* a failed checkout load must not hide the way back to a payment already started */}
+          {query.userId === ownUserId ? (
+            <div className="mx-auto w-full max-w-3xl px-4 pt-4">
+              <PayNowResumeBanner userId={ownUserId} />
+            </div>
+          ) : null}
+          <ProblemState problem={data.problem} />
+        </>
       )}
     </>
   );

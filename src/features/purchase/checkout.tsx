@@ -145,6 +145,7 @@ export function Checkout({
   const unresolved = useUnresolved(query.userId);
   const recoverable = options.paynow || cart != null;
   const [resumed, setResumed] = useState(false);
+  const [resumeKey, setResumeKey] = useState<string | null>(null);
   const payNowRef = useRef<HTMLDivElement>(null);
   // the server can change what is allowed (a flag switched off, ...) while this page stays open: follow it
   const method = effectiveMethod(picked, options);
@@ -287,6 +288,7 @@ export function Checkout({
   function resume() {
     const c = unresolved?.confirmed ?? null;
     setResumed(true);
+    setResumeKey(unresolved?.key ?? null);
     setPayConfirming(
       c == null
         ? { method: 'card', lines: [], costs: [], total: '0', totalAmount: 0 }
@@ -758,6 +760,7 @@ export function Checkout({
           router.refresh();
         }}
         onResolved={() => setPayConfirming(null)}
+        boundKey={resumed ? resumeKey : null}
         onProfileRequired={() => {
           setPayConfirming(null);
           setProfileRefresh(n => n + 1);

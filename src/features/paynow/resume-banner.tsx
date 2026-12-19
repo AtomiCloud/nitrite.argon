@@ -7,7 +7,8 @@ import { startNavProgress } from '@/lib/loading';
 
 /**
  * "A PayNow payment is waiting": shown wherever the customer can pay, for every order started here that has not been
- * seen paid, expired or cancelled. Leaving the QR page (or losing the tab) never strands an order: this is the way back.
+ * seen paid, expired or cancelled. Leaving the QR page (or losing the tab) never strands an order: this is the way
+ * back, one link per order.
  */
 export function PayNowResumeBanner({ userId }: { userId: string }) {
   const t = useTranslations('paynow.resume');
@@ -21,11 +22,15 @@ export function PayNowResumeBanner({ userId }: { userId: string }) {
     >
       <p className="font-semibold">{t('title')}</p>
       <p>{t('body')}</p>
-      <Button asChild size="sm" className="w-fit">
-        <Link href={`/paynow/${encodeURIComponent(orders[0] as string)}`} onClick={startNavProgress}>
-          {t('cta')}
-        </Link>
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        {orders.map((id, i) => (
+          <Button key={id} asChild size="sm" className="w-fit">
+            <Link href={`/paynow/${encodeURIComponent(id)}`} onClick={startNavProgress}>
+              {orders.length > 1 ? t('ctaN', { n: i + 1 }) : t('cta')}
+            </Link>
+          </Button>
+        ))}
+      </div>
     </section>
   );
 }

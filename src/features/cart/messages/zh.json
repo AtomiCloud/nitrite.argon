@@ -83,7 +83,8 @@
       "paynowNotice": "现在扫一个二维码付款。若没抢到座位，该座位的钱会退回您的 PayNow 号码。",
       "paynowTotal": "您现在一次付清这个金额",
       "profileRequired": "请先告诉我们退款转到哪里，再付款。",
-      "paynowUnavailable": "PayNow 暂时不可用。没有预订，也没有扣款。请稍后再试。"
+      "paynowUnavailable": "PayNow 暂时不可用。没有预订，也没有扣款。请稍后再试。",
+      "holdFailed": "无法在浏览器中记录这笔订单。若离开此页，请在“查看并重试”中找到它。"
     },
     "unconfirmed": {
       "title": "我们不确定这些行程是否已预订",

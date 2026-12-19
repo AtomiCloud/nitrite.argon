@@ -83,7 +83,8 @@
       "paynowNotice": "You pay now, by scanning one QR. If we cannot get a seat, that seat’s money is refunded to your PayNow number.",
       "paynowTotal": "You pay this whole amount now",
       "profileRequired": "Tell us where to send refunds first, then pay.",
-      "paynowUnavailable": "PayNow is not available right now. Nothing was booked or charged. Try again in a moment."
+      "paynowUnavailable": "PayNow is not available right now. Nothing was booked or charged. Try again in a moment.",
+      "holdFailed": "We could not note this order in your browser. If you leave this page, find it under “Check and retry”."
     },
     "unconfirmed": {
       "title": "We are not sure these trips were booked",

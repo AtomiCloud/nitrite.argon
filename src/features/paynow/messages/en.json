@@ -83,7 +83,8 @@
     "resume": {
       "title": "A PayNow payment is waiting",
       "body": "You started paying with PayNow. Open it to scan the QR or check if it was paid.",
-      "cta": "Resume payment"
+      "cta": "Resume payment",
+      "ctaN": "Resume payment {n}"
     }
   }
 }

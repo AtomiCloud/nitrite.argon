@@ -83,7 +83,8 @@
       "paynowNotice": "Anda bayar sekarang, dengan mengimbas satu QR. Jika kami tidak dapat tempat duduk, wangnya dikembalikan ke nombor PayNow anda.",
       "paynowTotal": "Anda bayar jumlah penuh ini sekarang",
       "profileRequired": "Beritahu kami ke mana bayaran balik dihantar dahulu, kemudian bayar.",
-      "paynowUnavailable": "PayNow tidak tersedia sekarang. Tiada apa-apa yang ditempah atau dicaj. Cuba lagi sebentar lagi."
+      "paynowUnavailable": "PayNow tidak tersedia sekarang. Tiada apa-apa yang ditempah atau dicaj. Cuba lagi sebentar lagi.",
+      "holdFailed": "Kami tidak dapat mencatat pesanan ini dalam pelayar anda. Jika anda meninggalkan halaman ini, cari di bawah “Semak dan cuba lagi”."
     },
     "unconfirmed": {
       "title": "Kami tidak pasti perjalanan ini telah ditempah",

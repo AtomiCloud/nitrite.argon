@@ -15,6 +15,8 @@ import {
 } from '@/components/ui/dialog';
 import { useFormat } from '@/hooks/use-format';
 import { payNowApi, type PayNowPort } from './api';
+import { cartSignature } from '@/features/cart/line-view';
+import { readCart } from '@/features/cart/store';
 import { discardHeld, readHeld, settleHeld } from './held';
 import type { PayNowOrder } from './model';
 import { formatPhone } from './profile';
@@ -68,7 +70,10 @@ export function PayNowOrderView({
   // statuses only move forward: a slow answer that still says "waiting" cannot undo what a faster one settled
   const accept = useCallback((next: PayNowOrder) => {
     setRead(prev =>
-      prev.phase === 'ok' && prev.order.status !== 'AwaitingPayment' && next.status === 'AwaitingPayment'
+      prev.phase === 'ok' &&
+      prev.order.status !== 'AwaitingPayment' &&
+      prev.order.status !== 'Unknown' &&
+      next.status === 'AwaitingPayment'
         ? prev
         : { phase: 'ok', order: next },
     );
@@ -97,6 +102,8 @@ export function PayNowOrderView({
         accept(r.data);
         if (r.data.status !== 'AwaitingPayment' && r.data.status !== 'Unknown') return;
       } else if (r.problem.status === 404) {
+        // there is no such order for this customer: whatever note pointed here must not block forever
+        discardHeld(userId, orderId);
         setRead({ phase: 'missing' });
         return;
       } else {
@@ -144,6 +151,12 @@ export function PayNowOrderView({
   }, [status, userId, orderId]);
   // the trips this order was made for (still there until it is paid): where "try again" leads
   const heldHere = useMemo(() => readHeld(userId, orderId), [userId, orderId]);
+  // "your trips are still in your cart" only when they really are (a one-trip order never was)
+  const tripsStillInCart = useMemo(() => {
+    if (heldHere.length === 0) return false;
+    const now = readCart(userId).map(l => cartSignature([l]));
+    return heldHere.every(h => now.includes(cartSignature([h])));
+  }, [heldHere, userId]);
 
   const cancel = useCallback(async () => {
     if (cancelling) return;
@@ -210,7 +223,7 @@ export function PayNowOrderView({
   if (order.status === 'Expired' || order.status === 'Cancelled') {
     const key = order.status === 'Expired' ? 'expired' : 'cancelled';
     // the trips are in the cart only when this order was made from it (and the cart exists)
-    const inCart = cartOn && heldHere.length > 0;
+    const inCart = cartOn && tripsStillInCart;
     return (
       <Outcome
         icon={<XCircle className="text-muted-foreground size-12" aria-hidden="true" />}

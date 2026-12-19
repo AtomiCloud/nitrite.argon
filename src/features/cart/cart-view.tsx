@@ -183,12 +183,14 @@ export function CartView({
   const [confirming, setConfirming] = useState<CartConfirming | null>(null);
   // the confirmation on screen is the unresolved attempt being checked (not a fresh one)
   const [resumed, setResumed] = useState(false);
+  const [resumeKey, setResumeKey] = useState<string | null>(null);
   // a payment whose outcome nobody saw (this page, or before a reload): nothing else may be paid until it is resolved
   const unresolved = useUnresolved(userId);
 
   function resume() {
     const c: ConfirmedCart | null = unresolved?.confirmed ?? null;
     setResumed(true);
+    setResumeKey(unresolved?.key ?? null);
     setConfirming(
       c == null
         ? { method: 'card', lines: [], costs: [], total: '0', totalAmount: 0 }
@@ -266,6 +268,7 @@ export function CartView({
         setRefresh(n => n + 1);
       }}
       onResolved={() => setConfirming(null)}
+      boundKey={resumed ? resumeKey : null}
       onProfileRequired={() => {
         setConfirming(null);
         setProfileRefresh(n => n + 1);

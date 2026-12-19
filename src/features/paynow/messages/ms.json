@@ -83,7 +83,8 @@
     "resume": {
       "title": "Ada pembayaran PayNow menunggu",
       "body": "Anda telah mula membayar dengan PayNow. Buka untuk mengimbas QR atau menyemak jika sudah dibayar.",
-      "cta": "Sambung pembayaran"
+      "cta": "Sambung pembayaran",
+      "ctaN": "Sambung pembayaran {n}"
     }
   }
 }

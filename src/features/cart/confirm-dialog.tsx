@@ -48,6 +48,7 @@ export function CartConfirmDialog({
   onChanged,
   onResolved,
   onProfileRequired,
+  boundKey = null,
   port,
   payNowPort,
 }: {
@@ -63,6 +64,8 @@ export function CartConfirmDialog({
   onResolved: () => void;
   /** PayNow: zinc has no refund details for this customer yet: the page asks for them */
   onProfileRequired?: () => void;
+  /** a recovery dialog is bound to the attempt it was opened for: once that attempt is gone (resolved elsewhere) it pays nothing */
+  boundKey?: string | null;
   port?: CartPort;
   payNowPort?: PayNowPort;
 }) {
@@ -88,6 +91,7 @@ export function CartConfirmDialog({
   // a stored body that cannot be read back cannot be re-sent exactly: the customer has to look and start over
   const conflict = keyConflict || (pending != null && decodeConfirmed(pending.quote) == null);
   const blocked = unconfirmed || (pending != null && !submitting && !done);
+  const orphaned = boundKey != null && pending?.key !== boundKey && !submitting && !done;
   // what the screen describes is what a retry would SEND: the stored attempt when there is one, else this confirmation
   const stored = pending == null ? null : decodeConfirmed(pending.quote);
   const view =
@@ -97,7 +101,7 @@ export function CartConfirmDialog({
 
   // the outcome is known (booked, or definitely refused): nothing of the attempt may linger in this dialog
   function settled() {
-    if (!clearUnresolved(userId)) toast.warning(t('clearFailed'));
+    if (!clearUnresolved(userId, undefined, attemptRef.current?.key)) toast.warning(t('clearFailed'));
     attemptRef.current = null;
     inFlight.current = false;
     setUnconfirmed(false);
@@ -106,6 +110,7 @@ export function CartConfirmDialog({
 
   async function run(mode: 'fresh' | 'again') {
     if (confirming == null || inFlight.current) return;
+    if (orphaned) return;
     if (mode === 'fresh' && (blocked || !valid)) return;
     if (mode === 'fresh' && readUnresolved(userId) != null) {
       // another view (or tab) holds an unresolved payment: nothing new may start until that one is resolved
@@ -178,7 +183,7 @@ export function CartConfirmDialog({
       case 'ok': {
         // booked: the marker goes and so do the trips that were paid for (a trip added in another tab stays), but the
         // in-flight latch STAYS set so a tap during the navigation cannot pay a second time
-        if (!clearUnresolved(userId)) toast.warning(t('clearFailed'));
+        if (!clearUnresolved(userId, undefined, attempt.key)) toast.warning(t('clearFailed'));
         if (!removePaid(userId, sent.lines)) toast.warning(t('cleanupFailed'));
         setDone(true);
         const q = new URLSearchParams({ ids: r.result.bookingIds.join(',') });
@@ -188,8 +193,12 @@ export function CartConfirmDialog({
       }
       case 'order': {
         // the bookings wait for the QR: the order page takes over, and the trips stay in the cart until it is PAID
-        holdLines(userId, r.order.orderId, sent.lines);
-        if (!clearUnresolved(userId)) toast.warning(t('clearFailed'));
+        // the way back to this QR is kept first; only then may the attempt (the other way back) go
+        if (holdLines(userId, r.order.orderId, sent.lines)) {
+          if (!clearUnresolved(userId, undefined, attempt.key)) toast.warning(t('clearFailed'));
+        } else {
+          toast.warning(t('holdFailed'));
+        }
         setDone(true);
         startNavProgress();
         router.push(`/paynow/${encodeURIComponent(r.order.orderId)}`);
@@ -314,7 +323,7 @@ export function CartConfirmDialog({
                   className="mt-3 block"
                   onClick={() => run('again')}
                   loading={submitting}
-                  disabled={!valid}
+                  disabled={!valid || orphaned}
                   data-testid="cart-retry"
                 >
                   {tu('retry')}
@@ -336,7 +345,7 @@ export function CartConfirmDialog({
           </Alert>
         ) : null}
 
-        {!valid ? (
+        {!valid || orphaned ? (
           <p role="alert" className="text-destructive text-sm font-medium" data-testid="cart-confirm-stale">
             {t('stale')}
           </p>
@@ -349,7 +358,7 @@ export function CartConfirmDialog({
             className="w-full"
             onClick={() => run('fresh')}
             loading={submitting || done}
-            disabled={blocked || !valid}
+            disabled={blocked || !valid || orphaned}
             data-testid="cart-pay"
           >
             {view?.method === 'paynow' ? t('payNow', { count: lines.length }) : t('book', { count: lines.length })}
