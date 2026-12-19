@@ -63,8 +63,7 @@ export function makeRoutes({ json, problem, zincProblem, body, USER_ID, hooks })
   });
 
   const bookings = [
-    // card: SnatcherSeal books by card (a wallet booking is legacy; trips.spec patches b1 to 'wallet' to test that)
-    mk(1, { date: day(2), time: '09:30:00', status: 'Pending', paymentMethod: 'card' }),
+    mk(1, { date: day(2), time: '09:30:00', status: 'Pending' }),
     mk(2, {
       date: day(45),
       time: '18:00:00',

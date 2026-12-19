@@ -338,23 +338,19 @@ test.describe('booking actions (change mock data)', () => {
 
   test('a legacy WALLET booking is never offered a paid upgrade by its owner (wallet flag on), but can still be cancelled', async ({
     page,
-    request,
   }, info) => {
     mutating(info);
     // runs before the upgrade test below: b1 is still a non-priority Pending booking
-    // the mock answers "eligible, $3 fee, not free" and starts with every wallet flag ON
-    await request.post(`${ZINC_URL}/__mock/trips/booking/${id(1)}`, { data: { paymentMethod: 'wallet' } });
-    try {
-      await page.goto(`/bookings/${id(1)}`);
-      await expect(page.getByTestId('cancel-booking')).toBeVisible();
-      await expect(page.getByTestId('prioritize-booking')).toHaveCount(0);
-    } finally {
-      await request.post(`${ZINC_URL}/__mock/trips/booking/${id(1)}`, { data: { paymentMethod: 'card' } });
-    }
+    // b1 is a (legacy) wallet booking; the mock answers "eligible, $3 fee, not free" with every wallet flag ON
+    await page.goto(`/bookings/${id(1)}`);
+    await expect(page.getByTestId('cancel-booking')).toBeVisible();
+    await expect(page.getByTestId('prioritize-booking')).toHaveCount(0);
   });
 
   test('upgrade a Pending booking to priority from its detail page', async ({ page, request }, info) => {
     mutating(info);
+    // a paid boost is offered on a CARD booking (charged to the card with the ticket): make b1 one for this test
+    await request.post(`${ZINC_URL}/__mock/trips/booking/${id(1)}`, { data: { paymentMethod: 'card' } });
     const sent: string[] = [];
     await page.route('**/api/zinc/**/prioritize**', route => {
       sent.push(new URL(route.request().url()).searchParams.get('expectedPriorityFee') ?? '');
@@ -377,6 +373,7 @@ test.describe('booking actions (change mock data)', () => {
     expect(sent).toEqual(['3', '4']);
     await request.post(`${ZINC_URL}/__mock/purchase/reset`, { data: {} });
     await expect(page.getByTestId('prioritize-booking')).toHaveCount(0);
+    await request.post(`${ZINC_URL}/__mock/trips/booking/${id(1)}`, { data: { paymentMethod: 'wallet' } });
   });
 
   test('cancel needs the education step, then the exact passenger name', async ({ page }, info) => {
@@ -603,6 +600,8 @@ test.describe('screenshots', () => {
 
   test('booking dialogs', async ({ page }) => {
     test.skip(ADMIN);
+    // the paid boost dialog exists on a card booking (never a paid boost from your own wallet)
+    await page.request.post(`${ZINC_URL}/__mock/trips/booking/${id(1)}`, { data: { paymentMethod: 'card' } });
     await page.goto(`/bookings/${id(1)}`);
     await page.getByTestId('prioritize-booking').click();
     await page.getByRole('dialog').waitFor();
@@ -622,6 +621,7 @@ test.describe('screenshots', () => {
       .getByText(/termination fee of/)
       .waitFor();
     await snap(page, 'dialog-terminate');
+    await page.request.post(`${ZINC_URL}/__mock/trips/booking/${id(1)}`, { data: { paymentMethod: 'wallet' } });
   });
 
   test('passengers', async ({ page }) => {
