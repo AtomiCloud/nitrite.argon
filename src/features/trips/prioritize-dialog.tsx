@@ -32,13 +32,10 @@ import type { Actor } from './types';
 export function PrioritizeDialog({
   booking,
   actor,
-  walletPurchase,
   triggerClassName,
 }: {
   booking: Booking;
   actor: Actor;
-  /** zinc Payment/features walletPurchase: a paid boost on a wallet booking is charged from the wallet, so it is hidden when off (a card booking's boost is charged to the card and stays) */
-  walletPurchase: boolean;
   triggerClassName?: string;
 }) {
   const t = useTranslations('bookingActions.priority');
@@ -77,7 +74,8 @@ export function PrioritizeDialog({
   if (eligibility.eligible === false && eligibility.slotsLeft === 0) {
     return <p className="text-muted-foreground text-sm">{t('queueFull')}</p>;
   }
-  if (!canOfferPriority(eligibility, { walletPurchase, isAdmin: actor.isAdmin, paymentMethod: booking.paymentMethod }))
+  const forSelf = booking.userId == null || booking.userId === actor.userId;
+  if (!canOfferPriority(eligibility, { isAdmin: actor.isAdmin, forSelf, paymentMethod: booking.paymentMethod }))
     return null;
 
   // free:true = this user boosts free: every fee mention swaps to the "free" copy

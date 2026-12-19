@@ -336,20 +336,20 @@ test.describe('booking detail', () => {
 test.describe('booking actions (change mock data)', () => {
   test.skip(ADMIN);
 
-  test('with wallet purchase off a Pending booking is not offered a paid upgrade, but can still be cancelled', async ({
+  test('a legacy WALLET booking is never offered a paid upgrade by its owner (wallet flag on), but can still be cancelled', async ({
     page,
     request,
   }, info) => {
     mutating(info);
     // runs before the upgrade test below: b1 is still a non-priority Pending booking
-    // the mock answers "eligible, $3 fee, not free"; zinc would refuse that charge with the wallet off
-    await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: { features: { walletPurchase: false } } });
+    // the mock answers "eligible, $3 fee, not free" and starts with every wallet flag ON
+    await request.post(`${ZINC_URL}/__mock/trips/booking/${id(1)}`, { data: { paymentMethod: 'wallet' } });
     try {
       await page.goto(`/bookings/${id(1)}`);
       await expect(page.getByTestId('cancel-booking')).toBeVisible();
       await expect(page.getByTestId('prioritize-booking')).toHaveCount(0);
     } finally {
-      await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: {} });
+      await request.post(`${ZINC_URL}/__mock/trips/booking/${id(1)}`, { data: { paymentMethod: 'card' } });
     }
   });
 

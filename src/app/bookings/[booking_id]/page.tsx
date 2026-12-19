@@ -8,7 +8,6 @@ import { ProblemState } from '@/components/problem-state';
 import { Button } from '@/components/ui/button';
 import { requireViewer } from '@/lib/auth/viewer';
 import { BookingDetail } from '@/features/trips/booking-detail';
-import { paymentFeatures } from '@/features/cards/gateway';
 import { loadBookingDetail } from '@/features/trips/load';
 import { loadViewerCard } from '@/features/trips/viewer-card';
 
@@ -22,10 +21,7 @@ export default async function BookingPage({ params }: { params: Promise<{ bookin
   const viewer = await requireViewer(`/bookings/${encodeURIComponent(booking_id)}`);
   const userId = viewer.user.principal.id ?? viewer.session.userId;
   const [t, ts] = await Promise.all([getTranslations('bookings.detail'), getTranslations('system')]);
-  const [data, features] = await Promise.all([
-    loadBookingDetail(viewer.session.accessToken, booking_id, { isAdmin: viewer.isAdmin, userId }),
-    paymentFeatures(),
-  ]);
+  const data = await loadBookingDetail(viewer.session.accessToken, booking_id, { isAdmin: viewer.isAdmin, userId });
   const backHref = viewer.isAdmin ? '/bookings' : `/bookings?${new URLSearchParams({ userId })}`;
 
   if (!data.ok) {
@@ -59,7 +55,6 @@ export default async function BookingPage({ params }: { params: Promise<{ bookin
         data={data.booking}
         awaitingRelease={data.awaitingRelease}
         actor={{ isAdmin: viewer.isAdmin, userId, card }}
-        walletPurchase={features.walletPurchase}
         now={data.loadedAt}
         backHref={backHref}
       />

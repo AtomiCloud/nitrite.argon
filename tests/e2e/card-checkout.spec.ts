@@ -222,6 +222,28 @@ test('admin buying for SOMEONE ELSE keeps the assisted wallet purchase (never th
   await expect(page.getByTestId('card-payment')).toHaveCount(0);
 });
 
+test("admin assisted purchase: gated on and paid from the CUSTOMER's wallet, completes, no admin balance on success", async ({
+  page,
+}) => {
+  test.skip(!ADMIN_RUN, 'needs AUTH_MOCK_ROLES=admin');
+  await reset(page.request, { features: { ...CARD_ONLY, cardBookings: false } });
+  // u-0002 has $0.00 usable: the gate is theirs (not the admin's $48.50), so it says short
+  await page.goto(checkoutUrl.replace('userId=mock-user-0001', 'userId=u-0002-aaaa-bbbb-cccc'));
+  const wallet = page.getByTestId('wallet-card');
+  await expect(wallet).toContainText('$0.00', { timeout: 15_000 });
+  await expect(wallet.getByRole('alert')).toBeVisible();
+  // u-0003 has $12.50 usable: enough for the $10.80 fare
+  await page.goto(checkoutUrl.replace('userId=mock-user-0001', 'userId=u-0003-aaaa-bbbb-cccc'));
+  await expect(wallet).toContainText('$12.50', { timeout: 15_000 });
+  await expect(wallet.getByRole('alert')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await review(page).click();
+  await page.getByRole('dialog').getByTestId('pay').click();
+  await expect(page).toHaveURL(/\/bookings\/purchase\/success\?.*userId=u-0003-aaaa-bbbb-cccc/);
+  await expect(page.getByTestId('success-message')).toBeVisible();
+  await expect(page.getByTestId('success-balance')).toHaveCount(0);
+});
+
 /**
  * The tab regains focus: the checkout listens for that once it is interactive. Retry the focus event until the
  * page has hydrated and the refreshed server data shows (a focus before hydration has no listener to hear it).
