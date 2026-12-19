@@ -501,6 +501,7 @@
       "upgradeTitle": "Upgrade to priority",
       "upgradeBody": "For {fee}, this booking moves into the priority queue and is served before the regular queue. The fee is charged from your wallet now.",
       "upgradeBodyCard": "For {fee}, this booking moves into the priority queue and is served before the regular queue. The fee is charged to your card with the ticket, only when we secure your seat.",
+      "upgradeBodyCardCustomer": "For {fee}, this booking moves into the priority queue and is served before the regular queue. The fee is charged to the customer's card with the ticket, only when we secure the seat.",
       "upgradeBodyCustomer": "For {fee}, this booking moves into the priority queue and is served before the regular queue. The fee is charged from the customer's wallet now.",
       "upgradeConfirm": "Pay {fee} and upgrade",
       "upgradeTriggerFree": "Upgrade to priority (Free)",

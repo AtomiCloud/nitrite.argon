@@ -129,7 +129,9 @@ export function PrioritizeDialog({
             {free
               ? t('upgradeBodyFree')
               : booking.paymentMethod?.toLowerCase() === 'card'
-                ? t('upgradeBodyCard', { fee })
+                ? forSelf
+                  ? t('upgradeBodyCard', { fee })
+                  : t('upgradeBodyCardCustomer', { fee })
                 : forSelf
                   ? t('upgradeBody', { fee })
                   : t('upgradeBodyCustomer', { fee })}

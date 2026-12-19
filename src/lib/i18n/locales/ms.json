@@ -501,6 +501,7 @@
       "upgradeTitle": "Naik taraf ke keutamaan",
       "upgradeBody": "Dengan {fee}, tempahan ini masuk ke barisan keutamaan dan dilayan sebelum barisan biasa. Fi dicaj daripada dompet anda sekarang.",
       "upgradeBodyCard": "Dengan {fee}, tempahan ini masuk ke barisan keutamaan dan dilayan sebelum barisan biasa. Fi dicaj pada kad anda bersama tiket, hanya apabila kami mendapatkan tempat duduk anda.",
+      "upgradeBodyCardCustomer": "Dengan {fee}, tempahan ini masuk ke barisan keutamaan dan dilayan sebelum barisan biasa. Fi dicaj pada kad pelanggan bersama tiket, hanya apabila kami mendapatkan tempat duduk.",
       "upgradeBodyCustomer": "Dengan {fee}, tempahan ini masuk ke barisan keutamaan dan dilayan sebelum barisan biasa. Fi dicaj daripada dompet pelanggan sekarang.",
       "upgradeConfirm": "Bayar {fee} dan naik taraf",
       "upgradeTriggerFree": "Naik taraf ke keutamaan (Percuma)",

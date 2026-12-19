@@ -60,19 +60,7 @@ test('record the customer-flow micro-interactions', async ({ browser, baseURL })
     await page.waitForTimeout(1000);
   });
 
-  await record(browser, url, 'payment-chips', 'select-method', async page => {
-    await page.goto(checkout);
-    await page.waitForLoadState('networkidle').catch(() => undefined);
-    await page
-      .getByTestId('pay-method')
-      .scrollIntoViewIfNeeded()
-      .catch(() => undefined);
-    await page.waitForTimeout(1200);
-    await page.getByTestId('method-wallet').click();
-    await page.waitForTimeout(1600);
-    await page.getByTestId('method-card').click();
-    await page.waitForTimeout(1400);
-  });
+  // (no 'select-method' recording: buying for yourself has one way to pay until PayNow brings the picker back)
 
   await record(browser, url, 'booking-status', 'queue-refresh', async page => {
     await page.goto(`/bookings/${booking(2)}`);

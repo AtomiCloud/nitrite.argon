@@ -501,6 +501,7 @@
       "upgradeTitle": "升级为优先",
       "upgradeBody": "支付 {fee} 后，此预订将进入优先队列，先于普通队列处理。费用将立即从您的钱包扣除。",
       "upgradeBodyCard": "支付 {fee} 后，此预订将进入优先队列，先于普通队列处理。费用将在我们为您抢到座位时，随车票一起从您的卡中扣除。",
+      "upgradeBodyCardCustomer": "支付 {fee} 后，此预订将进入优先队列，先于普通队列处理。费用将在我们抢到座位时，随车票一起从客户的卡中扣除。",
       "upgradeBodyCustomer": "支付 {fee} 后，此预订将进入优先队列，先于普通队列处理。费用将立即从客户的钱包扣除。",
       "upgradeConfirm": "支付 {fee} 并升级",
       "upgradeTriggerFree": "升级为优先（免费）",
