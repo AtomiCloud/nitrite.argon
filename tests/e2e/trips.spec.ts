@@ -390,6 +390,8 @@ test.describe('booking actions (change mock data)', () => {
     await expect(dialog).toHaveCount(0);
     await page.getByTestId('cancel-booking').click();
     await dialog.getByRole('button', { name: 'Still Cancel' }).click();
+    // b1 is a wallet booking: the refund wording stays (the card booking b2 says nothing was charged, see below)
+    await expect(dialog).toContainText('All money paid will be refunded');
     const confirm = dialog.getByTestId('confirm-cancel');
     await expect(confirm).toBeDisabled();
     await dialog.getByRole('textbox').fill('tan ah kow'); // case matters
@@ -418,15 +420,6 @@ test.describe('booking actions (change mock data)', () => {
       animations: 'disabled',
     });
     // nothing is cancelled: close the dialog
-    await dialog.getByRole('button', { name: 'Close' }).click();
-  });
-
-  test('cancelling a wallet booking still promises the refund', async ({ page }) => {
-    await page.goto(`/bookings/${id(1)}`);
-    await page.getByTestId('cancel-booking').click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('button', { name: 'Still Cancel' }).click();
-    await expect(dialog).toContainText('All money paid will be refunded');
     await dialog.getByRole('button', { name: 'Close' }).click();
   });
 
