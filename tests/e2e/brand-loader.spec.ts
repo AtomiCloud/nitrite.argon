@@ -476,7 +476,7 @@ test.describe('busy button timing (on the press; once shown at least ~400ms, so 
     return page.evaluate(async id => {
       const el = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
       const layer = el.querySelector('[data-slot=button-busy]')!;
-      const out: { t: number; busy: boolean; shown: boolean }[] = [];
+      const out: { t: number; busy: boolean; disabled: boolean; shown: boolean }[] = [];
       const t0 = performance.now();
       el.click();
       await new Promise<void>(done => {
@@ -485,6 +485,7 @@ test.describe('busy button timing (on the press; once shown at least ~400ms, so 
           out.push({
             t,
             busy: el.getAttribute('aria-busy') === 'true',
+            disabled: (el as HTMLButtonElement).disabled,
             shown: getComputedStyle(layer).visibility === 'visible',
           });
           if (t < 2500) requestAnimationFrame(tick);
@@ -496,7 +497,12 @@ test.describe('busy button timing (on the press; once shown at least ~400ms, so 
     }, testId);
   }
   /** busy (aria-busy, not pressable) in exactly the frames its words are up: never "Saving…" on a pressable button */
-  const expectBusyWhileShown = (f: { t: number; busy: boolean; shown: boolean }[]) => {
+  const expectBusyWhileShown = (f: { t: number; busy: boolean; disabled: boolean; shown: boolean }[]) => {
+    // not pressable in exactly those frames (the real disabled, not only aria-busy): a second press cannot slip in
+    expect(
+      f.filter(x => x.shown !== x.disabled).map(x => Math.round(x.t)),
+      'disabled must match the busy words',
+    ).toEqual([]);
     expect(
       f.filter(x => x.shown && !x.busy).map(x => Math.round(x.t)),
       'words up on a button that is no longer busy',

@@ -77,13 +77,11 @@ export function BusyLayers({
 }) {
   const t = useTranslations('busy');
   // the words of the work that ran, kept for the rest of the minimum once it is done
+  // (a re-render from setHeld here has the same props, so this settles at once)
   const [held, setHeld] = React.useState<React.ReactNode>(loadingLabel);
-  const [heldKey, setHeldKey] = React.useState(labelKey(loadingLabel));
-  if (busy && labelKey(loadingLabel) !== heldKey) {
-    setHeld(loadingLabel);
-    setHeldKey(labelKey(loadingLabel));
-  }
-  const words = (busy ? loadingLabel : held) ?? t('working');
+  if (busy && held !== loadingLabel) setHeld(loadingLabel);
+  // only in that last beat; idle (or busy) the words are always today's, so the width they reserve is right
+  const words = (shown && !busy ? held : loadingLabel) ?? t('working');
   if (iconOnly(children))
     return (
       <>
@@ -118,11 +116,4 @@ export function BusyLayers({
       </span>
     </>
   );
-}
-
-/** A stable key for a label (labels are strings in practice; an element is keyed by its text-free identity). */
-function labelKey(label: React.ReactNode): string {
-  if (label == null || typeof label === 'boolean') return '';
-  if (typeof label === 'string' || typeof label === 'number') return `s:${label}`;
-  return 'node';
 }

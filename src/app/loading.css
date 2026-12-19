@@ -133,7 +133,7 @@ a[data-nav-pending]:not([data-loading]) {
 
 /* ── busy button: "Shimmer" (the owner's pick) ──
    On the press the label slides up and out, the "…ing" words slide in, and a soft light passes across the button,
-   left to right, until it is done. Solid buttons (navy, coral; red fainter) get a white light; quiet ones (outline, secondary,
+   left to right, until it is done. Solid buttons (navy, coral) get a white light, red a darker sweep; quiet ones (outline, secondary,
    ghost, link) a pale sky one. With reduced motion: the words just swap, and the light rests, still, mid-button. */
 [data-slot='button-shine'] {
   --shine: color-mix(in oklab, white 24%, transparent);
@@ -150,9 +150,10 @@ a[data-nav-pending]:not([data-loading]) {
   --shine: color-mix(in oklab, var(--sky) 28%, transparent);
   background: color-mix(in oklab, var(--sky) 6%, transparent);
 }
-/* red (destructive) carries white words: a fainter light and no tint, so the words keep their contrast */
+/* red (destructive) carries white words: a soft darker sweep instead of a light, and no tint, so the passing band only
+   ever deepens the red behind the words (more contrast, never less, in light and dark) */
 [data-variant='destructive'] > [data-slot='button-shine'] {
-  --shine: color-mix(in oklab, white 12%, transparent);
+  --shine: color-mix(in oklab, black 16%, transparent);
   background: none;
 }
 [data-slot='button-shine'][data-on] {
