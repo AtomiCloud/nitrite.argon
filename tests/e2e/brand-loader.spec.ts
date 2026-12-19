@@ -291,9 +291,9 @@ test.describe('signed out (zinc no longer accepts the session, so the header off
     expect(hops).toHaveLength(1);
   });
 
-  // a 390px phone (at 320px the signed-out header already overflows on main, with or without this button)
+  // a 390px phone and a 320px one (under 360px the header tightens its gaps and wordmark)
   for (const locale of ['en', 'ms', 'zh'] as const)
-    for (const width of [390])
+    for (const width of [390, 320])
       test(`header (${locale}, ${width}px): Sign in, whose width fits its busy words, still fits the phone header`, async ({
         page,
         baseURL,

@@ -25,7 +25,8 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
 
   return (
     <header className="bg-background/90 supports-[backdrop-filter]:bg-background/75 sticky top-0 z-40 border-b backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+      {/* under 360px (a 320px phone) the gaps and padding tighten so Sign in and the menus still fit */}
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 max-[359px]:gap-2 max-[359px]:px-3">
         <Link href="/" className="focus-visible:ring-ring rounded-md focus-visible:ring-2 focus-visible:outline-none">
           <Logo />
         </Link>
@@ -41,7 +42,7 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
           </nav>
         ) : null}
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2 max-[359px]:gap-1">
           {nav.balance != null && walletLink ? (
             <Link
               href={walletLink.href}

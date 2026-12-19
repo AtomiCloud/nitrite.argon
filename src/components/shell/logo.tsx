@@ -13,7 +13,7 @@ export function Logo({ className, compact = false }: { className?: string; compa
       {compact ? (
         <span className="sr-only">{brand.name}</span>
       ) : (
-        <span className="font-display text-[1.2rem] leading-none font-extrabold tracking-tight">
+        <span className="font-display text-[1.2rem] leading-none font-extrabold tracking-tight max-[359px]:text-base">
           {parts[0]}
           <span className="text-catch-deep dark:text-catch">{parts[1]}</span>
         </span>
