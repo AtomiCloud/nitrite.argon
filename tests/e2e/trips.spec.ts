@@ -157,7 +157,7 @@ test.describe('bookings list: user scoping', () => {
     await page.goto('/bookings?status=RequireManualIntervention');
     await expect(card(page, 8)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Cancel (Refund)' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Revert to Pending' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Move back to queue' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Complete booking' })).toHaveCount(0);
   });
 });
@@ -173,7 +173,7 @@ test.describe('bookings list: admin', () => {
       '/users/mock-user-0002',
     );
     await expect(card(page, 13).getByTestId('queue-position')).toHaveCount(0);
-    await expect(card(page, 13).getByRole('button', { name: 'Revert to Pending' })).toBeVisible();
+    await expect(card(page, 13).getByRole('button', { name: 'Move back to queue' })).toBeVisible();
   });
 
   test('staff filter by user id (debounced into the URL); name and passport search are masked fields, so absent', async ({
@@ -230,7 +230,7 @@ test.describe('bookings list: admin', () => {
     await page.goto('/bookings?status=RequireManualIntervention');
     const row = card(page, 8);
     await expect(row.getByRole('button', { name: 'Cancel (Refund)' })).toBeVisible();
-    await expect(row.getByRole('button', { name: 'Revert to Pending' })).toBeVisible();
+    await expect(row.getByRole('button', { name: 'Move back to queue' })).toBeVisible();
     await row.getByRole('button', { name: 'Complete booking' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('button', { name: 'Complete & Charge' })).toBeDisabled();
@@ -424,7 +424,7 @@ test.describe('admin actions (change mock data)', () => {
   test('revert a stuck Buying booking to Pending', async ({ page }, info) => {
     mutating(info);
     await page.goto('/bookings?status=Buying');
-    await card(page, 3).getByRole('button', { name: 'Revert to Pending' }).click();
+    await card(page, 3).getByRole('button', { name: 'Move back to queue' }).click();
     await expect(card(page, 3)).toHaveCount(0);
     await page.goto(`/bookings/${id(3)}`);
     await expect(page.getByTestId('booking-summary')).toContainText('In the queue');

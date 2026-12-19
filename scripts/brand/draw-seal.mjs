@@ -51,16 +51,30 @@ function frame(mood, row) {
     sockets[index].forEach(([cx, cy], eye) => {
       const sx = eye ? 420 : 226;
       const sy = eye ? 250 : 253;
+      // Trace the warm muzzle from the original pose. Its edge is partly
+      // hidden by the open eye, so interpolate across the narrow white rim.
+      const edge = Array.from({ length: 125 }, (_, column) => {
+        for (let dy = 4; dy < 58; dy++) {
+          const pos = ((cy + dy) * 600 + cx + column - 62) * 4;
+          if (original[pos] - original[pos + 2] > 24) return dy;
+        }
+        return 58;
+      });
+      const contour = edge.map((_, i) => {
+        const neighbours = edge.slice(Math.max(0, i - 5), i + 6);
+        return neighbours.reduce((a, b) => a + b, 0) / neighbours.length;
+      });
       for (let y = -56; y <= 54; y++)
         for (let x = -56; x <= 56; x++) {
           const i = ((cy + y) * 600 + cx + x) * 4;
           const distance = Math.hypot(x, y);
           if (distance >= 56) continue;
           const lid = -9 + (x * x) / 145;
-          // Preserve the cream-coloured muzzle where it overlaps the eyes.
-          const fur = blend((original[i + 2] - original[i] + 22) / 19);
-          const weight = blend((56 - distance) / 5) * (1 - blend((y - 7) / 10) * (1 - fur));
           const half = row === 1;
+          const border = contour[x + 62];
+          const muzzle = half ? 0 : blend((y - border + 3) / 7);
+          const cheek = ((cy + edge[x + 62] + 3) * 600 + cx + x) * 4;
+          const weight = blend((56 - distance) / 5) * (half ? 1 : blend((border + 7 - y) / 3));
           const cover = half ? blend((lid - y + 2) / 3) : 1;
           const lash = half ? blend(3.5 - Math.abs(y - lid)) * blend((47 - Math.abs(x)) / 4) : 0;
           const dx = half ? x : x * 1.1;
@@ -79,7 +93,8 @@ function frame(mood, row) {
           for (let c = 0; c < 3; c++) {
             const sampled = poses[3][j + c] * (1 - f) + poses[3][j + c + 4] * f;
             const texture = sampled * lidWeight + poses[3][k + c] * (1 - lidWeight);
-            const shade = original[i + c] * (1 - cover) + texture * cover;
+            const texturedLid = texture * (1 - muzzle) + original[cheek + c] * muzzle;
+            const shade = original[i + c] * (1 - cover) + texturedLid * cover;
             const paint = shade * (1 - lash) + poses[3][((sy + 4) * 600 + sx) * 4 + c] * lash;
             pixels[i + c] = Math.round(original[i + c] * (1 - weight) + paint * weight);
           }

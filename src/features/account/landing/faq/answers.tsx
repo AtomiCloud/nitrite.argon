@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 import { getLocale } from 'next-intl/server';
+import { paymentFeatures } from '@/features/cards/gateway';
 import { PriorityBadge } from '@/features/trips/priority-badge';
 import { AnswerHeading, Steps, TermList } from './blocks';
 import { dayRails } from './departures';
@@ -130,17 +131,30 @@ const glossaryArt = {
   returnTicket: 'refund',
 } as const;
 
+async function WalletNote({ returns = false }: { returns?: boolean }) {
+  if (!(await paymentFeatures()).walletPurchase) return null;
+  const t = await faqT();
+  return (
+    <div className="grid gap-1" data-testid="wallet-note">
+      <Line>{t('bb.q5.wallet')}</Line>
+      {returns && <Line>{t('bb.q5.walletReturn')}</Line>}
+    </div>
+  );
+}
 export async function StatusMeanings() {
   const t = await faqT();
   return (
-    <TermList
-      items={OUTCOMES.map(key => ({
-        key,
-        painting: outcomeArt[key],
-        term: t(`bb.statuses.items.${key}.title`),
-        lines: [t(`bb.statuses.items.${key}.line`, hours)],
-      }))}
-    />
+    <>
+      <TermList
+        items={OUTCOMES.map(key => ({
+          key,
+          painting: outcomeArt[key],
+          term: t(`bb.statuses.items.${key}.title`),
+          lines: [t(`bb.statuses.items.${key}.line`, hours)],
+        }))}
+      />
+      <WalletNote returns />
+    </>
   );
 }
 
@@ -193,6 +207,7 @@ export async function ChangeByStatus() {
       <div>
         <Line>{t('bb.q4.working')}</Line>
         <Line>{t('bb.q4.ended')}</Line>
+        <WalletNote />
       </div>
     </>
   );
@@ -214,6 +229,7 @@ export async function MoneyByMoment() {
           </li>
         ))}
       </ol>
+      <WalletNote returns />
       <section className="flex flex-col gap-3" data-testid="money-good">
         <AnswerHeading>{t('bb.q5.goodTitle')}</AnswerHeading>
         <DetailList items={[1, 2, 3, 4, 5, 6].map(n => t(`bb.q5.good.g${n}`))} />

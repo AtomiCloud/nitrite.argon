@@ -62,6 +62,29 @@ test.describe('FAQ facts: outcomes, choices and refunds', () => {
   }
 });
 
+test.describe('FAQ facts: wallet payments', () => {
+  test.beforeEach(async ({ request }) => {
+    await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: { features: { walletPurchase: true } } });
+  });
+  test.afterAll(async ({ request }) => {
+    await request.post(`${ZINC_URL}/__mock/cards/reset`, { data: {} });
+  });
+  for (const locale of ['en', 'ms', 'zh'] as const) {
+    test(`${locale}: wallet payments return to the wallet, including priority before booking`, async ({
+      page,
+      baseURL,
+    }) => {
+      await setLocale(page, baseURL, locale);
+      await page.goto('/');
+      const copy = catalogs[locale].landing.faq.bb.q5;
+      for (const id of ['faq-statuses', 'faq-change', 'faq-refunds']) {
+        const q = await openQuestion(page, id);
+        await expect(q.getByTestId('wallet-note')).toContainText(copy.wallet);
+        if (id !== 'faq-change') await expect(q.getByTestId('wallet-note')).toContainText(copy.walletReturn);
+      }
+    });
+  }
+});
 test.describe('FAQ facts: privacy', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -277,6 +300,7 @@ test.describe('FAQ facts: card-only (no wallet) policy and terms say hold releas
       await page.goto('/');
       const c = catalogs[locale];
       const q = await openQuestion(page, 'faq-refunds');
+      await expect(q.getByTestId('wallet-note')).toHaveCount(0);
       // act
       await q.locator('a[href="/policy"]').first().click();
       await page.waitForURL('**/policy');

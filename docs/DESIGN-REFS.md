@@ -157,16 +157,17 @@ Semantic tokens (use these): `background`, `card`, `foreground`/`ink`, `primary`
 
 ## 6. Brand art and art slots
 
-The app icons, logo and seated poses come from the painted master in `design/painted-seal/sheet.webp`. The [artwork inventory](screens/landing-sgmy/mascot-inventory.md) maps these exports to each consumer.
+The app icons, logo and seated poses come from the painted master in `design/painted-seal/sheet.webp`. See the [painted exports and captures](screens/painted-everywhere/README.md). The [previous inventory](screens/landing-sgmy/mascot-inventory.md) lists the earlier screenshots.
 
-| Slot        | File(s)                                                                                   | Shown at                 | Where                                                           |
-| ----------- | ----------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------- |
-| `logo-mark` | `public/brand/logo-{96,192,384}.webp`                                                     | 36px (header/footer)     | `Logo`                                                          |
-| `app-icon`  | `src/app/icon.png` (512), `src/app/apple-icon.png` (180, cream bg)                        | browser tab, home screen | Next metadata                                                   |
-| `og-image`  | `src/app/opengraph-image.jpg`, `twitter-image.jpg` (1200×630, hero painting)              | link previews            | Next metadata                                                   |
-| `mascot`    | `public/brand/mascot-{360,720,1080}.webp` (720×798 base)                                  | (still image)            | static fallback for the painted seal                            |
-| `seal pose` | `public/brand/seal/{idle,wave,worried,sleepy}-{360,720,1080}.webp` (three 720×798 frames) | 96–416px                 | `<Mascot>` in the footer, empty/error/success states and wallet |
-| `step-1…5`  | `public/brand/step{n}-{480,960}.webp`                                                     | up to 448px              | StepArt compatibility stills                                    |
+| Slot        | File(s)                                                                                   | Shown at                 | Where                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------- |
+| `loader`    | `public/brand/logo-{48,96}.webp`                                                          | 16px or 48px             | `BrandLoader` uses the small portrait on buttons and the larger one in sections |
+| `logo-mark` | `public/brand/logo-{96,192,384}.webp`                                                     | 36px (header/footer)     | `Logo`                                                                          |
+| `app-icon`  | `src/app/icon.png` (512), `src/app/apple-icon.png` (180, cream bg)                        | browser tab, home screen | Next metadata                                                                   |
+| `og-image`  | `src/app/opengraph-image.jpg`, `twitter-image.jpg` (1200×630, hero painting)              | link previews            | Next metadata                                                                   |
+| `mascot`    | `public/brand/mascot-{360,720,1080}.webp` (720×798 base)                                  | (still image)            | static fallback for the painted seal                                            |
+| `seal pose` | `public/brand/seal/{idle,wave,worried,sleepy}-{360,720,1080}.webp` (three 720×798 frames) | 96–416px                 | `<Mascot>` in the footer, empty/error/success states and wallet                 |
+| `step-1…5`  | `public/brand/step{n}-{480,960}.webp`                                                     | up to 448px              | StepArt compatibility stills                                                    |
 
 Run `node scripts/brand/draw-seal.mjs` to regenerate the seal. See [the scene proofs](screens/painted-everywhere/README.md) for the landscape, crossing, export and verification commands.
 

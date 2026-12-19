@@ -403,9 +403,9 @@
     },
     "row": {
       "viewDetails": "Lihat Butiran",
-      "revert": "Kembalikan ke Belum Selesai",
-      "revertSuccess": "Tempahan dikembalikan ke Belum Selesai",
-      "revertError": "Gagal mengembalikan tempahan ke Belum Selesai"
+      "revert": "Kembalikan ke giliran",
+      "revertSuccess": "Tempahan dikembalikan ke giliran",
+      "revertError": "Tempahan tidak dapat dikembalikan ke giliran"
     },
     "cancel": {
       "stayToast": "Pilihan yang bagus! Tempahan anda masih aktif. Kebanyakan tiket tersedia 1-2 hari sebelum berlepas.",
@@ -840,7 +840,7 @@
           "lead": "Batal percuma dalam giliran. Pulang tiket {hours} jam lebih awal.",
           "title": "Pilihan anda",
           "before": "Masih dalam giliran",
-          "beforeRule": "Anda boleh batalkan. Tiada bayaran dikenakan.",
+          "beforeRule": "Anda boleh batalkan. Kad anda tidak akan dicaj.",
           "queue": "Pembatalan juga menggugurkan diskaun dan tempat anda dalam giliran.",
           "again": "Jika anda menempah semula, anda bermula di belakang.",
           "after": "Tiket sudah ditempah",
@@ -850,7 +850,7 @@
         },
         "q5": {
           "question": "Bilakah wang saya dikembalikan?",
-          "lead": "Tiada tiket, tiada caj. Jika tiket dipulangkan, kami tolak yuran.",
+          "lead": "Tiada tiket? Tiada kos. Pulang tiket dikenakan yuran.",
           "rows": {
             "none": {
               "label": "Tiada tiket",
@@ -876,7 +876,9 @@
             "g5": "Jika kad tidak boleh terima pemulangan (cth. bayaran lebih 180 hari), kami pulangkan melalui PayNow dan hubungi anda.",
             "g6": "Jika laman KTMB tergendala lama dan kami tidak dapat menempah, anda tidak dicaj, atau dipulangkan sepenuhnya."
           },
-          "goodTitle": "Perlu tahu"
+          "goodTitle": "Perlu tahu",
+          "wallet": "Batal dalam giliran atau tiada tiket? Wang dan yuran keutamaan kembali ke dompet anda.",
+          "walletReturn": "Jika anda pulangkan tiket, baki selepas yuran dikreditkan ke dompet anda."
         },
         "q6": {
           "question": "Adakah __BRAND__ membenarkan prapesanan?",
@@ -968,7 +970,7 @@
             },
             "waiting": {
               "title": "Kami masih mencuba",
-              "line": "Tiket belum disahkan. Anda belum dicaj."
+              "line": "Tiket belum disahkan. Kad anda belum dicaj."
             },
             "booked": {
               "title": "Sudah ditempah",
