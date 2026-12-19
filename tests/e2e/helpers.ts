@@ -100,4 +100,6 @@ export async function pickSavedPassenger(page: import('@playwright/test').Page, 
   await openPassengerPicker(page);
   await page.getByRole('option', { name: new RegExp(name) }).click();
   await expect(page.getByTestId('passenger-picker')).toContainText(name);
+  // the popup is gone (a bottom sheet is still closing for a moment): the next open must not mistake it for open
+  await expect(page.getByTestId('passenger-list')).toHaveCount(0);
 }

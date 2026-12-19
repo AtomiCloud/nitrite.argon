@@ -49,7 +49,6 @@ for (const [name, device] of [
       await page.goto(BUY);
       const picker = page.getByTestId('passenger-picker');
       await expect(picker).toBeVisible();
-      await picker.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${DIR}/${name}-closed.png` });
       await expect(async () => {
         if (!(await page.getByTestId('passenger-list').isVisible())) await picker.click();
