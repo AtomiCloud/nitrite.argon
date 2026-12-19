@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ProblemState } from '@/components/problem-state';
+import { CanonicalUrl } from '@/components/shell/canonical-url';
 import { requireViewer } from '@/lib/auth/viewer';
 import { one, type SearchParams } from '@/lib/search-params';
 import { singaporeToday } from '@/lib/time/singapore';
@@ -20,14 +20,19 @@ export default async function SchedulesPage({ searchParams }: { searchParams: Se
   const date = one(sp.date);
   const direction = one(sp.direction);
 
+  // A bare, past or invalid query renders the canonical day straight away and then fixes the address bar in place
+  // (CanonicalUrl). No server redirect: a redirect is a navigation hop with no loading boundary, so on a slow network
+  // the page area stayed empty until the second request landed.
   const canonical = canonicalScheduleQuery(date, direction);
-  if (canonical) redirect(schedulesHref(canonical.date, canonical.direction));
+  const query = canonical ?? { date: date!, direction: direction as Direction };
+  const href = schedulesHref(query.date, query.direction);
 
-  const viewer = await requireViewer(schedulesHref(date!, direction as Direction));
-  const data = await loadSchedules(viewer.session.accessToken, date!, direction as Direction);
+  const viewer = await requireViewer(href);
+  const data = await loadSchedules(viewer.session.accessToken, query.date, query.direction);
 
   return (
     <>
+      {canonical && <CanonicalUrl href={href} />}
       <LivePricingRefresh />
       {data.ok ? (
         <SchedulesView
