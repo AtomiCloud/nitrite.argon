@@ -16,7 +16,7 @@ import {
 import { useFormat } from '@/hooks/use-format';
 import { payNowApi, type PayNowPort } from './api';
 import { cartSignature } from '@/features/cart/line-view';
-import { readCart } from '@/features/cart/store';
+import { useCart } from '@/features/cart/use-cart';
 import { discardHeld, readHeld, settleHeld } from './held';
 import type { PayNowOrder } from './model';
 import { formatPhone } from './profile';
@@ -150,13 +150,15 @@ export function PayNowOrderView({
       discardHeld(userId, orderId);
   }, [status, userId, orderId]);
   // the trips this order was made for (still there until it is paid): where "try again" leads
+  // the cart as it is NOW (live across tabs)
+  const { lines: cartLines } = useCart(userId);
   const heldHere = useMemo(() => readHeld(userId, orderId), [userId, orderId]);
   // "your trips are still in your cart" only when they really are (a one-trip order never was)
   const tripsStillInCart = useMemo(() => {
     if (heldHere.length === 0) return false;
-    const now = readCart(userId).map(l => cartSignature([l]));
+    const now = cartLines.map(l => cartSignature([l]));
     return heldHere.every(h => now.includes(cartSignature([h])));
-  }, [heldHere, userId]);
+  }, [heldHere, cartLines]);
 
   const cancel = useCallback(async () => {
     if (cancelling) return;

@@ -100,8 +100,8 @@ export function CartConfirmDialog({
       : confirming;
 
   // the outcome is known (booked, or definitely refused): nothing of the attempt may linger in this dialog
-  function settled() {
-    if (!clearUnresolved(userId, undefined, attemptRef.current?.key)) toast.warning(t('clearFailed'));
+  function settled(key: string | undefined = attemptRef.current?.key) {
+    if (!clearUnresolved(userId, undefined, key)) toast.warning(t('clearFailed'));
     attemptRef.current = null;
     inFlight.current = false;
     setUnconfirmed(false);
@@ -119,6 +119,16 @@ export function CartConfirmDialog({
     }
     const earlier = mode === 'again' ? (readUnresolved(userId)?.attempt ?? attemptRef.current) : null;
     if (mode === 'again' && earlier == null) return;
+    // a retry acts only on the attempt the dialog SHOWS (and, for a recovery dialog, the one it was opened for): if the
+    // slot holds another one by now, show that instead and ask for a new click
+    if (
+      mode === 'again' &&
+      earlier != null &&
+      (earlier.key !== pending?.key || (boundKey != null && earlier.key !== boundKey))
+    ) {
+      setEpoch(n => n + 1);
+      return;
+    }
     // a re-send carries the EXACT body of the first call (its lines, costs and total), whatever the cart looks like now
     const sent = earlier == null ? confirming : decodeConfirmed(earlier.quote);
     if (sent == null) {
@@ -244,7 +254,9 @@ export function CartConfirmDialog({
 
   // the customer has looked at My bookings and it is not there: the attempt is resolved, paying is open again
   function startOver() {
-    settled();
+    // only the attempt this dialog shows is released; an orphaned dialog (resolved elsewhere) releases nothing
+    if (orphaned) return;
+    settled(pending?.key ?? attemptRef.current?.key ?? boundKey ?? undefined);
     setEpoch(n => n + 1);
     onResolved();
   }
@@ -336,7 +348,7 @@ export function CartConfirmDialog({
                 size="sm"
                 className="mt-3 block"
                 onClick={startOver}
-                disabled={submitting}
+                disabled={submitting || orphaned}
                 data-testid="cart-unconfirmed-reset"
               >
                 {tu('reset')}
