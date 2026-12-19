@@ -54,6 +54,18 @@ describe('formatRetryAt', () => {
     expect(pastMidnight).toMatch(/^Dec 20, 1:00\s?am$/i);
   });
 
+  it('rounds UP to the minute so the promised minute is never too early', () => {
+    // Act: 12:41:59 UTC is 20:41:59 in Singapore; 12:41:00 exactly stays 20:41
+    const late = formatRetryAt(new Date('2026-12-19T12:41:59Z'), 'en', now, 'Asia/Singapore');
+    const exact = formatRetryAt(new Date('2026-12-19T12:41:00Z'), 'en', now, 'Asia/Singapore');
+    // a second past 23:59 Singapore time is the next calendar day
+    const midnight = formatRetryAt(new Date('2026-12-19T15:59:01Z'), 'en', now, 'Asia/Singapore');
+    // Assert
+    expect(late).toMatch(/^8:42\s?pm$/i);
+    expect(exact).toMatch(/^8:41\s?pm$/i);
+    expect(midnight).toMatch(/^Dec 20, 12:00\s?am$/i);
+  });
+
   it('uses the language of the page', () => {
     // Act
     const ms = formatRetryAt(new Date('2026-12-20T06:41:00Z'), 'ms', now, 'Asia/Singapore');
