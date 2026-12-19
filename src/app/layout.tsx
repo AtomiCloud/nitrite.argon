@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
-import { GeistMono } from 'geist/font/mono';
+import { bricolage, figtree, geistMono } from './fonts';
 import { NextIntlClientProvider } from 'next-intl';
+import { preconnect } from 'react-dom';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { Providers } from '@/components/shell/providers';
 import { SiteFooter } from '@/components/shell/site-footer';
@@ -10,10 +11,12 @@ import { Analytics } from '@/components/shell/analytics';
 import { NavProgress } from '@/components/shell/nav-progress';
 import { RouteLoaderHold } from '@/components/shell/route-loader-hold';
 import { brand } from '@/lib/brand';
-import { publicMessages, type Messages } from '@/i18n/messages';
 import { getViewer } from '@/lib/auth/viewer';
 import { paymentFeatures } from '@/features/cards/gateway';
 import { navModel } from '@/components/shell/nav-model';
+import { clientMessages } from '@/i18n/client-messages';
+import { isAdmin, isOwner } from '@/lib/auth/roles';
+import { authMockEnabled, serverEnv, signInEnabled } from '@/lib/env.server';
 import './globals.css';
 import './loading.css';
 
@@ -42,20 +45,33 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [locale, viewer, t, features] = await Promise.all([
+  const [locale, viewer, t, features, messages] = await Promise.all([
     getLocale(),
     getViewer(),
     getTranslations('shell'),
     paymentFeatures(),
+    getMessages(),
   ]);
   const nav = navModel(viewer, features);
+  // Only the messages browser components use ride along with the page (see src/i18n/client-messages.ts).
+  const staff = viewer.status === 'ready' && (isAdmin(viewer.session.roles) || isOwner(viewer.session.roles));
+  // A signed-out visitor's next stop is usually Logto's hosted sign-in page: open that connection now, so the
+  // redirect skips the DNS + TLS round trips (about 1.7 s on a slow 4G phone).
+  if (viewer.status === 'anonymous' && !authMockEnabled() && signInEnabled()) {
+    preconnect(new URL(serverEnv().LOGTO_ENDPOINT).origin);
+  }
 
   return (
-    <html lang={locale} suppressHydrationWarning className={GeistMono.variable} data-palette={brand.palette}>
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      className={`${figtree.variable} ${bricolage.variable} ${geistMono.variable}`}
+      data-palette={brand.palette}
+    >
       <body className="min-h-dvh font-sans">
         <NavProgress />
         <NextIntlClientProvider
-          messages={viewer.status === 'anonymous' ? publicMessages((await getMessages()) as Messages) : undefined}
+          messages={clientMessages(messages, viewer.status === 'anonymous' ? 'visitor' : staff ? 'staff' : 'customer')}
         >
           <Providers signedIn={viewer.status !== 'anonymous'}>
             <a

@@ -1,0 +1,25 @@
+/*
+ * Fallback faces for the brand fonts (src/app/fonts.ts): a local sans scaled and given the web font's vertical
+ * metrics, so text drawn before Figtree / Bricolage arrive takes the same room and the swap does not move the page.
+ * The overrides are next/font's, computed against Arial. Sources in order: Arial (Windows, macOS, iOS), then Arial's
+ * metric clones Liberation Sans / Arimo (Linux, ChromeOS), then Roboto (Android, within ~2 % of Arial's widths).
+ */
+@font-face {
+  font-family: 'Figtree Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans-Regular'), local('Arimo'),
+    local('Roboto'), local('Roboto-Regular');
+  ascent-override: 95.06%;
+  descent-override: 25.02%;
+  line-gap-override: 0%;
+  size-adjust: 99.94%;
+}
+
+@font-face {
+  font-family: 'Bricolage Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans-Regular'), local('Arimo'),
+    local('Roboto'), local('Roboto-Regular');
+  ascent-override: 82.39%;
+  descent-override: 23.92%;
+  line-gap-override: 0%;
+  size-adjust: 112.88%;
+}

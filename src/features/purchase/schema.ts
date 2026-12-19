@@ -1,5 +1,6 @@
 import { addMonths } from 'date-fns';
-import { z } from 'zod';
+// zod/mini: the passenger form validates in the browser; the mini build tree-shakes to the checks used here
+import { z } from 'zod/mini';
 
 /** Messages come from the `bookings.purchase` catalog so errors follow the language. */
 export interface PassengerMessages {
@@ -24,14 +25,22 @@ export function minPassportExpiry(travelDate: Date): Date {
 
 export function passengerSchema(travelDate: Date, m: PassengerMessages) {
   return z.object({
-    fullName: z.string().min(1, m.fullNameMin).max(512, m.fullNameMax).regex(FULL_NAME_PATTERN, m.fullNameRegex),
+    fullName: z
+      .string()
+      .check(
+        z.minLength(1, m.fullNameMin),
+        z.maxLength(512, m.fullNameMax),
+        z.regex(FULL_NAME_PATTERN, m.fullNameRegex),
+      ),
     gender: z.enum(['M', 'F'], { error: m.gender }),
     passportNumber: z
       .string()
-      .regex(PASSPORT_PATTERN, m.passportNumberRegex)
-      .min(1, m.passportNumberMin)
-      .max(20, m.passportNumberMax),
-    passportExpiry: z.date().min(minPassportExpiry(travelDate), m.passportExpiryMin),
+      .check(
+        z.regex(PASSPORT_PATTERN, m.passportNumberRegex),
+        z.minLength(1, m.passportNumberMin),
+        z.maxLength(20, m.passportNumberMax),
+      ),
+    passportExpiry: z.date().check(z.gte(minPassportExpiry(travelDate), m.passportExpiryMin)),
   });
 }
 

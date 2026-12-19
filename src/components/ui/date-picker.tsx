@@ -1,32 +1,80 @@
 'use client';
 
-import { CalendarDate } from '@internationalized/date';
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
+import type { CalendarDate } from '@internationalized/date';
+import { CalendarDays, ChevronDown, Clock, X } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
-import { DayPicker } from 'react-day-picker';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useFormat } from '@/hooks/use-format';
 import {
-  fromPickerDate,
-  initialMonth,
   isCompleteRange,
-  isDayDisabled,
   joinDateTime,
-  monthOptions,
-  nextRange,
-  shiftMonth,
   splitDateTime,
   toPickerDate,
-  withMonth,
-  withYear,
-  yearOptions,
   type DateBounds,
   type DayRange,
 } from '@/lib/time/date-picker';
-import { singaporeToday } from '@/lib/time/singapore';
 import { cn } from '@/lib/utils';
+
+// The calendar grid (react-day-picker + date-fns) is its own chunk: pages ship without it and fetch it on idle once
+// they are loaded, or the moment a trigger is touched, so a popover still opens on a ready calendar.
+const loadPanel = () => import('./date-panel');
+const DatePanel = dynamic(loadPanel, { ssr: false, loading: () => <PanelPlaceholder /> });
+
+let panelRequested = false;
+function preloadPanel() {
+  if (panelRequested) return;
+  panelRequested = true;
+  // a failed early fetch is not fatal: opening the popover asks again
+  loadPanel().catch(() => {
+    panelRequested = false;
+  });
+}
+
+/** Fetch the calendar chunk after the page has finished loading, when the browser is idle. */
+function usePanelOnIdle() {
+  React.useEffect(() => {
+    let idle: number | undefined;
+    const schedule = () => {
+      idle = window.requestIdleCallback
+        ? window.requestIdleCallback(preloadPanel, { timeout: 5000 })
+        : window.setTimeout(preloadPanel, 1500);
+    };
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
+    return () => {
+      window.removeEventListener('load', schedule);
+      if (idle === undefined) return;
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
+  }, []);
+}
+
+/**
+ * Same footprint as the calendar, so the popover does not jump when the grid arrives. It takes focus while the chunk
+ * loads (focus stays in the popover, Esc still closes it); the grid then moves focus to the chosen day (DayPicker
+ * autoFocus), as a ready calendar would on open.
+ */
+function PanelPlaceholder() {
+  const t = useTranslations('actions');
+  return (
+    <div
+      data-slot="date-picker-panel-loading"
+      role="status"
+      aria-busy="true"
+      tabIndex={-1}
+      className="flex w-[min(22rem,calc(100vw-0.75rem))] max-w-full flex-col gap-1.5 sm:w-[18.5rem]"
+    >
+      <span className="sr-only">{t('loading')}</span>
+      <Skeleton className="h-11 rounded-xl sm:h-9" />
+      <Skeleton className="h-[18.5rem] rounded-xl sm:h-[15.5rem]" />
+    </div>
+  );
+}
 
 /**
  * THE date picker: every place the app picks a day uses this one component, so the
@@ -201,6 +249,7 @@ function PickerShell({
 }) {
   const t = useTranslations('calendar');
   const own = React.useId();
+  usePanelOnIdle();
   const triggerId = id ?? own;
   const name = label ?? placeholder;
   return (
@@ -218,6 +267,9 @@ function PickerShell({
             aria-invalid={ariaInvalid}
             aria-describedby={ariaDescribedBy}
             data-slot="date-picker-trigger"
+            onPointerEnter={preloadPanel}
+            onPointerDown={preloadPanel}
+            onFocus={preloadPanel}
             data-testid={testId}
             data-empty={empty ? 'true' : undefined}
             className={cn(
@@ -249,7 +301,7 @@ function PickerShell({
             e.preventDefault();
             (e.currentTarget as HTMLElement)
               .querySelector<HTMLElement>(
-                'td[data-selected=true] button, td[data-today=true] button, [role=grid] button:not([disabled])',
+                'td[data-selected=true] button, td[data-today=true] button, [role=grid] button:not([disabled]), [data-slot=date-picker-panel-loading]',
               )
               ?.focus();
           }}
@@ -271,166 +323,6 @@ function PickerShell({
           <X aria-hidden="true" />
         </Button>
       ) : null}
-    </div>
-  );
-}
-
-// 44px touch targets on phones, BunnyBooker's compact 36px from `sm` up.
-const navButton =
-  'border-input bg-card text-foreground hover:bg-secondary focus-visible:ring-ring/50 inline-flex size-11 shrink-0 items-center justify-center rounded-xl border-2 outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-35 sm:size-9';
-
-const selectClass =
-  'border-input bg-card text-foreground focus-visible:ring-ring/50 hover:border-ink/40 h-11 w-full cursor-pointer appearance-none rounded-xl border-2 pr-7 pl-2.5 text-base font-semibold sm:text-sm outline-none focus-visible:ring-[3px] sm:h-9';
-
-/** The calendar itself. Mounted only while the popover is open, so it re-opens on the chosen month every time. */
-function DatePanel({
-  range,
-  selected,
-  today: todayProp,
-  bounds,
-  isDateDisabled,
-  onDay,
-  onRange,
-}: {
-  range: boolean;
-  selected: DayRange;
-  today?: CalendarDate;
-  bounds: DateBounds;
-  isDateDisabled?: (day: CalendarDate) => boolean;
-  onDay: (day: CalendarDate) => void;
-  onRange?: (range: DayRange) => void;
-}) {
-  const t = useTranslations('calendar');
-  const f = useFormat();
-  const today = React.useMemo(() => todayProp ?? singaporeToday(), [todayProp]);
-  const [draft, setDraft] = React.useState<DayRange>(selected);
-  const anchor = selected.from;
-  const [month, setMonth] = React.useState(() => initialMonth({ value: anchor, today, ...bounds }));
-  const prev = shiftMonth(month, -1, bounds);
-  const next = shiftMonth(month, 1, bounds);
-  const years = yearOptions({ anchor: anchor ?? month, today, ...bounds });
-  const months = monthOptions(month.year, bounds);
-  const monthName = (m: number) => f.calendarDate(new Date(2021, m - 1, 1), { month: 'long' });
-  const yearName = (y: number) => f.calendarDate(new Date(y, 0, 1), { year: 'numeric' });
-
-  const shown = range ? draft : selected;
-  const common = {
-    hideNavigation: true,
-    showOutsideDays: true,
-    autoFocus: true,
-    month: toPickerDate(month),
-    onMonthChange: (m: Date) => setMonth(initialMonth({ value: fromPickerDate(m), today, ...bounds })),
-    today: toPickerDate(today),
-    disabled: (d: Date) => isDayDisabled(fromPickerDate(d), bounds, isDateDisabled),
-    // one handler for mouse and keyboard: Enter on a focused day clicks it
-    onDayClick: (d: Date, modifiers: { disabled?: boolean }) => {
-      if (modifiers.disabled) return;
-      const day = fromPickerDate(d);
-      if (!range) return onDay(day);
-      const updated = nextRange(draft, day);
-      setDraft(updated);
-      onRange?.(updated);
-    },
-  };
-
-  return (
-    <div
-      data-slot="date-picker-panel"
-      className="flex w-[min(22rem,calc(100vw-0.75rem))] max-w-full flex-col gap-1.5 sm:w-[18.5rem]"
-    >
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          className={navButton}
-          aria-label={t('previousMonth')}
-          disabled={!prev}
-          onClick={() => prev && setMonth(prev)}
-        >
-          <ChevronLeft className="size-4" aria-hidden="true" />
-        </button>
-        <label className="relative min-w-0 flex-[3]">
-          <select
-            aria-label={t('selectMonth')}
-            className={selectClass}
-            value={month.month}
-            onChange={e => setMonth(withMonth(month, Number(e.target.value), bounds))}
-          >
-            {months.map(m => (
-              <option key={m.month} value={m.month} disabled={m.disabled}>
-                {monthName(m.month)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 opacity-60"
-            aria-hidden="true"
-          />
-        </label>
-        <label className="relative min-w-0 flex-[2]">
-          <select
-            aria-label={t('selectYear')}
-            className={selectClass}
-            value={month.year}
-            onChange={e => setMonth(withYear(month, Number(e.target.value), bounds))}
-          >
-            {years.map(y => (
-              <option key={y} value={y}>
-                {yearName(y)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 opacity-60"
-            aria-hidden="true"
-          />
-        </label>
-        <button
-          type="button"
-          className={navButton}
-          aria-label={t('nextMonth')}
-          disabled={!next}
-          onClick={() => next && setMonth(next)}
-        >
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </button>
-      </div>
-
-      <DayPicker
-        {...common}
-        {...(range
-          ? {
-              mode: 'range' as const,
-              selected: shown.from
-                ? { from: toPickerDate(shown.from), to: shown.to ? toPickerDate(shown.to) : undefined }
-                : undefined,
-            }
-          : { mode: 'single' as const, selected: shown.from ? toPickerDate(shown.from) : undefined })}
-        formatters={{
-          formatWeekdayName: d => f.calendarDate(d, { weekday: 'short' }).slice(0, 2),
-        }}
-        labels={{
-          labelDayButton: d => f.calendarDate(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-          labelGrid: d => f.calendarDate(d, { month: 'long', year: 'numeric' }),
-        }}
-        classNames={{
-          root: 'w-full',
-          months: 'w-full',
-          month: 'w-full',
-          month_caption: 'hidden',
-          month_grid: 'w-full border-collapse',
-          weekdays: 'flex',
-          weekday: 'text-muted-foreground h-8 flex-1 text-center text-xs leading-8 font-medium select-none',
-          week: 'flex w-full',
-          day: "group/day relative h-11 flex-1 p-0 text-center select-none sm:h-9 data-[today=true]:after:pointer-events-none data-[today=true]:after:absolute data-[today=true]:after:bottom-1 data-[today=true]:after:left-1/2 data-[today=true]:after:size-1 data-[today=true]:after:-translate-x-1/2 data-[today=true]:after:rounded-full data-[today=true]:after:bg-catch data-[today=true]:after:content-['']",
-          day_button:
-            'text-foreground hover:bg-secondary focus-visible:border-ring focus-visible:ring-ring/50 inline-flex h-11 w-full items-center justify-center rounded-xl border-2 border-transparent text-sm sm:h-9 font-medium tabular-nums outline-none focus-visible:ring-[3px] group-data-[selected=true]/day:bg-primary group-data-[selected=true]/day:text-primary-foreground group-data-[selected=true]/day:border-primary group-data-[selected=true]/day:shadow-[0_2px_0_0_var(--primary-deep)] group-data-[selected=true]/day:hover:bg-primary group-data-[outside=true]/day:pointer-events-none group-data-[outside=true]/day:opacity-30 group-data-[disabled=true]/day:text-muted-foreground/60 group-data-[disabled=true]/day:pointer-events-none [td[data-disabled=true]:not([data-outside=true])_&]:line-through [td[data-disabled=true]:not([data-outside=true])_&]:decoration-1',
-          // between the two ends of a range: a soft band instead of solid ink
-          range_middle:
-            '[&_button]:!bg-accent [&_button]:!text-accent-foreground [&_button]:!border-transparent [&_button]:!shadow-none [&_button]:!rounded-none',
-          range_start: '[&_button]:!rounded-r-none',
-          range_end: '[&_button]:!rounded-l-none',
-        }}
-      />
     </div>
   );
 }

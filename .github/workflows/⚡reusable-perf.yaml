@@ -1,0 +1,55 @@
+name: ⚡ Reusable Performance Budget
+
+on:
+  workflow_call:
+    inputs:
+      atomi_platform:
+        required: true
+        type: string
+      atomi_service:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  # A production build (plus mock sign-in, PERF_BUILD) against the mock zinc, loaded in Chromium on a throttled
+  # network (DevTools Slow 4G) with a 4x CPU slowdown, phone and desktop. Fails when a key page breaks its budget in
+  # scripts/perf/budgets.json (median of 3 cold loads). See docs/perf/slow-network.md.
+  perf:
+    name: Performance budget (Slow 4G, 4x CPU)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      # Setup
+      - uses: AtomiCloud/actions.setup-nix@v4
+        with:
+          namespacelabs: 'false'
+          fetch-depth: '1'
+      - uses: actions/cache@v6
+        with:
+          path: ~/.local/share/pnpm/store
+          key: ${{ runner.os }}-${{ inputs.atomi_platform }}-${{ inputs.atomi_service }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ inputs.atomi_platform }}-${{ inputs.atomi_service }}-pnpm-
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ inputs.atomi_platform }}-${{ inputs.atomi_service }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Performance budget
+        run: nix develop .#ci -c ./scripts/ci/perf.sh
+        env:
+          CI: 'true'
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-results
+          path: reports/perf/
+          if-no-files-found: ignore
+          retention-days: 14

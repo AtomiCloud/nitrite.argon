@@ -24,8 +24,7 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
     Object.entries({ ...raw, userId: one(sp.userId) }).filter((e): e is [string, string] => e[1] != null),
   )}`;
 
-  const viewer = await requireViewer(self);
-  const features = await paymentFeatures();
+  const [viewer, features] = await Promise.all([requireViewer(self), paymentFeatures()]);
   const back = await purchaseRedirect(raw, viewer.session.accessToken);
   if (back) redirect(back);
 
@@ -37,12 +36,15 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
     // argon: the purchase is for ?userId (admins may buy for a user); zinc authorizes it
     userId: one(sp.userId) || ownUserId,
   };
-  const data = await loadPurchase(viewer.session.accessToken, query, { isAdmin: viewer.isAdmin, ownUserId });
   // card-only fork: the card is the way to pay unless zinc still has the wallet on (or an admin buys for a user)
   const options = paymentOptions({ features, isAdmin: viewer.isAdmin, forSelf: query.userId === ownUserId });
-  const saved = options.card
-    ? await zincCardGateway(viewer.session.accessToken, 'Card unavailable').current()
-    : { ok: true as const, data: null };
+  // the checkout data and the saved card are independent: one round trip to zinc, not two in a row
+  const [data, saved] = await Promise.all([
+    loadPurchase(viewer.session.accessToken, query, { isAdmin: viewer.isAdmin, ownUserId }),
+    options.card
+      ? zincCardGateway(viewer.session.accessToken, 'Card unavailable').current()
+      : Promise.resolve({ ok: true as const, data: null }),
+  ]);
 
   return (
     <>

@@ -39,7 +39,10 @@ export function LoadingSeal({
         data-testid="loading-seal-ticket"
         className="flex flex-col items-center gap-3 rounded-full bg-[radial-gradient(closest-side,var(--background)_72%,transparent)] px-16 py-10"
       >
-        <Mascot mood="loading" priority className="w-24 md:w-32" sizes="128px" />
+        {/* Not a priority image: the placeholder is often replaced before it ever shows, and on a slow network a
+            high-priority fetch here pushed the real page behind it. `sizes` matches the drawn width (96px phone,
+            128px from md), so a 3x phone takes the 360w file (~37 KB) instead of the 720w one (~78 KB). */}
+        <Mascot mood="loading" className="w-24 md:w-32" sizes="(min-width: 768px) 128px, 96px" />
         <p className="text-foreground inline-flex items-center gap-2 text-base font-bold md:text-lg">
           <BrandLoader className="size-5 md:size-6" />
           {text}

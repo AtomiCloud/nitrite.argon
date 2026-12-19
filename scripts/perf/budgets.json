@@ -1,0 +1,26 @@
+{
+  "$comment": "Slow-network budgets for scripts/ci/perf.sh: DevTools Slow 4G + 4x CPU, cold cache, median of 3 loads (every load must be the healthy page). lcp/usable in ms; jsKB/transferKB = KB on the wire. Landing and FAQ load as a signed-out visitor. How they were picked: docs/perf/slow-network.md#ci-budgets.",
+  "landing": {
+    "slow4g/phone/cold": { "lcp": 2500, "usable": 6000, "cls": 0.1, "jsKB": 295, "transferKB": 1100 },
+    "slow4g/desktop/cold": { "lcp": 2500, "usable": 6000, "cls": 0.1, "jsKB": 295, "transferKB": 1050 }
+  },
+  "faq": {
+    "slow4g/phone/cold": { "lcp": 2500, "usable": 8500, "cls": 0.1, "jsKB": 295, "transferKB": 1150 }
+  },
+  "schedules": {
+    "slow4g/phone/cold": { "lcp": 3000, "usable": 6000, "cls": 0.1, "jsKB": 320, "transferKB": 650 },
+    "slow4g/desktop/cold": { "lcp": 3000, "usable": 6000, "cls": 0.1, "jsKB": 320, "transferKB": 680 }
+  },
+  "trips": {
+    "slow4g/phone/cold": { "lcp": 2500, "usable": 4000, "cls": 0.1, "jsKB": 375, "transferKB": 750 }
+  },
+  "booking": {
+    "slow4g/phone/cold": { "lcp": 3000, "usable": 6000, "cls": 0.1, "jsKB": 305, "transferKB": 680 }
+  },
+  "checkout": {
+    "slow4g/phone/cold": { "lcp": 3000, "usable": 6000, "cls": 0.1, "jsKB": 350, "transferKB": 680 }
+  },
+  "account": {
+    "slow4g/phone/cold": { "lcp": 2500, "usable": 6000, "cls": 0.1, "jsKB": 285, "transferKB": 680 }
+  }
+}

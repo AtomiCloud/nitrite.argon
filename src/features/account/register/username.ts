@@ -1,4 +1,5 @@
-import { z } from 'zod';
+// zod/mini: the register form validates in the browser; the mini build tree-shakes to the checks used here
+import { z } from 'zod/mini';
 
 /**
  * Username rules, ported 1:1 from argon's /register `errors()`:
@@ -13,10 +14,12 @@ export const USERNAME_MAX = 256;
 /** Validation codes are the issue messages; the UI maps them to localized copy. */
 export const usernameSchema = z
   .string()
-  .min(1, 'minLength' satisfies UsernameError)
-  .max(USERNAME_MAX, 'maxLength' satisfies UsernameError)
-  .regex(/^[0-9a-z-]+$/, 'charset' satisfies UsernameError)
-  .regex(/^[a-z](-?[a-z0-9]+)*$/, 'startEnd' satisfies UsernameError);
+  .check(
+    z.minLength(1, 'minLength' satisfies UsernameError),
+    z.maxLength(USERNAME_MAX, 'maxLength' satisfies UsernameError),
+    z.regex(/^[0-9a-z-]+$/, 'charset' satisfies UsernameError),
+    z.regex(/^[a-z](-?[a-z0-9]+)*$/, 'startEnd' satisfies UsernameError),
+  );
 
 /** Every broken rule, in argon's order (the UI shows the first). */
 export function usernameErrors(name: string): UsernameError[] {
