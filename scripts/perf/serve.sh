@@ -38,7 +38,11 @@ PORT="$APP_PORT" HOSTNAME=127.0.0.1 NODE_ENV=production \
   node .next/standalone/server.js &
 pids+=($!)
 
-PORT="$PUBLIC_PORT" HOSTNAME=127.0.0.1 NODE_ENV=production \
+# signed out for sure: no mock sign-in and no Logto app, whatever the caller's environment holds
+unset_logto=()
+while IFS= read -r name; do unset_logto+=(-u "$name"); done < <(env | sed -n 's/^\(LOGTO_[A-Z_]*\)=.*/\1/p')
+env "${unset_logto[@]}" AUTH_MOCK=0 \
+  PORT="$PUBLIC_PORT" HOSTNAME=127.0.0.1 NODE_ENV=production \
   ERROR_PORTAL_URL=https://errors.atomi.cloud LANDSCAPE=lapras \
   ZINC_API_URL="http://localhost:${ZINC_PORT}" APP_BASE_URL="http://localhost:${PUBLIC_PORT}" \
   node .next/standalone/server.js &

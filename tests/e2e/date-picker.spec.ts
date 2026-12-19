@@ -8,6 +8,8 @@ const dayMonth = (d: string) => ({ day: Number(d.slice(0, 2)), month: Number(d.s
 const trigger = (page: Page) => page.getByTestId('date-picker-trigger');
 const popover = (page: Page) => page.locator('[data-slot=popover-content]');
 /** Open the travel-date calendar and wait for its grid: the grid is its own chunk, so it can land a moment later. */
+// (opening it while the calendar chunk is still on the way is checked on the production build:
+// scripts/perf/lazy-calendar.mjs, since `next dev` loads that chunk with the page)
 const openCalendar = async (page: Page) => {
   await trigger(page).click();
   await expect(popover(page).locator('[role=grid]')).toBeVisible();
@@ -86,35 +88,6 @@ test.describe('shared date picker: travel date (BunnyBooker behaviour)', () => {
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter');
     // Assert
-    await expect(page).toHaveURL(new RegExp(`date=${sgtDate(4)}&direction=WToJ`));
-  });
-
-  test('opened before the calendar has loaded: focus waits in the popover, then lands on the day', async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(isMobile, 'keyboard path is a desktop behaviour');
-    // Arrange: hold the calendar chunk back, as a slow network would
-    let held = false;
-    await page.route(/date[-_]panel/, async route => {
-      held = true;
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      await route.continue();
-    });
-    await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
-    await trigger(page).focus();
-    // Act
-    await page.keyboard.press('Enter');
-    // Assert: while it loads, the placeholder (inside the popover) has focus
-    await expect(popover(page)).toBeVisible();
-    if (held)
-      await expect(
-        popover(page).locator('[data-slot=date-picker-panel-loading]:focus, [role=grid] button:focus'),
-      ).toHaveCount(1);
-    // then the grid takes focus on the chosen day and the keyboard works
-    await expect(popover(page).locator('td[data-selected=true] button:focus')).toHaveCount(1);
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`date=${sgtDate(4)}&direction=WToJ`));
   });
 

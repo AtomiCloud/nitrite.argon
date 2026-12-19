@@ -34,6 +34,9 @@ for _ in $(seq 1 60); do
 done
 ready
 
+# the calendar stays out of the first load, and a picker opened before it arrives still works
+node scripts/perf/lazy-calendar.mjs --base "http://127.0.0.1:${APP_PORT}"
+
 node scripts/perf/measure.mjs \
   --base "http://127.0.0.1:${APP_PORT}" \
   --public-base "http://127.0.0.1:${PUBLIC_PORT}" \

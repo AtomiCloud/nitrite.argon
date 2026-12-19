@@ -11,8 +11,9 @@ after the first pass (PR #78), the budgets CI enforces, and the art budgets for 
 - **CPU**: 4x slowdown. **Viewports**: phone 390×844 @3x (touch), desktop 1440×900 @1x.
 - **Cold** = fresh browser cache. **Warm** = the same page again after one unthrottled visit (a returning visitor).
 - **Metrics**: FCP, LCP, CLS, TBT (long tasks after FCP), **TTI~** (a proxy: the later of DOM ready and the end of the
-  last long task), **Usable** (the page's main control is on screen _and_ hydrated, so a tap does something; e.g. the
-  hero search button, the date picker on Book, the price bar on checkout), bytes on the wire, JS bytes, requests.
+  last long task), **Usable** (the page's main control is on screen, enabled, not covered by anything, _and_ hydrated, so a
+  tap does something; e.g. the hero search button, the date picker on Book, the price bar on checkout, the first FAQ
+  question), bytes on the wire, JS bytes, requests.
 
 Signed-in pages need a viewer, so the local runs use a **production bundle built with `PERF_BUILD=1`** (the real
 minified build, plus the mock sign-in the E2E suite uses) against the mock zinc:
@@ -220,7 +221,10 @@ measured locally only. `sign-in` on staging ends on Logto's hosted page (its own
 `scripts/ci/perf.sh` (job **Performance Budget**) builds the `PERF_BUILD` bundle, serves it against the mock zinc
 (signed-in pages) plus a second instance with no sign-in (landing, FAQ), and loads each case 3 times on **Slow 4G +
 4x CPU, cold cache**. The median must stay within `scripts/perf/budgets.json`; a load that ends on the wrong URL, an
-error page, or never gets its main control usable is retried, then fails the job.
+error page, never gets its main control usable or leaves a page request unfinished is retried, then fails the job.
+Before that, `scripts/perf/lazy-calendar.mjs` checks on the same build that the calendar stays out of the first load
+and that a picker opened before it arrives keeps focus and works once it does (`next dev`, which the E2E suite uses,
+loads that chunk with the page, so only a production build can show this).
 
 | Page             | LCP ≤ | Usable ≤ | CLS ≤ | JS ≤   | Transfer ≤ | GitHub runner (first run) |
 | ---------------- | ----- | -------- | ----- | ------ | ---------- | ------------------------- |

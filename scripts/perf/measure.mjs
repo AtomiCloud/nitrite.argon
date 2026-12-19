@@ -46,7 +46,7 @@ const day = n => {
 
 /**
  * path: what to open. ready: a control only the page's HEALTHY state renders (an error or 404 screen never matches);
- * visible + hydrated = "usable". expect: the pathname the load must end on (no bounce to sign-in, Book or a 404).
+ * on screen, enabled, not covered and hydrated = "usable". healthy: an extra marker that must be on the page. expect: the pathname the load must end on (no bounce to sign-in, Book or a 404).
  * anon: measured as a signed-out visitor (--public-base); the others need the mock viewer (AUTH_MOCK=1 on a
  * PERF_BUILD bundle). public: also measurable on staging without an account.
  */
@@ -58,12 +58,11 @@ export const PAGES = {
     anon: true,
     public: true,
   },
-  faq: { path: '/#faq', expect: /^\/$/, ready: '#faq [data-testid="faq-lead"]', anon: true, public: true },
+  faq: { path: '/#faq', expect: /^\/$/, ready: '#faq details > summary', anon: true, public: true },
   'sign-in': {
     path: '/sign-in?returnTo=%2Fschedules',
     expect: /^\/schedules$/,
     ready: '[data-testid="date-picker-trigger"]',
-    public: true,
   },
   schedules: { path: '/schedules', expect: /^\/schedules$/, ready: '[data-testid="date-picker-trigger"]' },
   trips: {
@@ -74,7 +73,8 @@ export const PAGES = {
   booking: {
     path: '/bookings/b0000000-0000-4000-8000-000000000001',
     expect: /^\/bookings\/b0000000-0000-4000-8000-000000000001$/,
-    ready: '[data-testid="booking-summary"]',
+    healthy: '[data-testid="booking-summary"]',
+    ready: '[data-testid="prioritize-booking"], [data-testid="cancel-booking"]',
   },
   checkout: {
     path: () => `/bookings/purchase?date=${day(3)}&direction=WToJ&time=09:30:00&userId=mock-user-0001`,
@@ -83,7 +83,7 @@ export const PAGES = {
   },
   // a customer's own wallet (the /wallets list is staff-only)
   wallet: { path: '/wallets/w-0001', expect: /^\/wallets\/w-0001$/, ready: 'main a[href="/wallets/deposit"]' },
-  account: { path: '/profile', expect: /^\/profile$/, ready: '[data-testid="profile-preferences"]' },
+  account: { path: '/profile', expect: /^\/profile$/, ready: '[data-testid="marketing-consent-switch"]' },
 };
 
 /** Runs in the page before any script: collects paint, LCP, CLS and long tasks, and the "usable" moment. */
@@ -123,11 +123,22 @@ function collector(readySelector) {
   });
   po('longtask', e => p.longTasks.push([e.startTime, e.duration]));
   const hydrated = el => Object.keys(el).some(k => k.startsWith('__reactFiber$') || k.startsWith('__reactProps$'));
+  // usable = a tap would reach it and do something: on screen, enabled, the topmost thing at its centre (no overlay,
+  // no skeleton over it) and hydrated (React attached its handlers)
+  const tappable = el => {
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0 || r.bottom <= 0 || r.right <= 0 || r.top >= innerHeight || r.left >= innerWidth)
+      return false;
+    if (el.disabled || el.getAttribute('aria-disabled') === 'true') return false;
+    const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1);
+    const y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1);
+    const top = document.elementFromPoint(x, y);
+    return !!top && (top === el || el.contains(top));
+  };
   const tick = () => {
     if (p.usable) return;
     for (const el of document.querySelectorAll(readySelector)) {
-      const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0 && hydrated(el)) {
+      if (hydrated(el) && tappable(el)) {
         p.usable = performance.now();
         return;
       }
@@ -137,13 +148,13 @@ function collector(readySelector) {
   tick();
 }
 
-async function loadOnce(page, cdp, url, { timeout, expect, ready }) {
+async function loadOnce(page, cdp, url, { timeout, expect, ready, healthy }) {
   const reqs = new Map();
   let fromCache = 0;
   const t0 = Date.now();
   const onSent = e => {
     if (!e.request.url.startsWith('data:'))
-      reqs.set(e.requestId, { url: e.request.url, type: e.type, bytes: 0, at: Date.now() - t0, end: 0 });
+      reqs.set(e.requestId, { url: e.request.url, type: e.type, bytes: 0, got: 0, at: Date.now() - t0, end: 0 });
   };
   const onResp = e => {
     const r = reqs.get(e.requestId);
@@ -156,7 +167,17 @@ async function loadOnce(page, cdp, url, { timeout, expect, ready }) {
       r.end = Date.now() - t0;
     }
   };
+  const onData = e => {
+    const r = reqs.get(e.requestId);
+    if (r) r.got += e.encodedDataLength;
+  };
   const onCache = () => fromCache++;
+  const onFail = e => {
+    const r = reqs.get(e.requestId);
+    if (r) r.end = Date.now() - t0;
+  };
+  cdp.on('Network.loadingFailed', onFail);
+  cdp.on('Network.dataReceived', onData);
   cdp.on('Network.requestWillBeSent', onSent);
   cdp.on('Network.responseReceived', onResp);
   cdp.on('Network.loadingFinished', onDone);
@@ -165,7 +186,8 @@ async function loadOnce(page, cdp, url, { timeout, expect, ready }) {
     const response = await page.goto(url, { waitUntil: 'load', timeout });
     if (!response || response.status() !== 200) throw new Error(`HTTP ${response?.status() ?? 'no response'}`);
     // let late requests (lazy chunks, idle prefetch) and LCP settle
-    await page.waitForLoadState('networkidle', { timeout }).catch(() => undefined);
+    // the window must close: every request finished (or failed) and the network quiet, or the bytes are not final
+    await page.waitForLoadState('networkidle', { timeout });
     await page.waitForFunction(() => window.__perf?.usable > 0, null, { timeout: 30_000 }).catch(() => undefined);
     await page.waitForTimeout(1000);
     const m = await page.evaluate(() => {
@@ -192,7 +214,14 @@ async function loadOnce(page, cdp, url, { timeout, expect, ready }) {
     if (expect && !expect.test(m.finalUrl)) throw new Error(`ended on ${m.finalUrl}`);
     if (!m.fcp || !m.lcp) throw new Error(`no paint (FCP ${m.fcp}, LCP ${m.lcp})`);
     if (!m.usable) throw new Error(`main control never usable (${ready})`);
+    if (healthy && !(await page.locator(healthy).count())) throw new Error(`not the healthy page (no ${healthy})`);
     const all = [...reqs.values()];
+    // every part of the page must have finished, or its bytes are not final. Only Next's background route prefetches
+    // (?_rsc=, for links on screen) may still be streaming; they count with the bytes received so far.
+    const prefetch = r => r.type === 'Fetch' && /[?&]_rsc=/.test(r.url);
+    for (const r of all) if (!r.end) r.bytes = r.got;
+    const open = all.filter(r => !r.end && !prefetch(r));
+    if (open.length) throw new Error(`${open.length} request(s) never finished, e.g. ${open[0].url.slice(-60)}`);
     return {
       ...m,
       requests: all.length,
@@ -225,6 +254,8 @@ async function loadOnce(page, cdp, url, { timeout, expect, ready }) {
     cdp.off('Network.responseReceived', onResp);
     cdp.off('Network.loadingFinished', onDone);
     cdp.off('Network.requestServedFromCache', onCache);
+    cdp.off('Network.loadingFailed', onFail);
+    cdp.off('Network.dataReceived', onData);
   }
 }
 
@@ -253,7 +284,12 @@ export async function measure(browser, bases, pageKey, network, viewport, cache)
     }
     await cdp.send('Network.emulateNetworkConditions', { offline: false, ...NETWORKS[network] });
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_SLOWDOWN });
-    return await loadOnce(page, cdp, base + path, { timeout, expect: spec.expect, ready: spec.ready });
+    return await loadOnce(page, cdp, base + path, {
+      timeout,
+      expect: spec.expect,
+      ready: spec.ready,
+      healthy: spec.healthy,
+    });
   } finally {
     await ctx.close();
   }
