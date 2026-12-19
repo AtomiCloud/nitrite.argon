@@ -739,6 +739,8 @@ test.describe('page placeholder minimum (in place, never a blink)', () => {
     // Act
     for (const p of ['/ui-gallery', '/bookings', '/']) {
       await page.goto(p);
+      // settled: a page may still rewrite its own URL (/bookings adds ?userId=), which would cut the next goto short
+      await page.waitForLoadState('networkidle');
       await page.waitForTimeout(800);
     }
     // Assert
@@ -802,21 +804,28 @@ test.describe('page placeholder minimum without the Navigation API (Back/Forward
     const seen = await page.evaluate(async () => {
       const held = () => !!document.querySelector('[data-route-hold-layer][data-holding]');
       const before = held();
-      const inPopstate: boolean[] = [];
-      const listen = () => inPopstate.push(held());
+      const inPopstate: { hash: string; held: boolean }[] = [];
+      const listen = () => inPopstate.push({ hash: location.hash, held: held() });
       addEventListener('popstate', listen);
-      location.hash = 'nowhere';
+      // the jump to #nowhere first (its hashchange is a later task), then Back, done once the #hash is gone again
       await new Promise<void>(done => {
-        addEventListener('hashchange', () => done(), { once: true });
-        history.back();
+        const onHash = () => {
+          if (location.hash === '#nowhere') history.back();
+          else if (location.hash === '') {
+            removeEventListener('hashchange', onHash);
+            done();
+          }
+        };
+        addEventListener('hashchange', onHash);
+        location.hash = 'nowhere';
       });
       removeEventListener('popstate', listen);
       return { before, inPopstate };
     });
-    // Assert: held before, and still held at every popstate
+    // Assert: held before, and still held at the Back popstate (the one back to no #hash) and every other one
     expect(seen.before).toBe(true);
-    expect(seen.inPopstate.length).toBeGreaterThan(0);
-    expect(seen.inPopstate.every(Boolean)).toBe(true);
+    expect(seen.inPopstate).toContainEqual({ hash: '', held: true });
+    expect(seen.inPopstate.every(p => p.held)).toBe(true);
   });
 
   test('Back to another page ends the hold', async ({ page }) => {
