@@ -10,6 +10,11 @@ const names = ['en', 'ms', 'zh'] as const;
 describe('Customer outcomes and refunds', () => {
   it.each(names)('%s explains every outcome and word in plain language', name => {
     const { statuses, words } = catalogs[name].landing.faq.bb;
+    expect(
+      Object.values(statuses.items)
+        .map(item => item.title)
+        .sort(),
+    ).toEqual(Object.values(catalogs[name].status.booking).sort());
     expect(Object.keys(statuses.items)).toEqual(OUTCOMES);
     for (const k of OUTCOMES) {
       expect(statuses.items[k].title).toBeTruthy();

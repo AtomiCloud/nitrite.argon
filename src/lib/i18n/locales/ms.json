@@ -958,6 +958,14 @@
           "question": "Apakah maksud status tempahan saya?",
           "lead": "Semak setiap tiket dalam senarai tempahan anda.",
           "items": {
+            "queue": {
+              "title": "Dalam giliran",
+              "line": "Anda masih boleh batal secara percuma."
+            },
+            "underway": {
+              "title": "Sedang ditempah",
+              "line": "Kini giliran anda. Anda tak boleh batal lagi."
+            },
             "waiting": {
               "title": "Kami masih mencuba",
               "line": "Tiket belum disahkan. Anda belum dicaj."
@@ -2097,15 +2105,15 @@
   },
   "status": {
     "booking": {
-      "Pending": "Belum Selesai",
-      "Buying": "Membeli",
-      "Completed": "Selesai",
+      "Pending": "Dalam giliran",
+      "Buying": "Sedang ditempah",
+      "Completed": "Sudah ditempah",
       "Cancelled": "Dibatalkan",
       "Refunded": "Dikembalikan",
       "Terminated": "Tiket dipulangkan",
-      "Recovering": "Dalam Pemulihan",
-      "Duplicate": "Pendua",
-      "RequireManualIntervention": "Memerlukan Campur Tangan Manual"
+      "Recovering": "Kami masih mencuba",
+      "Duplicate": "Tiket tidak dikeluarkan",
+      "RequireManualIntervention": "Kami sedang menyemak"
     },
     "transactionType": {
       "BookingRequest": "Permintaan Tempahan",

@@ -958,6 +958,14 @@
           "question": "What does my booking status mean?",
           "lead": "Check each ticket separately in your bookings.",
           "items": {
+            "queue": {
+              "title": "In the queue",
+              "line": "You can still cancel for free."
+            },
+            "underway": {
+              "title": "Booking in progress",
+              "line": "It’s your turn. You can no longer cancel."
+            },
             "waiting": {
               "title": "We’re still trying",
               "line": "Your ticket isn’t confirmed yet. You haven’t been charged."
@@ -2097,15 +2105,15 @@
   },
   "status": {
     "booking": {
-      "Pending": "Pending",
-      "Buying": "Buying",
-      "Completed": "Completed",
+      "Pending": "In the queue",
+      "Buying": "Booking in progress",
+      "Completed": "Booked",
       "Cancelled": "Cancelled",
       "Refunded": "Refunded",
       "Terminated": "Ticket returned",
-      "Recovering": "Recovering",
-      "Duplicate": "Duplicate",
-      "RequireManualIntervention": "Requires Manual Intervention"
+      "Recovering": "We’re still trying",
+      "Duplicate": "No ticket issued",
+      "RequireManualIntervention": "We’re checking"
     },
     "transactionType": {
       "BookingRequest": "Booking Request",

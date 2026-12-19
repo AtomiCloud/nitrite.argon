@@ -45,14 +45,16 @@ export function Steps({
 
 /** "Term → meaning": a word, a name or a status, then its short lines. A real <dl>. */
 export function TermList({
+  columns = false,
   label,
   items,
 }: {
   label?: string;
+  columns?: boolean;
   items: { key: string; painting?: ObjectName; term: React.ReactNode; lines: React.ReactNode[] }[];
 }) {
   return (
-    <dl aria-label={label} className="flex flex-col gap-4">
+    <dl aria-label={label} className={cn('grid gap-4', columns && 'lg:grid-cols-2 lg:gap-x-8')}>
       {items.map(i => (
         <div key={i.key} data-testid="term-row" className={cn('relative flex flex-col gap-0.5', i.painting && 'pl-14')}>
           <dt className="font-display text-base leading-snug font-extrabold">

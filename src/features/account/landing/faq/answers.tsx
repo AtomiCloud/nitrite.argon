@@ -40,9 +40,7 @@ export async function HowSteps() {
           </li>
         ))}
       </ol>
-      <PaintedRow name="train">
-        <Line>{t('bb.q1.flow.stock')}</Line>
-      </PaintedRow>
+      <Line>{t('bb.q1.flow.stock')}</Line>
     </>
   );
 }
@@ -61,7 +59,7 @@ export async function WhyBuy() {
         </PaintedRow>
       </li>
       <li>
-        <PaintedRow name="mail">
+        <PaintedRow name="search">
           <Title>{t('bb.q2.statusTitle')}</Title>
           <Line>{t('bb.q2.statusAnytime')}</Line>
           <Line>{t('bb.q2.statusShort')}</Line>
@@ -99,7 +97,7 @@ export async function WhyBuy() {
         </div>
       </li>
       <li>
-        <PaintedRow name="passport">
+        <PaintedRow name="lock">
           <Title>{t('bb.q2.safeTitle')}</Title>
           <Line>{t('bb.q2.safeShort')}</Line>
           <Line>{t('bb.q2.safeKeep')}</Line>
@@ -111,22 +109,24 @@ export async function WhyBuy() {
 }
 
 const outcomeArt = {
-  waiting: 'watch',
+  queue: 'wait',
+  underway: 'watch',
+  waiting: 'search',
   booked: 'ticket',
-  stopped: 'wait',
+  stopped: 'cancel',
   refunded: 'card',
   returned: 'refund',
-  unavailable: 'train',
-  help: 'mail',
+  unavailable: 'no-ticket',
+  help: 'search',
 } as const;
 const glossaryArt = {
-  priority: 'train',
+  priority: 'star',
   standard: 'wait',
   timeslot: 'calendar',
   preorder: 'watch',
-  release: 'mail',
+  release: 'ticket',
   secured: 'ticket',
-  cancel: 'card',
+  cancel: 'cancel',
   returnTicket: 'refund',
 } as const;
 
@@ -222,7 +222,7 @@ export async function MoneyByMoment() {
   );
 }
 
-const PROMISES = ['passport', 'card', 'watch', 'mail', 'calendar'] as const;
+const PROMISES = ['lock', 'agreement', 'masked', 'no-mail', 'bin'] as const;
 
 /** Who gets what, in the order the privacy policy lists them. Brand names are not translated; "Partners" is. */
 export const PARTIES = ['ktmb', 'airwallex', 'aws', 'googleFonts', 'google', 'cloudflare', 'lark', 'partners'] as const;
@@ -264,6 +264,7 @@ export async function DataHandling() {
       <section className="flex flex-col gap-3" data-testid="data-who">
         <AnswerHeading>{t('bb.q7.who.title')}</AnswerHeading>
         <TermList
+          columns
           label={t('bb.q7.who.title')}
           items={PARTIES.map(p => ({
             key: p,

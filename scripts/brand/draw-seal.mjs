@@ -59,22 +59,27 @@ function frame(mood, row) {
           const lid = -9 + (x * x) / 145;
           // Preserve the cream-coloured muzzle where it overlaps the eyes.
           const fur = blend((original[i + 2] - original[i] + 22) / 19);
-          const weight = blend((56 - distance) / 5) * (y > 12 ? fur : 1);
+          const weight = blend((56 - distance) / 5) * (1 - blend((y - 7) / 10) * (1 - fur));
           const half = row === 1;
           const cover = half ? blend((lid - y + 2) / 3) : 1;
           const lash = half ? blend(3.5 - Math.abs(y - lid)) * blend((47 - Math.abs(x)) / 4) : 0;
           const dx = half ? x : x * 1.1;
           const dy = y + 7;
           const arc = Math.round((dx * dx) / 135);
-          const sampleY = half
-            ? Math.max(-38, Math.round(y * 0.6) - 10)
-            : dy <= Math.min(14 + arc, 22) && Math.abs(dx) < 51
-              ? dy
-              : Math.max(-38, -5 - Math.round(Math.abs(dy - 14 - arc) * 0.7));
+          // Cross-fade from the painted lash to clean forehead texture
+          // along its curve. Keep the sleeper's raised cheeks out of the mask.
+          const under = Math.max(-38, -5 - Math.round(Math.abs(dy - 14 - arc) * 0.7));
+          const sampleY = half ? Math.max(-38, Math.round(y * 0.6) - 10) : dy;
+          const lidWeight = half
+            ? 1
+            : blend((19 + arc - dy) / 6) * blend((51 - Math.abs(dx)) / 5) * blend((29 - dy) / 7);
           const j = ((sy + sampleY) * 600 + sx + Math.floor(dx)) * 4;
+          const k = ((sy + under) * 600 + sx + x) * 4;
           const f = dx - Math.floor(dx);
           for (let c = 0; c < 3; c++) {
-            const shade = original[i + c] * (1 - cover) + (poses[3][j + c] * (1 - f) + poses[3][j + c + 4] * f) * cover;
+            const sampled = poses[3][j + c] * (1 - f) + poses[3][j + c + 4] * f;
+            const texture = sampled * lidWeight + poses[3][k + c] * (1 - lidWeight);
+            const shade = original[i + c] * (1 - cover) + texture * cover;
             const paint = shade * (1 - lash) + poses[3][((sy + 4) * 600 + sx) * 4 + c] * lash;
             pixels[i + c] = Math.round(original[i + c] * (1 - weight) + paint * weight);
           }
@@ -144,12 +149,17 @@ for (const w of [48, 96, 192, 384, 512, 180]) {
   } else await logo.webp({ quality: w <= 96 ? 82 : 94 }).toFile(out + '/logo-' + w + '.webp');
 }
 const objects = ['calendar', 'watch', 'ticket', 'mail', 'card', 'refund', 'train', 'passport', 'wait'];
-for (const [i, name] of objects.entries()) {
-  const x = [0, 425, 834, 1254],
-    col = i % 3;
-  await sharp(source + 'objects.webp')
-    .extract({ left: x[col], top: Math.floor(i / 3) * 418, width: x[col + 1] - x[col], height: 418 })
-    .resize(192, 192, { fit: 'contain', background })
-    .webp({ quality: 88 })
-    .toFile(out + '/faq/' + name + '.webp');
+const outcomes = ['cancel', 'search', 'no-ticket', 'lock', 'agreement', 'masked', 'no-mail', 'bin', 'star'];
+async function exportObjects(file, names, x, y) {
+  for (const [i, name] of names.entries()) {
+    const col = i % 3,
+      row = Math.floor(i / 3);
+    await sharp(source + file)
+      .extract({ left: x[col], top: y[row], width: x[col + 1] - x[col], height: y[row + 1] - y[row] })
+      .resize(192, 192, { fit: 'contain', background })
+      .webp({ quality: 88 })
+      .toFile(out + '/faq/' + name + '.webp');
+  }
 }
+await exportObjects('objects.webp', objects, [0, 425, 834, 1254], [0, 418, 836, 1254]);
+await exportObjects('outcomes.webp', outcomes, [0, 406, 830, 1254], [0, 428, 822, 1254]);

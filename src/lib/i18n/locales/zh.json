@@ -958,6 +958,14 @@
           "question": "我的订单状态是什么意思？",
           "lead": "您可以在订单中逐张查看车票进度。",
           "items": {
+            "queue": {
+              "title": "排队中",
+              "line": "还在排队，您可以免费取消订单。"
+            },
+            "underway": {
+              "title": "正在订票",
+              "line": "已轮到您，无法再取消。"
+            },
             "waiting": {
               "title": "仍在为您找票",
               "line": "车票尚未确认，也未扣款。"
@@ -2097,15 +2105,15 @@
   },
   "status": {
     "booking": {
-      "Pending": "待处理",
-      "Buying": "购买中",
-      "Completed": "已完成",
+      "Pending": "排队中",
+      "Buying": "正在订票",
+      "Completed": "预订成功",
       "Cancelled": "已取消",
       "Refunded": "已退款",
       "Terminated": "已退票",
-      "Recovering": "恢复中",
-      "Duplicate": "重复",
-      "RequireManualIntervention": "需要人工处理"
+      "Recovering": "仍在为您找票",
+      "Duplicate": "未出票",
+      "RequireManualIntervention": "正在核实"
     },
     "transactionType": {
       "BookingRequest": "预订请求",

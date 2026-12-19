@@ -46,7 +46,7 @@ test.describe('bookings list', () => {
     await expect(page.getByTestId('booking-card')).toHaveCount(20);
     await expect(card(page, 2)).toContainText('LIM MEI LING');
     await expect(card(page, 2)).toContainText('JB Sentral');
-    await expect(card(page, 2)).toContainText('Pending');
+    await expect(card(page, 2)).toContainText('In the queue');
     // total comes from the separate count call: the footer reads "1–20 of N results" with the pager beside it
     await expect(page.getByTestId('pagination')).toContainText(ADMIN ? /1–20 of 27 results/ : /1–20 of 25 results/);
   });
@@ -274,7 +274,7 @@ test.describe('booking detail', () => {
     await expect(page.getByTestId('stepper')).toHaveCount(0);
   });
 
-  test('Recovering flags the buying step', async ({ page }) => {
+  test('An unconfirmed ticket highlights the active step', async ({ page }) => {
     await page.goto(`/bookings/${id(7)}`);
     await expect(page.getByTestId('stepper').locator('[data-state=attention]')).toHaveCount(1);
   });
@@ -427,7 +427,7 @@ test.describe('admin actions (change mock data)', () => {
     await card(page, 3).getByRole('button', { name: 'Revert to Pending' }).click();
     await expect(card(page, 3)).toHaveCount(0);
     await page.goto(`/bookings/${id(3)}`);
-    await expect(page.getByTestId('booking-summary')).toContainText('Pending');
+    await expect(page.getByTestId('booking-summary')).toContainText('In the queue');
   });
 });
 
@@ -636,7 +636,7 @@ test.describe('one status, then words (Mobbin polish)', () => {
     await page.goto(`/bookings/${id(2)}`);
     const summary = page.getByTestId('booking-summary');
     // assert: the header holds the pill and the bolt only
-    await expect(summary.getByText('Pending', { exact: true })).toHaveCount(1);
+    await expect(summary.getByText('In the queue', { exact: true })).toHaveCount(1);
     const bolt = summary.getByTestId('priority-badge');
     await expect(bolt).toBeVisible();
     const box = await bolt.boundingBox();

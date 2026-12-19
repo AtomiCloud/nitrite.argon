@@ -223,6 +223,8 @@ test.describe('FAQ: one-line answers and simple visuals', () => {
     await page.goto('/');
     const q = await open(page, Q.statuses);
     await expect(q.locator('dt')).toHaveText([
+      'In the queue',
+      'Booking in progress',
       'We’re still trying',
       'Booked',
       'Cancelled',
@@ -231,7 +233,7 @@ test.describe('FAQ: one-line answers and simple visuals', () => {
       'No ticket issued',
       'We’re checking',
     ]);
-    await expect(q.locator('dt img')).toHaveCount(7);
+    await expect(q.locator('dt img')).toHaveCount(9);
     await expect(q.getByTestId('term-row').filter({ hasText: 'Refunded' })).toContainText('You pay nothing');
     await expect(q.getByTestId('term-row').filter({ hasText: 'Ticket returned' })).toContainText('deduct a fee');
     await expect(q).toContainText('We’ll email you with an update.');

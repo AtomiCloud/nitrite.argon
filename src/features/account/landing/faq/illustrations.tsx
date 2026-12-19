@@ -2,7 +2,25 @@
 import { useEffect, useRef } from 'react';
 import './illustrations.css';
 
-export type ObjectName = 'calendar' | 'wait' | 'train' | 'refund' | 'passport' | 'watch' | 'ticket' | 'mail' | 'card';
+export type ObjectName =
+  | 'lock'
+  | 'agreement'
+  | 'masked'
+  | 'no-mail'
+  | 'bin'
+  | 'star'
+  | 'cancel'
+  | 'search'
+  | 'no-ticket'
+  | 'calendar'
+  | 'wait'
+  | 'train'
+  | 'refund'
+  | 'passport'
+  | 'watch'
+  | 'ticket'
+  | 'mail'
+  | 'card';
 export function Painting({ name, className }: { name: ObjectName; className: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- pre-sized transparent WebP
