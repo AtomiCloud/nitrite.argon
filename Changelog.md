@@ -1,3 +1,10 @@
+## [1.21.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.21.0...v1.21.1) (2026-12-19)
+
+
+### 🐛 Bug Fixes 🐛
+
+* **purchase:** saved-passenger dropdown showing only the buyer's own passengers ([#81](https://github.com/AtomiCloud/nitrite.argon/issues/81)) ([81eebc3](https://github.com/AtomiCloud/nitrite.argon/commit/81eebc3acbb1cdf5b9b61785993cf4cd4af0837d))
+
 ## [1.21.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.20.2...v1.21.0) (2026-12-19)
 
 
