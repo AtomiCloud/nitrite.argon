@@ -103,3 +103,21 @@ export async function pickSavedPassenger(page: import('@playwright/test').Page, 
   // the popup is gone (a bottom sheet is still closing for a moment): the next open must not mistake it for open
   await expect(page.getByTestId('passenger-list')).toHaveCount(0);
 }
+
+/**
+ * Choose a radio button of a control that only works once React has hydrated (the direction toggle, the date strip).
+ * The page paints before React attaches, and a tap that lands before that is dropped, so keep tapping until the radio
+ * is checked instead of racing hydration.
+ */
+export async function pickRadio(radio: import('@playwright/test').Locator): Promise<void> {
+  await expect(async () => {
+    await radio.click();
+    await expect(radio).toBeChecked({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+}
+
+/** True once React has attached to the element (the marker scripts/perf/measure.mjs waits for too): its keys now do something. */
+export const isHydrated = (locator: import('@playwright/test').Locator) =>
+  locator.evaluate(el =>
+    Object.keys(el).some(key => key.startsWith('__reactFiber$') || key.startsWith('__reactProps$')),
+  );

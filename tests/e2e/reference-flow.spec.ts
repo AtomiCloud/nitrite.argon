@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from './coverage';
-import { pickSavedPassenger, sgtDate } from './helpers';
+import { pickRadio, pickSavedPassenger, sgtDate } from './helpers';
 
 test.describe('schedules', () => {
   test('canonicalises a bare /schedules to today + WToJ (in place: the address bar, no redirect hop)', async ({
@@ -43,14 +43,17 @@ test.describe('schedules', () => {
     await expect(buy).toHaveAttribute('href', new RegExp(`date=${date}&direction=WToJ&time=09%3A30%3A00`));
   });
 
-  test('swap direction and date chips navigate', async ({ page }) => {
+  test('choosing the other route and date chips navigate', async ({ page }) => {
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
-    await expect(page.getByTestId('route-from')).toHaveText('Woodlands CIQ');
-    await page.getByRole('button', { name: /swap direction/i }).click();
+    const direction = page.getByRole('radiogroup', { name: 'Travel direction' });
+    // a route is named by the words on it, so the names match exactly
+    const toJb = direction.getByRole('radio', { name: 'Woodlands to JB', exact: true });
+    await expect(toJb).toBeChecked();
+    await pickRadio(direction.getByRole('radio', { name: 'JB to Woodlands', exact: true }));
     await expect(page).toHaveURL(/direction=JToW/);
-    await expect(page.getByTestId('route-from')).toHaveText('JB Sentral');
-    await page.getByRole('radio', { checked: false }).nth(2).click();
+    await page.getByRole('radiogroup', { name: 'Travel date' }).getByRole('radio', { checked: false }).nth(2).click();
     await expect(page).not.toHaveURL(new RegExp(`date=${sgtDate(3)}&`));
+    await expect(page).toHaveURL(/direction=JToW/);
   });
 
   test('pre-order: an unreleased date is labelled but still bookable', async ({ page }) => {

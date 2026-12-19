@@ -2682,11 +2682,10 @@
     "footerTagline": "Tiket KTMB Shuttle Tebrau antara Woodlands dan JB Sentral, dibeli untuk anda sebaik sahaja dibuka."
   },
   "flow": {
-    "from": "Dari",
     "to": "Ke",
-    "swap": "Tukar arah",
     "pickDate": "Pilih tarikh lain",
     "dateStrip": "Tarikh perjalanan",
+    "direction": "Arah perjalanan",
     "today": "Hari ini",
     "tomorrow": "Esok",
     "chooseDeparture": "Pilih waktu bertolak",

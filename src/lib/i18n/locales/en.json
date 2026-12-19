@@ -2682,11 +2682,10 @@
     "footerTagline": "KTMB Shuttle Tebrau tickets between Woodlands and JB Sentral, bought for you the moment they open."
   },
   "flow": {
-    "from": "From",
     "to": "To",
-    "swap": "Swap direction",
     "pickDate": "Pick another date",
     "dateStrip": "Travel date",
+    "direction": "Travel direction",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "chooseDeparture": "Choose a departure",

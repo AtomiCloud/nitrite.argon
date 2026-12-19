@@ -1,6 +1,6 @@
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import { test } from './coverage';
-import { pickDay, sgtDate } from './helpers';
+import { pickDay, pickRadio, sgtDate } from './helpers';
 import { ZINC_URL } from './ports';
 
 /**
@@ -32,16 +32,18 @@ const mockState = async (page: Page) =>
   };
 
 test.describe('landing', () => {
-  test('hero search builds the /schedules URL and swaps direction', async ({ page }, info) => {
+  test('hero search builds the /schedules URL for the route chosen', async ({ page }, info) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('snatched');
     await shot(page, info, 'landing-top', false);
 
     const search = page.getByTestId('hero-search');
-    await expect(search.getByTestId('hero-from')).toHaveText('Woodlands CIQ');
-    await search.getByRole('button', { name: /swap direction/i }).click();
-    await expect(search.getByTestId('hero-from')).toHaveText('JB Sentral');
-    await expect(search.getByTestId('hero-to')).toHaveText('Woodlands CIQ');
+    const direction = search.getByRole('radiogroup', { name: 'Travel direction' });
+    // a route is named by the words on it, so the names match exactly
+    const toJb = direction.getByRole('radio', { name: 'Woodlands to JB', exact: true });
+    await expect(toJb).toBeChecked();
+    await pickRadio(direction.getByRole('radio', { name: 'JB to Woodlands', exact: true }));
+    await expect(toJb).not.toBeChecked();
 
     await pickDay(page, search.getByLabel('Date'), sgtDate(5));
     await search.getByRole('button', { name: /secure my tickets/i }).click();

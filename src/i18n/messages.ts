@@ -96,5 +96,13 @@ export function publicMessages(m: Messages) {
     ui,
     landing: { hero: m.landing.hero },
     bookingActions: { priority: { badge: m.bookingActions.priority.badge } },
+    // the landing hero's travel-direction toggle. These are BunnyBooker's own keys of the `schedules` page (the
+    // catalog says to reuse a key before adding one); visitors get only the four route names, not the whole page.
+    schedules: {
+      woodlandsToJb: m.schedules.woodlandsToJb,
+      woodlandsToJbSentral: m.schedules.woodlandsToJbSentral,
+      jbToWoodlands: m.schedules.jbToWoodlands,
+      jbSentralToWoodlands: m.schedules.jbSentralToWoodlands,
+    },
   };
 }

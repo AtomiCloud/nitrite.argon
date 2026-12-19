@@ -65,6 +65,13 @@ it.each(['en', 'ms', 'zh'] as const)('%s sends visitors only the public controls
   const payload = publicMessages(catalog);
   expect(payload.landing).toEqual({ hero: catalog.landing.hero });
   expect(payload.bookingActions).toEqual({ priority: { badge: catalog.bookingActions.priority.badge } });
+  // the landing hero's travel-direction toggle: BunnyBooker's four route names, not the rest of that page
+  expect(payload.schedules).toEqual({
+    woodlandsToJb: catalog.schedules.woodlandsToJb,
+    woodlandsToJbSentral: catalog.schedules.woodlandsToJbSentral,
+    jbToWoodlands: catalog.schedules.jbToWoodlands,
+    jbSentralToWoodlands: catalog.schedules.jbSentralToWoodlands,
+  });
   for (const ns of ['admin', 'bookings', 'status', 'trips', 'insights', 'money', 'purchase']) {
     expect(payload).not.toHaveProperty(ns);
   }

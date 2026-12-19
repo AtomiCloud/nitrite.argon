@@ -1,20 +1,18 @@
 'use client';
 import { CalendarDate } from '@internationalized/date';
-import { ArrowDownUp, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
-import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import { useFormat } from '@/hooks/use-format';
-import { brand } from '@/lib/brand';
 import { calendarDateForDisplay } from '@/lib/time/singapore';
 import { cn } from '@/lib/utils';
 import { stripDays } from './date-strip';
+import { DirectionPicker } from './direction-picker';
 import type { Direction } from './query';
 
 /**
- * Route + date selection (Mobbin refs: Trainline route header with swap,
- * Klook / American Airlines horizontal date strip). The date button + month calendar work like
+ * Direction + date selection (Mobbin refs: Klook / American Airlines horizontal
+ * date strip). The direction is BunnyBooker's two-route toggle and the date button + month calendar work like
  * BunnyBooker's: the button spells out the chosen day, the calendar starts on its month, past
  * days and past months are closed, and clicking the chosen day again keeps it.
  */
@@ -33,8 +31,6 @@ export function RoutePicker({
   const f = useFormat();
   const selectedRef = useRef<HTMLButtonElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
-  const from = direction === 'WToJ' ? brand.stations.woodlands : brand.stations.jb;
-  const to = direction === 'WToJ' ? brand.stations.jb : brand.stations.woodlands;
   const days = stripDays(today, date);
 
   useEffect(() => {
@@ -48,43 +44,23 @@ export function RoutePicker({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="bg-card text-card-foreground border-ink shadow-pop relative flex items-center gap-3 rounded-2xl border-2 p-2">
-        <div className="grid flex-1 grid-cols-1 divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-          <div className="px-3 py-2">
-            <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('from')}</div>
-            <div className="font-display text-lg font-extrabold sm:text-xl" data-testid="route-from">
-              {from}
-            </div>
-          </div>
-          <div className="px-3 py-2 sm:pl-10">
-            <div className="text-muted-foreground text-[11px] font-bold tracking-[0.14em] uppercase">{t('to')}</div>
-            <div className="font-display text-lg font-extrabold sm:text-xl" data-testid="route-to">
-              {to}
-            </div>
-          </div>
+      {/* Which way you travel: both routes are written out and the chosen one is raised (BunnyBooker's pattern), so
+          there is no swap button to decode. From md the two choices share one row, as BunnyBooker's page does. */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-center">
+        <div className="bg-card text-card-foreground border-ink shadow-pop rounded-2xl border-2 p-2 md:max-w-xl md:flex-1">
+          <DirectionPicker value={direction} onChange={next => onChange(date, next)} label={t('direction')} />
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="bg-sun text-sun-foreground border-ink size-11 shrink-0 rounded-full shadow-[0_2px_0_0_var(--shadow-ink)] transition-transform hover:rotate-180 sm:absolute sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2"
-          aria-label={t('swap')}
-          onClick={() => onChange(date, direction === 'WToJ' ? 'JToW' : 'WToJ')}
-        >
-          <ArrowDownUp className="sm:hidden" />
-          <ArrowRight className="hidden sm:block" />
-        </Button>
-      </div>
 
-      <DatePicker
-        value={date}
-        min={today}
-        label={t('dateStrip')}
-        placeholder={t('dateStrip')}
-        onChange={picked => picked && onChange(picked, direction)}
-        className="w-full sm:w-72"
-        data-testid="date-picker-trigger"
-      />
+        <DatePicker
+          value={date}
+          min={today}
+          label={t('dateStrip')}
+          placeholder={t('dateStrip')}
+          onChange={picked => picked && onChange(picked, direction)}
+          className="w-full sm:w-72"
+          data-testid="date-picker-trigger"
+        />
+      </div>
 
       <div className="flex items-center gap-2">
         <div

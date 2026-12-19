@@ -98,8 +98,16 @@ export function SchedulesView({
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-2xl font-extrabold">{tf('chooseDeparture')}</h2>
           <p className="text-muted-foreground text-sm" aria-live="polite">
-            {tf('departures', { count: data.slots.length })}
-            <span className="hidden sm:inline"> · {tf('liveprices')}</span>
+            {pending ? (
+              // The old rows are inert, so assistive technology does not get their aria-busy: this line says the
+              // list is loading, and says the new count when it lands (even when both lists have as many)
+              tb('loading')
+            ) : (
+              <>
+                {tf('departures', { count: data.slots.length })}
+                <span className="hidden sm:inline"> · {tf('liveprices')}</span>
+              </>
+            )}
           </p>
         </div>
 
@@ -111,6 +119,9 @@ export function SchedulesView({
             head={<SlotListHead />}
             label={tf('chooseDeparture')}
             busy={pending}
+            // the rows are still the previous choice: nothing in them can be used until the new list lands, by
+            // pointer (pointer-events-none) or by keyboard (inert: Tab skips the old Buy links)
+            inert={pending}
             className={cn(pending && 'pointer-events-none')}
           >
             {data.slots.map((slot, index) => (
