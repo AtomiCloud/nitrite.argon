@@ -14,8 +14,8 @@
       "removeBody": "Ini membuang tag “{role}”: harga, diskaun dan penjejakan rakan kongsi berhenti menyasarkannya serta-merta.",
       "rolesDescription": "Peranan akses datang daripada token log masuk pengguna dan mengawal kebenaran (cth. admin, owner), diurus dalam Logto. Tag diberi di sini oleh admin dan hanya mempengaruhi harga, diskaun dan penjejakan rakan kongsi.",
       "rolesLegend": "Lencana penuh = peranan akses (kebenaran, diurus dalam Logto). Lencana bergaris = tag (harga / diskaun / rakan kongsi sahaja).",
-      "identityReminder": "Padam juga identiti log masuk dalam Logto: platform tidak boleh berbuat demikian secara automatik.",
-      "wipedBody": "Data peribadi pengguna telah dipadam secara kekal atas permintaan PDPA. Dompet, transaksi dan rekod pengeluaran kekal untuk perakaunan. Log masuk disekat, dan identiti log masuk masih perlu dipadam dalam Logto."
+      "identityReminder": "Akaun log masuk Logto dipadam secara automatik selepas pemadaman. Ia mungkin mengambil masa beberapa minit dan dicuba semula sehingga berjaya.",
+      "wipedBody": "Data peribadi pengguna telah dipadam secara kekal atas permintaan PDPA. Dompet, transaksi dan rekod pengeluaran kekal untuk perakaunan. Log masuk disekat, dan akaun log masuk Logto dipadam secara automatik."
     },
     "discounts": {
       "pageTitle": "Diskaun",
