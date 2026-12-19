@@ -1,3 +1,15 @@
+## [1.20.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.19.1...v1.20.0) (2026-12-19)
+
+
+### ✨ Features ✨
+
+* brand loader replaces every spinner; sign-in/out show it ([#70](https://github.com/AtomiCloud/nitrite.argon/issues/70)) ([68edb49](https://github.com/AtomiCloud/nitrite.argon/commit/68edb4973655113eaeafe451fd69f699fc39d454))
+
+
+### 🐛 Bug Fixes 🐛
+
+* **schedules:** no redirect hop for a bare /schedules on slow networks ([#75](https://github.com/AtomiCloud/nitrite.argon/issues/75)) ([60a8049](https://github.com/AtomiCloud/nitrite.argon/commit/60a80495415228da6b3e57e94debe4154f4ea22c))
+
 ## [1.19.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.19.0...v1.19.1) (2026-12-18)
 
 
