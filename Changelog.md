@@ -1,3 +1,11 @@
+## [1.21.2](https://github.com/AtomiCloud/nitrite.argon/compare/v1.21.1...v1.21.2) (2026-12-19)
+
+
+### 🐛 Bug Fixes 🐛
+
+* **auth:** refresh the Logto session in a proxy so a rotated refresh token is saved ([#82](https://github.com/AtomiCloud/nitrite.argon/issues/82)) ([763333a](https://github.com/AtomiCloud/nitrite.argon/commit/763333ad9231595a875b01d3552f5aa3d761ac68))
+* **cards:** say when the card-try limit frees up; cancel copy for cards ([#85](https://github.com/AtomiCloud/nitrite.argon/issues/85)) ([913ac39](https://github.com/AtomiCloud/nitrite.argon/commit/913ac3952a7beb4baac4ca552fc72be1a61b4752))
+
 ## [1.21.1](https://github.com/AtomiCloud/nitrite.argon/compare/v1.21.0...v1.21.1) (2026-12-19)
 
 
