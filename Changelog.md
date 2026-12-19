@@ -1,3 +1,10 @@
+## [1.24.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.23.0...v1.24.0) (2026-12-19)
+
+
+### ✨ Features ✨
+
+* **booking:** pick several times for one trip (multi-slot) ([#87](https://github.com/AtomiCloud/nitrite.argon/issues/87)) ([78d7ed1](https://github.com/AtomiCloud/nitrite.argon/commit/78d7ed118e8995af30ceb6c47acb0550e32d0b6d))
+
 ## [1.23.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.22.0...v1.23.0) (2026-12-19)
 
 
