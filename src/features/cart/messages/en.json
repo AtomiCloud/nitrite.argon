@@ -16,16 +16,19 @@
       "viewCart": "View cart",
       "another": "Add another trip",
       "duplicate": "This passenger is already in your cart for that train.",
-      "full": "Your cart is full ({max} trips at most). Pay for these first."
+      "full": "Your cart is full ({max} trips at most). Pay for these first.",
+      "saveFailed": "Your browser would not save the cart. Check that site storage is allowed, then try again."
     },
     "line": {
       "remove": "Remove",
-      "removeLabel": "Remove the trip on {when}",
+      "removeLabel": "Remove {name}, {when}",
       "edit": "Edit passenger",
       "boost": "Priority boost",
       "boostFree": "Free",
       "ticket": "Ticket",
-      "passenger": "Passenger"
+      "passenger": "Passenger",
+      "editLabel": "Edit passenger: {name} ({when})",
+      "boostLabel": "Priority boost: {name} ({when})"
     },
     "edit": {
       "title": "Edit passenger",
@@ -66,8 +69,8 @@
     "confirm": {
       "title": "Confirm your trips",
       "book": "Book {count, plural, one {# trip} other {# trips}}",
-      "cardNotice": "Your card is charged once, for the seats we secure. Nothing is charged now.",
-      "cardTotal": "Charged only if every seat is secured",
+      "cardNotice": "Nothing is charged now. Your card is charged for each seat we secure, when our robot buys it.",
+      "cardTotal": "The most you pay, if every seat is secured",
       "stale": "Your card or the cart changed. Close this and check again.",
       "priceChanged": "The total changed. Please check it and book again.",
       "problems": "Some trips cannot be booked now. Nothing was booked.",
@@ -81,11 +84,12 @@
       "conflictBody": "This payment was already started with different trips. Check My bookings first, then start again.",
       "link": "Open My bookings",
       "retry": "Try again",
-      "reset": "I checked, start over"
+      "reset": "I checked, start over",
+      "resume": "Check and retry"
     },
     "success": {
       "title": "Trips booked!",
-      "message": "{count, plural, one {# trip is} other {# trips are}} in the queue. We charge your card once, for the seats we secure.",
+      "message": "{count, plural, one {# trip is} other {# trips are}} in the queue. We charge your card for each seat we secure; a seat we cannot get is not charged.",
       "listTitle": "Your trips",
       "unverifiedTitle": "We could not confirm these bookings",
       "unverifiedBody": "Open My bookings to see them.",

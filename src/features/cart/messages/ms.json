@@ -16,16 +16,19 @@
       "viewCart": "Lihat troli",
       "another": "Tambah perjalanan lain",
       "duplicate": "Penumpang ini sudah ada dalam troli anda untuk tren itu.",
-      "full": "Troli anda penuh (paling banyak {max} perjalanan). Bayar yang ini dahulu."
+      "full": "Troli anda penuh (paling banyak {max} perjalanan). Bayar yang ini dahulu.",
+      "saveFailed": "Pelayar anda tidak menyimpan troli. Pastikan storan laman dibenarkan, kemudian cuba lagi."
     },
     "line": {
       "remove": "Buang",
-      "removeLabel": "Buang perjalanan pada {when}",
+      "removeLabel": "Buang {name}, {when}",
       "edit": "Edit penumpang",
       "boost": "Dorongan keutamaan",
       "boostFree": "Percuma",
       "ticket": "Tiket",
-      "passenger": "Penumpang"
+      "passenger": "Penumpang",
+      "editLabel": "Edit penumpang: {name} ({when})",
+      "boostLabel": "Dorongan keutamaan: {name} ({when})"
     },
     "edit": {
       "title": "Edit penumpang",
@@ -66,8 +69,8 @@
     "confirm": {
       "title": "Sahkan perjalanan anda",
       "book": "Tempah {count, plural, other {# perjalanan}}",
-      "cardNotice": "Kad anda dicaj sekali sahaja, untuk tempat duduk yang kami peroleh. Tiada caj sekarang.",
-      "cardTotal": "Dicaj hanya jika setiap tempat duduk berjaya diperoleh",
+      "cardNotice": "Tiada caj sekarang. Kad anda dicaj bagi setiap tempat duduk yang kami peroleh, apabila robot kami membelinya.",
+      "cardTotal": "Paling banyak yang anda bayar, jika setiap tempat duduk berjaya diperoleh",
       "stale": "Kad atau troli anda berubah. Tutup ini dan semak semula.",
       "priceChanged": "Jumlah berubah. Sila semak dan tempah semula.",
       "problems": "Beberapa perjalanan tidak dapat ditempah sekarang. Tiada apa yang ditempah.",
@@ -81,11 +84,12 @@
       "conflictBody": "Pembayaran ini sudah dimulakan dengan perjalanan yang berbeza. Semak Tempahan saya dahulu, kemudian mulakan semula.",
       "link": "Buka Tempahan saya",
       "retry": "Cuba lagi",
-      "reset": "Saya sudah semak, mulakan semula"
+      "reset": "Saya sudah semak, mulakan semula",
+      "resume": "Semak dan cuba lagi"
     },
     "success": {
       "title": "Perjalanan ditempah!",
-      "message": "{count, plural, other {# perjalanan}} dalam giliran. Kami mengecaj kad anda sekali sahaja, untuk tempat duduk yang kami peroleh.",
+      "message": "{count, plural, other {# perjalanan}} dalam giliran. Kami mengecaj kad anda bagi setiap tempat duduk yang kami peroleh; tempat duduk yang tidak dapat kami peroleh tidak dicaj.",
       "listTitle": "Perjalanan anda",
       "unverifiedTitle": "Kami tidak dapat mengesahkan tempahan ini",
       "unverifiedBody": "Buka Tempahan saya untuk melihatnya.",

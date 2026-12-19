@@ -122,7 +122,7 @@ test('add trips from the checkout, see them in the cart, pay for all with ONE su
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByTestId('cart-confirm-lines').getByRole('listitem')).toHaveCount(2);
   await expect(dialog.getByTestId('cart-confirm-total')).toHaveText(/22\.80/);
-  await expect(dialog.getByTestId('cart-confirm-card-notice')).toContainText('charged once');
+  await expect(dialog.getByTestId('cart-confirm-card-notice')).toContainText('for each seat we secure');
   await shot(page, info, 'confirm');
   await dialog.getByTestId('cart-pay').click();
 
@@ -314,4 +314,72 @@ test('no card on file: Book points at the card step', async ({ page, request }) 
   await reviewCart(page).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect((await log(page)).submissions).toHaveLength(0);
+});
+
+test('a reload after a lost answer cannot pay again: the page asks to check, and the retry replays the same bookings', async ({
+  page,
+  request,
+}) => {
+  await addTrip(page, EARLY);
+  await page.getByTestId('cart-add-another').click();
+  await addTrip(page, NOON, 'LIM MEI LING');
+  await page.getByTestId('cart-view').click();
+  await expect(page).toHaveURL(/\/cart$/);
+  await request.post(`${ZINC_URL}/__mock/cart/reset`, { data: { loseAnswer: true } });
+  await reviewCart(page).click();
+  await page.getByTestId('cart-pay').click();
+  await expect(page.getByTestId('cart-unconfirmed')).toBeVisible();
+
+  // the customer reloads: zinc now has these bookings, so the quote flags them, but nothing new may be paid and the
+  // unresolved attempt is offered
+  await page.reload();
+  await expect(page.getByTestId('cart-unresolved')).toBeVisible();
+  await expect(reviewCart(page)).toBeDisabled();
+  await page.getByTestId('cart-resume').click();
+  await expect(page.getByTestId('cart-unconfirmed')).toBeVisible();
+  await expect(page.getByTestId('cart-pay')).toBeDisabled();
+  await page.getByTestId('cart-retry').click();
+
+  await expect(page).toHaveURL(/\/cart\/success/);
+  await expect(page.getByTestId('cart-success-item')).toHaveCount(2);
+  const l = await log(page);
+  expect(l.submissions).toHaveLength(1);
+  expect(l.replays).toHaveLength(1);
+  expect(l.requests).toHaveLength(2);
+  expect(l.requests[0]?.key).toBe(l.requests[1]?.key);
+  expect(l.requests[0]?.expectedTotal).toBe(l.requests[1]?.expectedTotal);
+});
+
+test('a trip added in another tab invalidates an open confirmation, and is never wiped by paying', async ({ page }) => {
+  await addTrip(page, EARLY);
+  await page.getByTestId('cart-view').click();
+  await expect(page).toHaveURL(/\/cart$/);
+  await reviewCart(page).click();
+  await expect(page.getByTestId('cart-confirm')).toBeVisible();
+
+  // another tab of the same browser adds a trip while the confirmation is open
+  const other = await page.context().newPage();
+  await other.setViewportSize(page.viewportSize() ?? { width: 390, height: 844 });
+  await addTrip(other, NOON, 'LIM MEI LING');
+  await other.close();
+
+  // what was approved is no longer the cart: Book is disabled until the customer looks again
+  await expect(page.getByTestId('cart-confirm-stale')).toBeVisible();
+  await expect(page.getByTestId('cart-pay')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('cart-line')).toHaveCount(2);
+  expect((await log(page)).submissions).toHaveLength(0);
+});
+
+test('a browser that will not keep the cart says so, and shows nothing as added', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = function () {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+  });
+  await page.goto(trip(EARLY));
+  await page.getByRole('radio', { name: 'TAN AH KOW' }).click();
+  await page.getByTestId('add-to-cart').click();
+  await expect(page.getByText('would not save the cart')).toBeVisible();
+  await expect(page.getByTestId('cart-added')).toHaveCount(0);
 });

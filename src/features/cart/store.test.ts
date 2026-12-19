@@ -1,6 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CartLine } from './model';
-import { addLine, cartKey, parseCart, readCart, removeLine, sameBooking, updateLine, writeCart } from './store';
+import {
+  addLine,
+  cartKey,
+  parseCart,
+  readCart,
+  removeLine,
+  removePaid,
+  sameBooking,
+  updateLine,
+  writeCart,
+} from './store';
 
 const pax = { fullName: 'TAN AH KOW', gender: 'M', passportNumber: 'K1234567A', passportExpiry: '14-08-2031' };
 const line = (over: Partial<CartLine> = {}): CartLine => ({
@@ -84,8 +94,51 @@ describe('cart store', () => {
     const read = readCart('u1', blocked);
     // Assert
     expect(read).toEqual([]);
-    expect(() => writeCart('u1', [line()], blocked)).not.toThrow();
+    expect(writeCart('u1', [line()], blocked)).toBe(false);
     expect(readCart('u1', null)).toEqual([]);
+  });
+
+  it('says so when the browser would not keep the cart (full storage, or storage that forgets)', () => {
+    // Arrange
+    const forgetful = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
+    const full = {
+      getItem: () => null,
+      setItem: () => {
+        throw new DOMException('quota', 'QuotaExceededError');
+      },
+      removeItem: () => undefined,
+    };
+    // Act + Assert
+    expect(writeCart('u1', [line()], forgetful)).toBe(false);
+    expect(writeCart('u1', [line()], full)).toBe(false);
+    expect(writeCart('u1', [], forgetful)).toBe(true);
+  });
+
+  it('removes only the trips that were paid for (one added in another tab meanwhile stays)', () => {
+    // Arrange
+    const s = memory();
+    writeCart('u1', [line(), line({ id: 'b', time: '10:45:00' })], s);
+    // a third trip arrives from another tab while the payment is in flight
+    writeCart('u1', [...readCart('u1', s), line({ id: 'c', time: '12:00:00' })], s);
+    // Act
+    removePaid('u1', new Set(['a', 'b']), s);
+    // Assert
+    expect(readCart('u1', s).map(l => l.id)).toEqual(['c']);
+  });
+
+  it.each([
+    ['a date that is not dd-MM-yyyy', { date: '2027-03-11' }],
+    ['a time that is not a clock', { time: 'soon' }],
+    ['a direction zinc does not know', { direction: 'north' }],
+    ['a gender that is not M or F', { passenger: { ...pax, gender: 'X' } }],
+    ['a passport expiry that is not a date', { passenger: { ...pax, passportExpiry: 'later' } }],
+  ])('drops a stored trip with %s', (_n, over) => {
+    // Arrange
+    const raw = JSON.stringify([line(over as Partial<CartLine>), line({ id: 'ok' })]);
+    // Act
+    const lines = parseCart(raw);
+    // Assert
+    expect(lines.map(l => l.id)).toEqual(['ok']);
   });
 
   it('adds a trip, refuses the same passenger on the same train, and refuses a full cart', () => {

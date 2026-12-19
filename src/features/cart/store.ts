@@ -23,9 +23,19 @@ function browserStore(): Store | null {
 
 const isStr = (v: unknown): v is string => typeof v === 'string' && v !== '';
 
+const ZINC_DATE = /^\d{2}-\d{2}-\d{4}$/;
+const CLOCK = /^\d{2}:\d{2}(:\d{2})?$/;
+
 function isPassenger(v: unknown): v is PassengerDetails {
   const p = v as Partial<PassengerDetails> | null;
-  return p != null && isStr(p.fullName) && isStr(p.gender) && isStr(p.passportNumber) && isStr(p.passportExpiry);
+  return (
+    p != null &&
+    isStr(p.fullName) &&
+    (p.gender === 'M' || p.gender === 'F') &&
+    isStr(p.passportNumber) &&
+    isStr(p.passportExpiry) &&
+    ZINC_DATE.test(p.passportExpiry)
+  );
 }
 
 function isLine(v: unknown): v is CartLine {
@@ -34,8 +44,10 @@ function isLine(v: unknown): v is CartLine {
     l != null &&
     isStr(l.id) &&
     isStr(l.date) &&
+    ZINC_DATE.test(l.date) &&
     isStr(l.time) &&
-    isStr(l.direction) &&
+    CLOCK.test(l.time) &&
+    (l.direction === 'WToJ' || l.direction === 'JToW') &&
     isPassenger(l.passenger) &&
     typeof l.priority === 'boolean' &&
     typeof l.canBoost === 'boolean'
@@ -70,21 +82,41 @@ export function readCartRaw(userId: string, s: Store | null = browserStore()): s
   }
 }
 
-export function writeCart(userId: string, lines: CartLine[], s: Store | null = browserStore()): void {
+/**
+ * Save the cart. Returns false when the browser would not keep it (storage blocked or full): the caller must say so
+ * rather than show a trip as added. Verified by reading it back.
+ */
+export function writeCart(userId: string, lines: CartLine[], s: Store | null = browserStore()): boolean {
+  let saved = false;
   try {
-    if (lines.length === 0) s?.removeItem(cartKey(userId));
-    else s?.setItem(cartKey(userId), JSON.stringify(lines));
+    if (s == null) throw new Error('no storage');
+    if (lines.length === 0) {
+      s.removeItem(cartKey(userId));
+      saved = true;
+    } else {
+      const text = JSON.stringify(lines);
+      s.setItem(cartKey(userId), text);
+      saved = s.getItem(cartKey(userId)) === text;
+    }
   } catch {
-    /* storage blocked or full: the cart then lives only until the page closes */
+    saved = false;
   }
   try {
     if (typeof window !== 'undefined') window.dispatchEvent(new Event(CART_EVENT));
   } catch {
     /* no window */
   }
+  return saved;
 }
 
-export const clearCart = (userId: string, s?: Store | null): void => writeCart(userId, [], s);
+/** Remove the trips that were paid for; a trip added meanwhile (another tab) stays. */
+export function removePaid(userId: string, paid: ReadonlySet<string>, s?: Store | null): boolean {
+  return writeCart(
+    userId,
+    readCart(userId, s).filter(l => !paid.has(l.id)),
+    s,
+  );
+}
 
 /** One passenger on one train: the same key zinc's duplicate_line / already_booked rules use. */
 export function sameBooking(a: Pick<CartLine, 'date' | 'time' | 'direction' | 'passenger'>, b: typeof a): boolean {

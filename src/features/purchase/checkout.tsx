@@ -295,7 +295,10 @@ export function Checkout({
       toast.error(r.reason === 'duplicate' ? tcart('add.duplicate') : tcart('add.full', { max: cart.max }));
       return;
     }
-    writeCart(cart.userId, r.lines);
+    if (!writeCart(cart.userId, r.lines)) {
+      toast.error(tcart('add.saveFailed'));
+      return;
+    }
     track('Add To Cart');
     setAdded(r.lines.length);
   }

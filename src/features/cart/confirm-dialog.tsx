@@ -20,17 +20,16 @@ import { track } from '@/lib/analytics';
 import { problemMessage } from '@/lib/api/problem';
 import { startNavProgress } from '@/lib/loading';
 import { brand } from '@/lib/brand';
-import { clearPending, markPending, readPending, type PendingAttempt } from '@/features/purchase/attempt';
+import { markPending, readPending, type PendingAttempt } from '@/features/purchase/attempt';
 import { cartApi, type CartPort } from './api';
-import { cartAttemptHash, decodeConfirmed, encodeConfirmed, type ConfirmedQuote } from './attempt';
-import type { CartLine, CartMethod } from './model';
+import { cartAttemptSlot, clearUnresolved, decodeConfirmed, encodeConfirmed, type ConfirmedCart } from './attempt';
+import type { CartMethod } from './model';
 import { lineDate } from './line-view';
 import { submitCart } from './submit';
-import { clearCart } from './store';
+import { removePaid } from './store';
 
 /** What the customer approved, frozen when the dialog opened: a live re-quote behind it must not replace it. */
-export interface CartConfirming extends ConfirmedQuote {
-  lines: CartLine[];
+export interface CartConfirming extends ConfirmedCart {
   totalAmount: number;
   method: CartMethod;
 }
@@ -47,6 +46,7 @@ export function CartConfirmDialog({
   userId,
   valid,
   onChanged,
+  onResolved,
   port,
 }: {
   open: boolean;
@@ -55,8 +55,10 @@ export function CartConfirmDialog({
   userId: string;
   /** false when what was approved no longer holds (the card is gone, a method switched off): Book is disabled */
   valid: boolean;
-  /** zinc refused because the cart or its price moved: the page re-quotes and says so */
-  onChanged: () => void;
+  /** zinc refused because the cart or its price moved: the page re-quotes (and says so for a price change) */
+  onChanged: (why: 'price-changed' | 'line-problems') => void;
+  /** the unresolved attempt was cleared by the customer: the page may offer paying again */
+  onResolved: () => void;
   port?: CartPort;
 }) {
   const t = useTranslations('cart.confirm');
@@ -70,33 +72,48 @@ export function CartConfirmDialog({
   // a ref, not state: two taps in the same frame both read the state as false before React re-renders
   const inFlight = useRef(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
-  const [conflict, setConflict] = useState(false);
+  const [keyConflict, setKeyConflict] = useState(false);
   const attemptRef = useRef<PendingAttempt | null>(null);
   const [, setEpoch] = useState(0);
   const [done, setDone] = useState(false);
 
-  const hash = confirming == null ? null : cartAttemptHash(userId, confirming.lines, confirming.method);
-  const pending = hash != null && typeof window !== 'undefined' ? readPending(hash) : null;
+  // ONE slot per user: an attempt whose outcome nobody saw (this page, or before a reload)
+  const slot = cartAttemptSlot(userId);
+  const pending = confirming != null && typeof window !== 'undefined' ? readPending(slot) : null;
+  // a stored body that cannot be read back cannot be re-sent exactly: the customer has to look and start over
+  const conflict = keyConflict || (pending != null && decodeConfirmed(pending.quote) == null);
   const blocked = unconfirmed || (pending != null && !submitting && !done);
 
   async function run(mode: 'fresh' | 'again') {
-    if (confirming == null || hash == null || inFlight.current || !valid) return;
-    if (mode === 'fresh' && blocked) return;
-    const earlier = mode === 'again' ? (readPending(hash) ?? attemptRef.current) : null;
+    if (confirming == null || inFlight.current) return;
+    if (mode === 'fresh' && (blocked || !valid)) return;
+    const earlier = mode === 'again' ? (readPending(slot) ?? attemptRef.current) : null;
     if (mode === 'again' && earlier == null) return;
+    // a re-send carries the EXACT body of the first call (its lines, costs and total), whatever the cart looks like now
+    const sent = earlier == null ? confirming : decodeConfirmed(earlier.quote);
+    if (sent == null) {
+      setUnconfirmed(true);
+      setKeyConflict(true);
+      return;
+    }
     inFlight.current = true;
     setSubmitting(true);
     track('Buy');
     // written BEFORE the request leaves, so a reload mid-request is still an unresolved attempt
-    const attempt = earlier ?? markPending(hash, undefined, undefined, encodeConfirmed(confirming));
+    const attempt =
+      earlier ??
+      markPending(
+        slot,
+        undefined,
+        undefined,
+        encodeConfirmed({ lines: confirming.lines, costs: confirming.costs, total: confirming.total }),
+      );
     attemptRef.current = attempt;
-    // a re-send carries the quote the first call carried (zinc answers 409 to any other body)
-    const sent = decodeConfirmed(attempt.quote) ?? confirming;
     let r: Awaited<ReturnType<typeof submitCart>>;
     try {
       r = await submitCart(
         port ?? cartApi(),
-        { userId, lines: confirming.lines, costs: sent.costs, total: sent.total, idempotencyKey: attempt.key },
+        { userId, lines: sent.lines, costs: sent.costs, total: sent.total, idempotencyKey: attempt.key },
         t('failed'),
       );
     } catch {
@@ -108,19 +125,21 @@ export function CartConfirmDialog({
     setSubmitting(false);
     switch (r.kind) {
       case 'unconfirmed':
+        // the marker stays: only a re-send with the same key may follow
         inFlight.current = false;
         setUnconfirmed(true);
         return;
       case 'key-conflict':
+        // zinc has this key for a different body: nothing may be re-sent until the customer looked
         inFlight.current = false;
         setUnconfirmed(true);
-        setConflict(true);
+        setKeyConflict(true);
         return;
       case 'ok': {
-        // booked: the marker and the cart go, but the in-flight latch STAYS set so a tap during the navigation
-        // cannot pay a second time
-        clearPending(hash);
-        clearCart(userId);
+        // booked: the marker goes and so do the trips that were paid for (a trip added in another tab stays), but the
+        // in-flight latch STAYS set so a tap during the navigation cannot pay a second time
+        clearUnresolved(userId);
+        removePaid(userId, new Set(sent.lines.map(l => l.id)));
         setDone(true);
         const q = new URLSearchParams({ ids: r.result.bookingIds.join(',') });
         startNavProgress();
@@ -129,27 +148,27 @@ export function CartConfirmDialog({
       }
       case 'price-changed':
       case 'line-problems':
-        clearPending(hash);
+        clearUnresolved(userId);
         inFlight.current = false;
         toast.warning(r.kind === 'price-changed' ? t('priceChanged') : t('problems'));
-        onChanged();
+        onChanged(r.kind);
         return;
       case 'card-required':
-        clearPending(hash);
+        clearUnresolved(userId);
         inFlight.current = false;
         toast.error(t('cardRequired'));
         onOpenChange(false);
         router.refresh();
         return;
       case 'unavailable':
-        clearPending(hash);
+        clearUnresolved(userId);
         inFlight.current = false;
         toast.error(t('unavailable'));
         onOpenChange(false);
         router.refresh();
         return;
       case 'failed':
-        clearPending(hash);
+        clearUnresolved(userId);
         inFlight.current = false;
         toast.error(problemMessage(r.problem));
         onOpenChange(false);
@@ -158,13 +177,15 @@ export function CartConfirmDialog({
     }
   }
 
+  // the customer has looked at My bookings and it is not there: the attempt is resolved, paying is open again
   function startOver() {
-    if (hash != null) clearPending(hash);
+    clearUnresolved(userId);
     attemptRef.current = null;
     inFlight.current = false;
     setUnconfirmed(false);
-    setConflict(false);
+    setKeyConflict(false);
     setEpoch(n => n + 1);
+    onResolved();
   }
 
   const lines = confirming?.lines ?? [];

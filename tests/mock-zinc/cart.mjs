@@ -44,16 +44,13 @@ export function makeRoutes({ json, problem, zincProblem, body, hooks, price, boo
     keyed.clear();
   };
 
-  // zinc's BookingSubmissionProblem: the type, plus the stable `code` (and the lines for line_problems / price_changed)
+  // zinc's real envelope: the BookingSubmissionProblem is serialised under `data` ({ detail, code, lines }), and the
+  // ProblemDetails type/title/status/detail stay at the top
   const submissionProblem = (res, status, code, detail, lines) =>
-    json(res, status, {
-      type: 'https://mock.zinc/docs/mock/nitrite/zinc/api/v1/booking_submission_problem',
-      title: 'Separate bookings could not be submitted',
-      status,
+    zincProblem(res, status, 'booking_submission_problem', 'Separate bookings could not be submitted', detail, {
       detail,
-      traceId: 'mock-trace',
       code,
-      ...(lines ? { lines } : {}),
+      lines: lines ?? [],
     });
 
   // the multi-trip gate (BookingController.MultiTripGate): the flag and the card gates

@@ -16,16 +16,19 @@
       "viewCart": "查看购物车",
       "another": "再加一趟",
       "duplicate": "该乘客在这个班次已经在购物车里了。",
-      "full": "购物车已满（最多 {max} 个行程）。请先付这些。"
+      "full": "购物车已满（最多 {max} 个行程）。请先付这些。",
+      "saveFailed": "浏览器没有保存购物车。请确认允许网站存储后再试。"
     },
     "line": {
       "remove": "移除",
-      "removeLabel": "移除 {when} 的行程",
+      "removeLabel": "移除 {name}，{when}",
       "edit": "编辑乘客",
       "boost": "优先加速",
       "boostFree": "免费",
       "ticket": "车票",
-      "passenger": "乘客"
+      "passenger": "乘客",
+      "editLabel": "编辑乘客：{name}（{when}）",
+      "boostLabel": "优先加速：{name}（{when}）"
     },
     "edit": {
       "title": "编辑乘客",
@@ -66,8 +69,8 @@
     "confirm": {
       "title": "确认您的行程",
       "book": "预订 {count, plural, other {# 个行程}}",
-      "cardNotice": "您的银行卡只会扣款一次，只按抢到的座位计算。现在不扣款。",
-      "cardTotal": "只有抢到全部座位才会扣款",
+      "cardNotice": "现在不扣款。我们的机器人每抢到一个座位，就按该座位的价格对您的银行卡扣款。",
+      "cardTotal": "若全部座位都抢到，您最多付这个金额",
       "stale": "您的银行卡或购物车已变化。请关闭后重新检查。",
       "priceChanged": "合计已变动。请核对后重新预订。",
       "problems": "部分行程现在无法预订。没有预订任何行程。",
@@ -81,11 +84,12 @@
       "conflictBody": "这次付款之前已用不同的行程开始过。请先查看“我的预订”，然后重新开始。",
       "link": "打开我的预订",
       "retry": "重试",
-      "reset": "我已查看，重新开始"
+      "reset": "我已查看，重新开始",
+      "resume": "查看并重试"
     },
     "success": {
       "title": "行程已预订！",
-      "message": "{count, plural, other {# 个行程}}已进入队列。我们只会对抢到的座位向您的银行卡扣款一次。",
+      "message": "{count, plural, other {# 个行程}}已进入队列。我们对每个抢到的座位向您的银行卡扣款；没抢到的座位不收费。",
       "listTitle": "您的行程",
       "unverifiedTitle": "我们无法确认这些预订",
       "unverifiedBody": "请打开“我的预订”查看。",

@@ -28,6 +28,14 @@ export type CartSubmitOutcome =
   | { kind: 'key-conflict'; problem: Failure }
   | { kind: 'failed'; problem: Failure };
 
+/**
+ * No definite answer came back: the connection dropped (status 0), the proxy could not reach zinc, or the server
+ * answered 5xx, whatever the body's type says (a 5xx with a Problem type argon does not know is still a 5xx).
+ */
+export function isUncertain(problem: Failure): boolean {
+  return isAmbiguous(problem) || problem.status === 0 || problem.status >= 500;
+}
+
 /** Sort a submit-lines failure into what the cart does next (zinc's stable `reason` codes, SubmitService.cs). */
 export function classifySubmit(problem: Failure): CartSubmitOutcome {
   if (isKeyConflict(problem)) return { kind: 'key-conflict', problem };
@@ -35,7 +43,7 @@ export function classifySubmit(problem: Failure): CartSubmitOutcome {
   if (problem.status === 422 && problem.reason === 'line_problems') return { kind: 'line-problems' };
   if (problem.status === 422 && problem.reason === 'card_required') return { kind: 'card-required', problem };
   if (problem.status === 404) return { kind: 'unavailable', problem };
-  return { kind: isAmbiguous(problem) ? 'unconfirmed' : 'failed', problem };
+  return { kind: isUncertain(problem) ? 'unconfirmed' : 'failed', problem };
 }
 
 /** Pay the whole cart with the saved card in ONE call: every booking is created, or none. */

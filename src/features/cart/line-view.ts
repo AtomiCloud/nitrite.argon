@@ -18,6 +18,17 @@ export function latestTrip(lines: Pick<CartLine, 'date'>[]): Date | null {
 /** A stable text for "these exact lines", to tell a quote for the cart on screen from an older one. */
 export function cartSignature(lines: CartLine[]): string {
   return lines
-    .map(l => [l.date, l.time, l.direction, l.passenger.passportNumber, l.passenger.gender, l.priority].join('|'))
+    .map(l =>
+      [
+        l.date,
+        l.time,
+        l.direction,
+        l.passenger.fullName,
+        l.passenger.passportNumber,
+        l.passenger.passportExpiry,
+        l.passenger.gender,
+        l.priority,
+      ].join('|'),
+    )
     .join('\n');
 }

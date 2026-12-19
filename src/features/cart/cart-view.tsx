@@ -28,7 +28,8 @@ import { cartSignature, latestTrip, lineDate, problemKey } from './line-view';
 import { effectiveCartMethod, type CartMethods } from './methods';
 import type { CartLine, CartMethod, CartQuote } from './model';
 import { PassengerEditDialog } from './passenger-edit-dialog';
-import { removeLine, updateLine } from './store';
+import { readUnresolved, type ConfirmedCart } from './attempt';
+import { removeLine, updateLine, writeCart } from './store';
 import { useCart } from './use-cart';
 
 /** The answer to one question (these lines, this refresh); an answer to an older question is never shown as current. */
@@ -66,6 +67,7 @@ export function CartView({
   port: portOverride,
 }: CartViewProps) {
   const t = useTranslations('cart');
+  const tu = useTranslations('cart.unconfirmed');
   const tc = useTranslations('cards');
   const tx = useTranslations('purchaseFlow');
   const tf = useTranslations('flow');
@@ -73,7 +75,7 @@ export function CartView({
   const router = useRouter();
   const ids = useId();
   const port = useMemo(() => portOverride ?? cartApi(), [portOverride]);
-  const { lines, ready, set } = useCart(userId);
+  const { lines, ready } = useCart(userId);
   const sig = cartSignature(lines);
 
   // ---- price: zinc's quote-lines, re-asked whenever the trips change (or zinc moved the price) ----
@@ -162,20 +164,37 @@ export function CartView({
   // any edit of the trips ends the "prices changed" notice (it was about the cart as it stood)
   function change(next: CartLine[]) {
     setChanged(false);
-    set(next);
+    if (!writeCart(userId, next)) toast.error(t('add.saveFailed'));
   }
   const [editing, setEditing] = useState<CartLine | null>(null);
   const [confirming, setConfirming] = useState<CartConfirming | null>(null);
+  // the confirmation on screen is the unresolved attempt being checked (not a fresh one)
+  const [resumed, setResumed] = useState(false);
+  // bumped when the unresolved attempt changes under us, so it is read again
+  const [, setTick] = useState(0);
+  // a payment whose outcome nobody saw (this page, or before a reload): nothing else may be paid until it is resolved
+  const unresolved = ready ? readUnresolved(userId) : null;
+
+  function resume() {
+    const c: ConfirmedCart | null = unresolved?.confirmed ?? null;
+    setResumed(true);
+    setConfirming(
+      c == null
+        ? { lines: [], costs: [], total: '0', totalAmount: 0, method: 'card' }
+        : { ...c, totalAmount: Number(c.total) || 0, method: 'card' },
+    );
+  }
 
   function review() {
     if (method == null || quote == null || lines.length === 0) return;
-    if (problemsAny) return;
+    if (problemsAny || unresolved != null) return;
     if (method === 'card' && !cardReady) {
       cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     if (method !== 'card') return;
     // freeze exactly what the customer approves; a live re-quote behind the dialog must not replace it
+    setResumed(false);
     setConfirming({
       lines,
       total: quote.total,
@@ -185,7 +204,7 @@ export function CartView({
     });
   }
 
-  const canPay = method != null && quote != null && !problemsAny && lines.length > 0;
+  const canPay = method != null && quote != null && !problemsAny && lines.length > 0 && unresolved == null;
 
   if (!ready) return <div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-12" aria-busy="true" />;
 
@@ -238,6 +257,20 @@ export function CartView({
         {t('trips', { count: lines.length })}
       </p>
 
+      {unresolved != null && confirming == null ? (
+        <section
+          role="alert"
+          className="bg-warning-soft text-warning-soft-foreground mb-4 flex flex-col gap-2 rounded-xl p-4 text-sm"
+          data-testid="cart-unresolved"
+        >
+          <p className="font-semibold">{tu('title')}</p>
+          <p>{tu('body')}</p>
+          <Button size="sm" className="w-fit" onClick={resume} data-testid="cart-resume">
+            {tu('resume')}
+          </Button>
+        </section>
+      ) : null}
+
       {changed ? (
         <p
           role="status"
@@ -285,7 +318,7 @@ export function CartView({
                     variant="ghost"
                     size="icon"
                     className="size-11 shrink-0"
-                    aria-label={t('line.removeLabel', { when })}
+                    aria-label={t('line.removeLabel', { when, name: l.passenger.fullName })}
                     onClick={() => change(removeLine(lines, l.id))}
                     data-testid="cart-remove"
                   >
@@ -306,6 +339,7 @@ export function CartView({
                     size="sm"
                     className="h-11 shrink-0 md:h-9"
                     onClick={() => setEditing(l)}
+                    aria-label={t('line.editLabel', { when, name: l.passenger.fullName })}
                     data-testid="cart-edit"
                   >
                     <Pencil aria-hidden="true" />
@@ -323,6 +357,7 @@ export function CartView({
                       id={`${ids}-${l.id}`}
                       checked={l.priority}
                       onCheckedChange={v => change(updateLine(lines, l.id, { priority: v }))}
+                      aria-label={t('line.boostLabel', { when, name: l.passenger.fullName })}
                       data-testid="cart-boost"
                     />
                   </div>
@@ -508,16 +543,27 @@ export function CartView({
       <CartConfirmDialog
         open={confirming != null}
         onOpenChange={o => {
-          if (!o) setConfirming(null);
+          if (!o) {
+            setConfirming(null);
+            setTick(n => n + 1);
+          }
         }}
         confirming={confirming}
         userId={userId}
-        valid={confirming == null || (confirming.method === method && cardReady)}
-        onChanged={() => {
+        valid={
+          confirming == null ||
+          resumed ||
+          (confirming.method === method && cardReady && cartSignature(confirming.lines) === sig)
+        }
+        onChanged={why => {
           setConfirming(null);
-          setChanged(true);
-          setQuoteState({ status: 'idle' });
+          // only a moved price is "prices changed"; a trip that cannot be booked is shown on its own line
+          if (why === 'price-changed') setChanged(true);
           setRefresh(n => n + 1);
+        }}
+        onResolved={() => {
+          setConfirming(null);
+          setTick(n => n + 1);
         }}
         port={portOverride}
       />

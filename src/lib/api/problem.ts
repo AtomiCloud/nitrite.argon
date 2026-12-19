@@ -188,6 +188,18 @@ function narrow(identity: ProblemIdentity, data: unknown): FailurePayload | unde
   return undefined;
 }
 
+/**
+ * The stable machine code of a problem. zinc serialises its domain problem into the body's `data` (so a
+ * booking_submission_problem is `{ ..., data: { detail, code, lines } }`); a code at the top level of the body is read too.
+ * Only booking_submission_problem is read from `data`: other problems keep their own meaning of `data.code`.
+ */
+function reasonOf(p: Problem, id: string | undefined): string | undefined {
+  const top = typeof p.code === 'string' && p.code !== '' ? p.code : undefined;
+  if (top !== undefined || id !== 'booking_submission_problem') return top;
+  const inData = (p.data as { code?: unknown } | null | undefined)?.code;
+  return typeof inData === 'string' && inData !== '' ? inData : undefined;
+}
+
 function toFailure(p: Problem): Failure {
   const parsed = parseProblemType(p.type);
   const identity = parsed !== null && isKnownProblem(parsed) ? parsed : null;
@@ -199,7 +211,7 @@ function toFailure(p: Problem): Failure {
     message: p.detail || p.title || p.type,
     traceId: p.traceId,
     detail: p.detail ? p.detail : undefined,
-    reason: typeof p.code === 'string' && p.code !== '' ? p.code : undefined,
+    reason: reasonOf(p, identity?.id),
     payload: identity ? narrow(identity, p.data) : undefined,
     retryAfterSeconds: toRetryAfter((p.data as { retryAfterSeconds?: unknown } | null | undefined)?.retryAfterSeconds),
   };
