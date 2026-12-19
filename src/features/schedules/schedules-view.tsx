@@ -104,7 +104,9 @@ export function SchedulesView({
         </div>
 
         {data.slots.length === 0 ? (
-          <EmptyState title={t('noSchedulesFound')} body={tf('pickDate')} mood="sleepy" />
+          // the empty state is the page's first screen on a phone (late in the day, every day): its mascot loads with
+          // the page
+          <EmptyState title={t('noSchedulesFound')} body={tf('pickDate')} mood="sleepy" priority />
         ) : (
           <RowList
             cols={SLOT_COLS}
