@@ -1,3 +1,10 @@
+## [1.21.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.20.2...v1.21.0) (2026-12-19)
+
+
+### ✨ Features ✨
+
+* Shimmer busy state for every button ([#79](https://github.com/AtomiCloud/nitrite.argon/issues/79)) ([77784a1](https://github.com/AtomiCloud/nitrite.argon/commit/77784a12e7bfd78ca0682fb1bee306dd9f20a524)), closes [#78](https://github.com/AtomiCloud/nitrite.argon/issues/78)
+
 ## [1.20.2](https://github.com/AtomiCloud/nitrite.argon/compare/v1.20.1...v1.20.2) (2026-12-19)
 
 
