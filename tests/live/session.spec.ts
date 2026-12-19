@@ -116,7 +116,7 @@ test('a call through the zinc proxy with an expired access token still works and
 
   const status = await page.evaluate(async () => (await fetch('/api/zinc/api/v1/Payment/features')).status);
 
-  expect(status).not.toBe(401);
+  expect(status).toBe(200);
   expect(await accessTokenLifeLeft(context)).toBeGreaterThan(60);
 });
 
@@ -150,7 +150,10 @@ test('a refresh token that Logto no longer accepts ends the session cleanly: one
   // Logto's own sign-in session is still alive, so this ends back on the site, signed in again, with no 5xx on the way
   expect(statuses.filter(s => s >= 500)).toEqual([]);
   expect(new URL(page.url()).pathname).not.toMatch(/sign-in|error/);
-  expect((await readSession(context))?.refreshToken).not.toBe('revoked-refresh-token');
+  const after = await readSession(context);
+  expect(after?.refreshToken).toBeTruthy();
+  expect(after?.refreshToken).not.toBe('revoked-refresh-token');
+  expect(await accessTokenLifeLeft(context)).toBeGreaterThan(60);
 });
 
 test('signing out clears the session cookie, and another tab is then asked to sign in', async ({ page, context }) => {

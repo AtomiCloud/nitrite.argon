@@ -2,7 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 
 /**
- * Problems this app originates itself (the /api/zinc proxy, keepalive). They
+ * Problems this app originates itself (the /api/zinc proxy). They
  * follow the same contract as zinc's: an `application/problem+json` body whose
  * `type` is `{errorPortal.url}/docs/{landscape}/{platform}/{service}/{module}/{version}/{id}`.
  * The portal origin and landscape are required settings; there is no default

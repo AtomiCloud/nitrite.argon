@@ -3,6 +3,7 @@ import {
   COOKIE_NAME as NAME,
   RESOURCE,
   fakeLogto,
+  jwtExpiringIn,
   json,
   logtoConfig as config,
   nowSec,
@@ -21,7 +22,7 @@ import {
   type RefreshOutcome,
 } from './refresh';
 
-const sessionHeaders = async (opts: { expiresInSec: number; refreshToken?: string }) =>
+const sessionHeaders = async (opts: Parameters<typeof sessionCookieHeader>[0]) =>
   new Headers({ cookie: await sessionCookieHeader(opts) });
 
 beforeEach(() => {
@@ -81,6 +82,28 @@ describe('refreshSession', () => {
     const tokens = JSON.parse(saved.accessToken) as Record<string, { token: string; expiresAt: number }>;
     expect(tokens[`@${RESOURCE}`].token).toBe('at-new');
     expect(tokens[`@${RESOURCE}`].expiresAt).toBeGreaterThan(nowSec() + 3000);
+  });
+
+  it('renews an access token that is about to run out, so the page cannot find it expired mid-render', async () => {
+    // Arrange: the cookie still says valid, the JWT has 30 s left
+    const logto = fakeLogto(() => rotated('rt-new'));
+    const headers = await sessionHeaders({ expiresInSec: 30, accessToken: jwtExpiringIn(30) });
+    // Act
+    const outcome = await refreshSession(headers, config, RESOURCE);
+    // Assert
+    expect(outcome.kind).toBe('fresh');
+    expect(logto.tokenBodies).toHaveLength(1);
+  });
+
+  it('leaves an access token with plenty of life alone', async () => {
+    // Arrange
+    const logto = fakeLogto(() => rotated('rt-new'));
+    const headers = await sessionHeaders({ expiresInSec: 1800, accessToken: jwtExpiringIn(1800) });
+    // Act
+    const outcome = await refreshSession(headers, config, RESOURCE);
+    // Assert
+    expect(outcome).toEqual({ kind: 'none' });
+    expect(logto.tokenBodies).toHaveLength(0);
   });
 
   it('sets the cookie https-only and unreadable by scripts', async () => {
@@ -184,6 +207,22 @@ describe('refreshOnce', () => {
     await refreshOnce('cookie-1', run, () => clock);
     // Assert
     expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it('never evicts a refresh that is still running, however slow, so it is not repeated', async () => {
+    // Arrange
+    let clock = 1_000;
+    let release: (v: RefreshOutcome) => void = () => {};
+    const run = vi.fn(() => new Promise<RefreshOutcome>(r => (release = r)));
+    const first = refreshOnce('cookie-1', run, () => clock);
+    // Act: a straggler arrives long after the window, while the first is still waiting on Logto
+    clock += 60_000;
+    const second = refreshOnce('cookie-1', run, () => clock);
+    release(fresh);
+    // Assert
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(await first).toEqual(fresh);
+    expect(await second).toEqual(fresh);
   });
 
   it('does not mix up different cookies', async () => {

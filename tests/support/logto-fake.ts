@@ -48,13 +48,24 @@ export async function unseal(value: string): Promise<Record<string, string>> {
 
 export const nowSec = () => Math.floor(Date.now() / 1000);
 
+/** An unsigned JWT with the given expiry: enough for code that only reads `exp`. */
+export function jwtExpiringIn(seconds: number): string {
+  const part = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  return `${part({ alg: 'none' })}.${part({ sub: 'u1', exp: nowSec() + seconds })}.sig`;
+}
+
 /** The `Cookie` request header of a signed-in browser whose access token expires in `expiresInSec` (negative = expired). */
-export async function sessionCookieHeader(opts: { expiresInSec: number; refreshToken?: string }): Promise<string> {
+export async function sessionCookieHeader(opts: {
+  expiresInSec: number;
+  refreshToken?: string;
+  /** What the cached access token looks like (default: an opaque string); give a JWT to test expiry margins. */
+  accessToken?: string;
+}): Promise<string> {
   const session = {
     refreshToken: opts.refreshToken ?? 'rt-old',
     idToken: 'id-token',
     accessToken: JSON.stringify({
-      [`@${RESOURCE}`]: { token: 'at-old', scope: '', expiresAt: nowSec() + opts.expiresInSec },
+      [`@${RESOURCE}`]: { token: opts.accessToken ?? 'at-old', scope: '', expiresAt: nowSec() + opts.expiresInSec },
     }),
   };
   return `${COOKIE_NAME}=${encodeURIComponent(await seal(session))}`;

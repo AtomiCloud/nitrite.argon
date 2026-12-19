@@ -14,6 +14,7 @@ import {
   unseal,
 } from '../tests/support/logto-fake';
 import { resetRefreshFlights } from '@/lib/auth/refresh';
+import { SESSION_ENDED_HEADER } from '@/lib/auth/session-ended';
 
 vi.mock('server-only', () => ({}));
 
@@ -120,6 +121,7 @@ describe('proxy', () => {
     const toBrowser = res.headers.get('set-cookie')!;
     expect(toBrowser).toContain(`${COOKIE_NAME}=;`);
     expect(toBrowser).toMatch(/Max-Age=0/i);
+    expect(res.headers.get(SESSION_ENDED_HEADER)).toBe('1');
     expect(forwardedCookie(res) ?? '').not.toContain(COOKIE_NAME);
   });
 
@@ -132,6 +134,7 @@ describe('proxy', () => {
     // Assert
     expect(res.headers.get('set-cookie')).toBeNull();
     expect(forwardedCookie(res)).toBeNull();
+    expect(res.headers.get(SESSION_ENDED_HEADER)).toBeNull();
   });
 
   it('does nothing in mock-auth mode', async () => {

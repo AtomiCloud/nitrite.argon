@@ -1,4 +1,5 @@
 import LogtoClient from '@logto/next/edge';
+import { decodeJwt } from 'jose';
 import type { LogtoNextConfig } from '@logto/next';
 
 /**
@@ -37,6 +38,18 @@ function isRefreshRefused(error: unknown): boolean {
   return e?.code === 'oidc.invalid_grant' || e?.code === 'invalid_grant' || e?.data?.error === 'invalid_grant';
 }
 
+/** Renew an access token that has less than this left, so it cannot run out between the proxy and the render. */
+const EXPIRY_MARGIN_SEC = 90;
+
+function expiresWithin(jwt: string, seconds: number, nowSec = Date.now() / 1000): boolean {
+  try {
+    const exp = decodeJwt(jwt).exp;
+    return typeof exp === 'number' && exp - nowSec < seconds;
+  } catch {
+    return false; // not a JWT: nothing to measure
+  }
+}
+
 /** Refresh the access token for `resource` when the cookie's copy has expired, collecting the cookie writes. */
 export async function refreshSession(
   headers: Headers,
@@ -47,7 +60,13 @@ export async function refreshSession(
   const client = new LogtoClient(config);
   const { nodeClient, headers: out } = await client.createNodeClientFromEdgeRequest({ headers } as Request);
   try {
-    await nodeClient.getAccessToken(resource);
+    const token = await nodeClient.getAccessToken(resource);
+    // About to expire mid-render? Renew now, while the cookie can still be written: a server component that finds
+    // it expired would refresh without being able to save the result.
+    if (expiresWithin(token, EXPIRY_MARGIN_SEC)) {
+      await nodeClient.clearAccessToken();
+      await nodeClient.getAccessToken(resource);
+    }
   } catch (error) {
     if (isRefreshRefused(error)) return { kind: 'dead' };
     // `not_authenticated` (a half-made session, e.g. mid sign-in) is not ours to touch; anything else is a blip
@@ -58,7 +77,8 @@ export async function refreshSession(
 }
 
 interface Flight {
-  at: number;
+  /** When the refresh finished (null while it is still running: a slow one must never be evicted and repeated). */
+  settledAt: number | null;
   outcome: Promise<RefreshOutcome>;
 }
 
@@ -70,7 +90,8 @@ const flights = new Map<string, Flight>();
  * One refresh per session cookie value. A page load fires several requests at once (document, RSC prefetches,
  * API calls, a second tab) that all carry the same cookie; each refreshing on its own would burn the rotated token.
  * They share the first one's result, kept for KEEP_MS for the stragglers. Failures and no-ops are not kept, so a
- * blip is retried by the next request. Per process: another replica falls back on Logto's own 3 second leeway.
+ * blip is retried by the next request. Per process: another replica falls back on Logto's own 3 second leeway (the
+ * chart runs ONE replica; a rolling deploy overlaps two for a moment, which that leeway covers).
  */
 export function refreshOnce(
   key: string,
@@ -78,15 +99,17 @@ export function refreshOnce(
   now: () => number = Date.now,
 ): Promise<RefreshOutcome> {
   const t = now();
-  for (const [k, f] of flights) if (t - f.at > KEEP_MS) flights.delete(k);
+  for (const [k, f] of flights) if (f.settledAt != null && t - f.settledAt > KEEP_MS) flights.delete(k);
   const existing = flights.get(key);
   if (existing) return existing.outcome;
   const outcome = run().catch((): RefreshOutcome => ({ kind: 'error' }));
-  const flight: Flight = { at: t, outcome };
+  const flight: Flight = { settledAt: null, outcome };
   flights.set(key, flight);
   void outcome.then(o => {
     if (o.kind === 'none' || o.kind === 'error') {
       if (flights.get(key) === flight) flights.delete(key);
+    } else {
+      flight.settledAt = now();
     }
   });
   return outcome;

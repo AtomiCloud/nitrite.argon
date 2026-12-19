@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { authMockEnabled, signInEnabled } from '@/lib/env.server';
 import { apiResource, logtoConfig } from '@/lib/auth/logto';
+import { SESSION_ENDED_HEADER } from '@/lib/auth/session-ended';
 import { refreshOnce, refreshSession, sessionCookieName, setCookieValue } from '@/lib/auth/refresh';
 
 /**
@@ -29,6 +30,7 @@ export async function proxy(request: NextRequest) {
   if (outcome.kind === 'dead') {
     request.cookies.delete(name);
     const response = NextResponse.next({ request: { headers: request.headers } });
+    response.headers.set(SESSION_ENDED_HEADER, '1');
     response.cookies.set(name, '', {
       path: '/',
       maxAge: 0,
