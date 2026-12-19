@@ -66,6 +66,14 @@ export async function purchaseRedirect(
   return null;
 }
 
+/**
+ * Staff reading ANOTHER user's passengers get them masked (name, passport): filling the form with those would book a
+ * garbage passenger, so only whole rows are offered. A real name or passport never contains a mask character.
+ */
+export function bookable(rows: PassengerSummary[]): PassengerSummary[] {
+  return rows.filter(p => !p.fullName.includes('*') && !p.passportNumber.includes('*'));
+}
+
 /** argon +page.ts load: passengers, the quote for THIS slot, priority eligibility, release state. */
 export async function loadPurchase(
   accessToken: string,
@@ -85,8 +93,9 @@ export async function loadPurchase(
   const slot = { date: q.date, time: q.time, direction: q.direction };
 
   const [passengers, cost, eligibility, schedule] = await Promise.all([
-    // admins see every saved passenger (argon), users their own
-    gateway.passengers(opts.isAdmin ? undefined : opts.ownUserId),
+    // the saved passengers of the user this purchase is FOR (q.userId: the booker, or the user an admin buys for), never
+    // every user's: asking without a user id would return all of them
+    gateway.passengers(q.userId),
     // priced for THIS slot so the shown price is what zinc will charge
     gateway.quote(slot),
     // a bonus: on failure degrade to "not eligible", never block the purchase
@@ -100,7 +109,7 @@ export async function loadPurchase(
 
   return {
     ok: true,
-    passengers: passengers.data,
+    passengers: bookable(passengers.data),
     cost: cost.data,
     eligibility: eligibility.ok
       ? eligibility.data

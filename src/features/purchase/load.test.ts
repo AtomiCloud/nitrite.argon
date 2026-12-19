@@ -63,15 +63,26 @@ describe('loadPurchase with an injected gateway', () => {
     expect(r).toEqual({ ok: false, problem: failure });
   });
 
-  it('lets an admin see every saved passenger and a user only their own', async () => {
+  it("asks for the purchase target's saved passengers, never every user's", async () => {
     // Arrange
-    const passengers = vi.fn(async () => ok([]));
+    const passengers = vi.fn<Gateway['passengers']>(async () => ok([passenger]));
     const g = gateway({ passengers });
     // Act
-    await loadPurchase('t', q, { isAdmin: true, ownUserId: 'me' }, g);
-    await loadPurchase('t', q, { isAdmin: false, ownUserId: 'me' }, g);
+    await loadPurchase('t', { ...q, userId: 'me' }, { isAdmin: true, ownUserId: 'me' }, g);
+    await loadPurchase('t', { ...q, userId: 'me' }, { isAdmin: false, ownUserId: 'me' }, g);
+    await loadPurchase('t', { ...q, userId: 'someone-else' }, { isAdmin: true, ownUserId: 'me' }, g);
     // Assert
-    expect(passengers.mock.calls).toEqual([[undefined], ['me']]);
+    expect(passengers.mock.calls).toEqual([['me'], ['me'], ['someone-else']]);
+  });
+
+  it('offers no masked passenger (an admin buying for another user sees theirs masked)', async () => {
+    // Arrange
+    const masked = { ...passenger, id: 'm', fullName: 'TEST M****** D****', passportNumber: 'K12****' };
+    const g = gateway({ passengers: async () => ok([masked, passenger]) });
+    // Act
+    const r = await loadPurchase('t', { ...q, userId: 'other' }, { isAdmin: true, ownUserId: 'me' }, g);
+    // Assert
+    expect(r.ok && r.passengers).toEqual([passenger]);
   });
 });
 
