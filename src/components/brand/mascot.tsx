@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- static, pre-optimised WebP with srcset (public/brand); next/image would need sharp at runtime */
+/* eslint-disable @next/next/no-img-element -- static, pre-optimised images with srcset (public/brand); next/image would need sharp at runtime */
 import { cn } from '@/lib/utils';
 
 /**
@@ -21,8 +21,8 @@ export function StepArt({
   const dims = STEP_DIMS[step];
   return (
     <img
-      src={`/brand/step${step}-960.webp`}
-      srcSet={`/brand/step${step}-480.webp 480w, /brand/step${step}-960.webp 960w`}
+      src={`/brand/step${step}-v2-960.avif`}
+      srcSet={`/brand/step${step}-v2-480.avif 480w, /brand/step${step}-v2-960.avif 960w`}
       sizes={sizes}
       width={dims[0]}
       height={dims[1]}
@@ -36,7 +36,7 @@ export function StepArt({
   );
 }
 
-// intrinsic sizes of public/brand/step{n}-960.webp (trimmed)
+// intrinsic sizes of public/brand/step{n}-v2-960.avif (trimmed)
 const STEP_DIMS: Record<1 | 2 | 3 | 4 | 5, [number, number]> = {
   1: [960, 826],
   2: [960, 796],

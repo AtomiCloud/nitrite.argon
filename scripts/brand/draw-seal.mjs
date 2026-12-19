@@ -1,7 +1,8 @@
 // Compile transparent painted originals. No facial features are drawn at runtime.
 // From the repository root run this file with Node, then render-landing.mjs.
+import { encodeArt } from './encode-art.mjs';
 import { createRequire } from 'node:module';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 
 const sharp = createRequire(createRequire(import.meta.url).resolve('next/package.json'))('sharp');
 const source = 'design/painted-seal/';
@@ -104,6 +105,12 @@ function frame(mood, row) {
   return sharp(pixels, { raw }).extract({ left: 60, top: 0, width: 540, height: 599 });
 }
 
+const poseQuality = {
+  idle: [34, 37, 34],
+  wave: [32, 37, 34],
+  worried: [34, 38, 35],
+  sleepy: [34, 39, 35],
+};
 async function strip(mood, w, file, mirror = false) {
   const h = Math.round((w * 798) / 720);
   const rows = await Promise.all(
@@ -113,26 +120,45 @@ async function strip(mood, w, file, mirror = false) {
       top: row * h,
     })),
   );
-  await sharp({ create: { width: w, height: h * 3, channels: 4, background } })
-    .composite(rows)
-    .webp({ quality: w === 840 ? 70 : 85, alphaQuality: 80, effort: 5 })
-    .toFile(file);
+  const image = sharp({ create: { width: w, height: h * 3, channels: 4, background } }).composite(rows);
+  const quality = w === 840 ? 31 : poseQuality[mood][w / 360 - 1];
+  await encodeArt(image, file, quality, w === 840 ? 40_000 : (w / 360) * 20_000);
 }
 for (const w of [360, 720, 1080]) {
-  for (const mood of moods) await strip(mood, w, out + '/seal/' + mood + '-' + w + '.webp');
+  for (const mood of moods) await strip(mood, w, out + '/seal/' + mood + '-v2-' + w + '.avif');
   await frame('idle', 0)
     .resize(w)
     .webp({ quality: 90 })
     .toFile(out + '/mascot-' + w + '.webp');
 }
-await strip('wave', 840, out + '/landing/layers/seal.webp', true);
-await strip('wave', 840, out + '/landing/layers/why.webp');
+await strip('wave', 840, out + '/landing/layers/seal-v2.avif', true);
+await strip('wave', 840, out + '/landing/layers/why-v2.avif');
 // Keep the expressive action poses intact, including both hind flippers.
 // Each is a single painting, with motion supplied by the scene.
-for (const name of ['pick', 'relax', 'watch', 'catch', 'inbox', 'cta']) {
-  await sharp(source + name + '.webp')
-    .webp({ quality: 89 })
-    .toFile(out + '/landing/layers/' + name + '.webp');
+const action = { pick: 65, relax: 63, watch: 56, catch: 66, inbox: 63, cta: 60 };
+const scenery = {
+  arrival: 42,
+  bag: 60,
+  berth: 42,
+  birds: 70,
+  desk: 37,
+  glints: 80,
+  letter: 80,
+  phone: 80,
+  pier: 54,
+  shield: 78,
+  sky: 46,
+  ticket: 66,
+};
+for (const [name, quality] of Object.entries({ ...action, ...scenery })) {
+  const image = sharp(source + (name in action ? '' : 'layers/') + name + '.webp');
+  await encodeArt(
+    image,
+    out + '/landing/layers/' + name + '-v2.avif',
+    quality,
+    40_000,
+    name === 'sky' ? 'sky' : undefined,
+  );
 }
 
 // Isolate the face along the painted jaw. Sharpen the face at tiny sizes.
@@ -158,9 +184,21 @@ for (const w of [48, 96, 192, 384, 512, 180]) {
         .png()
         .toFile(out + '/logo-512.png');
     if (w === 180) logo.flatten({ background: '#fff6eb' }).removeAlpha();
-    await logo
-      .png()
-      .toFile((process.env.ART_DIR ? out + '/' : 'src/app/') + (w === 512 ? 'icon.png' : 'apple-icon.png'));
+    const dir = process.env.ART_DIR ? out + '/' : 'src/app/';
+    const palette = { palette: true, colours: 256, effort: 10, dither: 0.25, compressionLevel: 9 };
+    if (w === 512) {
+      await sharp(await logo.png().toBuffer())
+        .resize(96)
+        .png(palette)
+        .toFile(dir + 'icon.png');
+    } else {
+      // The home-screen PNG must have an opaque RGB IHDR even after quantisation.
+      const quantized = await logo.png(palette).toBuffer();
+      await writeFile(
+        dir + 'apple-icon.png',
+        await sharp(quantized).removeAlpha().png({ compressionLevel: 9 }).toBuffer(),
+      );
+    }
   } else await logo.webp({ quality: w <= 96 ? 82 : 94 }).toFile(out + '/logo-' + w + '.webp');
 }
 const objects = ['calendar', 'watch', 'ticket', 'mail', 'card', 'refund', 'train', 'passport', 'wait'];
@@ -172,8 +210,8 @@ async function exportObjects(file, names, x, y) {
     await sharp(source + file)
       .extract({ left: x[col], top: y[row], width: x[col + 1] - x[col], height: y[row + 1] - y[row] })
       .resize(192, 192, { fit: 'contain', background })
-      .webp({ quality: 88 })
-      .toFile(out + '/faq/' + name + '.webp');
+      .webp({ quality: name === 'wait' ? 85 : 88 })
+      .toFile(out + '/faq/' + (name === 'wait' ? 'wait-v2' : name) + '.webp');
   }
 }
 await exportObjects('objects.webp', objects, [0, 425, 834, 1254], [0, 418, 836, 1254]);

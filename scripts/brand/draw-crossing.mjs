@@ -1,5 +1,6 @@
 // Side elevation of the causeway. The train and the deck are separate
 // paintings so no pixels of rail or concrete ever follow the train.
+import { encodeArt } from './encode-art.mjs';
 import { createRequire } from 'node:module';
 const sharp = createRequire(createRequire(import.meta.url).resolve('next/package.json'))('sharp');
 const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
@@ -9,9 +10,9 @@ async function paint(name, width, height, art) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
  <defs>${gradient('window', '#152c56', '#235990', '#99c5d2')}${gradient('concrete', '#554669', '#c78c78', '#ffcb94')}${gradient('wall', '#ffebba', '#edb680', '#9c6674')}${gradient('steel', '#fff9cd', '#f3f1e7', '#b6bed5')}${gradient('road', '#8b7990', '#b49995')}</defs>
  ${art}</svg>`;
-  await sharp(Buffer.from(svg))
-    .webp({ quality: 79 })
-    .toFile((process.env.ART_DIR || 'public/brand') + '/landing/layers/' + name + '.webp');
+  const quality = { bridge: 54, train: 77, sign: 75 }[name];
+  const path = (process.env.ART_DIR || 'public/brand') + '/landing/layers/' + name + '-v2.avif';
+  await encodeArt(sharp(Buffer.from(svg)), path, quality, 12_000);
 }
 const car = (x, y, color) => `<g transform="translate(${x} ${y})">
  <ellipse cx="47" cy="33" rx="55" ry="5" fill="#463c59" opacity=".62"/>

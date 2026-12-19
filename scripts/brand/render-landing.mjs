@@ -2,6 +2,7 @@
 // Use the production painter directly, without a Next server or real-time animation.
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
+import { encodeArt } from './encode-art.mjs';
 import { createRequire } from 'node:module';
 import { mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -39,22 +40,44 @@ async function socialCards(still) {
 }
 
 async function posters(name, still) {
-  if (name === 'hero') await socialCards(still);
+  // The checked-in hero and cards predate the compressed animation layers.
+  // Only replace those masters when deliberately exporting a new hero.
+  if (name === 'hero') {
+    if (!process.argv.includes('--include-hero')) return;
+    await socialCards(still);
+  }
   const widths = name === 'hero' ? [480, 600, 672, 960, 1008, 1200] : [480, 960, 1088];
   await mkdir(join(root, name), { recursive: true });
   // AVIF keeps a smooth alpha channel without spending most of the
   // poster budget on the fade. Encode from the same transparent first frame.
-  await Promise.all(
-    widths.map(width =>
-      sharp(still)
-        .resize(width)
+  const quality = {
+    pick: [39, 33, 34],
+    relax: [43, 38, 37],
+    watch: [41, 36, 38],
+    catch: [39, 36, 36],
+    inbox: [36, 31, 33],
+    why: [41, 36, 37],
+    cta: [39, 34, 34],
+  };
+  for (const [index, width] of widths.entries()) {
+    const image = sharp(still).resize(width);
+    if (name === 'hero') {
+      await image
         .avif({
-          quality: name === 'hero' ? { 480: 31, 600: 32, 672: 32, 960: 33, 1008: 27, 1200: 34 }[width] : 49,
-          effort: name === 'hero' ? (width === 1200 ? 7 : 6) : 4,
+          quality: { 480: 31, 600: 32, 672: 32, 960: 33, 1008: 27, 1200: 34 }[width],
+          effort: width === 1200 ? 7 : 6,
         })
-        .toFile(join(root, name, 'poster-' + width + '.avif')),
-    ),
-  );
+        .toFile(join(root, name, 'poster-' + width + '.avif'));
+    } else {
+      await encodeArt(
+        image,
+        join(root, name, 'poster-v2-' + width + '.avif'),
+        quality[name][index],
+        [12000, 25000, 30000][index],
+        'poster',
+      );
+    }
+  }
 }
 
 // For every transparent asset, show the complete silhouette at twice its native
@@ -72,7 +95,7 @@ async function edges() {
       .extend({ top: 8, bottom: 8, left: 8, right: 8, background: '#14213d' })
       .flatten({ background: '#14213d' })
       .webp({ quality: 90 })
-      .toFile(join(out, 'layers', filename));
+      .toFile(join(out, 'layers', filename.replace('-v2.avif', '.webp')));
   }
 }
 for (const folder of ['layers', 'full', 'strips', 'waterline']) await mkdir(join(out, folder), { recursive: true });
@@ -134,7 +157,7 @@ try {
     if (path === '/')
       return route.fulfill({ contentType: 'text/html', body: '<canvas width="1536" height="1024"></canvas>' });
     if (path === '/paint.js') return route.fulfill({ contentType: 'text/javascript', body: code });
-    if (!/^\/brand\/landing\/layers\/[a-z]+\.webp$/.test(path)) return route.abort();
+    if (!/^\/brand\/landing\/layers\/[a-z]+-v2\.avif$/.test(path)) return route.abort();
     return route.fulfill({ path: join('public', path) });
   });
   await page.goto('http://art.test/');
@@ -160,7 +183,7 @@ try {
     assert(still.equals(await render(150)), name + ' loop did not close');
 
     if (!process.argv.includes('--proof-only')) await posters(name, still);
-    if (!process.argv.includes('--proof-only')) {
+    if (!process.argv.includes('--proof-only') && (name !== 'hero' || process.argv.includes('--include-hero'))) {
       for (const width of [480, 960]) {
         const img = sharp(still).resize(width);
         await img
@@ -170,10 +193,13 @@ try {
         const step = ['pick', 'relax', 'watch', 'catch', 'inbox'].indexOf(name);
         if (step >= 0) {
           const height = Math.round(([826, 796, 933, 724, 885][step] * width) / 960);
-          await img
-            .resize(width, height, { fit: 'contain', background: '#00000000' })
-            .webp({ quality: 86 })
-            .toFile('public/brand/step' + (step + 1) + '-' + width + '.webp');
+          const quality = width === 480 ? [58, 61, 63, 61, 57] : [55, 58, 59, 59, 54];
+          await encodeArt(
+            img.resize(width, height, { fit: 'contain', background: '#00000000' }),
+            'public/brand/step' + (step + 1) + '-v2-' + width + '.avif',
+            quality[step],
+            width === 480 ? 25_000 : 60_000,
+          );
         }
       }
     }

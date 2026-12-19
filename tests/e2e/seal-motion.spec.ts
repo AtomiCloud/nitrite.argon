@@ -348,3 +348,17 @@ test.describe('motion on', () => {
     await expect(page.locator('.seal').first()).toHaveAttribute('data-mood', 'loading');
   });
 });
+
+test('turning motion back on never replays an entrance over a visible seal', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const seal = page.locator('#faq .seal[data-mood=worried]').first();
+  await expect(seal).toHaveAttribute('data-enter', '');
+  await seal.scrollIntoViewIfNeeded();
+  await expect(seal).toHaveAttribute('data-live', '');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(seal).not.toHaveAttribute('data-enter', '');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(seal).toHaveAttribute('data-live', '');
+  await expect(seal).not.toHaveAttribute('data-enter', '');
+});

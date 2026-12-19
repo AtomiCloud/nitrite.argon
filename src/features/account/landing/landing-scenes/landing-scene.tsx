@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- responsive pre-optimised art, eager still before optional motion */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { watchArtMotion } from '@/lib/art-motion';
 import { cn } from '@/lib/utils';
 import './landing-scenes.css';
 
@@ -15,8 +16,7 @@ function usePainting(ref: React.RefObject<HTMLDivElement | null>, scene: Scene) 
     const host = ref.current;
     const surface = host?.querySelector<HTMLDivElement>('.landing-art-player');
     if (!host || !surface || !('IntersectionObserver' in window)) return;
-    const media = matchMedia('(prefers-reduced-motion: reduce)');
-    let reduced = media.matches;
+    let allowed = false;
     let visible = false,
       disposed = false,
       loading = false,
@@ -27,7 +27,7 @@ function usePainting(ref: React.RefObject<HTMLDivElement | null>, scene: Scene) 
       generation = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let draw: ((ms: number) => void) | undefined;
-    const active = () => !disposed && visible && document.visibilityState === 'visible' && !reduced;
+    const active = () => !disposed && visible && document.visibilityState === 'visible' && allowed;
     const reset = () => {
       generation++;
       loading = false;
@@ -95,7 +95,7 @@ function usePainting(ref: React.RefObject<HTMLDivElement | null>, scene: Scene) 
     }
     function sync() {
       if (disposed) return;
-      if (reduced) reset();
+      if (!allowed) reset();
       const play = active() && !!draw;
       host!.dataset.play = String(play);
       host!.dataset.motion = failed ? 'error' : play ? 'playing' : draw ? 'paused' : loading ? 'loading' : 'static';
@@ -119,18 +119,15 @@ function usePainting(ref: React.RefObject<HTMLDivElement | null>, scene: Scene) 
     );
     observer.observe(host);
     document.addEventListener('visibilitychange', sync);
-    // Consume the delivered preference once. Polling MediaQueryList.matches
-    // inside RAF can observe a new value before the browser fires change.
-    const preference = (event: MediaQueryListEvent) => {
-      reduced = event.matches;
+    const unwatch = watchArtMotion(value => {
+      allowed = value;
       sync();
-    };
-    media.addEventListener('change', preference);
+    });
     return () => {
       disposed = true;
       observer.disconnect();
       document.removeEventListener('visibilitychange', sync);
-      media.removeEventListener('change', preference);
+      unwatch();
       clearTimeout(timer);
       cancelAnimationFrame(frame);
       reset();
@@ -152,7 +149,55 @@ export function LandingScene({
   style?: React.CSSProperties;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [nearby, setNearby] = useState(scene === 'hero');
+  useEffect(() => {
+    const host = ref.current;
+    if (!host || nearby) return;
+    if (!('IntersectionObserver' in window)) {
+      queueMicrotask(() => setNearby(true));
+      return;
+    }
+    // Percentage root margins are relative to viewport width, even vertically.
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          observer.disconnect();
+          setNearby(true);
+        }
+      },
+      { rootMargin: window.innerHeight + 'px 0px' },
+    );
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [nearby]);
   usePainting(ref, scene);
+  const poster = (width: number) =>
+    '/brand/landing/' + scene + '/poster-' + (scene === 'hero' ? '' : 'v2-') + width + '.avif';
+  const image = (
+    <img
+      className="landing-art-image"
+      src={poster(960)}
+      srcSet={(scene === 'hero' ? [480, 600, 672, 960, 1008, 1200] : [480, 960, 1088])
+        .map(width => `${poster(width)} ${width}w`)
+        .join(', ')}
+      sizes={
+        scene === 'hero'
+          ? '(max-width: 639px) and (max-height: 660px) 192px, (max-width: 639px) and (max-height: 760px) 300px, (max-width: 639px) min(336px, 100vw - 32px), (min-width: 1280px) 600px, (min-width: 1024px) 448px, 512px'
+          : scene === 'why' || scene === 'cta'
+            ? scene === 'why'
+              ? '(min-width: 768px) 320px, 256px'
+              : '(min-width: 768px) 320px, 288px'
+            : '(min-width: 768px) min(544px, 50vw - 16px), min(352px, 100vw - 32px)'
+      }
+      width={960}
+      height={640}
+      alt=""
+      loading="eager"
+      fetchPriority={scene === 'hero' ? 'high' : 'low'}
+      decoding={scene === 'hero' ? 'auto' : 'async'}
+      draggable={false}
+    />
+  );
   return (
     <div
       ref={ref}
@@ -166,27 +211,7 @@ export function LandingScene({
       className={cn('landing-art', className)}
       style={style}
     >
-      <img
-        className="landing-art-image"
-        src={`/brand/landing/${scene}/poster-960.avif`}
-        srcSet={(scene === 'hero' ? [480, 600, 672, 960, 1008, 1200] : [480, 960, 1088])
-          .map(width => `/brand/landing/${scene}/poster-${width}.avif ${width}w`)
-          .join(', ')}
-        sizes={
-          scene === 'hero'
-            ? '(max-width: 639px) and (max-height: 660px) 192px, (max-width: 639px) and (max-height: 760px) 300px, (max-width: 639px) min(336px, 100vw - 32px), (min-width: 1280px) 600px, (min-width: 1024px) 448px, 512px'
-            : scene === 'why' || scene === 'cta'
-              ? '320px'
-              : '(min-width: 768px) 544px, 90vw'
-        }
-        width={960}
-        height={640}
-        alt=""
-        loading={scene === 'hero' ? 'eager' : 'lazy'}
-        fetchPriority={scene === 'hero' ? 'high' : 'low'}
-        decoding={scene === 'hero' ? 'auto' : 'async'}
-        draggable={false}
-      />
+      {nearby ? image : <noscript>{image}</noscript>}
       <div className="landing-art-player" />
     </div>
   );

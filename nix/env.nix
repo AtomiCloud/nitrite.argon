@@ -11,6 +11,7 @@ with packages;
   ];
 
   dev = [
+    libavif
     pls
     git
     swagger_typescript_api

@@ -13,6 +13,7 @@ let
       }
     );
     nix-2605 = {
+      libavif = pkgs-2605.libavif;
       nodejs = pkgs-2605.nodejs_22;
       pnpm = pkgs-2605.pnpm;
     };

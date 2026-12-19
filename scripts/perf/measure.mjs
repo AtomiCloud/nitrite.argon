@@ -232,7 +232,11 @@ async function loadOnce(page, cdp, url, { timeout, expect, ready, healthy }) {
       transferKB: all.reduce((a, r) => a + r.bytes, 0) / 1024,
       jsKB: all.filter(r => r.type === 'Script').reduce((a, r) => a + r.bytes, 0) / 1024,
       fontKB: all.filter(r => r.type === 'Font').reduce((a, r) => a + r.bytes, 0) / 1024,
-      imgKB: all.filter(r => r.type === 'Image').reduce((a, r) => a + r.bytes, 0) / 1024,
+      // Chromium classifies the favicon as Other. Count it in the cold image budget too.
+      imgKB:
+        all
+          .filter(r => r.type === 'Image' || new URL(r.url).pathname === '/icon.png')
+          .reduce((a, r) => a + r.bytes, 0) / 1024,
       top: all
         .sort((a, b) => b.bytes - a.bytes)
         .slice(0, 6)

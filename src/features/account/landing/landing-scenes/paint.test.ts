@@ -9,18 +9,22 @@ const scenes = Object.keys(layers) as Scene[];
 
 it('ships only referenced paintings and every distinct whole seal', () => {
   const shipped = readdirSync(join(root, 'layers')).sort();
-  const referenced = [...new Set(Object.values(layers).flat())].map(name => name + '.webp').sort();
+  const referenced = [...new Set(Object.values(layers).flat())].map(name => name + '-v2.avif').sort();
   expect(shipped).toEqual(referenced);
   expect(scenes).toEqual(['hero', 'pick', 'relax', 'watch', 'catch', 'inbox', 'why', 'cta']);
   expect(duration).toBe(5000);
 });
 
 describe.each(scenes)('%s painting', scene => {
-  it('ships a complete set of layers below 250 kB', () => {
-    const files = layers[scene].map(name => join(root, 'layers', name + '.webp'));
+  it('ships a complete set of layers within 120 kB', () => {
+    const files = layers[scene].map(name => join(root, 'layers', name + '-v2.avif'));
     expect(layers[scene]).toContain(scene === 'hero' ? 'seal' : scene);
-    expect(files.reduce((total, file) => total + statSync(file).size, 0)).toBeLessThan(250_000);
-    for (const file of files) expect(readFileSync(file).toString('ascii', 8, 12)).toBe('WEBP');
+    expect(files.reduce((total, file) => total + statSync(file).size, 0)).toBeLessThanOrEqual(120_000);
+    for (const file of files) {
+      const layer = readFileSync(file);
+      expect(layer.length, file).toBeLessThanOrEqual(40_000);
+      expect(layer.toString('ascii', 4, 12)).toBe('ftypavif');
+    }
   });
 
   it('has responsive stills and keeps the hero lighter than the previous release', () => {
@@ -31,17 +35,17 @@ describe.each(scenes)('%s painting', scene => {
             [600, 16185],
             [672, 18665],
             [960, 30004],
-            [1008, 25349],
-            [1200, 40368],
+            [1008, 25000],
+            [1200, 35000],
           ]
         : [
-            [480, 30000],
-            [960, 90000],
-            [1088, 90000],
+            [480, 12000],
+            [960, 25000],
+            [1088, 30000],
           ];
     for (const [width, limit] of budgets) {
-      const avif = readFileSync(join(root, scene, 'poster-' + width + '.avif'));
-      expect(avif.length).toBeLessThan(limit);
+      const avif = readFileSync(join(root, scene, (scene === 'hero' ? 'poster-' : 'poster-v2-') + width + '.avif'));
+      expect(avif.length).toBeLessThanOrEqual(limit);
       expect(avif.toString('ascii', 4, 12)).toBe('ftypavif');
       const size = avif.indexOf('ispe');
       expect([avif.readUInt32BE(size + 8), avif.readUInt32BE(size + 12)]).toEqual([width, Math.round((width * 2) / 3)]);
