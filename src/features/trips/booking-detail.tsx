@@ -22,6 +22,7 @@ import { CancelDialog } from './cancel-dialog';
 import { KtmbCheck } from './ktmb-check';
 import { PrioritizeDialog } from './prioritize-dialog';
 import { QueuePosition } from './queue-position';
+import { AdminSlotsCard, SlotsLine } from './slots-view';
 import { canTerminate, isEnded, isQueued, progress, type StepState } from './status';
 import { TerminateDialog } from './terminate-dialog';
 import { PriorityBadge, RouteTitle, StatusNote, StatusPill } from './trip-bits';
@@ -196,6 +197,7 @@ export function BookingDetail({
               <RouteTitle direction={b.direction} />
             </h1>
             <StatusNote booking={b} card={actor.card ?? null} awaitingRelease={awaitingRelease} />
+            <SlotsLine booking={b} className="-mt-1" />
             <p className="font-display tabular text-2xl font-extrabold sm:text-3xl">
               <span className="whitespace-nowrap">
                 {date
@@ -280,13 +282,17 @@ export function BookingDetail({
                 triggerClassName="w-full sm:w-auto"
               />
             ) : null}
-            {actor.isAdmin && b.status === 'Buying' ? <RevertButton booking={b} className="w-full sm:w-auto" /> : null}
+            {actor.isAdmin && b.status === 'Buying' && !b.payStartedAt ? (
+              <RevertButton booking={b} className="w-full sm:w-auto" />
+            ) : null}
             {actor.isAdmin && b.status === 'RequireManualIntervention' ? (
               <ManualInterventionActions booking={b} className="w-full sm:w-auto" />
             ) : null}
           </div>
         </Card>
       ) : null}
+
+      {actor.isAdmin ? <AdminSlotsCard booking={b} /> : null}
 
       {prominent ? ktmb : null}
 

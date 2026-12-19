@@ -53,6 +53,11 @@
       "priority_unavailable": "Dorongan keutamaan tidak tersedia sekarang.",
       "priority_full": "Slot keutamaan untuk tren ini sudah penuh.",
       "price_changed": "Harga berubah.",
+      "multi_slot_unavailable": "Beberapa waktu untuk satu perjalanan tidak tersedia sekarang. Simpan satu waktu sahaja.",
+      "party_unavailable": "Mengekalkan semua orang dalam tren yang sama tidak tersedia sekarang.",
+      "slots_price_differs": "Waktu ini berharga berbeza. Simpan hanya waktu dengan harga yang sama.",
+      "party_mismatch": "Untuk kekal dalam tren yang sama, semua orang perlu tarikh, arah dan waktu yang sama.",
+      "payment_method_unavailable": "Beberapa waktu hanya boleh dibayar dengan kad.",
       "other": "Perjalanan ini tidak dapat ditempah."
     },
     "pay": {

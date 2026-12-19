@@ -65,7 +65,11 @@
       "completeNoCharge": "Complete (No Charge)",
       "completedCollected": "Booking completed (reserve collected)",
       "completedHeld": "Booking completed (reserve left held)",
-      "completeError": "Failed to complete booking"
+      "completeError": "Failed to complete booking",
+      "refundAnyway": "Refund anyway",
+      "refundAnywayTitle": "Refund this passenger anyway?",
+      "refundAnywayBody": "The customer gets their money back. We cannot tell whether KTMB issued a ticket.",
+      "refundAnywayAck": "A KTMB ticket for {time} may still exist; we keep this passenger blocked from other times until {until}."
     },
     "passengers": {
       "count": "{count, plural, =0 {No saved passengers} one {# saved passenger} other {# saved passengers}}",

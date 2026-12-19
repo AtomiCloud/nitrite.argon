@@ -72,3 +72,36 @@ describe('cart wire mappers', () => {
     expect(toSubmitResult({ bookingIds: ['b1'] })).toBeNull();
   });
 });
+
+describe('cart wire mappers: several times', () => {
+  it('sends the other times and together only when there are other times', () => {
+    // Arrange
+    const multi = l({ alternativeTimes: ['09:00:00', '09:30:00'], together: true, priority: false });
+    const plain = l({ together: true });
+    const empty = l({ alternativeTimes: [] });
+    // Act
+    const [a] = toQuoteBody([multi]).lines;
+    const [b] = toQuoteBody([plain]).lines;
+    const [c] = toQuoteBody([empty]).lines;
+    // Assert
+    expect(a).toMatchObject({ alternativeTimes: ['09:00:00', '09:30:00'], together: true });
+    expect('alternativeTimes' in b || 'together' in b).toBe(false);
+    expect('alternativeTimes' in c).toBe(false);
+  });
+
+  it("never sends together:false (zinc's default is independent bookings)", () => {
+    // Arrange + Act
+    const [a] = toQuoteBody([l({ alternativeTimes: ['09:00:00'], together: false })]).lines;
+    // Assert
+    expect('together' in a).toBe(false);
+  });
+
+  it('keeps the submit body free of the new fields for an ordinary trip', () => {
+    // Arrange + Act
+    const body = toSubmitBody([l()], ['15'], '15');
+    // Assert
+    expect(Object.keys(body.lines[0]).sort()).toEqual(
+      ['date', 'direction', 'expectedCost', 'passenger', 'priority', 'time'].sort(),
+    );
+  });
+});

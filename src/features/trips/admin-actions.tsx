@@ -3,6 +3,7 @@ import { Check, RotateCcw, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
+import { useFormat } from '@/hooks/use-format';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -82,6 +83,12 @@ export function ManualInterventionActions({ booking, className }: { booking: Boo
   const [bookingNo, setBookingNo] = useState('');
   const [ticketNo, setTicketNo] = useState('');
   const ids = useId();
+  const f = useFormat();
+  // pay already started: a KTMB ticket may exist, so it is never re-opened for another train (zinc: 409 pay_started)
+  const fenced = booking.payStartedAt != null;
+  const [ending, setEnding] = useState(false);
+  const clock = (x: string) => f.clock(x, { hourCycle: 'h12' });
+  const latest = [...(booking.slotOptions ?? []), booking.time ?? ''].filter(Boolean).sort().at(-1) ?? '';
   const formValid = file != null && bookingNo.trim().length > 0 && ticketNo.trim().length > 0;
   const api = bookingApi();
 
@@ -97,28 +104,80 @@ export function ManualInterventionActions({ booking, className }: { booking: Boo
 
   return (
     <>
-      <Button
-        variant="outline"
-        className={`text-destructive hover:text-destructive h-11 ${className ?? ''}`}
-        loading={active === 'cancel'}
-        loadingLabel={tb('cancelling')}
-        disabled={busy}
-        onClick={() => run('cancel', () => api.cancel(booking.id, {}, t('cancelError')), t('cancelled'))}
-      >
-        <Trash2 aria-hidden="true" />
-        {t('cancelRefund')}
-      </Button>
-      <Button
-        variant="outline"
-        className={`h-11 ${className ?? ''}`}
-        loading={active === 'revert'}
-        loadingLabel={tb('reverting')}
-        disabled={busy}
-        onClick={() => run('revert', () => api.revert(booking.id, t('revertError')), t('reverted'))}
-      >
-        <RotateCcw aria-hidden="true" />
-        {t('revert')}
-      </Button>
+      {fenced ? (
+        <Dialog open={ending} onOpenChange={o => !busy && setEnding(o)}>
+          <DialogTrigger asChild>
+            <Button
+              variant="outline"
+              className={`text-destructive hover:text-destructive h-11 ${className ?? ''}`}
+              data-testid="refund-anyway"
+            >
+              <Trash2 aria-hidden="true" />
+              {t('refundAnyway')}
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md" data-testid="refund-anyway-dialog">
+            <DialogHeader>
+              <DialogTitle>{t('refundAnywayTitle')}</DialogTitle>
+              <DialogDescription>{t('refundAnywayBody')}</DialogDescription>
+            </DialogHeader>
+            <p
+              className="bg-warning-soft text-warning-soft-foreground rounded-xl p-3 text-sm font-medium"
+              data-testid="refund-anyway-ack"
+            >
+              {t('refundAnywayAck', {
+                time: booking.time ? clock(booking.time) : '',
+                until: latest ? clock(latest) : '',
+              })}
+            </p>
+            <DialogFooter className={`${STICKY_FOOTER} gap-2 sm:flex-row sm:justify-end`}>
+              <Button
+                size="lg"
+                variant="destructive"
+                loading={active === 'cancel'}
+                loadingLabel={tb('cancelling')}
+                disabled={busy}
+                data-testid="refund-anyway-confirm"
+                onClick={async () => {
+                  const done = await run(
+                    'cancel',
+                    () => api.cancel(booking.id, {}, t('cancelError'), true),
+                    t('cancelled'),
+                  );
+                  if (done) setEnding(false);
+                }}
+              >
+                {t('refundAnyway')}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : (
+        <>
+          <Button
+            variant="outline"
+            className={`text-destructive hover:text-destructive h-11 ${className ?? ''}`}
+            loading={active === 'cancel'}
+            loadingLabel={tb('cancelling')}
+            disabled={busy}
+            onClick={() => run('cancel', () => api.cancel(booking.id, {}, t('cancelError')), t('cancelled'))}
+          >
+            <Trash2 aria-hidden="true" />
+            {t('cancelRefund')}
+          </Button>
+          <Button
+            variant="outline"
+            className={`h-11 ${className ?? ''}`}
+            loading={active === 'revert'}
+            loadingLabel={tb('reverting')}
+            disabled={busy}
+            onClick={() => run('revert', () => api.revert(booking.id, t('revertError')), t('reverted'))}
+          >
+            <RotateCcw aria-hidden="true" />
+            {t('revert')}
+          </Button>
+        </>
+      )}
       <Dialog open={open} onOpenChange={o => !busy && setOpen(o)}>
         <DialogTrigger asChild>
           <Button className={`h-11 ${className ?? ''}`}>

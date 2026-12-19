@@ -7,7 +7,7 @@ import type {
   PriorityEligibilityRes,
 } from '@/lib/api/core/data-contracts';
 import { callApi, type ApiResult } from '@/lib/api/problem';
-import type { BookingFilters } from './list-query';
+import { slotQuery, type BookingFilters } from './list-query';
 import type { BookingQueue, Fee, KtmbCheck, ManualCompletion, OwnerScope, PriorityEligibility } from './model';
 
 type BookingClient = Pick<
@@ -28,13 +28,23 @@ type BookingClient = Pick<
   | 'vFeeDetail'
 >;
 
+type WireQueueSlots = { slots?: { time?: string; position?: number | null; total?: number | null }[] | null };
+
 export function toBookingQueue(res: BookingQueueRes): BookingQueue {
+  const slots = (res as BookingQueueRes & WireQueueSlots).slots;
   return {
     status: res.status,
     position: res.position,
     total: res.total,
     priorityTotal: res.priorityTotal,
     normalTotal: res.normalTotal,
+    ...(Array.isArray(slots) && slots.length > 0
+      ? {
+          slots: slots
+            .filter(s => typeof s.time === 'string')
+            .map(s => ({ time: s.time as string, position: s.position ?? null, total: s.total ?? null })),
+        }
+      : {}),
   };
 }
 
@@ -72,6 +82,7 @@ export function toBookingCountQuery(f: BookingFilters) {
     Time: f.time,
     PassengerName: f.passengerName,
     PassportNumber: f.passportNumber,
+    ...slotQuery(f),
   };
 }
 
@@ -93,8 +104,13 @@ export function bookingApi(client: BookingClient = browserApi()) {
     async revert(id: string, failure: string): Promise<ApiResult<null>> {
       return discard(await callApi(() => client.vBookingRevertCreate(id, '1.0', { force: true }), failure));
     },
-    async cancel(id: string, scope: OwnerScope, failure: string): Promise<ApiResult<null>> {
-      return discard(await callApi(() => client.vBookingCancelCreate(id, '1.0', scope), failure));
+    /**
+     * `acceptLoss`: staff end a pay-started several-times booking from manual intervention (money back, no claim that
+     * KTMB issued nothing); zinc refuses it without the flag. Sent only then, so every other cancel is unchanged.
+     */
+    async cancel(id: string, scope: OwnerScope, failure: string, acceptLoss = false): Promise<ApiResult<null>> {
+      const query = acceptLoss ? { ...scope, acceptLoss: true } : scope;
+      return discard(await callApi(() => client.vBookingCancelCreate(id, '1.0', query), failure));
     },
     async terminate(id: string, scope: OwnerScope, failure: string): Promise<ApiResult<null>> {
       return discard(await callApi(() => client.vBookingTerminateCreate(id, '1.0', scope), failure));

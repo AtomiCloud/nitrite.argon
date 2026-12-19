@@ -7,6 +7,7 @@ import {
   pageItems,
   parseFilters,
   parsePage,
+  slotQuery,
   totalPages,
   clampPage,
   withFilter,
@@ -44,6 +45,8 @@ describe('parseFilters', () => {
       sortBy: 'BuyTime',
       passengerName: 'tan',
       passportNumber: 'K12',
+      multiSlot: 'true',
+      partyId: '3f2a9c10-0000-4000-8000-000000000001',
       page: '3',
     });
     // Assert
@@ -56,8 +59,25 @@ describe('parseFilters', () => {
       sortBy: 'BuyTime',
       passengerName: 'tan',
       passportNumber: 'K12',
+      multiSlot: 'true',
+      partyId: '3f2a9c10-0000-4000-8000-000000000001',
       page: 3,
     });
+  });
+  it('keeps the several-times filters only when they are well formed', () => {
+    // Arrange + Act
+    const f = parseFilters({ multiSlot: 'yes', partyId: "x'; drop" });
+    // Assert
+    expect(f.multiSlot).toBe('');
+    expect(f.partyId).toBe('');
+  });
+  it("writes the several-times filters to the query string and into zinc's query only when set", () => {
+    // Arrange
+    const set = { ...EMPTY_FILTERS, multiSlot: 'true' as const, partyId: 'abcdef12-0000' };
+    // Act + Assert
+    expect(bookingsHref(set)).toBe('/bookings?multiSlot=true&partyId=abcdef12-0000');
+    expect(slotQuery(set)).toEqual({ MultiSlot: true, PartyId: 'abcdef12-0000' });
+    expect(slotQuery(EMPTY_FILTERS)).toEqual({});
   });
   it('drops garbage (bad date/direction/time/sort) instead of passing it to zinc', () => {
     // Arrange: inputs are inline

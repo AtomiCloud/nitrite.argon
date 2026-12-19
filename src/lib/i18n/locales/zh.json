@@ -664,6 +664,32 @@
       "badge": "等待 KTMB 开放",
       "noticeTitle": "KTMB 尚未开放此日期",
       "noticeBody": "您仍然可以预订——KTMB 一开放，我们就会立即开始购票。"
+    },
+    "slots": {
+      "watching": "正在关注 {times}",
+      "listed": "时间：{times}",
+      "bought": "已购买 {time}",
+      "notWatched": "不再关注",
+      "listLabel": "此行程的时间",
+      "queueLabel": "您在每个时间的排位",
+      "next": "下一个就轮到您",
+      "place": "第 {position} 位，共 {total} 位",
+      "gone": "目前不在排队中",
+      "more": "（+{count}）",
+      "adminTooltip": "所有时间：{times}。同行组：{party}",
+      "adminTitle": "多个时间",
+      "requested": "要求的时间",
+      "accepted": "仍接受的时间",
+      "pinned": "已被同行组锁定在一个时间",
+      "attempt": "尝试购买的时间",
+      "payStarted": "已开始付款",
+      "payNotStarted": "尚未开始",
+      "party": "同行组",
+      "partyMembers": "查看同行组",
+      "fenceNote": "{time} 已开始付款，因此此预订不会再为其他班次重新开启。请用车票完成它，或在核对 KTMB 的 {time} 之后结束它（退款）。",
+      "filterMulti": "仅多个时间",
+      "filterParty": "同行组编号",
+      "attemptId": "尝试编号"
     }
   },
   "discounts": {

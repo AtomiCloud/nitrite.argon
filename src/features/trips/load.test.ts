@@ -18,6 +18,8 @@ const filters = {
   sortBy: 'date' as never,
   passengerName: '',
   passportNumber: '',
+  multiSlot: '' as const,
+  partyId: '',
   page: 1,
 };
 

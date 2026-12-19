@@ -10,6 +10,31 @@
     "walletBalance": "余额 {amount}",
     "walletShort": "还差 {amount}",
     "fieldOk": "填写无误",
-    "cardRowLabel": "已保存的卡"
+    "cardRowLabel": "已保存的卡",
+    "multiSlot": {
+      "title": "其他合适的时间",
+      "hint": "可以早一点或晚一点出发吗？同一天最多再加 {count} 个时间。哪个班次先有座位，我们就买哪个。",
+      "add": "添加其他时间",
+      "change": "更改时间",
+      "sheetBody": "在 {date} 最多再选 {count} 个时间。您仍然只会得到一张车票，买到的是最先有座位的那个时间。",
+      "pickMore": "{count, plural, other {还可以再选 # 个时间}}",
+      "limitReached": "已达上限：一共 {max} 个时间。",
+      "differentPrice": "价格不同",
+      "priceUnknown": "暂无价格",
+      "empty": "这一天没有其他可选的时间。",
+      "loadError": "无法加载时间，请重试。",
+      "retry": "重试",
+      "done": "完成",
+      "clear": "全部清除",
+      "summary": "我们会买最先有座位的那个。您只会得到一张车票。",
+      "noBoost": "列出多个时间时，无法使用优先加速。",
+      "cardOnly": "多个时间只能用银行卡付款。",
+      "dropExtras": "只用 {time}",
+      "party": {
+        "title": "让我们坐同一班车",
+        "limit": "所有人坐同一班车。如果不是每个人都有座位，没有座位的人会获得退款。",
+        "offLimit": "每个人单独预订，所以可能会坐不同的班次。"
+      }
+    }
   }
 }

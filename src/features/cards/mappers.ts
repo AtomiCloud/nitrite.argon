@@ -37,6 +37,9 @@ export type WireFeatures = {
   maxLinesPerSubmit?: number;
   payNowEnabled?: boolean;
   payNowBookings?: boolean;
+  multiSlot?: boolean;
+  partyTogether?: boolean;
+  maxSlotsPerLine?: number;
 };
 
 const STATUSES: readonly CardStatus[] = ['Pending', 'Active', 'Invalid', 'Removed'];
@@ -70,6 +73,9 @@ export function toCardSetup(r: WireSetup): CardSetup {
 }
 
 export function toPaymentFeatures(r: WireFeatures): PaymentFeatures {
+  // zinc sends maxSlotsPerLine as 0 while multi-time is off; a flag with no room for an extra time is off too
+  const max = Number.isInteger(r.maxSlotsPerLine) ? Math.min(5, Math.max(0, r.maxSlotsPerLine as number)) : 0;
+  const multiSlot = r.multiSlot === true && max >= 2;
   return {
     card: r.cardEnabled === true,
     cardBookings: r.cardBookings === true,
@@ -82,6 +88,9 @@ export function toPaymentFeatures(r: WireFeatures): PaymentFeatures {
         ? Math.min(10, Math.max(1, r.maxLinesPerSubmit as number))
         : 0,
     payNowBookings: r.payNowBookings === true,
+    multiSlot,
+    partyTogether: multiSlot && r.partyTogether === true,
+    maxSlotsPerLine: multiSlot ? max : 0,
   };
 }
 

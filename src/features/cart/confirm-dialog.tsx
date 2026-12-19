@@ -21,6 +21,8 @@ import { problemMessage } from '@/lib/api/problem';
 import { startNavProgress } from '@/lib/loading';
 import { brand } from '@/lib/brand';
 import type { PendingAttempt } from '@/features/purchase/attempt';
+import { SlotsSummary, TimesList } from '@/features/multislot/other-times';
+import { isMultiTime } from '@/features/multislot/times';
 import { cartApi, type CartPort } from './api';
 import { clearUnresolved, decodeConfirmed, markUnresolved, readUnresolved, type ConfirmedCart } from './attempt';
 import type { CartMethod } from './model';
@@ -203,13 +205,15 @@ export function CartConfirmDialog({
           {lines.map(l => (
             <li key={l.id} className="bg-muted rounded-xl p-3 text-sm">
               <span className="block font-semibold">
-                {f.calendarDate(lineDate(l), { dateStyle: 'medium' })} · {f.clock(l.time, { hourCycle: 'h12' })}
+                {f.calendarDate(lineDate(l), { dateStyle: 'medium' })} ·{' '}
+                {isMultiTime(l) ? <TimesList trip={l} /> : f.clock(l.time, { hourCycle: 'h12' })}
               </span>
               <span className="block">
                 {l.direction === 'WToJ' ? brand.stations.woodlands : brand.stations.jb} →{' '}
                 {l.direction === 'WToJ' ? brand.stations.jb : brand.stations.woodlands}
               </span>
               <span className="text-muted-foreground block break-words">{l.passenger.fullName}</span>
+              {isMultiTime(l) ? <SlotsSummary trip={l} className="mt-1" /> : null}
               {l.priority ? <span className="text-warning-soft-foreground block text-xs">{tl('boost')}</span> : null}
             </li>
           ))}

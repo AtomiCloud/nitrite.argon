@@ -188,3 +188,38 @@ describe('removePaid with an edited trip', () => {
     expect(readCart('u1', s).map(l => l.passenger.fullName)).toEqual(['LIM MEI LING']);
   });
 });
+
+describe('cart store: several times', () => {
+  it('keeps the other times and the group switch through storage, and drops a damaged list', () => {
+    // Arrange
+    const s = memory();
+    const multi = line({ alternativeTimes: ['09:00:00', '09:30:00'], together: false });
+    // Act
+    writeCart('u1', [multi], s);
+    // Assert
+    expect(readCart('u1', s)).toEqual([multi]);
+    expect(parseCart(JSON.stringify([line({ alternativeTimes: 'x' as never })]))).toEqual([]);
+    expect(parseCart(JSON.stringify([line({ alternativeTimes: [5] as never })]))).toEqual([]);
+  });
+
+  it('treats a shared time as the same booking for the same passenger', () => {
+    // Arrange
+    const a = line({ alternativeTimes: ['09:00:00'] });
+    // Act + Assert
+    expect(sameBooking(a, line({ time: '09:00:00' }))).toBe(true);
+    expect(sameBooking(a, line({ time: '18:00:00' }))).toBe(false);
+    expect(addLine([{ ...a, id: 'x' }], line({ time: '09:00:00' }), 5, 'y')).toEqual({
+      ok: false,
+      reason: 'duplicate',
+    });
+  });
+
+  it('removes the fields when the last other time goes', () => {
+    // Arrange
+    const lines = [line({ alternativeTimes: ['09:00:00'], together: true })];
+    // Act
+    const [next] = updateLine(lines, 'a', { alternativeTimes: [] });
+    // Assert
+    expect('alternativeTimes' in next || 'together' in next).toBe(false);
+  });
+});

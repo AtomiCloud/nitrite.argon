@@ -65,7 +65,11 @@
       "completeNoCharge": "完成（不扣款）",
       "completedCollected": "预订已完成（已扣收保留金额）",
       "completedHeld": "预订已完成（保留金额继续冻结）",
-      "completeError": "完成预订失败"
+      "completeError": "完成预订失败",
+      "refundAnyway": "仍然退款",
+      "refundAnywayTitle": "仍然为这位乘客退款吗？",
+      "refundAnywayBody": "客户会拿回他们的钱。我们无法确定 KTMB 是否已出票。",
+      "refundAnywayAck": "{time} 的 KTMB 车票可能仍然存在；在 {until} 之前，我们会继续禁止这位乘客预订其他时间。"
     },
     "passengers": {
       "count": "{count, plural, =0 {没有已保存的乘客} other {已保存 # 位乘客}}",

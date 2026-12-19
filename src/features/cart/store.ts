@@ -1,6 +1,7 @@
 import type { CartLine } from './model';
 import type { PassengerDetails } from '@/features/purchase/model';
 import { cartSignature } from './line-view';
+import { timesOverlap } from '@/features/multislot/times';
 
 /**
  * The cart lives in the browser (localStorage), one per signed-in user, and is cleared when the payment succeeds.
@@ -51,7 +52,10 @@ function isLine(v: unknown): v is CartLine {
     (l.direction === 'WToJ' || l.direction === 'JToW') &&
     isPassenger(l.passenger) &&
     typeof l.priority === 'boolean' &&
-    typeof l.canBoost === 'boolean'
+    typeof l.canBoost === 'boolean' &&
+    (l.alternativeTimes === undefined ||
+      (Array.isArray(l.alternativeTimes) && l.alternativeTimes.every(x => isStr(x) && CLOCK.test(x)))) &&
+    (l.together === undefined || typeof l.together === 'boolean')
   );
 }
 
@@ -123,12 +127,16 @@ export function removePaid(userId: string, paid: CartLine[], s?: Store | null): 
   );
 }
 
-/** One passenger on one train: the same key zinc's duplicate_line / already_booked rules use. */
-export function sameBooking(a: Pick<CartLine, 'date' | 'time' | 'direction' | 'passenger'>, b: typeof a): boolean {
+/**
+ * One passenger on one train: the same key zinc's duplicate_line / already_booked rules use. With several times it is
+ * any shared time (zinc compares the REQUESTED time sets: a passenger gets one ticket for one date and direction).
+ */
+export function sameBooking(
+  a: Pick<CartLine, 'date' | 'time' | 'direction' | 'passenger' | 'alternativeTimes'>,
+  b: typeof a,
+): boolean {
   return (
-    a.date === b.date &&
-    a.time === b.time &&
-    a.direction === b.direction &&
+    timesOverlap(a, b) &&
     a.passenger.passportNumber.trim().toUpperCase() === b.passenger.passportNumber.trim().toUpperCase()
   );
 }
@@ -144,8 +152,21 @@ export function addLine(lines: CartLine[], line: Omit<CartLine, 'id'>, max: numb
 
 export const removeLine = (lines: CartLine[], id: string): CartLine[] => lines.filter(l => l.id !== id);
 
-export function updateLine(lines: CartLine[], id: string, patch: Partial<Pick<CartLine, 'passenger' | 'priority'>>) {
-  return lines.map(l => (l.id === id ? { ...l, ...patch } : l));
+export function updateLine(
+  lines: CartLine[],
+  id: string,
+  patch: Partial<Pick<CartLine, 'passenger' | 'priority' | 'alternativeTimes' | 'together'>>,
+): CartLine[] {
+  return lines.map(l => {
+    if (l.id !== id) return l;
+    const next: CartLine = { ...l, ...patch };
+    // no extra times = an ordinary trip: the fields are left out, never stored as empty
+    if ((next.alternativeTimes?.length ?? 0) === 0) {
+      delete next.alternativeTimes;
+      delete next.together;
+    }
+    return next;
+  });
 }
 
 /** A new random line id. */

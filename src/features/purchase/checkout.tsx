@@ -25,6 +25,13 @@ import { startNavProgress } from '@/lib/loading';
 import { ReleaseNotice } from '@/features/schedules/release-badge';
 import { schedulesHref, type Direction } from '@/features/schedules/query';
 import { AddedToCartDialog } from '@/features/cart/added-dialog';
+import { cartApi, type CartPort } from '@/features/cart/api';
+import { CartConfirmDialog, type CartConfirming } from '@/features/cart/confirm-dialog';
+import { OtherTimes } from '@/features/multislot/other-times';
+import type { SlotChipsPort } from '@/features/multislot/chips-api';
+import { type MultiSlotOffer } from '@/features/multislot/times';
+import { problemKey } from '@/features/cart/line-view';
+import type { CartLine } from '@/features/cart/model';
 import { addLine, newLineId, readCart, writeCart } from '@/features/cart/store';
 import { ConfirmDialog } from './confirm-dialog';
 import { MethodChip } from './method-chip';
@@ -60,6 +67,11 @@ export interface CheckoutProps {
   airwallexEnv?: AirwallexEnv;
   /** several trips in one checkout: set when zinc has it on and this booking is for the signed-in user */
   cart?: { userId: string; max: number } | null;
+  /** several times for this trip (zinc multiSlot, paid by card); null/absent = hidden entirely */
+  multiSlot?: MultiSlotOffer | null;
+  /** injectable for tests */
+  slotsPort?: SlotChipsPort;
+  cartPort?: CartPort;
   /** injectable for tests */
   cardApi?: CardApi;
   /** when the server rendered this (changes on every refresh): the server's card then wins over the local one */
@@ -87,6 +99,9 @@ export function Checkout({
   options,
   card: initialCard = null,
   cart = null,
+  multiSlot = null,
+  slotsPort,
+  cartPort,
   airwallexEnv = 'demo',
   cardApi,
   loadedAt = 0,
@@ -97,6 +112,8 @@ export function Checkout({
   const tc = useTranslations('cards');
   const tx = useTranslations('purchaseFlow');
   const tcart = useTranslations('cart');
+  const tm = useTranslations('purchaseFlow.multiSlot');
+  const tBusy = useTranslations('busy');
   const f = useFormat();
   const router = useRouter();
   const ids = useId();
@@ -118,6 +135,13 @@ export function Checkout({
   const [selected, setSelected] = useState<string | null>(null);
   const [save, setSave] = useState(false);
   const [priorityOptIn, setPriorityOptIn] = useState(false);
+  // other times for this trip (several times: paid by card, one ticket, no boost)
+  const [extras, setExtras] = useState<string[]>([]);
+  const multi = multiSlot != null && extras.length > 0;
+  const [multiConfirm, setMultiConfirm] = useState<CartConfirming | null>(null);
+  const [slotProblems, setSlotProblems] = useState<string[]>([]);
+  const [quoting, setQuoting] = useState(false);
+  const quoteSeq = useRef(0);
   const [confirming, setConfirming] = useState<{
     passenger: PassengerInput;
     cost: number;
@@ -129,7 +153,7 @@ export function Checkout({
   const cardRef = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<PayMethod | null>(options.initial);
   // the server can change what is allowed (a flag switched off, ...) while this page stays open: follow it
-  const method = effectiveMethod(picked, options);
+  const method = multi && options.card ? 'card' : effectiveMethod(picked, options);
   const [card, setCard] = useState<SavedCard | null>(initialCard);
   // the card on the server changed (the page refreshed after a removal or a replacement): the server wins over
   // what this page remembers, otherwise a removed card keeps enabling Review until a full reload
@@ -155,6 +179,8 @@ export function Checkout({
     if (method !== 'card') resetRef.current();
   }, [method]);
   function pick(m: PayMethod) {
+    // several times are paid by card only: the wallet stays unpicked while they are listed
+    if (multi && m === 'wallet') return;
     setPicked(m);
   }
 
@@ -191,7 +217,9 @@ export function Checkout({
   // a boost is offered on a card checkout too: the purchase sends the fee the customer approved and zinc refuses the
   // boost (nothing charged) if the fee is different by then, e.g. a free boost that turned paid
   const byCard = method === 'card';
-  const priorityOffered = eligibility.eligible && eligibility.fee != null;
+  const boostable = eligibility.eligible && eligibility.fee != null;
+  // a boost and several times do not go together (zinc: priority_unavailable)
+  const priorityOffered = boostable && !multi;
   const priorityFee = priorityOptIn && priorityOffered ? (eligibility.fee ?? 0) : 0;
   const total = cost.final + priorityFee;
   // the wallet gate only applies to a wallet purchase: a card is charged later, when the seat is secured
@@ -252,6 +280,10 @@ export function Checkout({
       cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    if (multi) {
+      void reviewMulti(validation.value);
+      return;
+    }
     if (!affordable || quote.length === 0) {
       walletRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
@@ -259,6 +291,53 @@ export function Checkout({
     // Freeze exactly what the customer is approving; a live refresh behind
     // the dialog must not silently replace it.
     setConfirming({ passenger: validation.value, cost: cost.final, quote, method });
+  }
+
+  /** this trip as one cart line (the same shape the cart submits) */
+  function asLine(v: PassengerInput, id: string): CartLine {
+    return {
+      id,
+      date: query.date,
+      time: query.time,
+      direction: query.direction,
+      passenger: {
+        fullName: v.fullName,
+        gender: v.gender,
+        passportNumber: v.passportNumber,
+        passportExpiry: toZincDateString(v.passportExpiry),
+      },
+      priority: false,
+      canBoost: boostable,
+      alternativeTimes: extras,
+    };
+  }
+
+  /** several times are booked through zinc's quote-lines / submit-lines (one line): price it, then confirm */
+  async function reviewMulti(v: PassengerInput) {
+    if (cart == null || quoting) return;
+    const mine = ++quoteSeq.current;
+    setQuoting(true);
+    setSlotProblems([]);
+    const line = asLine(v, newLineId());
+    const r = await (cartPort ?? cartApi()).quote(cart.userId, [line], tcart('summary.quoteFailed'));
+    if (mine !== quoteSeq.current) return;
+    setQuoting(false);
+    if (!r.ok) {
+      toast.error(problemMessage(r.problem));
+      return;
+    }
+    const q = r.data.lines[0];
+    if (q == null || q.problems.length > 0) {
+      setSlotProblems(q?.problems ?? ['other']);
+      return;
+    }
+    setMultiConfirm({
+      lines: [line],
+      costs: [q.cost],
+      total: r.data.total,
+      totalAmount: r.data.totalAmount,
+      method: 'card',
+    });
   }
 
   // how many trips the cart holds right after this one was added (opens the "added" sheet)
@@ -286,7 +365,8 @@ export function Checkout({
           passportExpiry: toZincDateString(v.passportExpiry),
         },
         priority: priorityOptIn && priorityOffered,
-        canBoost: priorityOffered,
+        canBoost: boostable,
+        ...(multi ? { alternativeTimes: extras } : {}),
       },
       cart.max,
       newLineId(),
@@ -325,6 +405,8 @@ export function Checkout({
       onClick={review}
       data-testid="review"
       disabled={method == null}
+      loading={quoting}
+      loadingLabel={tBusy('loading')}
     >
       {byCard ? tf('reviewBook') : tf('review')}
     </Button>
@@ -371,6 +453,44 @@ export function Checkout({
             {awaitingRelease ? (
               <div className="mt-4">
                 <ReleaseNotice />
+              </div>
+            ) : null}
+            {multiSlot != null && cart != null ? (
+              <div className="mt-4 border-t pt-4">
+                <OtherTimes
+                  trip={{ date: query.date, direction: query.direction, time: query.time, alternativeTimes: extras }}
+                  ownPrice={cost.final}
+                  max={multiSlot.max}
+                  port={slotsPort}
+                  onChange={next => {
+                    setExtras(next);
+                    setSlotProblems([]);
+                    // several times are paid by card, with no boost
+                    if (next.length > 0) {
+                      setPicked('card');
+                      setPriorityOptIn(false);
+                    }
+                  }}
+                />
+                {multi && boostable ? (
+                  <p className="text-muted-foreground mt-2 text-sm" data-testid="slots-no-boost">
+                    {tm('noBoost')}
+                  </p>
+                ) : null}
+                {multi && options.wallet ? (
+                  <p className="text-muted-foreground mt-2 text-sm" data-testid="slots-card-only">
+                    {tm('cardOnly')}
+                  </p>
+                ) : null}
+                {slotProblems.length > 0 ? (
+                  <ul className="mt-3 flex flex-col gap-1" data-testid="slots-problems">
+                    {slotProblems.map(p => (
+                      <li key={p} role="alert" className="text-destructive text-sm font-semibold">
+                        {tcart(`problems.${problemKey(p)}`)}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             ) : null}
           </section>
@@ -581,6 +701,22 @@ export function Checkout({
         count={added}
         onClose={() => setAdded(null)}
         anotherHref={schedulesHref(query.date, query.direction)}
+      />
+
+      <CartConfirmDialog
+        open={multiConfirm != null}
+        onOpenChange={open => {
+          if (!open) setMultiConfirm(null);
+        }}
+        confirming={multiConfirm}
+        userId={cart?.userId ?? query.userId}
+        valid={multiConfirm == null || (multi && cardReady)}
+        onChanged={() => {
+          setMultiConfirm(null);
+          router.refresh();
+        }}
+        onResolved={() => setMultiConfirm(null)}
+        port={cartPort}
       />
 
       <ConfirmDialog

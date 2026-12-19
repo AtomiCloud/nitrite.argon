@@ -53,6 +53,11 @@
       "priority_unavailable": "The priority boost is not available now.",
       "priority_full": "The priority slots for this train are full.",
       "price_changed": "The price changed.",
+      "multi_slot_unavailable": "Several times for one trip are not available now. Keep just one time.",
+      "party_unavailable": "Keeping everyone on the same train is not available now.",
+      "slots_price_differs": "These times cost different prices. Keep only times with the same price.",
+      "party_mismatch": "To stay on the same train, everyone needs the same date, direction and times.",
+      "payment_method_unavailable": "Several times can only be paid by card.",
       "other": "This trip cannot be booked."
     },
     "pay": {

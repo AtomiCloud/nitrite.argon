@@ -16,6 +16,12 @@ export interface PaymentFeatures {
   maxLinesPerSubmit: number;
   /** PayNow orders: pay a booking (or a whole cart) with one QR */
   payNowBookings: boolean;
+  /** several times for ONE trip: the customer lists up to maxSlotsPerLine times and we buy the first that frees up */
+  multiSlot: boolean;
+  /** "keep us on the same train" for passengers who share the same times (only ever on with multiSlot) */
+  partyTogether: boolean;
+  /** the most times one trip may list, its own included (0 while multi-time is off) */
+  maxSlotsPerLine: number;
 }
 
 /** Everything off: the safe answer when zinc cannot say. */
@@ -28,6 +34,9 @@ export const NO_FEATURES: PaymentFeatures = {
   multiTripSubmit: false,
   maxLinesPerSubmit: 0,
   payNowBookings: false,
+  multiSlot: false,
+  partyTogether: false,
+  maxSlotsPerLine: 0,
 };
 
 export type CardStatus = 'Pending' | 'Active' | 'Invalid' | 'Removed' | 'Unknown';

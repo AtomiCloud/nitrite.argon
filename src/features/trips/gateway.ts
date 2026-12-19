@@ -11,7 +11,7 @@ import { callApi, type ApiResult } from '@/lib/api/problem';
 import { zincApi } from '@/lib/api/server';
 import { toDaySchedule } from '@/features/schedules/mappers';
 import type { DaySchedule } from '@/features/schedules/model';
-import { PAGE_SIZE, type BookingFilters } from './list-query';
+import { PAGE_SIZE, slotQuery, type BookingFilters } from './list-query';
 import type { Booking, BookingWithUser, BookingPassenger, BookingUser, Passenger } from './model';
 
 /** What the trips loaders need from the outside world; zinc implements it, tests inject fakes. */
@@ -44,7 +44,20 @@ export function toBookingPassenger(res: BookingPassengerRes): BookingPassenger {
   };
 }
 
+/** zinc's several-times fields: present on those bookings only (the generated client does not know them yet). */
+type WireSlots = {
+  slotOptions?: string[] | null;
+  acceptedTimes?: string[] | null;
+  partyId?: string | null;
+  payStartedAt?: string | null;
+  paymentAttemptId?: string | null;
+};
+
+const times = (v: unknown): string[] | undefined =>
+  Array.isArray(v) && v.length > 0 ? v.filter((x): x is string => typeof x === 'string') : undefined;
+
 export function toBooking(res: BookingPrincipalRes): Booking {
+  const w = res as BookingPrincipalRes & WireSlots;
   return {
     id: res.id,
     userId: res.userId,
@@ -68,6 +81,12 @@ export function toBooking(res: BookingPrincipalRes): Booking {
     cardLast4: res.cardLast4,
     refundState: res.refundState,
     refundAmount: res.refundAmount,
+    // left out entirely on an ordinary booking
+    ...(times(w.slotOptions) ? { slotOptions: times(w.slotOptions) } : {}),
+    ...(times(w.acceptedTimes) ? { acceptedTimes: times(w.acceptedTimes) } : {}),
+    ...(w.partyId ? { partyId: w.partyId } : {}),
+    ...(w.payStartedAt ? { payStartedAt: w.payStartedAt } : {}),
+    ...(w.partyId || times(w.slotOptions) ? { paymentAttemptId: w.paymentAttemptId ?? null } : {}),
   };
 }
 
@@ -100,6 +119,7 @@ export function toBookingListQuery(f: BookingFilters) {
     Time: f.time,
     PassengerName: f.passengerName,
     PassportNumber: f.passportNumber,
+    ...slotQuery(f),
     ...(f.sortBy === '' ? {} : { SortBy: f.sortBy }),
     Limit: PAGE_SIZE,
     Skip: (f.page - 1) * PAGE_SIZE,

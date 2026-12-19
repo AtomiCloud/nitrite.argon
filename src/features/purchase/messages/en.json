@@ -10,6 +10,31 @@
     "walletBalance": "{amount} balance",
     "walletShort": "Short by {amount}",
     "fieldOk": "Looks good",
-    "cardRowLabel": "Card on file"
+    "cardRowLabel": "Card on file",
+    "multiSlot": {
+      "title": "Other times that work for you",
+      "hint": "Can you go earlier or later? Add up to {count} more times on the same day. We buy the first one that frees up.",
+      "add": "Add other times",
+      "change": "Change times",
+      "sheetBody": "Pick up to {count} more times on {date}. You still get one ticket, at whichever time frees up first.",
+      "pickMore": "{count, plural, one {You can pick # more time} other {You can pick # more times}}",
+      "limitReached": "That is the most: {max} times in all.",
+      "differentPrice": "Different price",
+      "priceUnknown": "Price not available",
+      "empty": "No other times are open on this day.",
+      "loadError": "We could not load the times. Try again.",
+      "retry": "Try again",
+      "done": "Done",
+      "clear": "Clear all",
+      "summary": "we buy the first one that frees up. You get one ticket.",
+      "noBoost": "The priority boost is not available when you list several times.",
+      "cardOnly": "Several times are paid by card.",
+      "dropExtras": "Only use {time}",
+      "party": {
+        "title": "Keep us on the same train",
+        "limit": "Everyone goes on the same train. If not everyone gets a seat, the ones without a seat are refunded.",
+        "offLimit": "Each person is booked on their own, so you may end up on different trains."
+      }
+    }
   }
 }

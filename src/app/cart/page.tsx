@@ -5,6 +5,7 @@ import { paymentFeatures, zincCardGateway } from '@/features/cards/gateway';
 import { CartView } from '@/features/cart/cart-view';
 import { cartMethods } from '@/features/cart/methods';
 import { zincPurchaseGateway } from '@/features/purchase/gateway';
+import { multiSlotOffer } from '@/features/multislot/times';
 import { renderStamp } from '@/features/purchase/load';
 import { requireViewer } from '@/lib/auth/viewer';
 import { airwallexEnv } from '@/lib/env.server';
@@ -45,6 +46,7 @@ export default async function CartPage() {
       card={saved.ok ? saved.data : null}
       airwallexEnv={airwallexEnv()}
       loadedAt={renderStamp()}
+      multiSlot={multiSlotOffer(features)}
     />
   );
 }

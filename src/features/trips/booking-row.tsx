@@ -17,6 +17,7 @@ import { ScopedAccessButton } from '@/features/pii/scoped-access';
 import { ManualInterventionActions, RevertButton } from './admin-actions';
 import { CancelDialog } from './cancel-dialog';
 import { QueuePosition } from './queue-position';
+import { AdminTimes, SlotsLine } from './slots-view';
 import { canTerminate, isQueued } from './status';
 import { TerminateDialog } from './terminate-dialog';
 import { PriorityBadge, RouteTitle, StatusNote, StatusPill } from './trip-bits';
@@ -122,7 +123,7 @@ export function BookingRow({
             <span className="sr-only">
               {date ? f.calendarDate(date, { weekday: 'short', day: 'numeric', month: 'short' }) : b.date} ·{' '}
             </span>
-            {b.time ? f.clock(b.time, { hourCycle: 'h12' }) : ''}
+            {actor.isAdmin ? <AdminTimes booking={b} /> : b.time ? f.clock(b.time, { hourCycle: 'h12' }) : ''}
           </span>
           <span className="mt-1 block text-sm font-semibold">
             <RouteTitle direction={b.direction} className="lg:flex-nowrap" />
@@ -174,6 +175,7 @@ export function BookingRow({
           <StatusPill status={b.status} className="whitespace-normal" />
           {b.priority ? <PriorityBadge /> : null}
         </div>
+        <SlotsLine booking={b} />
         <StatusNote
           booking={b}
           card={actor.card ?? null}
@@ -217,7 +219,9 @@ export function BookingRow({
             />
           </>
         ) : null}
-        {b.status === 'Buying' && actor.isAdmin ? <RevertButton booking={b} className={ACTION} /> : null}
+        {b.status === 'Buying' && actor.isAdmin && !b.payStartedAt ? (
+          <RevertButton booking={b} className={ACTION} />
+        ) : null}
         {actor.isAdmin && b.status === 'RequireManualIntervention' ? (
           <>
             {masked ? <ScopedAccessButton bookingId={b.id} status={b.status} className={cn('h-11', ACTION)} /> : null}

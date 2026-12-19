@@ -42,6 +42,28 @@ describe('trips api mappers', () => {
     expect(r).toEqual({ status: 'Pending', position: 3, total: 9, priorityTotal: 2, normalTotal: 7 });
   });
 
+  it('toBookingQueue carries the place at each watched time, and nothing for an ordinary booking', () => {
+    // Arrange
+    const multi = {
+      status: 'Pending',
+      position: 4,
+      total: 9,
+      slots: [
+        { time: '08:30:00', position: 4, total: 9 },
+        { time: '09:00:00', position: null, total: null },
+      ],
+    };
+    // Act
+    const a = toBookingQueue(multi as never);
+    const b = toBookingQueue({ status: 'Pending', position: 1, total: 1, slots: [] } as never);
+    // Assert
+    expect(a.slots).toEqual([
+      { time: '08:30:00', position: 4, total: 9 },
+      { time: '09:00:00', position: null, total: null },
+    ]);
+    expect('slots' in b).toBe(false);
+  });
+
   it('toKtmbCheck maps every owned field and drops unknown ones', () => {
     // Arrange
     const expected = Object.fromEntries(Object.entries(ktmbRes).filter(([k]) => k !== 'extra'));

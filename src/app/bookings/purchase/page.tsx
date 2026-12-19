@@ -8,6 +8,7 @@ import { paymentFeatures, zincCardGateway } from '@/features/cards/gateway';
 import { requireViewer } from '@/lib/auth/viewer';
 import { airwallexEnv } from '@/lib/env.server';
 import { one, type SearchParams } from '@/lib/search-params';
+import { multiSlotOffer } from '@/features/multislot/times';
 import { LivePricingRefresh } from '@/features/pricing/live-refresh';
 import { Checkout } from '@/features/purchase/checkout';
 import { loadPurchase, purchaseRedirect, renderStamp } from '@/features/purchase/load';
@@ -66,6 +67,8 @@ export default async function PurchasePage({ searchParams }: { searchParams: Sea
           canDeposit={features.walletTopUp}
           options={options}
           cart={cart}
+          // several times are paid by card, for the signed-in user's own booking: hidden entirely otherwise
+          multiSlot={cart != null && options.card ? multiSlotOffer(features) : null}
           card={saved.ok ? saved.data : null}
           airwallexEnv={airwallexEnv()}
           loadedAt={renderStamp()}

@@ -23,6 +23,16 @@ import { CardPaymentPanel } from '@/features/purchase/card-payment-panel';
 import { MethodChip } from '@/features/purchase/method-chip';
 import type { AirwallexEnv } from '@/lib/env.shared';
 import { cartApi, type CartPort } from './api';
+import { OtherTimes, PartySwitch, SlotsSummary, TimesList } from '@/features/multislot/other-times';
+import type { SlotChipsPort } from '@/features/multislot/chips-api';
+import {
+  groupTogether,
+  isMultiTime,
+  partyGroups,
+  resolveParty,
+  setGroupTogether,
+  type MultiSlotOffer,
+} from '@/features/multislot/times';
 import { CartConfirmDialog, type CartConfirming } from './confirm-dialog';
 import { cartSignature, latestTrip, lineDate, problemKey } from './line-view';
 import { effectiveCartMethod, type CartMethods } from './methods';
@@ -47,8 +57,11 @@ export interface CartViewProps {
   cardApi?: CardApi;
   /** when the server rendered this (changes on every refresh): the server's card then wins over the local one */
   loadedAt?: number;
+  /** several times for one trip (zinc Payment/features multiSlot); null = hidden entirely */
+  multiSlot?: MultiSlotOffer | null;
   /** injectable for tests */
   port?: CartPort;
+  slotsPort?: SlotChipsPort;
 }
 
 /**
@@ -64,18 +77,23 @@ export function CartView({
   airwallexEnv = 'demo',
   cardApi: cardApiOverride,
   loadedAt = 0,
+  multiSlot = null,
   port: portOverride,
+  slotsPort,
 }: CartViewProps) {
   const t = useTranslations('cart');
   const tu = useTranslations('cart.unconfirmed');
   const tc = useTranslations('cards');
   const tx = useTranslations('purchaseFlow');
   const tf = useTranslations('flow');
+  const tm = useTranslations('purchaseFlow.multiSlot');
   const f = useFormat();
   const router = useRouter();
   const ids = useId();
   const port = useMemo(() => portOverride ?? cartApi(), [portOverride]);
-  const { lines, ready } = useCart(userId);
+  const { lines: stored, ready } = useCart(userId);
+  // what zinc is asked: `together` resolved from the group switches (only on while zinc offers it)
+  const lines = useMemo(() => resolveParty(stored, multiSlot?.party === true), [stored, multiSlot?.party]);
   const sig = cartSignature(lines);
 
   // ---- price: zinc's quote-lines, re-asked whenever the trips change (or zinc moved the price) ----
@@ -314,6 +332,7 @@ export function CartView({
         ) : null}
 
         <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_22rem] md:items-start">
+          <div className="flex min-w-0 flex-col gap-4">
           <ul className="flex min-w-0 flex-col gap-4" data-testid="cart-lines" aria-label={t('title')}>
             {lines.map((l, i) => {
               const q = quote?.lines[i];
@@ -338,9 +357,16 @@ export function CartView({
                       <span className="text-muted-foreground text-sm">
                         {f.calendarDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}
                       </span>
-                      <span className="font-display tabular text-2xl leading-tight font-extrabold">
-                        {f.clock(l.time, { hourCycle: 'h12' })}
-                      </span>
+                      {isMultiTime(l) ? (
+                        <TimesList
+                          trip={l}
+                          className="font-display tabular text-xl leading-tight font-extrabold break-words"
+                        />
+                      ) : (
+                        <span className="font-display tabular text-2xl leading-tight font-extrabold">
+                          {f.clock(l.time, { hourCycle: 'h12' })}
+                        </span>
+                      )}
                       <span className="font-display font-bold">
                         {from} <span aria-hidden="true">→</span>
                         <span className="sr-only">{tf('to')}</span> {to}
@@ -351,7 +377,7 @@ export function CartView({
                       size="icon"
                       className="size-11 shrink-0"
                       aria-label={t('line.removeLabel', { when, name: l.passenger.fullName })}
-                      onClick={() => change(removeLine(lines, l.id))}
+                      onClick={() => change(removeLine(stored, l.id))}
                       data-testid="cart-remove"
                     >
                       <Trash2 className="size-5" aria-hidden="true" />
@@ -379,7 +405,40 @@ export function CartView({
                     </Button>
                   </div>
 
-                  {l.canBoost ? (
+                  {multiSlot != null ? (
+                    <OtherTimes
+                      trip={l}
+                      ownPrice={q?.ticket}
+                      max={multiSlot.max}
+                      port={slotsPort}
+                      testId="cart-other-times"
+                      onChange={extras =>
+                        change(
+                          updateLine(stored, l.id, {
+                            alternativeTimes: extras,
+                            // a boost and several times do not go together (zinc: priority_unavailable)
+                            ...(extras.length > 0 ? { priority: false } : {}),
+                          }),
+                        )
+                      }
+                    />
+                  ) : isMultiTime(l) ? (
+                    // zinc has several times off now, but this trip still lists them: say so and let them go
+                    <div className="flex flex-col gap-2" data-testid="cart-other-times-off">
+                      <SlotsSummary trip={l} className="bg-sky-soft text-sky-foreground rounded-xl px-3 py-2" />
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="w-fit"
+                        onClick={() => change(updateLine(stored, l.id, { alternativeTimes: [] }))}
+                        data-testid="cart-drop-extras"
+                      >
+                        {tm('dropExtras', { time: f.clock(l.time, { hourCycle: 'h12' }) })}
+                      </Button>
+                    </div>
+                  ) : null}
+
+                  {l.canBoost && !isMultiTime(l) ? (
                     <div className="flex items-center justify-between gap-3">
                       <label htmlFor={`${ids}-${l.id}`} className="flex items-center gap-2 text-sm font-medium">
                         <Zap className="size-4" aria-hidden="true" />
@@ -388,7 +447,7 @@ export function CartView({
                       <Switch
                         id={`${ids}-${l.id}`}
                         checked={l.priority}
-                        onCheckedChange={v => change(updateLine(lines, l.id, { priority: v }))}
+                        onCheckedChange={v => change(updateLine(stored, l.id, { priority: v }))}
                         aria-label={t('line.boostLabel', { when, name: l.passenger.fullName })}
                         data-testid="cart-boost"
                       />
@@ -433,6 +492,18 @@ export function CartView({
               );
             })}
           </ul>
+
+          {multiSlot?.party
+            ? partyGroups(stored).map(group => (
+                <PartySwitch
+                  key={group.map(l => l.id).join('+')}
+                  names={group.map(l => l.passenger.fullName)}
+                  checked={groupTogether(group)}
+                  onChange={on => change(setGroupTogether(stored, group, on))}
+                />
+              ))
+            : null}
+          </div>
 
           <aside className="flex min-w-0 flex-col gap-4 md:sticky md:top-24">
             <section aria-labelledby={`${ids}-sum`} className="surface p-5">
@@ -567,7 +638,7 @@ export function CartView({
           passengers={passengers}
           onClose={() => setEditing(null)}
           onSave={(id, passenger) => {
-            change(updateLine(lines, id, { passenger }));
+            change(updateLine(stored, id, { passenger }));
             setEditing(null);
           }}
         />

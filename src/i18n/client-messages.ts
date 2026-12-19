@@ -26,6 +26,7 @@ export const CUSTOMER_NAMESPACES = [
   'bookings.list',
   'bookings.purchase',
   'bookings.release',
+  'bookings.slots',
   'calendar',
   'cards',
   'cart',

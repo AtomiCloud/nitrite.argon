@@ -53,6 +53,11 @@
       "priority_unavailable": "现在无法使用优先加速。",
       "priority_full": "这个班次的优先名额已满。",
       "price_changed": "价格有变动。",
+      "multi_slot_unavailable": "现在无法为一个行程列出多个时间。请只保留一个时间。",
+      "party_unavailable": "现在无法让大家坐同一班车。",
+      "slots_price_differs": "这些时间的价格不同。请只保留价格相同的时间。",
+      "party_mismatch": "要坐同一班车，大家需要相同的日期、方向和时间。",
+      "payment_method_unavailable": "多个时间只能用银行卡付款。",
       "other": "这个行程无法预订。"
     },
     "pay": {
