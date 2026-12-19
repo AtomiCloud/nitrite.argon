@@ -1,3 +1,15 @@
+## [1.23.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.22.0...v1.23.0) (2026-12-19)
+
+
+### ✨ Features ✨
+
+* **cart:** several trips in one cart, paid with ONE card payment ([#84](https://github.com/AtomiCloud/nitrite.argon/issues/84)) ([cff7b07](https://github.com/AtomiCloud/nitrite.argon/commit/cff7b07b098fb5b5106e295445413ab0afd7ba0a))
+
+
+### 🚀 Performance Improvement 🚀
+
+* **schedules:** load the empty-day mascot with the page and gate it ([#92](https://github.com/AtomiCloud/nitrite.argon/issues/92)) ([9b6470f](https://github.com/AtomiCloud/nitrite.argon/commit/9b6470f01c99d10fafe5afde4d6c5cde1ba72005)), closes [#88](https://github.com/AtomiCloud/nitrite.argon/issues/88)
+
 ## [1.22.0](https://github.com/AtomiCloud/nitrite.argon/compare/v1.21.2...v1.22.0) (2026-12-19)
 
 
