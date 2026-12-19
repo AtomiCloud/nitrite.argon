@@ -39,9 +39,11 @@ test.describe('landing', () => {
 
     const search = page.getByTestId('hero-search');
     const direction = search.getByRole('radiogroup', { name: 'Travel direction' });
-    await expect(direction.getByRole('radio', { name: 'Woodlands to JB Sentral' })).toBeChecked();
-    await pickRadio(direction.getByRole('radio', { name: 'JB Sentral to Woodlands' }));
-    await expect(direction.getByRole('radio', { name: 'Woodlands to JB Sentral' })).not.toBeChecked();
+    // a route is named by the words on it, so the names match exactly
+    const toJb = direction.getByRole('radio', { name: 'Woodlands to JB', exact: true });
+    await expect(toJb).toBeChecked();
+    await pickRadio(direction.getByRole('radio', { name: 'JB to Woodlands', exact: true }));
+    await expect(toJb).not.toBeChecked();
 
     await pickDay(page, search.getByLabel('Date'), sgtDate(5));
     await search.getByRole('button', { name: /secure my tickets/i }).click();

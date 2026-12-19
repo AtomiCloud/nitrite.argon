@@ -12,7 +12,11 @@ Owner, word for word: _"also the <==> button, please use how bunny booker does i
 - The same control now asks for the direction in both places: the landing hero search and Purchase Tickets
   (`/schedules`). One component, `src/features/schedules/direction-picker.tsx`.
 - English, Malay and Chinese; a real radiogroup (arrow keys move and choose, a direction is always chosen); 48px tap
-  targets; the unchosen route keeps a 7:1 contrast because both words are the choice.
+  targets.
+- Each route is named by the words on it, so a voice-control user says what is on screen. The full station names
+  ("JB Sentral") are its description.
+- The unchosen route keeps at least a 6.2:1 contrast in every palette, light and dark (6.98:1 in the light Seal
+  palette), because both words are the choice.
 
 ## Evidence, phones first
 
@@ -60,10 +64,13 @@ Owner, word for word: _"also the <==> button, please use how bunny booker does i
 ## Reproduce
 
 ```sh
-# before: main's code, with only the spec of this branch (it loads there: the "before" phase needs no new code)
-git switch main && git checkout feat/direction-segmented -- tests/e2e/direction-picker.screens.spec.ts
+# before: main's code, with only this branch's spec copied in (the "before" phase needs no new code)
+git switch main
+git show feat/direction-segmented:tests/e2e/direction-picker.screens.spec.ts > tests/e2e/direction-picker.screens.spec.ts
 SHOT_PHASE=before pnpm exec playwright test --project=screens tests/e2e/direction-picker.screens.spec.ts
+rm tests/e2e/direction-picker.screens.spec.ts
 # after: this branch
+git switch feat/direction-segmented
 SHOT_PHASE=after pnpm exec playwright test --project=screens tests/e2e/direction-picker.screens.spec.ts
 ```
 

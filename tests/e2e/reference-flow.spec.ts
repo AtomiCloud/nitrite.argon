@@ -46,8 +46,10 @@ test.describe('schedules', () => {
   test('choosing the other route and date chips navigate', async ({ page }) => {
     await page.goto(`/schedules?date=${sgtDate(3)}&direction=WToJ`);
     const direction = page.getByRole('radiogroup', { name: 'Travel direction' });
-    await expect(direction.getByRole('radio', { name: 'Woodlands to JB Sentral' })).toBeChecked();
-    await pickRadio(direction.getByRole('radio', { name: 'JB Sentral to Woodlands' }));
+    // a route is named by the words on it, so the names match exactly
+    const toJb = direction.getByRole('radio', { name: 'Woodlands to JB', exact: true });
+    await expect(toJb).toBeChecked();
+    await pickRadio(direction.getByRole('radio', { name: 'JB to Woodlands', exact: true }));
     await expect(page).toHaveURL(/direction=JToW/);
     await page.getByRole('radiogroup', { name: 'Travel date' }).getByRole('radio', { checked: false }).nth(2).click();
     await expect(page).not.toHaveURL(new RegExp(`date=${sgtDate(3)}&`));

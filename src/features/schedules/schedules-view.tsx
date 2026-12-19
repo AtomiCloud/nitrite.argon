@@ -111,6 +111,9 @@ export function SchedulesView({
             head={<SlotListHead />}
             label={tf('chooseDeparture')}
             busy={pending}
+            // the rows are still the previous choice: nothing in them can be used until the new list lands, by
+            // pointer (pointer-events-none) or by keyboard (inert: Tab skips the old Buy links)
+            inert={pending}
             className={cn(pending && 'pointer-events-none')}
           >
             {data.slots.map((slot, index) => (

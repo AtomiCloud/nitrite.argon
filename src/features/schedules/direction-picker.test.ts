@@ -26,7 +26,7 @@ const render = (props: Props, locale: Locale = 'en') =>
 const radios = (html: string) => [...html.matchAll(/<button[^>]*role="radio"[^>]*>[^<]*<\/button>/g)].map(([m]) => m);
 
 describe('DirectionPicker', () => {
-  it('is one radiogroup that both routes sit in, each written out in full for assistive technology', () => {
+  it('is one radiogroup that both routes sit in, each named by its own words and described by the full route', () => {
     // Arrange: inputs are inline
     // Act
     const html = render({ value: 'WToJ', label: 'Travel direction' });
@@ -34,10 +34,14 @@ describe('DirectionPicker', () => {
     expect(html).toContain('role="radiogroup"');
     expect(html).toContain('aria-label="Travel direction"');
     const [toJb, toWoodlands] = radios(html);
-    expect(toJb).toContain('aria-label="Woodlands to JB Sentral"');
+    // a route's name is the text on it: what a voice-control user says is what is on screen (WCAG 2.5.3), so
+    // neither route carries an aria-label over its words
     expect(toJb).toContain('>Woodlands to JB<');
-    expect(toWoodlands).toContain('aria-label="JB Sentral to Woodlands"');
+    expect(toJb).not.toMatch(/\saria-label="/);
+    expect(toJb).toContain('aria-description="Woodlands to JB Sentral"');
     expect(toWoodlands).toContain('>JB to Woodlands<');
+    expect(toWoodlands).not.toMatch(/\saria-label="/);
+    expect(toWoodlands).toContain('aria-description="JB Sentral to Woodlands"');
     // no swap button and no From/To pair to decode
     expect(html).not.toContain('Swap');
     expect(html).not.toContain('>From<');
@@ -68,7 +72,7 @@ describe('DirectionPicker', () => {
     ['ms', 'Woodlands ke JB', 'Woodlands ke JB Sentral', 'JB ke Woodlands', 'JB Sentral ke Woodlands'],
     ['zh', '兀兰前往新山', '兀兰前往新山中央车站', '新山前往兀兰', '新山中央车站前往兀兰'],
   ] as const)(
-    'says both routes in %s, with no English left in',
+    'says both routes in %s on screen, in their names and in their descriptions',
     (locale, toJb, toJbFull, toWoodlands, toWoodlandsFull) => {
       // Arrange: inputs are inline
       // Act
@@ -76,9 +80,9 @@ describe('DirectionPicker', () => {
       const [first, second] = radios(html);
       // Assert
       expect(html).toContain(`aria-label="${messagesFor(locale).flow.direction}"`);
-      expect(first).toContain(`aria-label="${toJbFull}"`);
+      expect(first).toContain(`aria-description="${toJbFull}"`);
       expect(first).toContain(`>${toJb}<`);
-      expect(second).toContain(`aria-label="${toWoodlandsFull}"`);
+      expect(second).toContain(`aria-description="${toWoodlandsFull}"`);
       expect(second).toContain(`>${toWoodlands}<`);
       for (const english of ['Woodlands to JB', 'JB to Woodlands']) expect(html).not.toContain(`>${english}<`);
     },

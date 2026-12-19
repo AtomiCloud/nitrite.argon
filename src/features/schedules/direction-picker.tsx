@@ -5,7 +5,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import { DIRECTIONS, isDirection, type Direction } from './query';
 
-/** What a segment says (short), and the full route assistive technology reads, per direction. */
+/** What a segment says, and the full route that describes it to assistive technology, per direction. */
 const LABEL = { WToJ: 'woodlandsToJb', JToW: 'jbToWoodlands' } as const;
 const ROUTE = { WToJ: 'woodlandsToJbSentral', JToW: 'jbSentralToWoodlands' } as const;
 
@@ -15,7 +15,10 @@ const ROUTE = { WToJ: 'woodlandsToJbSentral', JToW: 'jbSentralToWoodlands' } as 
  * to decode and no From/To pair to re-read after it flips. The Trips filter's direction toggle says the same two
  * labels.
  *
- * - Accessible name: pass `labelId` (the id of the visible label) or `label`.
+ * - Accessible name of the group: pass `labelId` (the id of the visible label) or `label`.
+ * - A route is named by the words on it, so a voice-control user says what is on screen (WCAG 2.5.3). BunnyBooker
+ *   puts the full station names in an aria-label over the words; "JB Sentral to Woodlands" does not contain
+ *   "JB to Woodlands", so that name would not match. Here the full route is the route's description instead.
  * - It is a radiogroup: arrow keys move between the two routes and check the one they land on, Enter/Space picks;
  *   tapping the route that is already chosen keeps it (a direction is always selected).
  * - The track has a fixed height, so a wider fallback font can only wrap a label inside its segment, never move
@@ -57,9 +60,10 @@ export function DirectionPicker({
         <ToggleGroupItem
           key={direction}
           value={direction}
-          aria-label={t(ROUTE[direction])}
-          // the unchosen route is read too (both are the choice), so it keeps a 7:1 contrast instead of the
-          // toggle's usual 60% ink; a label that does not fit wraps inside its fixed-height segment
+          aria-description={t(ROUTE[direction])}
+          // the unchosen route is read too (both are the choice), so it keeps at least a 6.2:1 contrast in every
+          // palette, light and dark, instead of the toggle's usual 60% ink; a label that does not fit wraps inside
+          // its fixed-height segment
           className="data-[spacing=0]:text-foreground/75 h-12 min-w-0 flex-1 px-2 text-[0.8125rem] font-bold whitespace-normal min-[375px]:text-sm sm:text-base"
         >
           {t(LABEL[direction])}
