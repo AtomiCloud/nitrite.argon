@@ -12,7 +12,7 @@ import {
   seal,
   sessionCookieHeader,
   unseal,
-} from '../../../tests/support/logto-fake';
+} from './test-support/logto-fake';
 import {
   refreshOnce,
   refreshSession,

@@ -12,7 +12,7 @@ import {
   rotated,
   sessionCookieHeader,
   unseal,
-} from '../tests/support/logto-fake';
+} from '@/lib/auth/test-support/logto-fake';
 import { resetRefreshFlights } from '@/lib/auth/refresh';
 import { SESSION_ENDED_HEADER } from '@/lib/auth/session-ended';
 
