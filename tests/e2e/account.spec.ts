@@ -57,7 +57,11 @@ test.describe('landing', () => {
     await expect(slots.getByText('12:30 PM')).toBeVisible();
     await shot(page, info, 'landing-full');
 
-    const text = (await page.locator('main').innerText()).toLowerCase();
+    // The refund question asks about timing. Keep rejecting money-back
+    // promises anywhere else, including elsewhere in the FAQ.
+    const question = 'When do I get my money back?';
+    await expect(page.locator('#faq-refunds > summary')).toContainText(question);
+    const text = (await page.locator('main').innerText()).replace(question, '').toLowerCase();
     for (const claim of ['99%', '24/7', 'money back', 'guarantee', 'thousands', 'bunny']) {
       expect(text, claim).not.toContain(claim);
     }
@@ -79,10 +83,15 @@ test.describe('landing', () => {
     await pose.scrollIntoViewIfNeeded();
     expect(
       await pose.evaluate(async (img: HTMLImageElement) => {
+        // A responsive image reports rounded, density-corrected CSS pixels.
+        // Decode the selected file without srcset to measure its actual frames.
         await img.decode();
-        return img.naturalHeight / img.naturalWidth;
+        const strip = new Image();
+        strip.src = img.currentSrc;
+        await strip.decode();
+        return strip.naturalHeight / strip.naturalWidth;
       }),
-    ).toBeCloseTo((3 * 798) / 720, 2);
+    ).toBe((3 * 798) / 720);
     await expect(pose).toHaveCSS('object-position', '50% 0%');
     for (const img of await seals.first().locator('img').all()) await expect(img).toHaveAttribute('alt', '');
     await expect(faq.getByRole('heading', { level: 3, name: 'Before you book' })).toBeVisible();
