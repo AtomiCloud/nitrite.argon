@@ -21,6 +21,7 @@ import { DateField } from '../date-field';
 export function Milestones({ rows, today }: { rows: MilestonePrincipalRes[]; today: string }) {
   const t = useTranslations('stats.milestone');
   const a = useTranslations('actions');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const [label, setLabel] = useState('');
   const [date, setDate] = useState(today);
@@ -80,6 +81,7 @@ export function Milestones({ rows, today }: { rows: MilestonePrincipalRes[]; tod
                   variant={armed === m.id ? 'destructive' : 'outline'}
                   disabled={busy}
                   loading={removing === m.id}
+                  loadingLabel={tb('deleting')}
                   onClick={() => remove(m.id)}
                 >
                   {armed === m.id ? t('confirmDelete') : a('delete')}
@@ -102,7 +104,13 @@ export function Milestones({ rows, today }: { rows: MilestonePrincipalRes[]; tod
             />
           </label>
           <DateField label={t('date')} value={date} onChange={setDate} />
-          <Button className="min-h-11" disabled={busy || !label.trim()} loading={adding} type="submit">
+          <Button
+            className="min-h-11"
+            disabled={busy || !label.trim()}
+            loading={adding}
+            loadingLabel={tb('adding')}
+            type="submit"
+          >
             {t('add')}
           </Button>
         </form>

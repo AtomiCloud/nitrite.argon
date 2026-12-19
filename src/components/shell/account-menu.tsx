@@ -25,6 +25,7 @@ import { ThemePicker } from './theme-picker';
  * closing and reopening a sheet, or switching entry, during a slow log out keeps the loader and the repeat-press guard.
  */
 function LogoutForm({ label, leaving }: { label: string; leaving: ReturnType<typeof useLeaving> }) {
+  const tb = useTranslations('busy');
   // busy from the press until the page leaves; a repeat press is ignored for a moment, then can retry
   const [phase, markLeaving] = leaving;
   return (
@@ -42,7 +43,7 @@ function LogoutForm({ label, leaving }: { label: string; leaving: ReturnType<typ
         className="w-full"
         loading={phase !== 'idle'}
         busyDisables={phase !== 'waiting'}
-        instantLoader
+        loadingLabel={tb('loggingOut')}
       >
         <LogOut />
         {label}

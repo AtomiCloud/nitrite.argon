@@ -22,6 +22,7 @@ export function InvoiceSettings({
   today: { year: number; month: number; day: number };
 }) {
   const t = useTranslations('invoices');
+  const tb = useTranslations('busy');
   const f = useFormat();
   const router = useRouter();
   const halves = invoice.settingsHalves(c.settings);
@@ -153,7 +154,12 @@ export function InvoiceSettings({
         {c.errors.fares ? (
           <div role="alert" className="text-destructive space-y-2 text-sm">
             <p>{c.errors.fares}</p>
-            <Button variant="outline" loading={reloadingFares} onClick={() => void reloadFares()}>
+            <Button
+              variant="outline"
+              loading={reloadingFares}
+              loadingLabel={tb('refreshing')}
+              onClick={() => void reloadFares()}
+            >
               {t('reload')}
             </Button>
           </div>
@@ -229,7 +235,12 @@ export function InvoiceSettings({
           </fieldset>
           <p className="text-muted-foreground text-xs leading-relaxed">{t('fare.backdateNote')}</p>
           {String(fare.cost).trim() !== '' && <Problems reasons={fareProblems} />}
-          <Button type="submit" disabled={disabled || fareProblems.length > 0} loading={savingFare}>
+          <Button
+            type="submit"
+            disabled={disabled || fareProblems.length > 0}
+            loading={savingFare}
+            loadingLabel={tb('saving')}
+          >
             {t('fare.submit')}
           </Button>
         </form>
@@ -347,7 +358,12 @@ export function InvoiceSettings({
             />
           </fieldset>
           <Problems reasons={termsProblems} />
-          <Button type="submit" disabled={disabled || termsProblems.length > 0} loading={savingTerms}>
+          <Button
+            type="submit"
+            disabled={disabled || termsProblems.length > 0}
+            loading={savingTerms}
+            loadingLabel={tb('saving')}
+          >
             {t('settings.submitTerms')}
           </Button>
         </form>
@@ -438,6 +454,7 @@ export function InvoiceSettings({
             variant={partner.form.active ? 'default' : 'destructive'}
             disabled={disabled || partnerProblems.length > 0}
             loading={savingPartner}
+            loadingLabel={tb(partner.form.active ? 'saving' : 'retiring')}
           >
             {t(partner.form.active ? 'settings.submitPartner' : 'settings.submitRetire')}
           </Button>

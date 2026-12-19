@@ -91,6 +91,7 @@ export function PassengerFormDialog({
   const tn = useTranslations('trips.passengers');
   const tf = useTranslations('fields');
   const tflow = useTranslations('flow');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const ids = useId();
   const [open, setOpen] = useState(false);
@@ -279,7 +280,14 @@ export function PassengerFormDialog({
           </div>
 
           <DialogFooter className={STICKY_FOOTER}>
-            <Button type="submit" size="lg" className="w-full" loading={submitting} data-testid="submit-passenger">
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              loading={submitting}
+              loadingLabel={tb(edit ? 'updating' : 'creating')}
+              data-testid="submit-passenger"
+            >
               {edit ? t('update.submit') : t('create.submit')}
             </Button>
           </DialogFooter>

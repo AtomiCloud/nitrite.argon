@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,6 +18,17 @@ import { completeManualI18nPrefix, isCardRefund, rmiActions, withdrawalNet } fro
 import { useMoney } from './ui';
 
 type Action = WithdrawalAction;
+
+/** The busy words for each action (busy.* catalog), so the confirm button says what it is doing. */
+const BUSY_WORDS = {
+  approve: 'approving',
+  cancel: 'cancelling',
+  reject: 'rejecting',
+  completeManual: 'completing',
+  reconcile: 'reconciling',
+  forceComplete: 'completing',
+  requeue: 'requeueing',
+} as const satisfies Record<Action, string>;
 export function WithdrawalActions({
   withdrawal: w,
   admin,
@@ -30,6 +42,7 @@ export function WithdrawalActions({
   compact?: boolean;
 }) {
   const { t, money } = useMoney();
+  const tb = useTranslations('busy');
   const router = useRouter();
   const [action, setAction] = useState<Action | null>(null);
   const [busy, setBusy] = useState(false);
@@ -275,7 +288,13 @@ export function WithdrawalActions({
                     </div>
                   )}
                   {net === null && (!feeLoading || retrying) && (
-                    <Button type="button" variant="outline" loading={retrying} onClick={() => void retryFee()}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      loading={retrying}
+                      loadingLabel={tb('retrying')}
+                      onClick={() => void retryFee()}
+                    >
                       {t('actions.retry')}
                     </Button>
                   )}
@@ -309,7 +328,7 @@ export function WithdrawalActions({
                 className="h-12 w-full"
                 variant={action === 'requeue' ? 'destructive' : 'default'}
                 loading={busy}
-                loadingLabel={t('actions.processing')}
+                loadingLabel={tb(BUSY_WORDS[action ?? 'approve'])}
                 disabled={action === 'completeManual' && (net === null || !file)}
               >
                 {action === 'requeue' ? t('withdrawals.rmi.requeue.confirm') : t('actions.confirm')}

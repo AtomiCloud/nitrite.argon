@@ -61,6 +61,7 @@ export function PartnersView({
   const actions = useTranslations('actions');
   const account = useTranslations('account');
   const tf = useTranslations('insightsUi.filters');
+  const tb = useTranslations('busy');
   const locale = useLocale() as SupportedLocale;
   const router = useRouter();
   const sp = useSearchParams();
@@ -251,6 +252,7 @@ export function PartnersView({
               className="min-h-11"
               disabled={pending}
               loading={reloading}
+              loadingLabel={tb('refreshing')}
               onClick={() => startReload(() => router.refresh())}
             >
               <RotateCw />
@@ -325,6 +327,7 @@ export function PartnersView({
                     variant="outline"
                     disabled={busy || pending || taggingId !== null}
                     loading={taggingId === c.id}
+                    loadingLabel={tb('tagging')}
                     onClick={() => void tagUser(c)}
                     title={t('tag.button')}
                     aria-label={`${t('tag.button')} ${c.username}`}
@@ -445,7 +448,13 @@ export function PartnersView({
             <Button className="min-h-11" variant="outline" disabled={busy} onClick={() => setUntag(null)}>
               {actions('cancel')}
             </Button>
-            <Button className="min-h-11" variant="destructive" loading={busy} onClick={() => void untagUser()}>
+            <Button
+              className="min-h-11"
+              variant="destructive"
+              loading={busy}
+              loadingLabel={tb('untagging')}
+              onClick={() => void untagUser()}
+            >
               {t('untag.confirm')}
             </Button>
           </DialogFooter>

@@ -3,6 +3,7 @@ import { isMaskedNumber } from '@/features/pii/logic';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { ChevronRight, Copy } from 'lucide-react';
@@ -109,6 +110,7 @@ function PayoutSummary({ w }: { w: WithdrawalPrincipalRes }) {
 
 function ExportWithdrawals({ scopeUserId }: { scopeUserId?: string }) {
   const { t } = useMoney();
+  const tb = useTranslations('busy');
   const sp = useSearchParams();
   const [busy, setBusy] = useState(false);
   return (
@@ -116,7 +118,7 @@ function ExportWithdrawals({ scopeUserId }: { scopeUserId?: string }) {
       <Button
         variant="outline"
         loading={busy}
-        loadingLabel={t('withdrawals.export.exporting')}
+        loadingLabel={tb('exporting')}
         onClick={async () => {
           if (busy) return;
           setBusy(true);

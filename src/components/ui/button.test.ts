@@ -1,30 +1,54 @@
-import { createElement } from 'react';
+import { NextIntlClientProvider } from 'next-intl';
+import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Button, buttonVariants } from './button';
 
-const render = (props: Record<string, unknown>, label = 'Save') =>
-  renderToStaticMarkup(createElement(Button, props, label));
+const Intl = NextIntlClientProvider as unknown as (p: {
+  locale: string;
+  messages: object;
+  children?: ReactNode;
+}) => ReactNode;
+const withIntl = (node: ReactNode) =>
+  renderToStaticMarkup(createElement(Intl, { locale: 'en', messages: { busy: { working: 'Working…' } } }, node));
+const render = (props: Record<string, unknown>, label = 'Save') => withIntl(createElement(Button, props, label));
 
 describe('Button loading', () => {
-  it('is busy and disabled, and shows its busy layer with the loader', () => {
+  it('is busy and disabled, and turns its passing light on', () => {
     // Arrange / Act
-    const html = render({ loading: true });
+    const html = render({ loading: true, loadingLabel: 'Saving…' });
     // Assert
     expect(html).toContain('aria-busy="true"');
     expect(html).toContain('disabled=""');
     expect(html).toContain('data-loading="true"');
-    expect(html).toContain('data-slot="button-spinner"');
+    expect(html).toMatch(/data-slot="button-shine"[^>]*data-on="true"/);
   });
 
-  it('busy shows the brand loader (the ball on the sea), not a spinning ring', () => {
+  it('busy shows what is happening in words, never a spinner or loader icon', () => {
     // Arrange / Act
-    const html = render({ loading: true });
+    const html = render({ loading: true, loadingLabel: 'Saving…' });
     const busy = html.slice(html.indexOf('data-slot="button-busy"'));
     // Assert
-    expect(busy).toContain('data-brand-loader="inline"');
-    expect(busy).toMatch(/<svg[^>]*aria-hidden="true"[^>]*data-slot="button-spinner"/);
+    expect(busy).toContain('Saving…');
+    expect(busy).toContain('data-state="in"');
+    expect(html).not.toContain('data-brand-loader');
     expect(html).not.toContain('animate-spin');
+    expect(html).not.toContain('<svg');
+  });
+
+  it('falls back to a plain "Working…" when no words are given', () => {
+    // Arrange / Act
+    const html = render({ loading: true });
+    // Assert
+    expect(html.slice(html.indexOf('data-slot="button-busy"'))).toContain('Working…');
+  });
+
+  it('idle: the light is off', () => {
+    // Arrange / Act
+    const html = render({ loading: false, loadingLabel: 'Saving…' });
+    // Assert
+    expect(html).toContain('data-slot="button-shine"');
+    expect(html).not.toMatch(/data-slot="button-shine"[^>]*data-on/);
   });
 
   it('renders idle and busy content stacked in one cell, so the width is the larger of the two', () => {
@@ -50,19 +74,35 @@ describe('Button loading', () => {
     expect(busy).not.toMatch(/data-slot="button-busy"[^>]*aria-hidden/);
   });
 
-  it('swaps a leading icon for the loader in the busy layer and keeps a trailing icon', () => {
+  it('keeps the icons with the label; the busy words stand alone', () => {
     // Arrange
     const lead = createElement('svg', { 'data-testid': 'lead' });
     const trail = createElement('svg', { 'data-testid': 'trail' });
     // Act
-    const html = renderToStaticMarkup(createElement(Button, { loading: true }, lead, 'Go', trail));
+    const html = withIntl(createElement(Button, { loading: true, loadingLabel: 'Going…' }, lead, 'Go', trail));
     const busy = html.slice(html.indexOf('data-slot="button-busy"'));
     const idle = html.slice(html.indexOf('data-slot="button-idle"'), html.indexOf('data-slot="button-busy"'));
     // Assert
     expect(idle).toContain('data-testid="lead"');
-    expect(busy).not.toContain('data-testid="lead"');
-    expect(busy).toContain('data-testid="trail"');
-    expect(busy).toContain('button-spinner');
+    expect(idle).toContain('data-testid="trail"');
+    expect(busy).not.toContain('<svg');
+    expect(busy).toContain('Going…');
+  });
+
+  it('an icon-only button keeps its icon and gets the light alone (no room for words)', () => {
+    // Arrange / Act
+    const html = withIntl(
+      createElement(
+        Button,
+        { loading: true, loadingLabel: 'Refreshing…', 'aria-label': 'Refresh' },
+        createElement('svg'),
+      ),
+    );
+    // Assert
+    expect(html).toMatch(/data-slot="button-shine"[^>]*data-on="true"/);
+    expect(html).toContain('<svg');
+    expect(html).not.toContain('Refreshing…');
+    expect(html).not.toContain('button-busy');
   });
 
   it('is a plain button when the prop is left out (no stacked layers)', () => {
@@ -70,7 +110,7 @@ describe('Button loading', () => {
     const html = render({});
     // Assert
     expect(html).not.toContain('button-busy');
-    expect(html).not.toContain('button-spinner');
+    expect(html).not.toContain('button-shine');
     expect(html).not.toContain('aria-busy');
     expect(html).not.toContain('disabled=""');
   });
@@ -96,10 +136,10 @@ describe('Button loading', () => {
     // Arrange
     const el = createElement(Button, { asChild: true, loading: true }, createElement('a', { href: '/x' }, 'Go'));
     // Act
-    const html = renderToStaticMarkup(el);
+    const html = withIntl(el);
     // Assert
     expect(html.startsWith('<a')).toBe(true);
-    expect(html).not.toContain('button-spinner');
+    expect(html).not.toContain('button-shine');
     expect(html).not.toContain('aria-busy');
   });
 });

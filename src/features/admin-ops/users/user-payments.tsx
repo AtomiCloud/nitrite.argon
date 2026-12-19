@@ -36,6 +36,7 @@ const TONE: Record<string, Tone> = { SUCCEEDED: 'success', CANCELLED: 'danger' }
 export function UserPayments({ walletId }: { walletId: string }) {
   const t = useTranslations('admin.users.paymentsCard');
   const tAct = useTranslations('actions');
+  const tb = useTranslations('busy');
   const f = useFormat();
   const [payments, setPayments] = useState<PaymentPrincipalRes[]>([]);
   const [loading, setLoading] = useState(false);
@@ -157,7 +158,7 @@ export function UserPayments({ walletId }: { walletId: string }) {
         ) : payments.length === 0 && failed ? (
           <div className="flex flex-col items-start gap-2" role="alert">
             <p className="text-destructive text-sm">{t('loadError')}</p>
-            <Button variant="outline" size="sm" loading={loading} onClick={() => load()}>
+            <Button variant="outline" size="sm" loading={loading} loadingLabel={tb('retrying')} onClick={() => load()}>
               {tAct('retry')}
             </Button>
           </div>
@@ -172,7 +173,7 @@ export function UserPayments({ walletId }: { walletId: string }) {
         )}
         {hasMore ? (
           <div className="flex justify-center">
-            <Button variant="outline" loading={loading} onClick={() => load()}>
+            <Button variant="outline" loading={loading} loadingLabel={tb('loading')} onClick={() => load()}>
               {t('loadMore')}
             </Button>
           </div>

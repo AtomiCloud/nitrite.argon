@@ -36,6 +36,7 @@ export function SchedulesView({
   const t = useTranslations('schedules');
   const tf = useTranslations('flow');
   const ta = useTranslations('actions');
+  const tb = useTranslations('busy');
   const f = useFormat();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -84,6 +85,7 @@ export function SchedulesView({
               variant="outline"
               className="h-11 shrink-0"
               loading={retrying}
+              loadingLabel={tb('retrying')}
               onClick={() => startRetry(() => router.refresh())}
             >
               <RotateCw />

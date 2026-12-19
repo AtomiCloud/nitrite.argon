@@ -51,6 +51,7 @@ export function PnlView({
 }) {
   const t = useTranslations('pnl');
   const partner = useTranslations('partners.pnl');
+  const tb = useTranslations('busy');
   const locale = useLocale() as SupportedLocale;
   const router = useRouter();
   const sp = useSearchParams();
@@ -233,6 +234,7 @@ export function PnlView({
             className="min-h-11"
             variant="outline"
             loading={reloading}
+            loadingLabel={tb('refreshing')}
             onClick={() => startReload(() => router.refresh())}
           >
             <RotateCw />

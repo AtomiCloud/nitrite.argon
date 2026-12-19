@@ -79,10 +79,11 @@ export function messagesFor(locale: SupportedLocale): Messages {
 // browser payload. In particular, never serialize staff tools or the booking
 // engine's vocabulary just to render a translated FAQ.
 export function publicMessages(m: Messages) {
-  const { account, actions, calendar, common, errors, fields, flow, loader, nav, shell, system, ui } = m;
+  const { account, actions, busy, calendar, common, errors, fields, flow, loader, nav, shell, system, ui } = m;
   return {
     account,
     actions,
+    busy,
     calendar,
     common,
     errors,

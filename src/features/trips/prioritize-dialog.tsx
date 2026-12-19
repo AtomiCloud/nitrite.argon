@@ -42,6 +42,7 @@ export function PrioritizeDialog({
   triggerClassName?: string;
 }) {
   const t = useTranslations('bookingActions.priority');
+  const tb = useTranslations('busy');
   const f = useFormat();
   const router = useRouter();
   const [eligibility, setEligibility] = useState<PriorityEligibility | null>(null);
@@ -134,6 +135,7 @@ export function PrioritizeDialog({
             className="w-full"
             onClick={prioritize}
             loading={submitting}
+            loadingLabel={tb('upgrading')}
             data-testid="confirm-prioritize"
           >
             <Zap aria-hidden="true" />

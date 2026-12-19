@@ -79,6 +79,7 @@ export function UsersView({
   const ta = useTranslations('adminOps.users');
   const tf = useTranslations('fields');
   const tpii = useTranslations('adminOps.pii');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const pathname = usePathname();
   const [draft, setDraft] = useState<UserFilters>(filters);
@@ -173,7 +174,14 @@ export function UsersView({
   const busy = searching || clearing;
   const filtering = Boolean(hasFilter || draft.username || draft.userId || draft.email);
   const clearButton = (
-    <Button type="button" variant="ghost" className="min-h-11" loading={clearing} onClick={clear}>
+    <Button
+      type="button"
+      variant="ghost"
+      className="min-h-11"
+      loading={clearing}
+      loadingLabel={tb('clearing')}
+      onClick={clear}
+    >
       <X aria-hidden="true" />
       {ta('clearFilters')}
     </Button>

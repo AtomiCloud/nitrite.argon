@@ -1,65 +1,119 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
-import { BrandLoader } from '@/components/brand/brand-loader';
 import { useLoaderGate } from '@/hooks/use-loader-gate';
 import { cn } from '@/lib/utils';
 
-/**
- * The busy content: the loader takes the leading icon's place, so a first child that is an icon (an <svg> or a
- * component such as a lucide icon) is dropped; a trailing icon stays.
- */
-function withoutLeadingIcon(children: React.ReactNode): React.ReactNode {
+/** Only icons, no words (an icon button such as "refresh"): there is no room for busy words, so it keeps its icon. */
+function iconOnly(children: React.ReactNode): boolean {
   const kids = React.Children.toArray(children);
-  const first = kids[0];
-  const isIcon = React.isValidElement(first) && (first.type === 'svg' || typeof first.type !== 'string');
-  return isIcon ? kids.slice(1) : kids;
+  return (
+    kids.length > 0 && kids.every(k => React.isValidElement(k) && (k.type === 'svg' || typeof k.type !== 'string'))
+  );
+}
+
+/**
+ * Whether a control's busy state is on screen: from the press, and once shown at least ~400ms (src/lib/loading.ts), so
+ * a quick save reads as a calm beat, never a blink. The control stays busy (`aria-busy`, not pressable) for exactly
+ * as long, so it never says "Saving…" while a second press could start another save.
+ */
+export function useBusyShown(busy: boolean): boolean {
+  return useLoaderGate(busy, 0);
+}
+
+/**
+ * A loading-capable <button> (what `Button` renders when given `loading`): busy (`aria-busy`, `data-loading`, and
+ * disabled unless `busyDisables` is false) for as long as its busy words are up, not only while the work runs.
+ */
+export function BusyButton({
+  busy,
+  busyDisables,
+  disabled,
+  loadingLabel,
+  children,
+  ...props
+}: React.ComponentProps<'button'> & { busy: boolean; busyDisables: boolean; loadingLabel?: React.ReactNode }) {
+  const shown = useBusyShown(busy);
+  return (
+    <button
+      data-loading={shown ? 'true' : undefined}
+      aria-busy={shown ? true : undefined}
+      disabled={disabled || (shown && busyDisables)}
+      {...props}
+    >
+      <BusyLayers busy={busy} shown={shown} loadingLabel={loadingLabel}>
+        {children}
+      </BusyLayers>
+    </button>
+  );
 }
 
 /** One of the two stacked states of a loading-capable button. */
 const LAYER = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-[inherit]';
 
 /**
- * The idle and busy content of a loading-capable control, stacked in one grid cell so it is as wide as the wider of
- * the two and never moves its neighbours. Busy shows the brand loader in place of the leading icon, debounced (it
- * appears only if the wait lasts ~300ms, then stays at least ~400ms). Used by `Button`
- * and by links drawn as buttons that leave the page (`PendingLink`: sign-in, the landing CTA).
+ * The idle and busy content of a loading-capable control ("Shimmer", the owner's pick): on the press the label slides
+ * up and out, the action's "…ing" words (`loadingLabel`, e.g. "Signing in…") slide in, and a soft light passes across
+ * the button until it is done. Both states share one grid cell, so the button is as wide as the wider of the two and
+ * never moves its neighbours. `shown` comes from `useBusyShown` in the control, which also keeps the control busy.
+ * With reduced motion the words just swap and nothing moves. The words of the work being done stay up until they hide,
+ * even if the caller's label moves on when the work ends (no "Requesting…" turning into "Loading…" in its last beat).
+ * An icon-only button keeps its icon and gets the light alone (its aria-label and aria-busy say the rest).
+ * Used by `Button` and by links drawn as buttons that leave the page (`PendingLink`: sign-in, the landing CTA).
  */
 export function BusyLayers({
   busy,
+  shown,
   loadingLabel,
-  loaderClassName,
-  delay,
   children,
 }: {
+  /** the work is running now */
   busy: boolean;
-  /** ms of busy before the loader shows (default ~300, src/lib/loading.ts); 0 = on the press */
-  delay?: number;
+  /** the busy state is on screen (`useBusyShown`) */
+  shown: boolean;
+  /** What is happening, as "…ing" words ("Saving…"); a plain "Working…" when not given. */
   loadingLabel?: React.ReactNode;
-  /** Size for the loader where no `[&_svg]:size-*` rule sizes it (a link with its own classes). */
-  loaderClassName?: string;
   children: React.ReactNode;
 }) {
-  // busy (disabled, aria-busy) is the caller's at once; only the visible swap to the loader is debounced
-  const shown = useLoaderGate(busy, delay);
+  const t = useTranslations('busy');
+  // the words of the work that ran, kept for the rest of the minimum once it is done
+  // (a re-render from setHeld here has the same props, so this settles at once)
+  const [held, setHeld] = React.useState<React.ReactNode>(loadingLabel);
+  if (busy && held !== loadingLabel) setHeld(loadingLabel);
+  // only in that last beat; idle (or busy) the words are always today's, so the width they reserve is right
+  const words = (shown && !busy ? held : loadingLabel) ?? t('working');
+  if (iconOnly(children))
+    return (
+      <>
+        <span data-slot="button-shine" aria-hidden="true" data-on={shown || undefined} />
+        <span data-slot="button-face" className="inline-flex items-center justify-center gap-[inherit]">
+          {children}
+        </span>
+      </>
+    );
   return (
-    <span className="inline-grid items-center justify-items-center gap-[inherit]">
-      <span
-        data-slot="button-idle"
-        aria-hidden={shown || undefined}
-        inert={shown}
-        className={cn(LAYER, shown && 'invisible')}
-      >
-        {children}
+    <>
+      <span data-slot="button-shine" aria-hidden="true" data-on={shown || undefined} />
+      <span data-slot="button-face" className="inline-grid items-center justify-items-center gap-[inherit]">
+        <span
+          data-slot="button-idle"
+          data-state={shown ? 'out' : undefined}
+          aria-hidden={shown || undefined}
+          inert={shown}
+          className={cn(LAYER, shown && 'invisible')}
+        >
+          {children}
+        </span>
+        <span
+          data-slot="button-busy"
+          data-state={shown ? 'in' : undefined}
+          aria-hidden={!shown || undefined}
+          inert={!shown}
+          className={cn(LAYER, !shown && 'invisible')}
+        >
+          {words}
+        </span>
       </span>
-      <span
-        data-slot="button-busy"
-        aria-hidden={!shown || undefined}
-        inert={!shown}
-        className={cn(LAYER, !shown && 'invisible')}
-      >
-        <BrandLoader data-slot="button-spinner" className={loaderClassName} />
-        {loadingLabel ?? withoutLeadingIcon(children)}
-      </span>
-    </span>
+    </>
   );
 }

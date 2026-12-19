@@ -17,6 +17,7 @@ export function BaseCostCard({ current }: { current: number | null }) {
   const t = useTranslations('admin.costs');
   const tx = useTranslations('adminOps.costs');
   const te = useTranslations('errors');
+  const tb = useTranslations('busy');
   const f = useFormat();
   const router = useRouter();
   const id = useId();
@@ -82,6 +83,7 @@ export function BaseCostCard({ current }: { current: number | null }) {
             className="h-11 sm:h-10"
             disabled={!valid}
             loading={busy}
+            loadingLabel={tb('updating')}
           >
             {t('updateCost')}
           </Button>

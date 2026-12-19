@@ -29,6 +29,7 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
   const t = useTranslations('fees');
   const tp = useTranslations('adminOps.fees');
   const ta = useTranslations('actions');
+  const tb = useTranslations('busy');
   const f = useFormat();
   const describe = useDescribeFee();
   const router = useRouter();
@@ -95,7 +96,14 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
             ) : (
               <div role="alert" className="flex items-center gap-2 text-sm">
                 <span className="text-destructive">{t('section.loadFailed')}</span>
-                <Button variant="outline" size="sm" className="h-11 md:h-8" onClick={retry} loading={refreshing}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-11 md:h-8"
+                  onClick={retry}
+                  loading={refreshing}
+                  loadingLabel={tb('retrying')}
+                >
                   <RotateCw aria-hidden="true" />
                   {ta('retry')}
                 </Button>
@@ -138,7 +146,14 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
         {data.queueFailed ? (
           <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-destructive">{t('queue.loadFailed')}</span>
-            <Button variant="outline" size="sm" className="h-11 md:h-8" onClick={retryQueue} loading={queueRefreshing}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-11 md:h-8"
+              onClick={retryQueue}
+              loading={queueRefreshing}
+              loadingLabel={tb('retrying')}
+            >
               {ta('retry')}
             </Button>
           </div>
@@ -209,6 +224,7 @@ export function FeeSection({ type, data }: { type: FeeType; data: FeeSectionData
               className="h-11 md:h-9"
               onClick={cancelSelected}
               loading={cancelling}
+              loadingLabel={tb('cancelling')}
               data-testid="fee-cancel-confirm"
             >
               {t('queue.cancelConfirm')}

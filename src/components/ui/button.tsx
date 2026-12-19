@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { Slot } from 'radix-ui';
-import { BusyLayers } from './busy-layers';
+import { BusyButton } from './busy-layers';
 
 /*
  * Chunky buttons with a solid "3D" bottom edge that presses in (Duolingo ref).
@@ -14,7 +14,7 @@ import { BusyLayers } from './busy-layers';
  * Focus is a 2px ink outline 2px off the edge, so it shows on navy and coral alike (Airbnb ref).
  */
 const solidDisabled =
-  'disabled:not-data-[loading=true]:border-transparent disabled:not-data-[loading=true]:bg-muted disabled:not-data-[loading=true]:text-muted-foreground disabled:shadow-none disabled:translate-y-0';
+  'disabled:not-data-[loading=true]:border-transparent disabled:not-data-[loading=true]:bg-muted disabled:not-data-[loading=true]:text-muted-foreground disabled:not-data-[loading=true]:shadow-none disabled:translate-y-0';
 
 const buttonVariants = cva(
   "relative inline-flex shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-[transform,box-shadow,background-color,color] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:pointer-events-none aria-invalid:ring-4 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -81,12 +81,6 @@ type ButtonProps = React.ComponentProps<'button'> &
      * so it stays visibly busy but can retry a navigation the user stopped (see `useLeaving`).
      */
     busyDisables?: boolean;
-    /**
-     * Show the loader on the press instead of debouncing it (only for a control that leaves the page: log out). Every
-     * other button goes busy (`disabled`, `aria-busy`) at once but shows its loader only if the wait lasts ~300ms,
-     * and then for at least ~400ms (src/lib/loading.ts), so a fast save never flickers.
-     */
-    instantLoader?: boolean;
   };
 
 function Button({
@@ -97,33 +91,34 @@ function Button({
   loading,
   loadingLabel,
   busyDisables = true,
-  instantLoader = false,
   disabled,
   children,
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot.Root : 'button';
-  const capable = loading !== undefined && !asChild;
-  const busy = Boolean(loading) && !asChild;
+  const look = cn(buttonVariants({ variant, size, className }));
+  // a loading-capable button is a client component of its own (busy-layers.tsx), so this module, buttonVariants and
+  // every plain or asChild button stay usable from server components
+  if (loading !== undefined && !asChild)
+    return (
+      <BusyButton
+        data-slot="button"
+        data-variant={variant}
+        data-size={size}
+        className={look}
+        busy={Boolean(loading)}
+        busyDisables={busyDisables}
+        disabled={disabled}
+        loadingLabel={loadingLabel}
+        {...props}
+      >
+        {children}
+      </BusyButton>
+    );
 
   return (
-    <Comp
-      data-slot="button"
-      data-variant={variant}
-      data-size={size}
-      data-loading={busy ? 'true' : undefined}
-      aria-busy={busy ? true : undefined}
-      disabled={disabled || (busy && busyDisables)}
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    >
-      {capable ? (
-        <BusyLayers busy={busy} loadingLabel={loadingLabel} delay={instantLoader ? 0 : undefined}>
-          {children}
-        </BusyLayers>
-      ) : (
-        children
-      )}
+    <Comp data-slot="button" data-variant={variant} data-size={size} disabled={disabled} className={look} {...props}>
+      {children}
     </Comp>
   );
 }

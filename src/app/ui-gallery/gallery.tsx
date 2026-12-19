@@ -178,7 +178,7 @@ function LoadDemo({ c }: { c: Copy }) {
   );
 }
 
-/** A save that takes `ms`: shows the debounce (no loader for a quick one; at least ~400ms once it shows). */
+/** A save that takes `ms`: busy words on the press, and at least ~400ms once shown (a quick one never blinks). */
 function TimedSave({ ms, label, testId }: { ms: number; label: string; testId: string }) {
   const [busy, setBusy] = React.useState(false);
   return (
@@ -187,6 +187,7 @@ function TimedSave({ ms, label, testId }: { ms: number; label: string; testId: s
       size="sm"
       data-testid={testId}
       loading={busy}
+      loadingLabel="Saving…"
       onClick={() => {
         setBusy(true);
         window.setTimeout(() => setBusy(false), ms);
@@ -352,11 +353,11 @@ export function Gallery() {
           <Button loading variant="catch" loadingLabel="Snatching…">
             Snatch
           </Button>
-          <Button loading variant="outline" size="sm" data-testid="g-load-lead">
+          <Button loading loadingLabel="Adding…" variant="outline" size="sm" data-testid="g-load-lead">
             <Plus aria-hidden="true" />
             Add card
           </Button>
-          <Button loading variant="secondary" size="sm" data-testid="g-load-trail">
+          <Button loading loadingLabel="Loading…" variant="secondary" size="sm" data-testid="g-load-trail">
             Next
             <Plus aria-hidden="true" />
           </Button>
@@ -393,6 +394,7 @@ export function Gallery() {
             data-slot="button"
             data-variant="catch"
             data-testid="g-sign-in"
+            loadingLabel="Signing in…"
             className={buttonVariants({ variant: 'catch', size: 'sm' })}
           >
             Sign in
@@ -410,8 +412,8 @@ export function Gallery() {
           </Button>
         </div>
         <p className="text-muted-foreground text-sm">
-          Debounced: a button goes busy at once, but shows the loader only if the wait lasts ~300ms, then keeps it at
-          least ~400ms.
+          Busy buttons answer on the press: the label slides to what is happening under a soft passing light, and stays
+          at least ~400ms, so a quick save reads as a calm confirmation, never a blink.
         </p>
         <div className="flex flex-wrap items-center gap-3" data-testid="g-debounce">
           <TimedSave ms={150} label="Quick save (0.15s)" testId="g-debounce-quick" />

@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { BusyLayers } from '@/components/ui/busy-layers';
+import { BusyLayers, useBusyShown } from '@/components/ui/busy-layers';
 import { LEAVING_GUARD_MS } from '@/lib/loading';
+import { cn } from '@/lib/utils';
 
 /** Where a control that leaves the page is: idle, just pressed (repeat presses ignored), or still waiting. */
 export type LeavingPhase = 'idle' | 'leaving' | 'waiting';
@@ -84,30 +85,31 @@ export function isSameTabClick(e: {
 
 /**
  * A link that leaves the page (`/sign-in`, which hops to Logto; the landing CTA), drawn as a button. Pressing it shows
- * the brand loader inside it straight away, until the next page takes over; the label stays the same width, so nothing
- * moves. Style it with `buttonVariants(...)` or your own classes. While busy it is `aria-busy`; right after the press it
+ * its busy state straight away (the label slides to `loadingLabel` under a soft light, see `BusyLayers`) until the
+ * next page takes over; the button keeps its width, so nothing moves. Style it with `buttonVariants(...)` or your own classes. While busy it is `aria-busy`; right after the press it
  * is also `aria-disabled` and ignores a repeat press in this tab (a cmd/ctrl/middle click still opens a new tab).
  */
 export function PendingLink({
   href,
   children,
   loadingLabel,
-  loaderClassName,
   onClick,
+  className,
   ...rest
 }: Omit<React.ComponentProps<'a'>, 'href'> & {
   href: string;
+  /** What is happening, as "…ing" words ("Signing in…"); a plain "Working…" when not given. */
   loadingLabel?: React.ReactNode;
-  /** The loader's size when the link is not styled with `buttonVariants` (which sizes it like an icon). */
-  loaderClassName?: string;
 }) {
   const [phase, markLeaving] = useLeaving();
   const busy = phase !== 'idle';
+  const shown = useBusyShown(busy);
   return (
     <a
       href={href}
-      data-loading={busy ? 'true' : undefined}
-      aria-busy={busy || undefined}
+      className={cn('relative', className)}
+      data-loading={shown ? 'true' : undefined}
+      aria-busy={shown || undefined}
       aria-disabled={phase === 'leaving' || undefined}
       onClick={e => {
         const sameTab = isSameTabClick(e) && (!rest.target || rest.target === '_self');
@@ -120,7 +122,7 @@ export function PendingLink({
       }}
       {...rest}
     >
-      <BusyLayers busy={busy} loadingLabel={loadingLabel} loaderClassName={loaderClassName} delay={0}>
+      <BusyLayers busy={busy} shown={shown} loadingLabel={loadingLabel}>
         {children}
       </BusyLayers>
     </a>

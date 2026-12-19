@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { PageContainer, PageHeader } from '@/components/data/page-header';
 import { Mascot } from '@/components/brand/mascot';
@@ -29,6 +30,7 @@ export function DepositView({
   airwallexEnv: 'demo' | 'prod';
 }) {
   const { t, locale, money } = useMoney();
+  const tb = useTranslations('busy');
   const [amount, setAmount] = useState('0.00');
   const [open, setOpen] = useState(false);
   const [buffer, setBuffer] = useState('');
@@ -174,7 +176,7 @@ export function DepositView({
           size="lg"
           className="mt-6 w-full"
           loading={busy}
-          loadingLabel={t('actions.processing')}
+          loadingLabel={tb('opening')}
           disabled={!parsed.success || !ready}
           onClick={submit}
         >
@@ -248,6 +250,7 @@ export function DepositResult({
   wallet: WalletPrincipalRes;
 }) {
   const { t, money } = useMoney();
+  const tb = useTranslations('busy');
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
   return (
@@ -273,6 +276,7 @@ export function DepositResult({
             className="mt-3"
             variant="ghost"
             loading={refreshing}
+            loadingLabel={tb('refreshing')}
             onClick={() => startRefresh(() => router.refresh())}
           >
             {t('money.refreshBalance')}

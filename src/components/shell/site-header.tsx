@@ -14,13 +14,19 @@ import { PreferencesMenu } from './preferences-menu';
 
 /** Sticky top bar. Desktop: primary links + balance + account menu. Mobile: logo + balance + menu. */
 export async function SiteHeader({ nav }: { nav: NavModel }) {
-  const [t, ta, locale] = await Promise.all([getTranslations('shell'), getTranslations('account'), getLocale()]);
+  const [t, ta, tb, locale] = await Promise.all([
+    getTranslations('shell'),
+    getTranslations('account'),
+    getTranslations('busy'),
+    getLocale(),
+  ]);
   const walletLink = nav.primary.find(l => l.id === 'wallet');
   const label = (l: NavModel['primary'][number]['label']) => (l.ns === 'shell' ? t(l.key) : ta(l.key));
 
   return (
     <header className="bg-background/90 supports-[backdrop-filter]:bg-background/75 sticky top-0 z-40 border-b backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+      {/* under 360px (a 320px phone) the gaps and padding tighten so Sign in and the menus still fit */}
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 max-[359px]:gap-2 max-[359px]:px-3">
         <Link href="/" className="focus-visible:ring-ring rounded-md focus-visible:ring-2 focus-visible:outline-none">
           <Logo />
         </Link>
@@ -36,7 +42,7 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
           </nav>
         ) : null}
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2 max-[359px]:gap-1">
           {nav.balance != null && walletLink ? (
             <Link
               href={walletLink.href}
@@ -53,12 +59,13 @@ export async function SiteHeader({ nav }: { nav: NavModel }) {
               <PreferencesMenu />
               {/* no Logto app yet: nothing to sign in to, so no button (see signInEnabled) */}
               {signInEnabled() ? (
-                // a full-page hop to Logto: the loader shows in the button from the press until the page leaves
+                // a full-page hop to Logto: "Signing in…" shows in the button from the press until the page leaves
                 <PendingLink
                   href="/sign-in"
                   data-slot="button"
                   data-variant="catch"
                   data-testid="header-sign-in"
+                  loadingLabel={tb('signingIn')}
                   className={buttonVariants({ variant: 'catch', size: 'sm' })}
                 >
                   {ta('signIn')}

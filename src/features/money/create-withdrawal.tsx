@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { ArrowRight, CreditCard, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ import { useMoney } from './ui';
 
 export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: WalletPrincipalRes }) {
   const { t, locale, money } = useMoney();
+  const tb = useTranslations('busy');
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -298,7 +300,7 @@ export function CreateWithdrawal({ userId, wallet }: { userId: string; wallet: W
             <Button
               className="h-12 w-full"
               loading={busy || loading}
-              loadingLabel={busy ? t('actions.processing') : undefined}
+              loadingLabel={review ? tb('requesting') : tb('loading')}
               disabled={!allowed || !valid.success}
             >
               {review ? t('withdrawals.create.submit') : t('money.review')}

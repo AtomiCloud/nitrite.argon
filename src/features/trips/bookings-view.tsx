@@ -46,6 +46,7 @@ export function BookingsView({
   const t = useTranslations('bookings.list');
   const tt = useTranslations('trips.list');
   const tp = useTranslations('adminOps.pii');
+  const tb = useTranslations('busy');
   const router = useRouter();
   const [pending, start] = useTransition();
   const [count, setCount] = useState<{ sig: string; total: number | null } | null>(null);
@@ -122,7 +123,12 @@ export function BookingsView({
           body={filtered ? undefined : tt('emptyBody')}
           action={
             filtered ? (
-              <Button variant="outline" loading={pending} onClick={() => go({ ...EMPTY_FILTERS })}>
+              <Button
+                variant="outline"
+                loading={pending}
+                loadingLabel={tb('clearing')}
+                onClick={() => go({ ...EMPTY_FILTERS })}
+              >
                 {tt('clearFilters')}
               </Button>
             ) : (

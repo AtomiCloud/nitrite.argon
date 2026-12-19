@@ -43,6 +43,7 @@ export function InvoicesView({
 }) {
   const t = useTranslations('invoices');
   const all = useTranslations();
+  const tb = useTranslations('busy');
   const f = useFormat();
   const c = useInvoices(data, month);
   const router = useRouter();
@@ -65,6 +66,7 @@ export function InvoicesView({
       aria-label={`${t('computed.colDocument')} ${name ?? suffix}`}
       disabled={c.documentBusy !== '' || (!id && (!c.usable || disabled))}
       loading={c.documentBusy === (id ? `${id}:${suffix}` : suffix)}
+      loadingLabel={tb('opening')}
       onClick={() => (id ? void c.openStoredFor(id, suffix) : void c.openPreviewFor(suffix))}
     >
       <FileText />
@@ -78,7 +80,13 @@ export function InvoicesView({
         title={t('title')}
         description={t('monthHint')}
         actions={
-          <Button variant="outline" disabled={disabled} loading={c.reloading} onClick={() => void c.reloadAll()}>
+          <Button
+            variant="outline"
+            disabled={disabled}
+            loading={c.reloading}
+            loadingLabel={tb('refreshing')}
+            onClick={() => void c.reloadAll()}
+          >
             <RotateCw />
             {t('reload')}
           </Button>
@@ -354,6 +362,7 @@ export function InvoicesView({
           <Button
             disabled={disabled || c.blocked.length > 0}
             loading={c.previewing}
+            loadingLabel={tb('computing')}
             onClick={() => void c.runPreview()}
           >
             {t('computed.preview')}
@@ -414,6 +423,7 @@ export function InvoicesView({
                 variant="outline"
                 disabled={disabled || !c.usable}
                 loading={c.saving}
+                loadingLabel={tb('saving')}
                 onClick={() => void c.save()}
               >
                 {t('saveDraft')}
@@ -430,7 +440,12 @@ export function InvoicesView({
         {c.errors.stored ? (
           <div role="alert" className="flex flex-wrap items-center gap-3">
             <p className="text-destructive text-sm">{c.errors.stored}</p>
-            <Button variant="outline" loading={c.listLoading} onClick={() => void c.loadList()}>
+            <Button
+              variant="outline"
+              loading={c.listLoading}
+              loadingLabel={tb('refreshing')}
+              onClick={() => void c.loadList()}
+            >
               {t('reload')}
             </Button>
           </div>
@@ -528,7 +543,12 @@ export function InvoicesView({
             <Button variant="outline" disabled={c.issuing} onClick={() => c.setIssueOpen(false)}>
               {t('cancel')}
             </Button>
-            <Button disabled={!c.usable} loading={c.issuing} onClick={() => void c.confirmIssue()}>
+            <Button
+              disabled={!c.usable}
+              loading={c.issuing}
+              loadingLabel={tb('issuing')}
+              onClick={() => void c.confirmIssue()}
+            >
               {t('issue')}
             </Button>
           </DialogFooter>
@@ -560,6 +580,7 @@ export function InvoicesView({
               variant="destructive"
               disabled={!c.voidReason.trim()}
               loading={c.voiding}
+              loadingLabel={tb('voiding')}
               onClick={() => void c.confirmVoid()}
             >
               {t('void')}

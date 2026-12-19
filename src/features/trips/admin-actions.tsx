@@ -50,12 +50,14 @@ function useAdminAction() {
  */
 export function RevertButton({ booking, className }: { booking: Booking; className?: string }) {
   const t = useTranslations('bookingActions.row');
+  const tb = useTranslations('busy');
   const { busy, active, run } = useAdminAction();
   return (
     <Button
       variant="outline"
       className={`h-11 ${className ?? ''}`}
       loading={active === 'revert'}
+      loadingLabel={tb('reverting')}
       disabled={busy}
       onClick={() => run('revert', () => bookingApi().revert(booking.id, t('revertError')), t('revertSuccess'))}
     >
@@ -73,6 +75,7 @@ export function RevertButton({ booking, className }: { booking: Booking; classNa
  */
 export function ManualInterventionActions({ booking, className }: { booking: Booking; className?: string }) {
   const t = useTranslations('trips.manual');
+  const tb = useTranslations('busy');
   const { busy, active, run } = useAdminAction();
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -98,6 +101,7 @@ export function ManualInterventionActions({ booking, className }: { booking: Boo
         variant="outline"
         className={`text-destructive hover:text-destructive h-11 ${className ?? ''}`}
         loading={active === 'cancel'}
+        loadingLabel={tb('cancelling')}
         disabled={busy}
         onClick={() => run('cancel', () => api.cancel(booking.id, {}, t('cancelError')), t('cancelled'))}
       >
@@ -108,6 +112,7 @@ export function ManualInterventionActions({ booking, className }: { booking: Boo
         variant="outline"
         className={`h-11 ${className ?? ''}`}
         loading={active === 'revert'}
+        loadingLabel={tb('reverting')}
         disabled={busy}
         onClick={() => run('revert', () => api.revert(booking.id, t('revertError')), t('reverted'))}
       >
@@ -153,6 +158,7 @@ export function ManualInterventionActions({ booking, className }: { booking: Boo
               variant="secondary"
               className="border"
               loading={active === 'complete-held'}
+              loadingLabel={tb('completing')}
               disabled={busy || !formValid}
               onClick={() => complete(false)}
             >
@@ -161,6 +167,7 @@ export function ManualInterventionActions({ booking, className }: { booking: Boo
             <Button
               size="lg"
               loading={active === 'complete-charge'}
+              loadingLabel={tb('completing')}
               disabled={busy || !formValid}
               onClick={() => complete(true)}
             >

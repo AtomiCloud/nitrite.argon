@@ -43,6 +43,7 @@ export function TerminateDialog({
 }) {
   const t = useTranslations('bookingActions.terminate');
   const tFee = useTranslations('fees.display');
+  const tb = useTranslations('busy');
   const f = useFormat();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -134,7 +135,13 @@ export function TerminateDialog({
             ) : feeFailed || fee == null ? (
               <span className="text-destructive flex flex-col items-start gap-2" role="alert">
                 <span>{t('feeLoadFailed')}</span>
-                <Button variant="outline" size="sm" loading={feeRetrying} onClick={retryFee}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  loading={feeRetrying}
+                  loadingLabel={tb('retrying')}
+                  onClick={retryFee}
+                >
                   {t('feeRetry')}
                 </Button>
               </span>
@@ -156,6 +163,7 @@ export function TerminateDialog({
             className="w-full"
             onClick={terminate}
             loading={submitting}
+            loadingLabel={tb('terminating')}
             disabled={!canConfirm && !submitting}
             data-testid="confirm-terminate"
           >

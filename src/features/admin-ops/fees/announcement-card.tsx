@@ -42,6 +42,7 @@ export function AnnouncementCard({ queues }: { queues: Record<FeeType, FeeChange
   const t = useTranslations('fees');
   const tp = useTranslations('adminOps.fees');
   const ta = useTranslations('actions');
+  const tb = useTranslations('busy');
   const f = useFormat();
   const describe = useDescribeFee();
   const uid = useId();
@@ -171,6 +172,7 @@ export function AnnouncementCard({ queues }: { queues: Record<FeeType, FeeChange
                 className="h-11 md:h-9"
                 disabled={userId.trim() === ''}
                 loading={sending}
+                loadingLabel={tb('sending')}
                 onClick={sendTest}
                 data-testid="announce-send-test"
               >
@@ -221,6 +223,7 @@ export function AnnouncementCard({ queues }: { queues: Record<FeeType, FeeChange
               className="h-11 md:h-9"
               onClick={broadcast}
               loading={broadcasting}
+              loadingLabel={tb('sending')}
               data-testid="announce-broadcast-confirm"
             >
               {t('announcement.broadcastConfirm')}
