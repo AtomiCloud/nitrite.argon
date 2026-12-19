@@ -50,9 +50,8 @@ test.beforeEach(async ({ page, request }, info) => {
     info.project.name === 'mobile' ? { width: 390, height: 844 } : { width: 1440, height: 1000 },
   );
 });
-test.afterAll(async ({ request }) =>
-  reset(request, {}, { walletTopUp: false, walletWithdrawal: false, walletPurchase: false }),
-);
+// leave the mock as a fresh server has it (every default), for whichever spec runs next on this server
+test.afterAll(async ({ request }) => reset(request, {}, {}));
 
 async function shot(page: Page, info: TestInfo, name: string) {
   await mkdir('docs/screens/paynow', { recursive: true });
