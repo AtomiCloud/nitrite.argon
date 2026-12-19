@@ -103,6 +103,14 @@ function SheetBody({ trip, ownPrice, selected, max, onApply, onOpenChange, port 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adapter, trip.date, trip.direction, trip.time, ownPrice, attempt]);
 
+  // only a time that is still bookable at the same price counts; a stale pick is shown (to take it off) but not kept
+  const okNow = new Set(
+    state.status === 'ok' ? state.data.chips.filter(c => c.state === 'ok').map(c => clockKey(c.time)) : [],
+  );
+  const shown = new Set(state.status === 'ok' ? state.data.chips.map(c => clockKey(c.time)) : []);
+  const applicable = state.status === 'ok' ? draft.filter(x => okNow.has(clockKey(x))) : draft;
+  // a pick whose price has moved: it must be taken off (it is still on screen to do so) before Done applies anything
+  const stale = draft.some(x => shown.has(clockKey(x)) && !okNow.has(clockKey(x)));
   const chosen = new Set(draft.map(clockKey));
   const full = draft.length >= left;
 
@@ -135,6 +143,11 @@ function SheetBody({ trip, ownPrice, selected, max, onApply, onOpenChange, port 
       ) : null}
       {state.status === 'ok' && state.data.chips.length > 0 ? (
         <>
+          {stale ? (
+            <p role="alert" className="text-destructive text-sm font-semibold" data-testid="time-sheet-stale">
+              {t('staleBlock')}
+            </p>
+          ) : null}
           <p className="text-muted-foreground text-sm" aria-live="polite" data-testid="time-sheet-count">
             {full ? t('limitReached', { max }) : t('pickMore', { count: left - draft.length })}
           </p>
@@ -142,7 +155,8 @@ function SheetBody({ trip, ownPrice, selected, max, onApply, onOpenChange, port 
             {state.data.chips.map(chip => {
               const on = chosen.has(clockKey(chip.time));
               const blocked = chip.state !== 'ok';
-              const disabled = blocked || (!on && full);
+              // a picked time can always be taken off again, even when its price has since moved
+              const disabled = on ? false : blocked || full;
               return (
                 <li key={chip.time}>
                   <button
@@ -199,11 +213,11 @@ function SheetBody({ trip, ownPrice, selected, max, onApply, onOpenChange, port 
           variant="catch"
           className="w-full"
           onClick={() => {
-            // only times the sheet knows about count: a time that stopped being bookable is dropped
-            const known = new Set(state.status === 'ok' ? state.data.chips.map(c => clockKey(c.time)) : []);
-            onApply(state.status === 'ok' ? draft.filter(x => known.has(clockKey(x))) : draft);
+            // only times that are still bookable at the same price are kept
+            onApply(applicable);
             onOpenChange(false);
           }}
+          disabled={stale}
           data-testid="time-sheet-done"
         >
           {t('done')}

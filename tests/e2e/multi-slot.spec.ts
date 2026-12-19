@@ -393,6 +393,109 @@ test('"Save this passenger" is honoured after a several-times booking, once', as
   expect(mine).toHaveLength(1);
 });
 
+test("an interrupted payment for one passenger is never retried under another one's save consent", async ({
+  page,
+  request,
+}) => {
+  test.skip(ADMIN_RUN, 'customer view');
+  const forget = async () => {
+    const all = (await (await request.get(`${ZINC_URL}/api/v1/Passenger`)).json()) as {
+      id: string;
+      userId: string;
+      passportNumber: string;
+    }[];
+    for (const p of all.filter(x => ['P1110001A', 'P2220002B'].includes(x.passportNumber)))
+      await request.delete(`${ZINC_URL}/api/v1/Passenger/${p.id}?userId=${p.userId}`);
+  };
+  await page.goto(trip(NOON));
+  // passenger A, no save, the answer is lost
+  await page.getByRole('radio', { name: 'LIM MEI LING' }).click();
+  await page.getByLabel('Full Name').fill('ALPHA ONE');
+  await page.getByLabel('Passport Number').fill('P1110001A');
+  await openSheet(page);
+  await chip(page, '10:45:00').click();
+  await page.getByTestId('time-sheet-done').click();
+  await request.post(`${ZINC_URL}/__mock/cart/reset`, { data: { loseAnswer: true } });
+  await page.getByTestId('review').filter({ visible: true }).click();
+  await page.getByRole('dialog').getByTestId('cart-pay').click();
+  await expect(page.getByTestId('cart-unconfirmed')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // passenger B, with Save ticked, reviewed while A is still unresolved
+  await page.getByLabel('Full Name').fill('BRAVO TWO');
+  await page.getByLabel('Passport Number').fill('P2220002B');
+  await page.getByLabel('Save this passenger').click();
+  await page.getByTestId('review').filter({ visible: true }).click();
+  const dialog = page.getByRole('dialog');
+  // the dialog shows what Retry will really send: A
+  await expect(dialog.getByTestId('cart-confirm-lines')).toContainText('ALPHA ONE');
+  await expect(dialog.getByTestId('cart-confirm-lines')).not.toContainText('BRAVO TWO');
+  await request.post(`${ZINC_URL}/__mock/cart/reset`, { data: { loseAnswer: false } });
+  await dialog.getByTestId('cart-retry').click();
+  await expect(page).toHaveURL(/\/cart\/success\?ids=/);
+  const saved = (await (await request.get(`${ZINC_URL}/api/v1/Passenger`)).json()) as { passportNumber: string }[];
+  const leaked = saved.filter(p => ['P1110001A', 'P2220002B'].includes(p.passportNumber));
+  await forget();
+  // nobody was saved: A never asked, and B's consent does not belong to A's booking
+  expect(leaked).toEqual([]);
+});
+
+test('a confirmation opened before several times were switched off cannot be paid', async ({ page, request }) => {
+  const same = { alternativeTimes: ['10:45:00'] };
+  await seedCart(page, [line('a', TAN, same)]);
+  await page.getByTestId('cart-review').filter({ visible: true }).click();
+  await expect(page.getByRole('dialog').getByTestId('cart-pay')).toBeEnabled();
+  // zinc turns several times off; the page learns it on its next refresh
+  await reset(request, CART_ON);
+  await page.evaluate(() => (window as unknown as { next: { router: { refresh: () => void } } }).next.router.refresh());
+  await expect(page.getByRole('dialog').getByTestId('cart-pay')).toBeDisabled();
+  expect((await log(page)).submissions).toHaveLength(0);
+});
+
+test('a picked time whose price moved can be taken off, and Done waits until it is', async ({ page }) => {
+  await page.goto(trip(NOON));
+  await openSheet(page);
+  await chip(page, '10:45:00').click();
+  await page.getByTestId('time-sheet-done').click();
+  // the price of 10:45 moves while the sheet is closed
+  await page.route('**/Cost/summary/batch**', async route => {
+    const res = await route.fetch();
+    const rows = (await res.json()) as { time?: string; final: number }[];
+    await route.fulfill({
+      response: res,
+      json: rows.map(r => (r.time?.startsWith('10:45') ? { ...r, final: r.final + 5 } : r)),
+    });
+  });
+  await openSheet(page);
+  await expect(chip(page, '10:45:00')).toHaveAttribute('aria-checked', 'true');
+  await expect(chip(page, '10:45:00')).toBeEnabled();
+  await expect(page.getByTestId('time-sheet-stale')).toBeVisible();
+  await expect(page.getByTestId('time-sheet-done')).toBeDisabled();
+  await chip(page, '10:45:00').click();
+  await expect(page.getByTestId('time-sheet-stale')).toHaveCount(0);
+  await page.getByTestId('time-sheet-done').click();
+  await expect(page.getByTestId('slots-summary')).toHaveCount(0);
+});
+
+test('with several times the wallet cannot be picked, not even with the arrow keys', async ({ page, request }) => {
+  await reset(request, {
+    multiTripSubmit: true,
+    maxLinesPerSubmit: 5,
+    multiSlot: true,
+    partyTogether: true,
+    maxSlotsPerLine: 3,
+  });
+  await page.goto(trip(NOON));
+  await openSheet(page);
+  await chip(page, '10:45:00').click();
+  await page.getByTestId('time-sheet-done').click();
+  await expect(page.getByTestId('method-wallet')).toBeDisabled();
+  await page.getByTestId('method-card').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('method-card')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('method-wallet')).toHaveAttribute('aria-checked', 'false');
+});
+
 test.describe('bookings', () => {
   test.beforeEach(async ({ request }) => {
     await request.post(`${ZINC_URL}/__mock/trips/multislot`, { data: { on: true } });

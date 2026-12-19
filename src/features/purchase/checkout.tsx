@@ -631,6 +631,8 @@ export function Checkout({
                 active={method === 'wallet'}
                 onPick={() => pick('wallet')}
                 testId="method-wallet"
+                // several times are paid by card only
+                disabled={multi}
                 icon={<Wallet className="size-5" aria-hidden="true" />}
                 label={t('methodWallet')}
                 warn={walletShort}
@@ -735,6 +737,8 @@ export function Checkout({
         confirming={multiConfirm}
         userId={cart?.userId ?? query.userId}
         valid={multiConfirm == null || (multi && cardReady && multiKey === inputKey)}
+        // an unresolved earlier attempt is re-sent exactly, whatever is typed in the form now: only the card matters
+        retryValid={cardReady}
         afterBooked={
           multiSave
             ? async lines => {

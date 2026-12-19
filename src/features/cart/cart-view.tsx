@@ -253,7 +253,8 @@ export function CartView({
       valid={
         confirming == null ||
         resumed ||
-        (confirming.method === method && cardReady && cartSignature(confirming.lines) === sig)
+        // a fresh confirmation is for lines zinc takes now: not while several times are off but still listed
+        (!needsEdit && confirming.method === method && cardReady && cartSignature(confirming.lines) === sig)
       }
       onChanged={why => {
         setConfirming(null);

@@ -35,7 +35,8 @@
         "limit": "Everyone goes on the same train. If not everyone gets a seat, the ones without a seat are refunded.",
         "offLimit": "Each person is booked on their own, so you may end up on different trains.",
         "oneGroup": "Only one group can stay on the same train in one payment. The other passengers are booked on their own."
-      }
+      },
+      "staleBlock": "The price of a time you picked has changed. Untick it to continue."
     }
   }
 }

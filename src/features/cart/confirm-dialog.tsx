@@ -47,6 +47,7 @@ export function CartConfirmDialog({
   confirming,
   userId,
   valid,
+  retryValid = valid,
   onChanged,
   onResolved,
   afterBooked,
@@ -58,6 +59,8 @@ export function CartConfirmDialog({
   userId: string;
   /** false when what was approved no longer holds (the card is gone, a method switched off): Book is disabled */
   valid: boolean;
+  /** can an unresolved earlier attempt be re-sent (default: `valid`)? It is exact, so only the card matters */
+  retryValid?: boolean;
   /** zinc refused because the cart or its price moved: the page re-quotes (and says so for a price change) */
   onChanged: (why: 'price-changed' | 'line-problems') => void;
   /** the unresolved attempt was cleared by the customer: the page may offer paying again */
@@ -76,8 +79,11 @@ export function CartConfirmDialog({
   const [submitting, setSubmitting] = useState(false);
   // a ref, not state: two taps in the same frame both read the state as false before React re-renders
   const inFlight = useRef(false);
-  // the after-booking hook runs once, whatever else happens (a replay never repeats it)
+  // the after-booking hook runs once, and only for the attempt THIS dialog started from what the customer approved
+  // (it holds that review's consent, e.g. to save the passenger). A recovered attempt, from a reload or an older
+  // review, carries no consent: whatever is ticked now belongs to a different trip.
   const afterRan = useRef(false);
+  const own = useRef<{ key: string; after: typeof afterBooked } | null>(null);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [keyConflict, setKeyConflict] = useState(false);
   const attemptRef = useRef<PendingAttempt | null>(null);
@@ -126,6 +132,7 @@ export function CartConfirmDialog({
       return;
     }
     attemptRef.current = attempt;
+    if (earlier == null) own.current = { key: attempt.key, after: afterBooked };
     let r: Awaited<ReturnType<typeof submitCart>>;
     try {
       r = await submitCart(
@@ -158,10 +165,11 @@ export function CartConfirmDialog({
         if (!clearUnresolved(userId)) toast.warning(t('clearFailed'));
         if (!removePaid(userId, sent.lines)) toast.warning(t('cleanupFailed'));
         setDone(true);
-        if (afterBooked != null && !afterRan.current) {
+        const after = own.current != null && own.current.key === attempt.key ? own.current.after : undefined;
+        if (after != null && !afterRan.current) {
           afterRan.current = true;
           try {
-            await afterBooked(sent.lines);
+            await after(sent.lines);
           } catch {
             /* the booking stands; the hook says what failed */
           }
@@ -205,7 +213,10 @@ export function CartConfirmDialog({
     onResolved();
   }
 
-  const lines = confirming?.lines ?? [];
+  // while an earlier attempt is unresolved, THAT is what the dialog shows (and what Retry re-sends), never the new review
+  const stored = pending != null ? decodeConfirmed(pending.quote) : null;
+  const lines = stored?.lines ?? confirming?.lines ?? [];
+  const shownTotal = stored != null ? Number(stored.total) || 0 : (confirming?.totalAmount ?? 0);
   return (
     <Dialog open={open} onOpenChange={o => !submitting && !done && onOpenChange(o)}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md" data-testid="cart-confirm">
@@ -244,7 +255,7 @@ export function CartConfirmDialog({
         <dl className="tabular flex flex-col gap-1 text-sm">
           <div className="font-display flex items-baseline justify-between border-t pt-3 text-2xl font-extrabold">
             <dt>{ts('total')}</dt>
-            <dd data-testid="cart-confirm-total">{f.money(confirming?.totalAmount ?? 0)}</dd>
+            <dd data-testid="cart-confirm-total">{f.money(shownTotal)}</dd>
           </div>
           <p className="text-muted-foreground text-xs">{t('cardTotal')}</p>
         </dl>
@@ -271,7 +282,7 @@ export function CartConfirmDialog({
                   className="mt-3 block"
                   onClick={() => run('again')}
                   loading={submitting}
-                  disabled={!valid}
+                  disabled={!retryValid}
                   data-testid="cart-retry"
                 >
                   {tu('retry')}
