@@ -86,7 +86,7 @@ export function CartConfirmDialog({
 
   // the outcome is known (booked, or definitely refused): nothing of the attempt may linger in this dialog
   function settled() {
-    clearUnresolved(userId);
+    if (!clearUnresolved(userId)) toast.warning(t('clearFailed'));
     attemptRef.current = null;
     inFlight.current = false;
     setUnconfirmed(false);
@@ -148,7 +148,7 @@ export function CartConfirmDialog({
       case 'ok': {
         // booked: the marker goes and so do the trips that were paid for (a trip added in another tab stays), but the
         // in-flight latch STAYS set so a tap during the navigation cannot pay a second time
-        clearUnresolved(userId);
+        if (!clearUnresolved(userId)) toast.warning(t('clearFailed'));
         if (!removePaid(userId, sent.lines)) toast.warning(t('cleanupFailed'));
         setDone(true);
         const q = new URLSearchParams({ ids: r.result.bookingIds.join(',') });

@@ -86,3 +86,38 @@ describe('markUnresolved', () => {
     expect(a).toBeNull();
   });
 });
+
+describe('clearUnresolved', () => {
+  it('reports a record that storage would not let go of, instead of trusting a stale one silently', () => {
+    // Arrange
+    const m = new Map<string, string>();
+    const stuck = {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+      removeItem: () => undefined,
+    };
+    markUnresolved('u1', { lines: [line()], costs: ['12'], total: '12' }, stuck);
+    // Act
+    const cleared = clearUnresolved('u1', stuck);
+    // Assert
+    expect(cleared).toBe(false);
+    expect(readUnresolved('u1', stuck)).not.toBeNull();
+  });
+
+  it('is one record per user, seen by whoever reads the same storage (another tab)', () => {
+    // Arrange
+    const m = new Map<string, string>();
+    const shared = {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+      removeItem: (k: string) => void m.delete(k),
+    };
+    // Act
+    markUnresolved('u1', { lines: [line()], costs: ['12'], total: '12' }, shared);
+    // Assert
+    expect(readUnresolved('u1', shared)?.attempt.key).toBeTruthy();
+    expect(readUnresolved('u2', shared)).toBeNull();
+    expect(clearUnresolved('u1', shared)).toBe(true);
+    expect(readUnresolved('u1', shared)).toBeNull();
+  });
+});

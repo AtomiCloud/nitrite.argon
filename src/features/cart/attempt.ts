@@ -100,7 +100,9 @@ export function markUnresolved(
   return saved != null && saved.key === attempt.key ? attempt : null;
 }
 
-export function clearUnresolved(userId: string, s: Store | null = browserStore()): void {
+/** Remove the record; false when it is STILL there afterwards (storage that would not let go), so no one trusts a stale one silently. */
+export function clearUnresolved(userId: string, s: Store | null = browserStore()): boolean {
   clearPending(cartAttemptSlot(userId), s);
   announce();
+  return readPending(cartAttemptSlot(userId), s) == null;
 }

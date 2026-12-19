@@ -175,3 +175,16 @@ describe('cart store', () => {
     expect(edited[0].priority).toBe(false);
   });
 });
+
+describe('removePaid with an edited trip', () => {
+  it('keeps a trip whose passenger was edited after it was sent, even with the same id', () => {
+    // Arrange
+    const s = memory();
+    const sent = line();
+    writeCart('u1', [{ ...sent, passenger: { ...sent.passenger, fullName: 'LIM MEI LING' } }], s);
+    // Act
+    removePaid('u1', [sent], s);
+    // Assert
+    expect(readCart('u1', s).map(l => l.passenger.fullName)).toEqual(['LIM MEI LING']);
+  });
+});
