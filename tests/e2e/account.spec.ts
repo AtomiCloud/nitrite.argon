@@ -63,7 +63,7 @@ test.describe('landing', () => {
     }
   });
 
-  test('FAQ has one decorative seal above its topic row, not announced to screen readers', async ({ page }) => {
+  test('FAQ has one decorative seal beside the guide, not announced to screen readers', async ({ page }) => {
     // arrange
     await page.goto('/');
     const faq = page.locator('#faq');
@@ -85,11 +85,10 @@ test.describe('landing', () => {
     ).toBeCloseTo((3 * 798) / 720, 2);
     await expect(pose).toHaveCSS('object-position', '50% 0%');
     for (const img of await seals.first().locator('img').all()) await expect(img).toHaveAttribute('alt', '');
-    // it sits between the heading and the topic row, so it never shifts the questions
     await expect(faq.getByRole('heading', { level: 3, name: 'Before you book' })).toBeVisible();
-    const [seal, nav] = await Promise.all([seals.first().boundingBox(), faq.getByRole('navigation').boundingBox()]);
+    const seal = await seals.first().boundingBox();
     expect(seal!.width).toBeGreaterThan(0);
-    expect(seal!.y + seal!.height).toBeLessThanOrEqual(nav!.y + 1);
+    await expect(faq.locator('h3 img')).toHaveCount(5);
     expect(seal!.x + seal!.width).toBeLessThanOrEqual(page.viewportSize()!.width); // no sideways overflow
   });
 

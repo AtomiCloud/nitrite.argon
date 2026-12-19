@@ -157,18 +157,18 @@ Semantic tokens (use these): `background`, `card`, `foreground`/`ink`, `primary`
 
 ## 6. Brand art and art slots
 
-The app icons, logo and poses come from a single vector drawing in `scripts/brand/draw-seal.mjs`. The [artwork inventory](screens/landing-sgmy/mascot-inventory.md) maps these exports to each consumer.
+The app icons, logo and seated poses come from the painted master in `design/painted-seal/sheet.webp`. The [artwork inventory](screens/landing-sgmy/mascot-inventory.md) maps these exports to each consumer.
 
 | Slot        | File(s)                                                                                   | Shown at                 | Where                                                           |
 | ----------- | ----------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------- |
 | `logo-mark` | `public/brand/logo-{96,192,384}.webp`                                                     | 36px (header/footer)     | `Logo`                                                          |
 | `app-icon`  | `src/app/icon.png` (512), `src/app/apple-icon.png` (180, cream bg)                        | browser tab, home screen | Next metadata                                                   |
 | `og-image`  | `src/app/opengraph-image.jpg`, `twitter-image.jpg` (1200×630, hero painting)              | link previews            | Next metadata                                                   |
-| `mascot`    | `public/brand/mascot-{360,720,1080}.webp` (720×798 base)                                  | (still image)            | kept for anything that wants the flat seal                      |
+| `mascot`    | `public/brand/mascot-{360,720,1080}.webp` (720×798 base)                                  | (still image)            | static fallback for the painted seal                            |
 | `seal pose` | `public/brand/seal/{idle,wave,worried,sleepy}-{360,720,1080}.webp` (three 720×798 frames) | 96–416px                 | `<Mascot>` in the footer, empty/error/success states and wallet |
 | `step-1…5`  | `public/brand/step{n}-{480,960}.webp`                                                     | up to 448px              | StepArt compatibility stills                                    |
 
-Run `node scripts/brand/draw-seal.mjs` to regenerate the seal. See [the scene proofs](screens/landing-sgmy/README.md) for the landscape, crossing, export and verification commands.
+Run `node scripts/brand/draw-seal.mjs` to regenerate the seal. See [the scene proofs](screens/painted-everywhere/README.md) for the landscape, crossing, export and verification commands.
 
 ## 7. Motion
 
@@ -187,13 +187,10 @@ with the caller's through `cn()`, never an unlayered CSS rule (that would beat `
 perched seals into the flow). `seal-motion.spec.ts` checks the computed position and that every seal stays in the
 viewport on the landing, register, profile, a footer page and the 404.
 
-**The brand loader** (`src/components/brand/brand-loader.tsx`) is the only "busy" mark: the seal's coral ball
-bobbing on a rolling sea wave, never a spinning ring. Inline it is icon-sized (14–20px; a 2px wave line and an
-ink-edged ball in `currentColor`, so it reads on navy, coral and cream); `LoaderBlock` is the section size with a
-sky-blue sea for a list still loading. It is always `aria-hidden` beside its busy words. Controls that leave the page
+**The brand loader** (`src/components/brand/brand-loader.tsx`) uses the small painted portrait from `logo-48.webp` bobbing on a wave. The inline version fits 14–20px buttons. The larger section version adds a sky-blue sea. It is always `aria-hidden` beside its busy words. Controls that leave the page
 (sign-in, the landing CTA, log out) show it from the press until the next page takes over (`PendingLink`,
 `useLeaving`). The pointer never changes: no `progress` / `wait` cursor anywhere (a unit test guards it). With
-reduced motion it is a still pose. Screens: `docs/screens/brand-loader/`.
+reduced motion it is a still pose. See the button and section captures in `docs/screens/painted-everywhere/`.
 
 **Loaders are debounced** (`LOADER_DELAY_MS` / `LOADER_MIN_MS` in `src/lib/loading.ts`, mirrored as CSS vars in
 `loading.css`): a loader shows only once a wait has lasted ~300ms, so a fast connection never flashes one, and once
@@ -224,7 +221,7 @@ The [motion tests](../tests/e2e/seal-motion.spec.ts) sample the blink between ke
 | Buttons                       | all solid buttons                                     | hover / press    | lift 1px, press 3px into their bottom edge          |
 | Chips, swap button            | date chips, swap                                      | hover / select   | lift, rotate 180° on swap, selected chip tilts      |
 
-**Landing scenes** share the painter in `src/features/account/landing/landing-scenes/`. The eight scenes start from a responsive AVIF. A visible scene plays its five-second loop after the poster decodes. The seal moves as one complete drawing. The road, rail and bridge supports stay fixed while the water and train move. Scenes pause outside the viewport and in hidden tabs. Reduced motion keeps the poster. See the [scene proofs and loop strips](screens/landing-sgmy/README.md).
+**Landing scenes** share the painter in `src/features/account/landing/landing-scenes/`. The eight scenes start from a responsive AVIF. A visible scene plays its five-second loop after the poster decodes. The seal moves as one complete drawing. The road, rail and bridge supports stay fixed while the water and train move. Scenes pause outside the viewport and in hidden tabs. Reduced motion keeps the poster. See the [scene proofs and loop strips](screens/painted-everywhere/README.md).
 
 Seal recordings (webm), filmstrips and animated previews (`preview-*.webp`, from `scripts/brand/frames-to-webp.mjs`) are committed under `docs/screens/seal-motion/`
 (`SEAL_RECORD=1 pnpm exec playwright test --project=screens tests/e2e/seal-motion-record-screens.spec.ts`).

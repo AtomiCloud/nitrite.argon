@@ -1,5 +1,7 @@
 # FAQ structure: findings and plan
 
+> This records the earlier FAQ design. See [the current illustrated guide](screens/painted-everywhere/README.md) for the layout and review captures.
+
 Owner ask: "some of the structure of the FAQ is bad … some of these boxes really just confused people more".
 Scope: structure and presentation only. Every fact stays (wording may get shorter, never different).
 Screens: `docs/screens/faq-structure/` (`*-before-*` = old, `*-after-*` = new, 390 and 1440 wide).

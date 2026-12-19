@@ -3,7 +3,7 @@ import { test } from './coverage';
 
 /**
  * The landing FAQ's structure (docs/faq-structure.md): five groups by the moment the reader is in, each question
- * opens on a one-line answer, then at most one simple visual (numbered steps, a by-status list or a term list).
+ * opens on a one-line answer, with illustrated journeys and comparisons where they help.
  * No tables, no card boxes, no second toggle inside an answer. Phone first (390 wide), then desktop.
  */
 const faq = (page: Page) => page.locator('#faq');
@@ -54,17 +54,15 @@ async function setLocale(page: Page, baseURL: string | undefined, locale: 'en' |
   await page.context().addCookies([{ name: 'locale', value: locale, url: baseURL! }]);
 }
 
-const row = (q: ReturnType<Page['locator']>, statuses: string) =>
-  q.locator(`[data-testid=status-row][data-statuses="${statuses}"]`);
-
 test.describe('FAQ: groups by the moment', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('five labelled groups in order, each with its questions, and a jump row that reaches each one', async ({
-    page,
-  }) => {
+  test('five painted sections in a single column on mobile, keyboard jumps on desktop', async ({ page }) => {
     // arrange
     await page.goto('/');
+    await expect(faq(page).locator('nav')).toBeHidden();
+    await expect(faq(page).locator('h3 img')).toHaveCount(5);
+    await page.setViewportSize({ width: 1440, height: 1000 });
     const nav = faq(page).getByRole('navigation', { name: 'Jump to a topic' });
     // act
     const headings = faq(page).getByRole('heading', { level: 3 });
@@ -82,6 +80,7 @@ test.describe('FAQ: groups by the moment', () => {
       await nav.getByRole('link', { name: g.name }).click();
       await expect(page).toHaveURL(new RegExp(`#${g.id}$`));
       await expect(page.locator(`#${g.id}-title`)).toBeInViewport();
+      await expect(nav.getByRole('link', { name: g.name })).toHaveAttribute('aria-current', 'location');
     }
     await nav.getByRole('link', { name: 'Before you book' }).focus();
     await page.keyboard.press('Enter');
@@ -165,7 +164,7 @@ test.describe('FAQ: one-line answers and simple visuals', () => {
     }
   });
 
-  test('how it works: four numbered steps and the no-stock line, nothing repeated', async ({ page }) => {
+  test('how it works: four illustrated steps and the no-stock line, nothing repeated', async ({ page }) => {
     // arrange
     await page.goto('/');
     const q = await open(page, Q.how);
@@ -173,13 +172,9 @@ test.describe('FAQ: one-line answers and simple visuals', () => {
     const steps = q.getByRole('list', { name: /four steps/i }).getByRole('listitem');
     // assert
     await expect(steps).toHaveCount(4);
-    await expect(steps.nth(0)).toContainText('You order');
-    await expect(steps.nth(1)).toContainText('AI predicts');
-    await expect(steps.nth(1)).toContainText('refund or re-release tickets');
-    await expect(steps.nth(2)).toContainText('made available on the KTMB site');
-    await expect(steps.nth(3)).toContainText('We book the ticket on your behalf.');
-    await expect(q.getByText('We keep no ticket stock. We only book for pending orders.')).toBeVisible();
-    await expect(q.getByText('We book the ticket on your behalf.')).toHaveCount(1);
+    await expect(steps.locator('img')).toHaveCount(4);
+    await expect(steps.locator('p:first-child')).toHaveText(['Pick a date', 'We watch', 'We book', 'Check your inbox']);
+    await expect(q).toContainText('We don’t keep tickets in stock.');
   });
 
   test('why buy: four reasons, the queue example is three steps with what customer 2 sees', async ({ page }) => {
@@ -191,18 +186,16 @@ test.describe('FAQ: one-line answers and simple visuals', () => {
     const steps = example.getByRole('list', { name: 'Example: the queue for one timeslot' }).getByRole('listitem');
     // assert
     await expect(q.getByTestId('why-buy').locator(':scope > li')).toHaveCount(4);
-    await expect(q.getByText('We check KTMB for you, all day.')).toBeVisible();
-    await expect(q.getByText('We book a ticket the moment one is available.')).toBeVisible();
+    await expect(q.getByText('We watch for seats so you don’t have to.')).toBeVisible();
+    await expect(q.getByText('We book on your behalf if a seat opens up.')).toBeVisible();
     await expect(q.getByText('Check your order status whenever you like.')).toBeVisible();
-    for (const label of ['Pending', 'Buying', 'Completed'])
-      await expect(q.getByText(label, { exact: true })).toBeVisible();
-    await expect(example).toContainText('31/12/2023 · 8.30 AM · CIQ → JB Sentral');
+    await expect(example).toContainText('31/12/2027 · 8.30 AM · CIQ → JB Sentral');
     await expect(steps).toHaveCount(3);
     await expect(steps.nth(0)).toContainText('Customer 1');
     await expect(steps.nth(0)).toContainText('Ordered for 3 people');
     await expect(steps.nth(1)).toContainText('Customer 2');
     await expect(steps.nth(1)).toContainText('Looking to order for 5 people');
-    await expect(steps.nth(1)).toContainText('Sees: 3 pending tickets');
+    await expect(steps.nth(1)).toContainText('Sees 3 tickets ahead');
     await expect(steps.nth(2)).toContainText('Customer 2 can then pick the same timeslot or another.');
     // the PDPA lines keep the booking purpose and the consent condition, each on its own short line
     await expect(q.getByText('We follow PDPA.')).toBeVisible();
@@ -213,7 +206,7 @@ test.describe('FAQ: one-line answers and simple visuals', () => {
     await expect(q.getByText('For each timeslot of the day and direction you choose.')).toBeVisible();
   });
 
-  test('order status: the link is a real 44px button and the chips are the app’s own', async ({ page }) => {
+  test('order status: the link is a real 44px button', async ({ page }) => {
     // arrange
     await page.goto('/');
     const q = await open(page, Q.status);
@@ -224,102 +217,48 @@ test.describe('FAQ: one-line answers and simple visuals', () => {
     await expect(link).toHaveAttribute('href', '/bookings');
     expect(box!.height).toBeGreaterThanOrEqual(43.5);
     expect(box!.width).toBeGreaterThanOrEqual(43.5);
-    for (const label of ['Pending', 'Buying', 'Completed'])
-      await expect(q.getByText(label, { exact: true })).toBeVisible();
-    await expect(q.getByText('Purchased')).toHaveCount(0);
   });
 
-  test('statuses: the usual path is three numbered steps, then how a booking can end, then the rare checks', async ({
-    page,
-  }) => {
-    // arrange
+  test('outcomes show what happened to each ticket', async ({ page }) => {
     await page.goto('/');
     const q = await open(page, Q.statuses);
-    // act
-    const usual = q.getByTestId('status-usual');
-    const steps = usual.getByRole('listitem');
-    // assert
-    await expect(q.getByRole('heading', { level: 4 })).toHaveText([
-      'The usual path',
-      'How a booking can end',
-      'Less common: a check is needed',
-    ]);
-    await expect(steps).toHaveCount(3);
-    await expect(steps.nth(0)).toContainText('Pending');
-    await expect(steps.nth(0)).toContainText('Waiting in the queue for a KTMB seat.');
-    await expect(steps.nth(1)).toContainText('Buying');
-    await expect(steps.nth(2)).toContainText('Completed');
-    await expect(q.getByTestId('status-ended').locator('dt')).toHaveText([
+    await expect(q.locator('dt')).toHaveText([
+      'We’re still trying',
+      'Booked',
       'Cancelled',
-      'Terminated',
       'Refunded',
-      'Duplicate',
+      'Ticket returned',
+      'No ticket issued',
+      'We’re checking',
     ]);
-    await expect(q.getByTestId('status-rare').locator('dt')).toHaveText(['Recovering', 'Requires Manual Intervention']);
+    await expect(q.locator('dt img')).toHaveCount(7);
+    await expect(q.getByTestId('term-row').filter({ hasText: 'Refunded' })).toContainText('You pay nothing');
+    await expect(q.getByTestId('term-row').filter({ hasText: 'Ticket returned' })).toContainText('deduct a fee');
+    await expect(q).toContainText('We’ll email you with an update.');
   });
-
-  test('change order: what you can do, by status, and the policy link', async ({ page }) => {
-    // arrange
+  test('changes compare free cancellation with giving up a ticket', async ({ page }) => {
     await page.goto('/');
     const q = await open(page, Q.change);
-    // act
-    const rows = q.getByRole('list', { name: 'What you can do, by status' }).getByTestId('status-row');
-    // assert: cancel while Pending, terminate once bought (the old "cancel any time" claim is gone)
-    await expect(q.getByTestId('faq-lead')).toHaveText(
-      'Cancel while Pending. Terminate up to 2 hours before departure.',
-    );
-    await expect(rows).toHaveCount(4);
-    await expect(row(q, 'Pending')).toContainText('You can cancel. Nothing is charged.');
-    await expect(row(q, 'Pending')).toContainText('Cancelling also drops your discounts and your place in the queue.');
-    await expect(row(q, 'Pending')).toContainText('If you book again, you start at the back.');
-    await expect(row(q, 'Completed')).toContainText('You can terminate until 2 hours before departure. A fee applies.');
-    await expect(row(q, 'Buying Recovering RequireManualIntervention')).toContainText(
-      'You cannot cancel or terminate. We are working on it.',
-    );
-    await expect(row(q, 'Cancelled Terminated Refunded Duplicate')).toContainText(
-      'This booking has ended. You cannot cancel or terminate it.',
-    );
-    await expect(q.getByText('Secured tickets are not refunded')).toHaveCount(0);
-    await expect(q.getByRole('link', { name: 'Delivery, cancellation and refund policy' })).toHaveAttribute(
-      'href',
-      '/policy',
-    );
+    await expect(q.locator('li img')).toHaveCount(2);
+    await expect(q.locator('h4')).toHaveText(['Still in the queue', 'Ticket booked']);
+    await expect(q).toContainText('Cancelling also drops your discounts and your place in the queue.');
+    await expect(q).toContainText('If you book again, you start at the back.');
+    await expect(q).toContainText('at least 2 hours before departure');
+    await expect(q.locator('a')).toHaveAttribute('href', '/policy');
   });
-
-  test('refunds: grouped by the moment, one row per outcome, then good to know', async ({ page }) => {
-    // arrange
+  test('refunds distinguish a released hold from a partial refund', async ({ page }) => {
     await page.goto('/');
     const q = await open(page, Q.refunds);
-    // act
-    const headings = q.getByRole('heading', { level: 4 });
-    // assert
-    await expect(q.getByTestId('faq-lead')).toHaveText(
-      'Not bought yet: nothing is charged. Terminated: refunded minus our fee.',
-    );
-    await expect(headings).toHaveText([
-      'Before we buy your ticket',
-      'After we buy your ticket',
-      'Ended without a ticket',
-      'While our team checks it',
-      'Good to know',
-    ]);
-    await expect(q.getByTestId('money-before').getByTestId('status-row')).toHaveCount(2);
-    await expect(row(q, 'Pending').getByTestId('status-outcome')).toHaveText('Not charged');
-    await expect(row(q, 'Buying').getByTestId('status-outcome')).toHaveText('Charged when bought');
-    await expect(row(q, 'Completed')).toContainText('Up to 2 hours before departure.');
-    await expect(row(q, 'Terminated').getByTestId('status-outcome')).toHaveText('Part refund');
-    await expect(row(q, 'Terminated')).toContainText(
-      'Returned to the original card once KTMB confirms the cancellation',
-    );
-    await expect(row(q, 'Terminated')).toContainText('Minus our fee (currently 50% of the ticket, max SGD 5).');
-    await expect(row(q, 'Cancelled Refunded Duplicate').getByTestId('status-outcome')).toHaveText('Not charged');
-    await expect(row(q, 'RequireManualIntervention').getByTestId('status-outcome')).toHaveText('Money is safe');
+    await expect(q.locator('ol img')).toHaveCount(3);
+    await expect(q.locator('h4')).toHaveText(['No ticket', 'Ticket booked', 'Part refund', 'Good to know']);
+    await expect(q.locator('ol li').first()).toContainText('Any hold on your card is released.');
+    await expect(q.locator('ol li').first()).not.toContainText(/refund/i);
+    await expect(q).toContainText('Returned to the original card once KTMB confirms the cancellation');
+    await expect(q).toContainText('50% of the ticket, max SGD 5');
+    await expect(q).toContainText('The priority fee is not refunded');
+    await expect(q).toContainText('refund by PayNow');
     await expect(q.getByTestId('money-good').getByRole('listitem')).toHaveCount(6);
-    await expect(q.getByRole('link', { name: 'Delivery, cancellation and refund policy' })).toHaveAttribute(
-      'href',
-      '/policy',
-    );
-    expect(await q.innerText()).not.toMatch(/cancellation charge/i);
+    await expect(q.locator('a')).toHaveAttribute('href', '/policy');
   });
 
   test('words: one term, one line, priority wears its badge', async ({ page }) => {
@@ -337,10 +276,10 @@ test.describe('FAQ: one-line answers and simple visuals', () => {
       'KTMB release',
       'Secured',
       'Cancel',
-      'Terminate',
+      'Return a ticket',
     ]);
     await expect(q.getByTestId('term-row').filter({ hasText: 'Pre-order' })).toContainText('KTMB has not released yet');
-    await expect(q.getByTestId('term-row').filter({ hasText: 'Terminate' })).toContainText('up to 2 hours');
+    await expect(q.getByTestId('term-row').filter({ hasText: 'Return a ticket' })).toContainText('at least 2 hours');
   });
 
   test('timeslots: counts come from the data, one plain list per direction', async ({ page }) => {
@@ -413,9 +352,7 @@ test.describe('FAQ: one-line answers and simple visuals', () => {
     // assert
     await expect(q.getByTestId('faq-lead')).toHaveText('We never sell your data. See who gets it below.');
     await expect(promises).toHaveCount(5);
-    await expect(promises.nth(0)).toContainText(
-      'Encrypted at rest: the database and its backups (AWS encrypted volumes and S3, Singapore region).',
-    );
+    await expect(promises.nth(0)).toContainText('Your data and backups are encrypted and stored in Singapore.');
     await expect(promises.nth(1)).toContainText('Never sold');
     await expect(promises.nth(2)).toContainText('Staff see masked details by default. Every access is logged.');
     await expect(promises.nth(2).getByTestId('masked-samples')).toContainText('LIM M** L***');
@@ -508,6 +445,7 @@ test.describe('FAQ: phone ergonomics', () => {
       const small: string[] = [];
       const tiny: string[] = [];
       document.querySelectorAll('#faq summary, #faq button, #faq a').forEach(el => {
+        if (el.closest('nav') && !el.getClientRects().length) return; // Desktop topic index is hidden on phones.
         const r = el.getBoundingClientRect();
         if (r.height < 43.5 || r.width < 43.5)
           small.push(
@@ -586,6 +524,26 @@ test.describe('FAQ: easy to read (ADHD / dyslexia bar)', () => {
 test.describe('FAQ: motion', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
+  test('the four journey stops animate in order on first view only', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const journey = questions(page).nth(Q.how);
+    await journey.evaluate(el => {
+      const stops = el.querySelectorAll('ol li');
+      el.addEventListener('animationstart', event => {
+        if ((event as AnimationEvent).animationName === 'faq-arrive')
+          el.dataset.arrivals = (el.dataset.arrivals ?? '') + Array.from(stops).indexOf(event.target as Element);
+      });
+    });
+    await open(page, Q.how);
+    await expect(journey).toHaveAttribute('data-arrivals', '0123');
+    await expect(journey.locator('ol')).not.toHaveAttribute('data-seen', '');
+    await journey.locator('summary').click();
+    await open(page, Q.how);
+    expect(await journey.locator('ol').evaluate(e => e.getAnimations({ subtree: true }).length)).toBe(0);
+    await expect(journey).toHaveAttribute('data-arrivals', '0123');
+  });
+
   test('with reduced motion nothing in the FAQ animates', async ({ page }) => {
     // arrange (the Playwright config runs with reduced motion on)
     await page.goto('/');
@@ -606,16 +564,16 @@ test.describe('FAQ: languages', () => {
   const cases = [
     {
       locale: 'ms' as const,
-      cancelLead: 'Batal jika Belum Selesai.',
-      byStatus: 'Apa yang boleh anda buat, mengikut status',
+      cancelLead: 'Batal percuma dalam giliran.',
+      byStatus: 'Pilihan anda',
       groups: ['Sebelum menempah', 'Semasa menunggu', 'Selepas menempah', 'Wang dan pemulangan', 'Akaun dan privasi'],
       clock: /PG|PTG/,
       scope: 'Dikongsi hanya dengan pihak di sini',
     },
     {
       locale: 'zh' as const,
-      cancelLead: '待处理时可取消。',
-      byStatus: '各状态下您可以做什么',
+      cancelLead: '排队时可免费取消。',
+      byStatus: '您的选择',
       groups: ['预订之前', '等待期间', '预订之后', '费用与退款', '账户与隐私'],
       clock: /上午|下午/,
       scope: '只分享给这里列出的各方',
@@ -641,7 +599,7 @@ test.describe('FAQ: languages', () => {
       for (const english of [
         'More detail',
         'Not secured yet',
-        'AI predicts',
+        'Pick a date',
         'Unpredictable',
         'Check my bookings',
         'Delivery, cancellation',
@@ -685,17 +643,18 @@ test.describe('FAQ: languages', () => {
 test.describe('FAQ: desktop layout', () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
-  test('one centred column, the same single-column answers as the phone, nothing overflows', async ({ page }) => {
+  test('sticky navigation beside the answers and a left-to-right journey', async ({ page }) => {
     // arrange
     await page.goto('/');
     const q = await open(page, Q.how);
     // act
     const items = q.getByRole('list', { name: /four steps/i }).getByRole('listitem');
     const boxes = await Promise.all([0, 1, 2, 3].map(i => items.nth(i).boundingBox()));
-    const column = await faq(page).locator(':scope > .mx-auto').boundingBox();
-    // assert: the steps read top to bottom, and the column stays a readable width
-    for (let i = 1; i < 4; i++) expect(boxes[i]!.y).toBeGreaterThan(boxes[i - 1]!.y);
-    expect(column!.width).toBeLessThanOrEqual(672);
+    const aside = faq(page).locator('aside');
+    await expect(aside).toHaveCSS('position', 'sticky');
+    const nav = await aside.boundingBox();
+    expect(nav!.x + nav!.width).toBeLessThan(boxes[0]!.x);
+    for (let i = 1; i < 4; i++) expect(boxes[i]!.x).toBeGreaterThan(boxes[i - 1]!.x);
     await openAll(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });

@@ -116,7 +116,7 @@ test.describe('bookings list', () => {
   }) => {
     await page.goto('/bookings?status=Completed');
     await expect(card(page, 5)).toBeVisible();
-    await expect(card(page, 5).getByRole('button', { name: 'Terminate' })).toHaveCount(0);
+    await expect(card(page, 5).getByRole('button', { name: 'Return ticket' })).toHaveCount(0);
     await expect(card(page, 5).getByRole('link', { name: 'View Ticket' })).toHaveCount(0);
   });
 
@@ -270,7 +270,7 @@ test.describe('booking detail', () => {
 
   test('Cancelled / Terminated show "<status> on <date>" instead of a stepper', async ({ page }) => {
     await page.goto(`/bookings/${id(10)}`);
-    await expect(page.getByTestId('status-on')).toContainText('Terminated on');
+    await expect(page.getByTestId('status-on')).toContainText('Ticket returned on');
     await expect(page.getByTestId('stepper')).toHaveCount(0);
   });
 
@@ -403,7 +403,7 @@ test.describe('booking actions (change mock data)', () => {
   test('terminate discloses the fee first and needs the exact name', async ({ page }, info) => {
     mutating(info);
     await page.goto('/bookings?status=Completed');
-    await card(page, 4).getByRole('button', { name: 'Terminate' }).click();
+    await card(page, 4).getByRole('button', { name: 'Return ticket' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('A termination fee of 4% + $2.00');
     const confirm = dialog.getByTestId('confirm-terminate');
@@ -412,7 +412,7 @@ test.describe('booking actions (change mock data)', () => {
     await confirm.click();
     await expect(card(page, 4)).toHaveCount(0); // no longer Completed
     await page.goto(`/bookings/${id(4)}`);
-    await expect(page.getByTestId('status-on')).toContainText('Terminated on');
+    await expect(page.getByTestId('status-on')).toContainText('Ticket returned on');
   });
 });
 

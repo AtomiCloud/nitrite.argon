@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { GeistMono } from 'geist/font/mono';
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { Providers } from '@/components/shell/providers';
 import { SiteFooter } from '@/components/shell/site-footer';
 import { SiteHeader } from '@/components/shell/site-header';
@@ -10,6 +10,7 @@ import { Analytics } from '@/components/shell/analytics';
 import { NavProgress } from '@/components/shell/nav-progress';
 import { RouteLoaderHold } from '@/components/shell/route-loader-hold';
 import { brand } from '@/lib/brand';
+import { publicMessages, type Messages } from '@/i18n/messages';
 import { getViewer } from '@/lib/auth/viewer';
 import { paymentFeatures } from '@/features/cards/gateway';
 import { navModel } from '@/components/shell/nav-model';
@@ -53,7 +54,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} suppressHydrationWarning className={GeistMono.variable} data-palette={brand.palette}>
       <body className="min-h-dvh font-sans">
         <NavProgress />
-        <NextIntlClientProvider>
+        <NextIntlClientProvider
+          messages={viewer.status === 'anonymous' ? publicMessages((await getMessages()) as Messages) : undefined}
+        >
           <Providers signedIn={viewer.status !== 'anonymous'}>
             <a
               href="#main"

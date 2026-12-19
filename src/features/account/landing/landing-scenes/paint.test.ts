@@ -51,7 +51,13 @@ describe.each(scenes)('%s painting', scene => {
 });
 
 it.each(scenes)('%s draws its whole seal once and loops continuously', scene => {
-  const images = layers[scene].map(src => ({ src, naturalWidth: 840, naturalHeight: 2793 })) as HTMLImageElement[];
+  const blinks = scene === 'hero' || scene === 'why';
+  const frameHeight = blinks ? 931 : scene === 'relax' ? 560 : 840;
+  const images = layers[scene].map(src => ({
+    src,
+    naturalWidth: 840,
+    naturalHeight: frameHeight * (blinks ? 3 : 1),
+  })) as HTMLImageElement[];
   const pup = images.find(image => image.src === (scene === 'hero' ? 'seal' : scene));
   expect(pup).toBeDefined();
   expect(images[1]).toBe(pup);
@@ -89,11 +95,11 @@ it.each(scenes)('%s draws its whole seal once and loops continuously', scene => 
     // The only permitted crop is an entire, aspect-correct row. In particular
     // a blink cannot draw a second patch over an already painted face.
     const [, , width] = poses[scene];
-    const height = (width * 798) / 720;
+    const height = (width * frameHeight) / 840;
     const d = Math.abs((ms % duration) / duration - 0.63);
-    const row = d < 0.009 ? 2 : d < 0.022 ? 1 : 0;
-    expect(seal[0]).toEqual([pup, 0, row * 931, 840, 931, -width / 2, -height, width, height]);
-    expect(width).toBeLessThanOrEqual(840);
+    const row = !blinks ? 0 : d < 0.009 ? 2 : d < 0.022 ? 1 : 0;
+    expect(seal[0]).toEqual([pup, 0, row * frameHeight, 840, frameHeight, -width / 2, -height, width, height]);
+    expect(width).toBeLessThanOrEqual(scene === 'relax' ? 985 : 840);
     return calls;
   };
   expect(frame(0)).toEqual(frame(duration));

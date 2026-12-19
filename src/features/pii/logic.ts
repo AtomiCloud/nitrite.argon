@@ -1,5 +1,4 @@
 import type { Failure } from '@/lib/api/problem';
-import type { PiiBookingPurpose } from '@/lib/api/core/data-contracts';
 import { MAX_TTL_MS } from './model';
 
 /**
@@ -84,25 +83,6 @@ export function clock(ms: number, round: 'ceil' | 'floor' = 'ceil'): string {
   const m = Math.floor(total / 60);
   const s = total % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
-}
-
-/**
- * The staff task that may see ONE booking's real values without a typed username, by the booking's status (zinc
- * gates the same way and answers 409 pii_scope_not_applicable otherwise): complete a booking that needs manual
- * intervention, repair the ticket of a completed booking, handle the refund of a terminated/refunded one.
- */
-export function purposeForStatus(status: string | null | undefined): PiiBookingPurpose | null {
-  switch (status) {
-    case 'RequireManualIntervention':
-      return 'manual_intervention';
-    case 'Completed':
-      return 'ticket_repair';
-    case 'Terminated':
-    case 'Refunded':
-      return 'terminate_refund';
-    default:
-      return null;
-  }
 }
 
 /** A masked PayNow number (zinc stars the middle); a real one never contains a star. */

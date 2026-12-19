@@ -70,7 +70,7 @@ describe('FAQ copy across languages', () => {
     const english = new Map(flatten(en.landing.faq as Tree));
     const translated = flatten(catalogs[name].landing.faq as Tree);
     const newKeys =
-      /(\.lead$|^groups\.|\.flow\.|\.timeline\.|\.statuses\.|\.words\.|\.byStatus\.|\.phases\.|\.good|\.q5\.(rows|title)|\.compare\.|\.who\.|\.staff|\.promisesLabel$)/;
+      /(\.lead$|^groups\.|\.flow\.|\.timeline\.|\.statuses\.|\.words\.|\.q4\.|\.good|\.q5\.(rows|title)|\.compare\.|\.who\.|\.staff|\.promisesLabel$)/;
     // brand names (KTMB, Airwallex …) and the word 'Status' are the same in every language
     const sameEverywhere = /(\.parties\.\w+\.name$)/;
     // act
@@ -89,8 +89,6 @@ describe('FAQ copy across languages', () => {
 const PINNED = {
   en: {
     canCancel: 'You can cancel.',
-    canTerminate: 'You can terminate until {hours} hours before departure.',
-    neither: 'You cannot cancel or terminate',
     purpose: 'for the reason shown',
     database: 'we delete your personal details, including your sign-in account',
     paynow: 'over 180 days old), we refund by PayNow',
@@ -98,8 +96,6 @@ const PINNED = {
   },
   ms: {
     canCancel: 'Anda boleh batalkan.',
-    canTerminate: 'Anda boleh tamatkan sehingga {hours} jam sebelum berlepas.',
-    neither: 'Anda tidak boleh batalkan atau tamatkan',
     purpose: 'atas sebab tertera',
     database: 'kami memadam butiran peribadi anda, termasuk akaun log masuk anda',
     paynow: 'lebih 180 hari), kami pulangkan melalui PayNow',
@@ -107,8 +103,6 @@ const PINNED = {
   },
   zh: {
     canCancel: '可以取消。',
-    canTerminate: '最迟在发车前 {hours} 小时可以终止。',
-    neither: '不能取消或终止',
     purpose: '且仅限所述目的',
     database: '我们会删除您的个人资料，包括您的登录账户',
     paynow: '超过约 180 天），我们会改用 PayNow 退款',
@@ -117,20 +111,13 @@ const PINNED = {
 } as const;
 
 describe('FAQ: the explicit rules survive the restructure, in every language', () => {
-  it.each(names)(
-    '%s: cancel is for Pending, terminate for Completed, every other row says you can do neither',
-    name => {
-      // arrange
-      const b = catalogs[name].landing.faq.bb.q4.byStatus;
-      const p = PINNED[name];
-      // act + assert
-      expect(b.pending).toContain(p.canCancel);
-      expect(b.pending).not.toContain(p.neither);
-      expect(b.completed).toContain(p.canTerminate);
-      for (const line of [b.working, b.ended]) expect(line, name).toContain(p.neither);
-    },
-  );
-
+  it.each(names)('%s: free cancellation and the deadline for returning tickets are distinct', name => {
+    const b = catalogs[name].landing.faq.bb.q4;
+    expect(b.beforeRule).toContain(PINNED[name].canCancel);
+    expect(b.afterRule).toContain('{hours}');
+    expect(b.working).toMatch(/can’t cancel|tak boleh batal|不能取消/);
+    expect(b.ended).toMatch(/can’t change|tidak boleh diubah|无法更改/);
+  });
   it.each(names)(
     '%s: privacy keeps the purpose limit and database deletion; refunds keep the 180-day PayNow rule',
     name => {

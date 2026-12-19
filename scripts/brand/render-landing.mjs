@@ -10,7 +10,7 @@ import { strict as assert } from 'node:assert';
 const require = createRequire(createRequire(import.meta.url).resolve('next/package.json'));
 const sharp = require('sharp');
 const root = 'public/brand/landing';
-const out = 'docs/screens/landing-sgmy';
+const out = 'docs/screens/painted-everywhere';
 const frames = [0, 18, 38, 55, 75, 92, 95, 112, 131, 149];
 const code = execFileSync(
   'bun',

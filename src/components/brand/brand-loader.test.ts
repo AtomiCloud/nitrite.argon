@@ -27,11 +27,11 @@ describe('BrandLoader', () => {
     expect(html).toContain('class="brand-loader overflow-hidden size-4"');
   });
 
-  it('is the ball on the sea, never a spinning ring', () => {
+  it('is the painted seal on the sea, never a spinning ring', () => {
     // Arrange / Act
     const html = renderToStaticMarkup(createElement(BrandLoader));
     // Assert
-    expect(html).toContain('brand-loader-ball');
+    expect(html).toContain('/brand/logo-48.webp');
     expect(html).toContain('brand-loader-sea');
     expect(html).not.toMatch(/spin/);
   });
@@ -42,6 +42,7 @@ describe('BrandLoader', () => {
     // Assert
     expect(html).toContain('data-brand-loader="section"');
     expect(html).toContain('brand-loader-sea-back');
+    expect(html).toContain('/brand/logo-96.webp');
     expect(html).toContain('var(--sky)');
   });
 

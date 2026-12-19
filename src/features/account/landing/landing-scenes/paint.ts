@@ -16,9 +16,9 @@ export const layers = {
 export const poses = {
   hero: [1018, 960, 818],
   pick: [552, 935, 735],
-  relax: [619, 971, 733],
+  relax: [622, 905, 985],
   watch: [1010, 965, 740],
-  catch: [552, 954, 704],
+  catch: [518, 954, 796],
   inbox: [1008, 940, 718],
   why: [561, 944, 742],
   cta: [1003, 946, 736],
@@ -94,7 +94,9 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
     const drift = sin(t),
       sway = sin(2 * t - 0.4);
     const [x, base, width] = poses[scene];
-    const height = (width * 798) / 720;
+    const blinks = scene === 'hero' || scene === 'why';
+    const frameHeight = pup.naturalHeight / (blinks ? 3 : 1);
+    const height = (width * frameHeight) / pup.naturalWidth;
     c.setTransform(canvas.width / 1536, 0, 0, canvas.height / 1024, 0, 0);
     c.clearRect(0, 0, 1536, 1024);
 
@@ -129,8 +131,7 @@ export function painter(canvas: HTMLCanvasElement, scene: Scene, images: HTMLIma
     // Each row is a full figure with the same baseline and the same face.
     // A blink changes the opening of both eyelids in lockstep.
     const d = Math.abs(phase - 0.63);
-    const row = d < 0.009 ? 2 : d < 0.022 ? 1 : 0;
-    const frameHeight = pup.naturalHeight / 3;
+    const row = !blinks ? 0 : d < 0.009 ? 2 : d < 0.022 ? 1 : 0;
     const tap = Math.pow((1 - cos(t)) / 2, 8);
     const lift = scene === 'catch' ? 54 * (1 - cos(t)) : scene === 'relax' ? 5 * sway : 0;
     c.save();

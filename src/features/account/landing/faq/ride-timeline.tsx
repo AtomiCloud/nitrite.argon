@@ -34,7 +34,7 @@ export async function RideTimeline() {
   return (
     <figure data-testid="ride-timeline">
       <figcaption className="mb-4 text-base font-bold">{t('ktmb.q1.timeline.label')}</figcaption>
-      <ol className="flex flex-col">
+      <ol data-sequence className="flex flex-col">
         {stops.map((s, i) => (
           <li
             key={i}

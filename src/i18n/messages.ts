@@ -74,3 +74,26 @@ export function messagesFor(locale: SupportedLocale): Messages {
   }
   return m;
 }
+
+// Only interactive public controls need translations in the anonymous
+// browser payload. In particular, never serialize staff tools or the booking
+// engine's vocabulary just to render a translated FAQ.
+export function publicMessages(m: Messages) {
+  const { account, actions, calendar, common, errors, fields, flow, loader, nav, shell, system, ui } = m;
+  return {
+    account,
+    actions,
+    calendar,
+    common,
+    errors,
+    fields,
+    flow,
+    loader,
+    nav,
+    shell,
+    system,
+    ui,
+    landing: { hero: m.landing.hero },
+    bookingActions: { priority: { badge: m.bookingActions.priority.badge } },
+  };
+}

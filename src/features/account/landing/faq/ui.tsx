@@ -53,20 +53,6 @@ export function Chip({
   );
 }
 
-/** The one icon treatment used across every answer: a sun-tinted rounded tile with an ink outline. */
-export function IconTile({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <span
-      className={cn(
-        'bg-sun text-sun-foreground border-ink flex size-10 shrink-0 items-center justify-center rounded-xl border-2',
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
 /** Numbered ink disc used by the step flows. */
 export function StepDisc({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -85,23 +71,14 @@ export function StepDisc({ children, className }: { children: React.ReactNode; c
 export function FaqLinkButton({
   href,
   external,
-  anchor,
   children,
 }: {
   href: string;
   external?: boolean;
-  /** an in-page jump (#faq-money): a plain <a>, so the browser scrolls and focus follows */
-  anchor?: boolean;
   children: React.ReactNode;
 }) {
   const className =
     'bg-card text-card-foreground border-ink focus-visible:outline-ink shadow-pop-sm inline-flex min-h-11 min-w-11 items-center gap-2 rounded-full border-2 px-4 py-1.5 text-base leading-tight font-bold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none';
-  if (anchor)
-    return (
-      <a href={href} className={className}>
-        {children}
-      </a>
-    );
   return external ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
       {children}
