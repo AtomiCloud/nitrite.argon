@@ -244,7 +244,7 @@ loads that chunk with the page, so only a production build can show this).
 | FAQ, phone       | 2.5 s | 8.5 s    | 0.1   | 295 KB | 1150 KB    | LCP 1.6 s, usable 6.9 s   |
 | Book, phone      | 3.0 s | 6.0 s    | 0.1   | 320 KB | 650 KB     | LCP 1.6 s, usable 4.4 s   |
 | Book, desktop    | 3.0 s | 6.0 s    | 0.1   | 320 KB | 680 KB     | LCP 1.6 s, usable 4.4 s   |
-| Book, empty day  | 2.5 s | 6.0 s    | 0.1   | 320 KB | 650 KB     | (first run pending)       |
+| Book, empty day  | 2.5 s | 6.3 s    | 0.1   | 320 KB | 650 KB     | LCP 2.0 s, usable 4.6 s   |
 | Trips, phone     | 2.5 s | 4.0 s    | 0.1   | 375 KB | 750 KB     | LCP 1.2 s, usable 1.7 s   |
 | Booking, phone   | 3.0 s | 6.0 s    | 0.1   | 305 KB | 680 KB     | LCP 1.6 s, usable 4.5 s   |
 | Checkout, phone  | 3.0 s | 6.0 s    | 0.1   | 350 KB | 680 KB     | LCP 1.6 s, usable 4.5 s   |
@@ -253,7 +253,7 @@ loads that chunk with the page, so only a production build can show this).
 **Book, empty day** (phone only: on desktop the heading is larger than the mascot) is the same page on a day the mock
 sells nothing: the gate first posts that day to the mock's `/__mock/schedule/empty`. Late every day "today" is this
 page. On a phone its mascot is the largest paint. Loaded lazily, the mascot queued behind the scripts and painted at
-4.3 s; it now loads with the page, ahead of the scripts.
+4.3 s. It now loads with the page, ahead of the scripts, and paints at 2.0 s.
 
 How they were picked: times are the measured median plus ~35 % (runner noise; LCP never above Google's 2.5 s "good"
 line where we already meet it), JS is today plus ~8 % (bytes are exact, so this is the line that catches a new heavy
