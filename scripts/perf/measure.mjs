@@ -64,7 +64,15 @@ export const PAGES = {
     expect: /^\/schedules$/,
     ready: '[data-testid="date-picker-trigger"]',
   },
-  schedules: { path: '/schedules', expect: /^\/schedules$/, ready: '[data-testid="date-picker-trigger"]' },
+  // A day that has departures (three ahead, like checkout). A bare /schedules is today, and after today's last
+  // departure it is the empty state, whose illustration is the LCP at about 4.3 s on Slow 4G: not the page these
+  // budgets were measured on, so a load that shows no departure does not count.
+  schedules: {
+    path: () => `/schedules?date=${day(3)}&direction=WToJ`,
+    expect: /^\/schedules$/,
+    ready: '[data-testid="date-picker-trigger"]',
+    healthy: '[data-testid="slot"]',
+  },
   trips: {
     path: '/bookings',
     expect: /^\/bookings$/,

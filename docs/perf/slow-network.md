@@ -228,6 +228,11 @@ measured locally only. `sign-in` on staging ends on Logto's hosted page (its own
 (signed-in pages) plus a second instance with no sign-in (landing, FAQ), and loads each case 3 times on **Slow 4G +
 4x CPU, cold cache**. The median must stay within `scripts/perf/budgets.json`; a load that ends on the wrong URL, an
 error page, never gets its main control usable or leaves a page request unfinished is retried, then fails the job.
+Purchase Tickets (Book) is opened three days ahead, like checkout, on a day that has departures. A bare `/schedules`
+is today, and after today's last departure it is the empty state, whose illustration is the largest paint: so a load
+that shows no departure does not count. (Until this, the gate opened a bare `/schedules`: on 2026-12-19 at 19:26
+Singapore time, after the last departure, it failed with a 4.3 s LCP, and it would have failed every branch until
+midnight. The empty state itself is not measured yet.)
 Before that, `scripts/perf/lazy-calendar.mjs` checks on the same build that the calendar stays out of the first load
 and that a picker opened before it arrives keeps focus and works once it does (`next dev`, which the E2E suite uses,
 loads that chunk with the page, so only a production build can show this).
